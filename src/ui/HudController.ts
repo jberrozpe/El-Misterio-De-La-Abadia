@@ -139,6 +139,9 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const btnTpHuerto = document.getElementById('btn-tp-huerto');
   const btnTpCaballerizas = document.getElementById('btn-tp-caballerizas');
   const btnTpAlmacenes = document.getElementById('btn-tp-almacenes');
+  const btnTpHospederia = document.getElementById('btn-tp-hospederia');
+  const btnTpCementerio = document.getElementById('btn-tp-cementerio');
+  const btnTpCalabozo = document.getElementById('btn-tp-calabozo');
   const chkUnlockLibrary = document.getElementById('chk-unlock-library') as HTMLInputElement | null;
 
   // Estado UI del cuaderno, pantalla de título y pausa
@@ -847,6 +850,18 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   btnTpAlmacenes?.addEventListener('click', (e) => {
     e.stopPropagation();
     scene.teleportTo('almacenes');
+  });
+  btnTpHospederia?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.teleportTo('hospederia');
+  });
+  btnTpCementerio?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.teleportTo('cementerio');
+  });
+  btnTpCalabozo?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.teleportTo('calabozo');
   });
 
   chkUnlockLibrary?.addEventListener('change', () => {

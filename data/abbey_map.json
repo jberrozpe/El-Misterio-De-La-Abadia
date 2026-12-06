@@ -105,6 +105,24 @@
       "gx": 24.5,
       "gy": 18.5,
       "label": "Almacenes"
+    },
+    "hospederia": {
+      "floor": 1,
+      "gx": 46.5,
+      "gy": 12.5,
+      "label": "Hospedería"
+    },
+    "cementerio": {
+      "floor": 0,
+      "gx": 5.5,
+      "gy": 20.5,
+      "label": "Cementerio"
+    },
+    "calabozo": {
+      "floor": 0,
+      "gx": 27.5,
+      "gy": 24.5,
+      "label": "Calabozo"
     }
   },
   "legend": {
@@ -378,6 +396,39 @@
           ],
           "startsLocked": true,
           "label": "Puerta de la Sala Secreta"
+        },
+        {
+          "id": "puerta_cementerio",
+          "gx": 8,
+          "gy": 17,
+          "zoneA": "exterior",
+          "zoneB": "cementerio",
+          "lockGroupId": "cementerio",
+          "requiredKeyId": "llave_cementerio",
+          "allowedMonkIds": [
+            "prior",
+            "celador"
+          ],
+          "startsLocked": false,
+          "nightOnlyLock": true,
+          "doorStyle": "gate",
+          "label": "Verja del Cementerio"
+        },
+        {
+          "id": "puerta_calabozo",
+          "gx": 26,
+          "gy": 24,
+          "zoneA": "almacenes",
+          "zoneB": "calabozo",
+          "lockGroupId": "calabozo",
+          "requiredKeyId": "llave_calabozo",
+          "allowedMonkIds": [
+            "prior",
+            "celador"
+          ],
+          "startsLocked": true,
+          "doorStyle": "iron",
+          "label": "Puerta de hierro del Calabozo"
         }
       ],
       "floorRows": [
@@ -397,17 +448,17 @@
         "GeeeeeeeeeeeeeeeeePPeeeeeeeePPPPPPPPPPWSSSSSSGGGGGGGGWRRRRRRRRRRRRRWFFFFFYYYYYYYYYYFFW",
         "GeeeeeeeeeeeeeeeeePPeeeeeeeePPPPPPPPPPWSSSSSSGGGGGGGGWRRRRRRRRRRRRRWFFFFFYYYYYYYYYYFFW",
         "GeeeeeeeeePPPPPPPPPPPPPPPPPPPPPWWWWWWWWWSSSWWWWWWWWPPWWWWWWWPPPWWWWWFFFFFFFFFFFFFYYFFW",
-        "GeeeeeeeeePPPPPPPPPPPPPPPPPPPPPPWOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
-        "GGGGGGGGGGWWWWPPWWWWWWWWPPWWWWPPOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaWPPPOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFYYYFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFYYYFFW",
-        "GGGGGGGGGGhhhhhhhhhhaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFYFFFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
-        "GGGGGGGGGGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
+        "GGGGGGGGPPPPPPPPPPPPPPPPPPPPPPPPWOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
+        "GGGGGGGGPGWWWWPPWWWWWWWWPPWWWWPPOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
+        "GGGGGGGGPGhhhhhhhhhWaaaaaaaaWPPPOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
+        "GGGGGGGGPGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFYYFFW",
+        "GGGGGGGGPGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFYYYFFW",
+        "GGGGGGGGPGhhhhhhhhhWaaaaaaaaPPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFYYYFFW",
+        "GGGGGGGGPGhhhhhhhhhhaaaaaaWWWPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFYFFFFW",
+        "GGGGGGGGPGhhhhhhhhhWaaaaaaWaaPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
+        "GGGGGGGPPGhhhhhhhhhWaaaaaaaaaPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
+        "GGGGGGGPGGhhhhhhhhhWaaaaaaWaaPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
+        "GGGGGGGGGGhhhhhhhhhWaaaaaaWaaPPWOOOOOOOOOOOOOOOOWIIIIIIIIIIIIIIIIIIWFFFFFFFFFFFFFFFFFW",
         "GGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
       ],
       "structureRows": [
@@ -429,15 +480,15 @@
         "...............................WWWWWWWWW..WWWWWWWWW..WWWWWWW..WWWWWW.H.H...HH.....HH.W",
         "................................W..........QQQQ.W..................W.................W",
         "..........WWWW..WWWWWWWW..WWWW..................W..................W..................W",
-        "..........W.........W........W..W...............W.....V......V.....W..................W",
+        ".j........W.........W........W..W...............W.....V......V.....W..................W",
         "..........Wm..m.m.r.Wss..sb.bW..W...............W.....UU..UU.......W..WWWWWWWWWWWW..WWW",
-        "..........W.b.......W.s....b....W...............W..............X...W..W.B.............W",
+        ".........jW.b.......W.s....b....W...............W..............X...W..W.B.............W",
         "..........W....r..b.W...b....W..W......Q........W..................W..W...............W",
-        "..........Wmr................W..W......Q........W.....UU..UU.......W..W...T......L....W",
-        "..........W.s...r...Wss...b.bW..W...............W.....V......V.....W..W...............W",
-        "..........W...m...b.W.s....b.W..W...............W..................W..W...............W",
-        "..........WB...m...sW.b..s...W..W...............W..................W..W.HH........H.H.W",
-        "..........W.........W......s.W..W...............W..................W..W...............W",
+        "..........Wmr.............WWWW..W......Q........W.....UU..UU.......W..W...T......L....W",
+        "..........W.s...r...Wss...W..W..W...............W.....V......V.....W..W...............W",
+        "..........W...m...b.W.s......W..W...............W..................W..W...............W",
+        ".j........WB...m...sW.b..sW..W..W...............W..................W..W.HH........H.H.W",
+        "..........W.........W.....W..W..W...............W..................W..W...............W",
         "..........WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
       ],
       "lights": [
@@ -680,6 +731,30 @@
           "gy": 22.5,
           "radius": 162,
           "color": "#ffae4d"
+        },
+        {
+          "id": "farol_cementerio_verja",
+          "kind": "torch",
+          "gx": 8.5,
+          "gy": 17.3,
+          "radius": 135,
+          "color": "#9ec2e6"
+        },
+        {
+          "id": "luz_fria_cenotafio",
+          "kind": "candle",
+          "gx": 7.6,
+          "gy": 24.6,
+          "radius": 110,
+          "color": "#8ab4dc"
+        },
+        {
+          "id": "vela_calabozo",
+          "kind": "candle",
+          "gx": 27.5,
+          "gy": 23.3,
+          "radius": 78,
+          "color": "#b88246"
         }
       ],
       "zones": [
@@ -822,6 +897,26 @@
           "maxGy": 26.9,
           "labelGx": 78.4,
           "labelGy": 19.4
+        },
+        {
+          "id": "cementerio",
+          "label": "Cementerio",
+          "minGx": 1,
+          "maxGx": 9.9,
+          "minGy": 17.1,
+          "maxGy": 26.9,
+          "labelGx": 5,
+          "labelGy": 18.2
+        },
+        {
+          "id": "calabozo",
+          "label": "Calabozo",
+          "minGx": 26.5,
+          "maxGx": 28.9,
+          "minGy": 22.5,
+          "maxGy": 26.9,
+          "labelGx": 27.8,
+          "labelGy": 23.2
         }
       ]
     },
@@ -949,6 +1044,48 @@
           "gy": 5,
           "zoneA": "dormitorio",
           "zoneB": "celda_novicio_2"
+        },
+        {
+          "id": "puerta_hospederia",
+          "gx": 46,
+          "gy": 10,
+          "zoneA": "dormitorio",
+          "zoneB": "sala_huespedes",
+          "lockGroupId": "hospederia",
+          "requiredKeyId": "llave_hospederia",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Hospedería"
+        },
+        {
+          "id": "puerta_celda_cardenal",
+          "gx": 43,
+          "gy": 16,
+          "zoneA": "sala_huespedes",
+          "zoneB": "celda_cardenal",
+          "lockGroupId": "celda_cardenal",
+          "requiredKeyId": "llave_celda_cardenal",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Celda del Cardenal"
+        },
+        {
+          "id": "puerta_celda_inquisidor",
+          "gx": 51,
+          "gy": 16,
+          "zoneA": "sala_huespedes",
+          "zoneB": "celda_inquisidor",
+          "lockGroupId": "celda_inquisidor",
+          "requiredKeyId": "llave_celda_inquisidor",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Celda del Inquisidor"
         }
       ],
       "floorRows": [
@@ -962,19 +1099,19 @@
         "WSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSW",
         "WSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSW",
         "WSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSW",
-        "WSSSSSWWWWWWWWWWWWWWSSSWWWWWWWWWWWSSSSWWWWWWWWWWWWWWWWW",
-        "WSSSSSWWWWWWWWWWdddddddddddddWWaaaaaaaaW...............",
-        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaW...............",
-        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaW...............",
-        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaW...............",
-        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaW...............",
-        "WWCCWWWCCWWWCCWWdddddddddddddddaaaaaaaaW...............",
-        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaW...............",
-        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaW...............",
-        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaW...............",
-        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaW...............",
-        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaW...............",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW..............."
+        "WSSSSSWWWWWWWWWWWWWWSSSWWWWWWWWWWWSSSSWWWWWWWWSWWWWWWWW",
+        "WSSSSSWWWWWWWWWWdddddddddddddWWaaaaaaaaWddddddddddddddW",
+        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaWddddddddddddddW",
+        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaWddddddddddddddW",
+        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaWddddddddddddddW",
+        "WSSSSSSSSSSSSSSWdddddddddddddWWaaaaaaaaWddddddddddddddW",
+        "WWCCWWWCCWWWCCWWdddddddddddddddaaaaaaaaWWWWCWWWWWWWCWWW",
+        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaWCCCCCCCCWCCCCCW",
+        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaWCCCCCCCCWCCCCCW",
+        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaWCCCCCCCCWCCCCCW",
+        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaWCCCCCCCCWCCCCCW",
+        "WCCCCWCCCCWCCCCWdddddddddddddWWaaaaaaaaWCCCCCCCCWCCCCCW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
       ],
       "structureRows": [
         "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -987,19 +1124,19 @@
         "W.....................................................W",
         "W.....................................................W",
         "W.....................................................W",
-        "W.<...WWWWWWWWWWWWWW..WWWWWWWWWWWW..WWWWWWWWWWWWWWWWWWW",
-        "W.....WWWWWWWWWWL............W.o.....b.W...............",
-        "W..............W.............W.......s.W...............",
-        "W..............W.............W.........W...............",
-        "W..............W.fff...fff...W....T....W...............",
-        "W..............W.U.U...U.U...W.....b...W...............",
-        "WW.WWWW.WWWW.WWW...................b...W...............",
-        "W....W....W....W.fff...fff...W.....T...W...............",
-        "WBD..WBD..WBD..W.U.U...U.U...Ws......b.W...............",
-        "W....W....W....W.............Ws......s.W...............",
-        "W....W....W....W.............Wb......b.W...............",
-        "W....W....W....W.............W.........W...............",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW..............."
+        "W.<...WWWWWWWWWWWWWW..WWWWWWWWWWWW..WWWWWWWWWW.WWWWWWWW",
+        "W.....WWWWWWWWWWL............W.o.....b.W.o............W",
+        "W..............W.............W.......s.W..............W",
+        "W..............W.............W.........W..U......ff...W",
+        "W..............W.fff...fff...W....T....W.........UU...W",
+        "W..............W.U.U...U.U...W.....b...W..............W",
+        "WW.WWWW.WWWW.WWW...................b...WWWW.WWWWWWW.WWW",
+        "W....W....W....W.fff...fff...W.....T...W........W.....W",
+        "WBD..WBD..WBD..W.U.U...U.U...Ws......b.W.....D..WB..D.W",
+        "W....W....W....W.............Ws......s.W........W.....W",
+        "W....W....W....W.............Wb......b.WH.......W.....W",
+        "W....W....W....W.............W.........W........W.....W",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
       ],
       "lights": [
         {
@@ -1161,6 +1298,46 @@
           "gy": 18.2,
           "radius": 105,
           "color": "#ffc66d"
+        },
+        {
+          "id": "chimenea_hospederia",
+          "kind": "torch",
+          "gx": 41.5,
+          "gy": 11.75,
+          "radius": 175,
+          "color": "#ff943b"
+        },
+        {
+          "id": "candelabro_sala_huespedes",
+          "kind": "candle",
+          "gx": 49.5,
+          "gy": 13.3,
+          "radius": 138,
+          "color": "#ffc872"
+        },
+        {
+          "id": "brasero_cardenal",
+          "kind": "torch",
+          "gx": 46.5,
+          "gy": 20.5,
+          "radius": 148,
+          "color": "#ff9c42"
+        },
+        {
+          "id": "vela_cardenal",
+          "kind": "candle",
+          "gx": 45.5,
+          "gy": 18.2,
+          "radius": 112,
+          "color": "#ffc872"
+        },
+        {
+          "id": "vela_inquisidor",
+          "kind": "candle",
+          "gx": 52.5,
+          "gy": 18.2,
+          "radius": 96,
+          "color": "#d8c8a8"
         }
       ],
       "zones": [
@@ -1333,6 +1510,36 @@
           "label": "Celda de Fray Lucas (Coro)",
           "labelGx": 52,
           "labelGy": 0.45
+        },
+        {
+          "id": "sala_huespedes",
+          "label": "Hospedería — Sala de Huéspedes",
+          "minGx": 40,
+          "maxGx": 53.9,
+          "minGy": 10.1,
+          "maxGy": 16.4,
+          "labelGx": 47,
+          "labelGy": 11.2
+        },
+        {
+          "id": "celda_cardenal",
+          "label": "Celda del Cardenal",
+          "minGx": 40,
+          "maxGx": 47.9,
+          "minGy": 16.5,
+          "maxGy": 21.9,
+          "labelGx": 44,
+          "labelGy": 17.2
+        },
+        {
+          "id": "celda_inquisidor",
+          "label": "Celda del Inquisidor",
+          "minGx": 48.1,
+          "maxGx": 53.9,
+          "minGy": 16.5,
+          "maxGy": 21.9,
+          "labelGx": 51,
+          "labelGy": 17.2
         }
       ]
     }

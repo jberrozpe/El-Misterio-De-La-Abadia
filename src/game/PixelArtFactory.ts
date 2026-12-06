@@ -8274,4 +8274,542 @@ export function generatePrototypeTextures(scene: Phaser.Scene): void {
   createPixelCanvas(scene, 'clue_marker_new', 14, 14, (ctx) => drawClueMarker(ctx, false));
   createPixelCanvas(scene, 'clue_marker_seen', 14, 14, (ctx) => drawClueMarker(ctx, true));
   createPixelCanvas(scene, 'light_glow', 128, 128, drawLightGlow);
+
+  // Mobiliario y elementos de Hospedería, Cementerio y Calabozo
+  createPixelCanvas(scene, 'canopy_bed', 64, 84, drawCanopyBed);
+  createPixelCanvas(scene, 'brazier', 48, 52, drawBrazier);
+  createPixelCanvas(scene, 'kneeler', 48, 48, drawKneeler);
+  createPixelCanvas(scene, 'cemetery_wall', 64, 72, drawCemeteryWall);
+  createPixelCanvas(scene, 'cemetery_gate_closed', 64, 80, (ctx) => drawCemeteryGate(ctx, false));
+  createPixelCanvas(scene, 'cemetery_gate_open', 64, 80, (ctx) => drawCemeteryGate(ctx, true));
+  for (let v = 0; v < 3; v++) {
+    createPixelCanvas(scene, `tombstone_${v}`, 48, 56, (ctx) => drawTombstone(ctx, v));
+  }
+  createPixelCanvas(scene, 'cenotaph', 64, 88, drawCenotaph);
+  createPixelCanvas(scene, 'wooden_cross', 40, 56, drawWoodenCross);
+  createPixelCanvas(scene, 'dungeon_cot', 64, 56, drawDungeonCot);
+  createPixelCanvas(scene, 'wall_ring', 24, 28, drawWallRing);
+  createPixelCanvas(scene, 'clay_pitcher', 32, 36, drawClayPitcher);
+  createPixelCanvas(scene, 'iron_grate', 40, 48, drawIronGrate);
+  createPixelCanvas(scene, 'iron_door_y_single', 64, 116, drawIronDoorY);
+}
+
+function drawCanopyBed(ctx: CanvasRenderingContext2D): void {
+  // Sombra suave bajo la cama
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(32, 68, 25, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Base de madera noble
+  ctx.fillStyle = '#4a2b18';
+  ctx.beginPath();
+  ctx.moveTo(10, 58);
+  ctx.lineTo(32, 47);
+  ctx.lineTo(54, 58);
+  ctx.lineTo(32, 70);
+  ctx.closePath();
+  ctx.fill();
+
+  // Laterales de la base
+  ctx.fillStyle = '#381f10';
+  ctx.beginPath();
+  ctx.moveTo(10, 58);
+  ctx.lineTo(32, 70);
+  ctx.lineTo(32, 76);
+  ctx.lineTo(10, 64);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2d180c';
+  ctx.beginPath();
+  ctx.moveTo(32, 70);
+  ctx.lineTo(54, 58);
+  ctx.lineTo(54, 64);
+  ctx.lineTo(32, 76);
+  ctx.closePath();
+  ctx.fill();
+
+  // Colcha carmesí del Cardenal con ribete dorado
+  ctx.fillStyle = '#7c1e24';
+  ctx.beginPath();
+  ctx.moveTo(13, 55);
+  ctx.lineTo(32, 45);
+  ctx.lineTo(51, 55);
+  ctx.lineTo(32, 66);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#c8a048';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Almohada marfil
+  ctx.fillStyle = '#e8dec8';
+  ctx.beginPath();
+  ctx.moveTo(22, 51);
+  ctx.lineTo(32, 46);
+  ctx.lineTo(40, 50);
+  ctx.lineTo(30, 55);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cuatro postes del dosel
+  const posts = [
+    [13, 22, 13, 62],
+    [32, 13, 32, 50],
+    [51, 22, 51, 62],
+    [32, 32, 32, 72]
+  ];
+  ctx.fillStyle = '#4e2e1a';
+  for (const [x1, y1, , y2] of posts) {
+    ctx.fillRect(x1 - 1, y1, 3, y2 - y1);
+    ctx.fillStyle = '#6c4226';
+    ctx.fillRect(x1 - 1, y1, 1, y2 - y1);
+    ctx.fillStyle = '#4e2e1a';
+  }
+
+  // Cortinajes laterales recogidos (carmesí oscuro)
+  ctx.fillStyle = '#63151b';
+  ctx.fillRect(14, 24, 5, 32);
+  ctx.fillRect(46, 24, 5, 32);
+  ctx.fillStyle = '#8b242c';
+  ctx.fillRect(15, 25, 2, 30);
+  ctx.fillRect(47, 25, 2, 30);
+
+  // Techo del dosel con cenefa dorada
+  ctx.fillStyle = '#6e1920';
+  ctx.beginPath();
+  ctx.moveTo(11, 22);
+  ctx.lineTo(32, 11);
+  ctx.lineTo(53, 22);
+  ctx.lineTo(32, 33);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#d4af56';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function drawBrazier(ctx: CanvasRenderingContext2D): void {
+  // Sombra
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(24, 42, 14, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Patas de hierro forjado
+  ctx.fillStyle = '#25262b';
+  ctx.fillRect(16, 28, 3, 14);
+  ctx.fillRect(29, 28, 3, 14);
+  ctx.fillRect(23, 30, 2, 14);
+
+  // Cuenco metálico
+  ctx.fillStyle = '#32343b';
+  ctx.beginPath();
+  ctx.ellipse(24, 27, 12, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1f2126';
+  ctx.beginPath();
+  ctx.ellipse(24, 25, 10, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Brasas encendidas
+  ctx.fillStyle = '#b83814';
+  ctx.beginPath();
+  ctx.ellipse(24, 24, 8, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ff8826';
+  ctx.fillRect(20, 22, 8, 3);
+  ctx.fillStyle = '#ffd25a';
+  ctx.fillRect(22, 21, 4, 2);
+}
+
+function drawKneeler(ctx: CanvasRenderingContext2D): void {
+  // Sombra
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(24, 38, 14, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Base para arrodillarse (madera austera)
+  ctx.fillStyle = '#533924';
+  ctx.beginPath();
+  ctx.moveTo(12, 34);
+  ctx.lineTo(24, 28);
+  ctx.lineTo(36, 34);
+  ctx.lineTo(24, 40);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#3b2718';
+  ctx.fillRect(12, 34, 24, 4);
+
+  // Atril vertical del reclinatorio
+  ctx.fillStyle = '#48301d';
+  ctx.fillRect(20, 14, 14, 18);
+  ctx.fillStyle = '#63442b';
+  ctx.beginPath();
+  ctx.moveTo(18, 15);
+  ctx.lineTo(27, 10);
+  ctx.lineTo(37, 15);
+  ctx.lineTo(28, 20);
+  ctx.closePath();
+  ctx.fill();
+
+  // Pequeña cruz tallada en el frente
+  ctx.fillStyle = '#2b1b10';
+  ctx.fillRect(26, 20, 2, 7);
+  ctx.fillRect(24, 22, 6, 2);
+}
+
+function drawCemeteryWall(ctx: CanvasRenderingContext2D): void {
+  // Muro bajo de piedra grisácea envejecida (alineado en eje X isométrico)
+  ctx.fillStyle = 'rgba(0,0,0,0.24)';
+  ctx.beginPath();
+  ctx.moveTo(2, 54);
+  ctx.lineTo(34, 38);
+  ctx.lineTo(62, 52);
+  ctx.lineTo(30, 68);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cara frontal-derecha del muro bajo
+  ctx.fillStyle = '#676c70';
+  ctx.beginPath();
+  ctx.moveTo(4, 38);
+  ctx.lineTo(36, 54);
+  ctx.lineTo(36, 68);
+  ctx.lineTo(4, 52);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cara izquierda-superior (borde NE)
+  ctx.fillStyle = '#7c8286';
+  ctx.beginPath();
+  ctx.moveTo(4, 38);
+  ctx.lineTo(12, 34);
+  ctx.lineTo(44, 50);
+  ctx.lineTo(36, 54);
+  ctx.closePath();
+  ctx.fill();
+
+  // Testo derecho
+  ctx.fillStyle = '#51565a';
+  ctx.beginPath();
+  ctx.moveTo(36, 54);
+  ctx.lineTo(44, 50);
+  ctx.lineTo(44, 64);
+  ctx.lineTo(36, 68);
+  ctx.closePath();
+  ctx.fill();
+
+  // Juntas de sillería y musgo discreto
+  ctx.strokeStyle = '#3f4448';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(14, 43);
+  ctx.lineTo(14, 57);
+  ctx.moveTo(25, 49);
+  ctx.lineTo(25, 63);
+  ctx.stroke();
+
+  ctx.fillStyle = '#4a5a44';
+  ctx.fillRect(10, 41, 4, 2);
+  ctx.fillRect(28, 52, 5, 2);
+}
+
+function drawCemeteryGate(ctx: CanvasRenderingContext2D, open: boolean): void {
+  // Pilares de piedra flanqueando la verja
+  const drawPillar = (x: number, y: number) => {
+    ctx.fillStyle = '#6d7276';
+    ctx.fillRect(x, y, 8, 32);
+    ctx.fillStyle = '#848a8e';
+    ctx.fillRect(x - 1, y - 3, 10, 4);
+    ctx.fillStyle = '#4e5357';
+    ctx.fillRect(x + 5, y, 3, 32);
+  };
+  drawPillar(8, 28);
+  drawPillar(48, 44);
+
+  if (!open) {
+    // Reja de hierro forjado cerrada entre ambos pilares
+    ctx.strokeStyle = '#1c1f24';
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6;
+      const bx = Math.round(16 + t * 32);
+      const by = Math.round(32 + t * 16);
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx, by + 28);
+      ctx.stroke();
+      // Punta de lanza superior
+      ctx.fillStyle = '#2d3138';
+      ctx.fillRect(bx - 1, by - 3, 2, 3);
+    }
+    // Travesaños horizontales
+    ctx.beginPath();
+    ctx.moveTo(16, 38);
+    ctx.lineTo(48, 54);
+    ctx.moveTo(16, 54);
+    ctx.lineTo(48, 70);
+    ctx.stroke();
+  } else {
+    // Hojas de la verja abatidas hacia los lados (paso libre)
+    ctx.strokeStyle = '#1c1f24';
+    ctx.lineWidth = 2;
+    for (const bx of [16, 20, 44, 48]) {
+      const by = bx < 30 ? 30 : 44;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx, by + 26);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawTombstone(ctx: CanvasRenderingContext2D, variant: number): void {
+  // Pequeño túmulo de tierra húmeda / hierba oscurecida
+  ctx.fillStyle = 'rgba(20, 24, 22, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(24, 44, 15, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#434038';
+  ctx.beginPath();
+  ctx.ellipse(24, 42, 12, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Lápida lisa de piedra desgastada, sin inscripción
+  const tilt = variant === 1 ? -1 : variant === 2 ? 1 : 0;
+  const topY = variant === 2 ? 18 : 15;
+  ctx.fillStyle = '#73787c';
+  ctx.beginPath();
+  ctx.moveTo(17 + tilt, 40);
+  ctx.lineTo(17 + tilt, topY + 4);
+  ctx.quadraticCurveTo(24 + tilt, topY - 2, 31 + tilt, topY + 4);
+  ctx.lineTo(31 + tilt, 40);
+  ctx.closePath();
+  ctx.fill();
+
+  // Lateral sombreado para volumen isométrico
+  ctx.fillStyle = '#53585c';
+  ctx.fillRect(29 + tilt, topY + 4, 3, 40 - (topY + 4));
+
+  // Borde iluminado frío y toque de liquen
+  ctx.fillStyle = '#8b9196';
+  ctx.fillRect(17 + tilt, topY + 4, 2, 34 - topY);
+  if (variant !== 0) {
+    ctx.fillStyle = '#556450';
+    ctx.fillRect(19 + tilt, 34, 4, 3);
+  }
+}
+
+function drawCenotaph(ctx: CanvasRenderingContext2D): void {
+  // Sombra
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.beginPath();
+  ctx.ellipse(32, 74, 24, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Plinto escalonado de piedra fría
+  ctx.fillStyle = '#63686e';
+  ctx.beginPath();
+  ctx.moveTo(10, 64);
+  ctx.lineTo(32, 53);
+  ctx.lineTo(54, 64);
+  ctx.lineTo(32, 75);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4d5257';
+  ctx.beginPath();
+  ctx.moveTo(10, 64);
+  ctx.lineTo(32, 75);
+  ctx.lineTo(32, 81);
+  ctx.lineTo(10, 70);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#3f4449';
+  ctx.beginPath();
+  ctx.moveTo(32, 75);
+  ctx.lineTo(54, 64);
+  ctx.lineTo(54, 70);
+  ctx.lineTo(32, 81);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cuerpo del cenotafio (monolito sobrio)
+  ctx.fillStyle = '#7a8086';
+  ctx.fillRect(20, 26, 24, 36);
+  ctx.fillStyle = '#5c6166';
+  ctx.fillRect(36, 26, 8, 36);
+  ctx.fillStyle = '#8f959b';
+  ctx.fillRect(18, 22, 28, 5);
+
+  // Pequeña cruz de piedra en lo alto
+  ctx.fillStyle = '#7f858b';
+  ctx.fillRect(30, 8, 4, 15);
+  ctx.fillRect(25, 13, 14, 4);
+}
+
+function drawWoodenCross(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(20, 46, 9, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Madera envejecida
+  ctx.fillStyle = '#5b4634';
+  ctx.fillRect(18, 14, 4, 32);
+  ctx.fillRect(11, 21, 18, 4);
+  ctx.fillStyle = '#423224';
+  ctx.fillRect(21, 14, 1, 32);
+  ctx.fillRect(11, 24, 18, 1);
+}
+
+function drawDungeonCot(ctx: CanvasRenderingContext2D): void {
+  // Sombra
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath();
+  ctx.ellipse(32, 42, 22, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Camastro de tablones toscos
+  ctx.fillStyle = '#473626';
+  ctx.beginPath();
+  ctx.moveTo(12, 34);
+  ctx.lineTo(32, 24);
+  ctx.lineTo(52, 34);
+  ctx.lineTo(32, 44);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#33261a';
+  ctx.beginPath();
+  ctx.moveTo(12, 34);
+  ctx.lineTo(32, 44);
+  ctx.lineTo(32, 49);
+  ctx.lineTo(12, 39);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#291e14';
+  ctx.beginPath();
+  ctx.moveTo(32, 44);
+  ctx.lineTo(52, 34);
+  ctx.lineTo(52, 39);
+  ctx.lineTo(32, 49);
+  ctx.closePath();
+  ctx.fill();
+
+  // Jergón de paja sucia y manta gris raída
+  ctx.fillStyle = '#8b7b52';
+  ctx.beginPath();
+  ctx.moveTo(15, 32);
+  ctx.lineTo(32, 24);
+  ctx.lineTo(48, 32);
+  ctx.lineTo(31, 40);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#595854';
+  ctx.beginPath();
+  ctx.moveTo(22, 35);
+  ctx.lineTo(36, 28);
+  ctx.lineTo(48, 34);
+  ctx.lineTo(34, 41);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawWallRing(ctx: CanvasRenderingContext2D): void {
+  // Placa de hierro en la pared
+  ctx.fillStyle = '#2a2d32';
+  ctx.fillRect(8, 6, 8, 8);
+  ctx.fillStyle = '#4a4f56';
+  ctx.fillRect(9, 7, 2, 2);
+  // Argolla colgante
+  ctx.strokeStyle = '#3b4047';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(12, 17, 5, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawClayPitcher(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(16, 29, 7, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cuerpo de barro cocido
+  ctx.fillStyle = '#8c5334';
+  ctx.beginPath();
+  ctx.ellipse(16, 22, 6, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#a86945';
+  ctx.fillRect(12, 18, 3, 7);
+  // Cuello y asa
+  ctx.fillStyle = '#754328';
+  ctx.fillRect(13, 12, 6, 5);
+  ctx.strokeStyle = '#754328';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(21, 19, 3, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+}
+
+function drawIronGrate(ctx: CanvasRenderingContext2D): void {
+  // Hueco oscuro empotrado en el muro
+  ctx.fillStyle = '#0c0d10';
+  ctx.fillRect(8, 8, 24, 30);
+  // Marco de hierro
+  ctx.strokeStyle = '#393e45';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(8, 8, 24, 30);
+  // Barrotes verticales y horizontales
+  ctx.fillStyle = '#4e545c';
+  for (const bx of [13, 19, 25]) {
+    ctx.fillRect(bx, 9, 2, 28);
+  }
+  ctx.fillRect(9, 18, 22, 2);
+  ctx.fillRect(9, 28, 22, 2);
+}
+
+function drawIronDoorY(ctx: CanvasRenderingContext2D): void {
+  // Puerta de hierro con barrotes para el Calabozo (eje Y isométrico, 64x116)
+  ctx.fillStyle = '#202328';
+  ctx.beginPath();
+  ctx.moveTo(16, 46);
+  ctx.lineTo(48, 62);
+  ctx.lineTo(48, 108);
+  ctx.lineTo(16, 92);
+  ctx.closePath();
+  ctx.fill();
+
+  // Marco reforzado
+  ctx.strokeStyle = '#464c54';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Ventanuco con barrotes en la mitad superior
+  ctx.fillStyle = '#0d0f12';
+  ctx.beginPath();
+  ctx.moveTo(22, 56);
+  ctx.lineTo(42, 66);
+  ctx.lineTo(42, 82);
+  ctx.lineTo(22, 72);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#5c646e';
+  ctx.lineWidth = 1.5;
+  for (let i = 1; i <= 3; i++) {
+    const t = i / 4;
+    const x = Math.round(22 + t * 20);
+    const y = Math.round(56 + t * 10);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y + 16);
+    ctx.stroke();
+  }
+
+  // Cerrojo pesado de hierro
+  ctx.fillStyle = '#6f7782';
+  ctx.fillRect(36, 86, 6, 4);
 }

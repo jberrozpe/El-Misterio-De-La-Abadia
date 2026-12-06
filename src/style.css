@@ -170,8 +170,17 @@ body,
 
 .debug-tp-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
+}
+
+.debug-tp-grid .debug-hour-btn {
+  font-size: 10.5px;
+  padding: 5px 4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-header {
@@ -329,7 +338,7 @@ body,
 }
 
 .debug-panel {
-  width: 262px;
+  width: 278px;
   max-height: calc(100vh - 70px);
   overflow-y: auto;
   padding: 12px 14px;

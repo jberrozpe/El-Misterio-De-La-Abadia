@@ -112,6 +112,8 @@ export interface DoorTransition {
   requiredKeyId?: string;
   allowedMonkIds?: string[];
   startsLocked?: boolean;
+  nightOnlyLock?: boolean;
+  doorStyle?: 'wood' | 'iron' | 'gate';
   label?: string;
 }
 

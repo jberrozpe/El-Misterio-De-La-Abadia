@@ -31,7 +31,12 @@
       "biblioteca_prohibida": "restricted",
       "celda_organista": "restricted",
       "celda_novicio_1": "restricted",
-      "celda_novicio_2": "restricted"
+      "celda_novicio_2": "restricted",
+      "sala_huespedes": "restricted",
+      "celda_cardenal": "restricted",
+      "celda_inquisidor": "restricted",
+      "cementerio": "open",
+      "calabozo": "restricted"
     },
     "tercia": {
       "celda": "open",
@@ -64,7 +69,12 @@
       "biblioteca_prohibida": "restricted",
       "celda_organista": "restricted",
       "celda_novicio_1": "restricted",
-      "celda_novicio_2": "restricted"
+      "celda_novicio_2": "restricted",
+      "sala_huespedes": "restricted",
+      "celda_cardenal": "restricted",
+      "celda_inquisidor": "restricted",
+      "cementerio": "open",
+      "calabozo": "restricted"
     },
     "sexta": {
       "celda": "open",
@@ -97,7 +107,12 @@
       "biblioteca_prohibida": "restricted",
       "celda_organista": "restricted",
       "celda_novicio_1": "restricted",
-      "celda_novicio_2": "restricted"
+      "celda_novicio_2": "restricted",
+      "sala_huespedes": "restricted",
+      "celda_cardenal": "restricted",
+      "celda_inquisidor": "restricted",
+      "cementerio": "open",
+      "calabozo": "restricted"
     },
     "visperas": {
       "celda": "open",
@@ -130,7 +145,12 @@
       "biblioteca_prohibida": "restricted",
       "celda_organista": "restricted",
       "celda_novicio_1": "restricted",
-      "celda_novicio_2": "restricted"
+      "celda_novicio_2": "restricted",
+      "sala_huespedes": "restricted",
+      "celda_cardenal": "restricted",
+      "celda_inquisidor": "restricted",
+      "cementerio": "open",
+      "calabozo": "restricted"
     },
     "completas": {
       "celda": "open",
@@ -163,7 +183,12 @@
       "biblioteca_prohibida": "restricted",
       "celda_organista": "restricted",
       "celda_novicio_1": "restricted",
-      "celda_novicio_2": "restricted"
+      "celda_novicio_2": "restricted",
+      "sala_huespedes": "restricted",
+      "celda_cardenal": "restricted",
+      "celda_inquisidor": "restricted",
+      "cementerio": "restricted",
+      "calabozo": "restricted"
     },
     "maitines": {
       "celda": "open",
@@ -196,7 +221,12 @@
       "biblioteca_prohibida": "restricted",
       "celda_organista": "restricted",
       "celda_novicio_1": "restricted",
-      "celda_novicio_2": "restricted"
+      "celda_novicio_2": "restricted",
+      "sala_huespedes": "restricted",
+      "celda_cardenal": "restricted",
+      "celda_inquisidor": "restricted",
+      "cementerio": "restricted",
+      "calabozo": "restricted"
     }
   },
   "monks": [

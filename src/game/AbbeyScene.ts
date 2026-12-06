@@ -101,8 +101,11 @@ interface DoorLockGroup {
   allowedMonkIds: string[];
   tiles: Array<{ gx: number; gy: number }>;
   sprites: Phaser.GameObjects.Image[];
+  openSprites?: Phaser.GameObjects.Image[];
   isOpen: boolean;
   autoCloseTimer: number;
+  nightOnlyLock?: boolean;
+  unlockedByPlayerNight?: boolean;
 }
 
 export interface ActiveDialogueView {
@@ -166,6 +169,11 @@ export class AbbeyScene extends Phaser.Scene {
     llave_biblioteca: 'Llave de la Biblioteca',
     llave_botica: 'Llave de la Botica',
     llave_scriptorium: 'Llave del Scriptorium',
+    llave_hospederia: 'Llave de la Hospedería',
+    llave_celda_cardenal: 'Llave de la Celda del Cardenal',
+    llave_celda_inquisidor: 'Llave de la Celda del Inquisidor',
+    llave_calabozo: 'Llave del Calabozo',
+    llave_cementerio: 'Llave de la Verja del Cementerio',
     llave_maestra: 'Llave Maestra de la Abadía'
   };
   private readonly monkSleepKeys: Record<string, string[]> = {
@@ -333,6 +341,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.buildDebugTools();
     this.setupInput();
     this.applyLightingImmediate(0);
+    this.syncNightOnlyDoors(this.lightingData.slots[this.slotIndex].id);
     this.applyFloorVisibility();
     this.updateZoneDetection(false);
 
@@ -360,7 +369,9 @@ export class AbbeyScene extends Phaser.Scene {
 
       const doorSet = new Set<string>();
       for (const d of floorData.doors ?? []) {
-        doorSet.add(`${d.gx},${d.gy}`);
+        if (d.doorStyle !== 'gate') {
+          doorSet.add(`${d.gx},${d.gy}`);
+        }
       }
       const visualWallSet = new Set<string>();
       const addVisualWall = (gx: number, gy: number) => visualWallSet.add(`${gx},${gy}`);
@@ -1330,56 +1341,101 @@ export class AbbeyScene extends Phaser.Scene {
           });
         }
 
-        // Configurar puertas con cerradura (abierto/cerrado) definidas en abbey_map.json
-        const grouped = new Map<string, DoorLockGroup>();
-        for (const door of floorData.doors ?? []) {
-          if (!door.lockGroupId || !door.startsLocked || !door.requiredKeyId) continue;
-          let grp = grouped.get(door.lockGroupId);
-          if (!grp) {
-            grp = {
-              id: door.lockGroupId,
-              floor: floorData.id,
-              label: door.label ?? 'Puerta cerrada',
-              requiredKeyId: door.requiredKeyId,
-              allowedMonkIds: door.allowedMonkIds ?? [],
-              tiles: [],
-              sprites: [],
-              isOpen: false,
-              autoCloseTimer: 0
-            };
-            grouped.set(door.lockGroupId, grp);
-          }
-          grp.tiles.push({ gx: door.gx, gy: door.gy });
-          walkableGrid[door.gy][door.gx] = false;
-          solidGrid[door.gy][door.gx] = true;
-          const scAtDoor = structureRows[door.gy]?.[door.gx] ?? '.';
-          if (scAtDoor !== 'Z') {
-            const portal = portalMap.get(`${door.gx},${door.gy}`);
-            const axis = portal?.axis ?? (isWallConnected(door.gx - 1, door.gy) || isWallConnected(door.gx + 1, door.gy) ? 'x' : 'y');
-            const mode = portal?.mode === 'start' || portal?.mode === 'end' ? portal.mode : 'single';
-            const dPos = gridToIso(door.gx + 0.5, door.gy + 0.5);
-            const spr = this.add.image(dPos.x, dPos.y, `closed_door_${axis}_${mode}`);
-            spr.setOrigin(0.5, 100 / 116);
-            spr.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 11));
-            displayObjects.push(spr);
-            occludables.push({
-              sprite: spr,
-              gx: door.gx + 0.5,
-              gy: door.gy + 0.5,
-              screenX: dPos.x,
-              screenY: dPos.y,
-              occludeHeight: 60,
-              occludeHalfWidth: 26,
-              currentAlpha: 1
-            });
-            grp.sprites.push(spr);
-          } else {
-            grp.sprites.push(...lockedDoorSprites);
-          }
+        // Cementerio (Planta 0, exterior suroeste): muro bajo, 9 lápidas lisas, cenotafio solitario y cruces de madera
+        for (let wx = 1; wx <= 9; wx++) {
+          if (wx === 8) continue; // Verja del Cementerio en (8, 17)
+          walkableGrid[17][wx] = false;
+          solidGrid[17][wx] = true;
+          const wPos = gridToIso(wx + 0.5, 17.5);
+          const cWall = this.add.image(wPos.x, wPos.y, 'cemetery_wall');
+          cWall.setOrigin(0.5, 56 / 72);
+          cWall.setDepth(isoDepth(wx + 0.5, 17.5, 9));
+          displayObjects.push(cWall);
         }
-        for (const grp of grouped.values()) {
-          this.doorLockGroups.push(grp);
+
+        const tombstoneCoords: Array<[number, number]> = [
+          [2, 19],
+          [4, 19],
+          [6, 19],
+          [2, 21],
+          [4, 21],
+          [6, 21],
+          [2, 23],
+          [4, 23],
+          [6, 23]
+        ];
+        tombstoneCoords.forEach(([tx, ty], idx) => {
+          walkableGrid[ty][tx] = false;
+          solidGrid[ty][tx] = true;
+          const tPos = gridToIso(tx + 0.5, ty + 0.5);
+          const tomb = this.add.image(tPos.x, tPos.y, `tombstone_${idx % 3}`);
+          tomb.setOrigin(0.5, 42 / 56);
+          tomb.setDepth(isoDepth(tx + 0.5, ty + 0.5, 8));
+          displayObjects.push(tomb);
+        });
+
+        // Cenotafio solitario en el rincón sureste del Cementerio
+        walkableGrid[25][8] = false;
+        solidGrid[25][8] = true;
+        const cenoPos = gridToIso(8.5, 25.5);
+        const cenotaph = this.add.image(cenoPos.x, cenoPos.y, 'cenotaph');
+        cenotaph.setOrigin(0.5, 72 / 88);
+        cenotaph.setDepth(isoDepth(8.5, 25.5, 11));
+        displayObjects.push(cenotaph);
+        occludables.push({
+          sprite: cenotaph,
+          gx: 8.5,
+          gy: 25.5,
+          screenX: cenoPos.x,
+          screenY: cenoPos.y,
+          occludeHeight: 72,
+          occludeHalfWidth: 26,
+          currentAlpha: 1
+        });
+
+        // Cruces de madera sencillas en el borde sur del Cementerio
+        for (const [cxTile, cyTile] of [
+          [2, 25],
+          [4, 25],
+          [6, 25]
+        ] as Array<[number, number]>) {
+          walkableGrid[cyTile][cxTile] = false;
+          solidGrid[cyTile][cxTile] = true;
+          const crPos = gridToIso(cxTile + 0.5, cyTile + 0.5);
+          const cross = this.add.image(crPos.x, crPos.y, 'wooden_cross');
+          cross.setOrigin(0.5, 45 / 56);
+          cross.setDepth(isoDepth(cxTile + 0.5, cyTile + 0.5, 8));
+          displayObjects.push(cross);
         }
+
+        // Calabozo (esquina sureste de Almacenes): camastro, cántaro, argolla en la pared y reja
+        walkableGrid[23][28] = false;
+        solidGrid[23][28] = true;
+        const cotPosD = gridToIso(28.5, 23.5);
+        const dCot = this.add.image(cotPosD.x, cotPosD.y, 'dungeon_cot');
+        dCot.setOrigin(0.5, 40 / 56);
+        dCot.setDepth(isoDepth(28.5, 23.5, 6));
+        displayObjects.push(dCot);
+
+        walkableGrid[23][27] = false;
+        solidGrid[23][27] = true;
+        const pitchPos = gridToIso(27.5, 23.5);
+        const pitcher = this.add.image(pitchPos.x, pitchPos.y, 'clay_pitcher');
+        pitcher.setOrigin(0.5, 28 / 36);
+        pitcher.setDepth(isoDepth(27.5, 23.5, 6));
+        displayObjects.push(pitcher);
+
+        const ringPos = gridToIso(27.5, 22.78);
+        const ring = this.add.image(ringPos.x, ringPos.y - 26, 'wall_ring');
+        ring.setOrigin(0.5, 0.5);
+        ring.setDepth(isoDepth(27.5, 22.78, 14));
+        displayObjects.push(ring);
+
+        const gratePos = gridToIso(28.5, 22.78);
+        const grate = this.add.image(gratePos.x, gratePos.y - 28, 'iron_grate');
+        grate.setOrigin(0.5, 0.5);
+        grate.setDepth(isoDepth(28.5, 22.78, 14));
+        displayObjects.push(grate);
 
         // Gárgolas góticas naciendo en voladizo de la cara exterior de los muros perimetrales sur y este
         for (const g of [
@@ -1630,6 +1686,136 @@ export class AbbeyScene extends Phaser.Scene {
             displayObjects.push(dec);
           }
         }
+
+        // Hospedería (Segunda Planta): alfombra, cama con dosel, brasero y crucifijo en celda_cardenal; reclinatorio en celda_inquisidor
+        for (let rgy = 18; rgy <= 20; rgy++) {
+          for (let rgx = 42; rgx <= 45; rgx++) {
+            const cPos = gridToIso(rgx + 0.5, rgy + 0.5);
+            const rug = this.add.image(cPos.x, cPos.y, `floor_library_carpet_${(rgx + rgy) % 4}`);
+            rug.setOrigin(0.5, 16 / 36);
+            rug.setDepth(-1900 + (rgx + rgy));
+            displayObjects.push(rug);
+          }
+        }
+
+        walkableGrid[18][41] = false;
+        solidGrid[18][41] = true;
+        const canopyPos = gridToIso(41.5, 18.5);
+        const canopy = this.add.image(canopyPos.x, canopyPos.y, 'canopy_bed');
+        canopy.setOrigin(0.5, 68 / 84);
+        canopy.setDepth(isoDepth(41.5, 18.5, 10));
+        displayObjects.push(canopy);
+        occludables.push({
+          sprite: canopy,
+          gx: 41.5,
+          gy: 18.5,
+          screenX: canopyPos.x,
+          screenY: canopyPos.y,
+          occludeHeight: 68,
+          occludeHalfWidth: 28,
+          currentAlpha: 1
+        });
+
+        walkableGrid[20][46] = false;
+        solidGrid[20][46] = true;
+        const brazPos = gridToIso(46.5, 20.5);
+        const brazier = this.add.image(brazPos.x, brazPos.y, 'brazier');
+        brazier.setOrigin(0.5, 40 / 52);
+        brazier.setDepth(isoDepth(46.5, 20.5, 8));
+        displayObjects.push(brazier);
+
+        const cardCrossPos = gridToIso(45.5, 16.78);
+        const cardCross = this.add.image(cardCrossPos.x, cardCrossPos.y - 34, 'wall_cross');
+        cardCross.setOrigin(0.5, 0.5);
+        cardCross.setDepth(isoDepth(45.5, 16.78, 14));
+        displayObjects.push(cardCross);
+
+        walkableGrid[19][50] = false;
+        solidGrid[19][50] = true;
+        const kneelPos = gridToIso(50.5, 19.5);
+        const kneeler = this.add.image(kneelPos.x, kneelPos.y, 'kneeler');
+        kneeler.setOrigin(0.5, 36 / 48);
+        kneeler.setDepth(isoDepth(50.5, 19.5, 7));
+        displayObjects.push(kneeler);
+      }
+
+      // 2c. Configurar puertas con cerradura (en ambas plantas, incluyendo puertas de hierro y verjas nocturnas)
+      const grouped = new Map<string, DoorLockGroup>();
+      for (const door of floorData.doors ?? []) {
+        if (!door.lockGroupId || (!door.startsLocked && !door.nightOnlyLock) || !door.requiredKeyId) {
+          continue;
+        }
+        let grp = grouped.get(door.lockGroupId);
+        if (!grp) {
+          const initialOpen = Boolean(door.nightOnlyLock && !door.startsLocked);
+          grp = {
+            id: door.lockGroupId,
+            floor: floorData.id,
+            label: door.label ?? 'Puerta cerrada',
+            requiredKeyId: door.requiredKeyId,
+            allowedMonkIds: door.allowedMonkIds ?? [],
+            tiles: [],
+            sprites: [],
+            openSprites: [],
+            isOpen: initialOpen,
+            autoCloseTimer: 0,
+            nightOnlyLock: door.nightOnlyLock,
+            unlockedByPlayerNight: false
+          };
+          grouped.set(door.lockGroupId, grp);
+        }
+        grp.tiles.push({ gx: door.gx, gy: door.gy });
+        if (!grp.isOpen) {
+          walkableGrid[door.gy][door.gx] = false;
+          solidGrid[door.gy][door.gx] = true;
+        }
+        const scAtDoor = structureRows[door.gy]?.[door.gx] ?? '.';
+        if (scAtDoor !== 'Z') {
+          const dPos = gridToIso(door.gx + 0.5, door.gy + 0.5);
+          if (door.doorStyle === 'gate') {
+            const closedGate = this.add.image(dPos.x, dPos.y, 'cemetery_gate_closed');
+            closedGate.setOrigin(0.5, 62 / 80);
+            closedGate.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 10));
+            closedGate.setVisible(!grp.isOpen);
+            displayObjects.push(closedGate);
+            grp.sprites.push(closedGate);
+
+            const openGate = this.add.image(dPos.x, dPos.y, 'cemetery_gate_open');
+            openGate.setOrigin(0.5, 62 / 80);
+            openGate.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 10));
+            openGate.setVisible(grp.isOpen);
+            displayObjects.push(openGate);
+            grp.openSprites?.push(openGate);
+          } else {
+            const portal = portalMap.get(`${door.gx},${door.gy}`);
+            const axis =
+              portal?.axis ??
+              (isWallConnected(door.gx - 1, door.gy) || isWallConnected(door.gx + 1, door.gy) ? 'x' : 'y');
+            const mode = portal?.mode === 'start' || portal?.mode === 'end' ? portal.mode : 'single';
+            const texKey =
+              door.doorStyle === 'iron' ? 'iron_door_y_single' : `closed_door_${axis}_${mode}`;
+            const spr = this.add.image(dPos.x, dPos.y, texKey);
+            spr.setOrigin(0.5, 100 / 116);
+            spr.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 11));
+            displayObjects.push(spr);
+            occludables.push({
+              sprite: spr,
+              gx: door.gx + 0.5,
+              gy: door.gy + 0.5,
+              screenX: dPos.x,
+              screenY: dPos.y,
+              occludeHeight: 60,
+              occludeHalfWidth: 26,
+              currentAlpha: 1
+            });
+            grp.sprites.push(spr);
+          }
+        } else {
+          grp.sprites.push(...lockedDoorSprites);
+        }
+      }
+      for (const grp of grouped.values()) {
+        this.doorLockGroups.push(grp);
       }
 
       // 3. Etiquetas claras de zonas en el mapa (elevadas sobre los muros altos)
@@ -1718,7 +1904,9 @@ export class AbbeyScene extends Phaser.Scene {
           light.kind === 'candle' &&
           !isTableSurface &&
           !light.id.startsWith('candelabro_altar') &&
-          light.id !== 'hogar_cocina';
+          light.id !== 'hogar_cocina' &&
+          light.id !== 'chimenea_hospederia' &&
+          light.id !== 'brasero_cardenal';
 
         const texPrefix: 'torch' | 'candle' | 'floor_candelabra' = isOpenFloorCandle
           ? 'floor_candelabra'
@@ -1727,15 +1915,17 @@ export class AbbeyScene extends Phaser.Scene {
             : 'torch';
 
         const yOffset =
-          light.id === 'hogar_cocina'
+          light.id === 'hogar_cocina' || light.id === 'chimenea_hospederia'
             ? -8
-            : light.id.startsWith('candelabro_altar')
-              ? -58
-              : isOpenFloorCandle
-                ? -24
-                : light.kind === 'candle'
-                  ? -18
-                  : -30;
+            : light.id === 'brasero_cardenal'
+              ? -14
+              : light.id.startsWith('candelabro_altar')
+                ? -58
+                : isOpenFloorCandle
+                  ? -24
+                  : light.kind === 'candle'
+                    ? -18
+                    : -30;
         const worldX = pos.x;
         const worldY = pos.y + yOffset;
 
@@ -1840,6 +2030,15 @@ export class AbbeyScene extends Phaser.Scene {
       for (const torch of fs.torches) {
         torch.flame.setVisible(active);
         torch.glow.setVisible(active);
+      }
+    }
+    for (const grp of this.doorLockGroups) {
+      const onFloor = grp.floor === this.currentFloor;
+      for (const spr of grp.sprites) {
+        spr.setVisible(onFloor && !grp.isOpen);
+      }
+      for (const spr of grp.openSprites ?? []) {
+        spr.setVisible(onFloor && grp.isOpen);
       }
     }
     for (const marker of this.clueMarkers) {
@@ -3040,19 +3239,24 @@ export class AbbeyScene extends Phaser.Scene {
         torch.kind === 'candle' ? 0.95 : Phaser.Math.Clamp(this.currentTorchIntensity * 1.4, 0, 1)
       );
 
-      const baseIntensity =
-        torch.id === 'hogar_cocina'
-          ? Math.max(0.62, this.currentTorchIntensity)
-          : this.currentTorchIntensity;
+      const isAlwaysWarmFire =
+        torch.id === 'hogar_cocina' ||
+        torch.id === 'chimenea_hospederia' ||
+        torch.id === 'brasero_cardenal';
+      const baseIntensity = isAlwaysWarmFire
+        ? Math.max(0.62, this.currentTorchIntensity)
+        : this.currentTorchIntensity;
       const intensity = baseIntensity * flicker;
       const glowStrength = torch.id.startsWith('candelabro_altar')
         ? 0.14
-        : torch.id === 'hogar_cocina'
-          ? 0.30
-          : torch.kind === 'candle'
-            ? 0.20
-            : 0.22;
-      const effectiveRadius = torch.radius * 0.64;
+        : torch.id === 'vela_calabozo'
+          ? 0.12
+          : isAlwaysWarmFire
+            ? 0.30
+            : torch.kind === 'candle'
+              ? 0.20
+              : 0.22;
+      const effectiveRadius = torch.id === 'vela_calabozo' ? torch.radius * 0.52 : torch.radius * 0.64;
       torch.glow.setAlpha(Math.min(0.36, intensity * glowStrength));
       torch.glow.setScale(((effectiveRadius * 1.18) / 128) * (0.95 + 0.05 * flicker));
 
@@ -3355,6 +3559,34 @@ export class AbbeyScene extends Phaser.Scene {
           this.ambientParticlesGraphics.fillCircle(ix, iy, 2 + st * 2.5);
         }
 
+        // Niebla baja y fría sobre el Cementerio (x=1..9, y=18..26), sutil e inquietante
+        const fogBaseAlpha = isDark ? 0.11 : 0.085;
+        const fogColor = isDark ? 0x8ea8c4 : 0xc2d2e0;
+        const fogPatches = [
+          { gx: 3.0, gy: 19.5, w: 72, h: 24, speed: 0.00028 },
+          { gx: 6.2, gy: 21.0, w: 84, h: 26, speed: 0.00022 },
+          { gx: 3.5, gy: 23.0, w: 78, h: 24, speed: 0.00031 },
+          { gx: 7.4, gy: 24.5, w: 68, h: 22, speed: 0.00025 },
+          { gx: 5.0, gy: 25.5, w: 82, h: 25, speed: 0.0002 },
+          { gx: 2.4, gy: 21.8, w: 62, h: 20, speed: 0.00027 }
+        ];
+        for (let f = 0; f < fogPatches.length; f++) {
+          const fp = fogPatches[f];
+          const driftX = Math.sin(time * fp.speed + f * 1.7) * 16;
+          const driftY = Math.cos(time * fp.speed * 0.7 + f * 2.1) * 5;
+          const pulse = 0.72 + 0.28 * Math.sin(time * 0.0006 + f * 1.3);
+          const fPos = gridToIso(fp.gx, fp.gy);
+          this.ambientParticlesGraphics.fillStyle(fogColor, fogBaseAlpha * pulse);
+          this.ambientParticlesGraphics.fillEllipse(fPos.x + driftX, fPos.y - 4 + driftY, fp.w, fp.h);
+          this.ambientParticlesGraphics.fillStyle(fogColor, fogBaseAlpha * 0.55 * pulse);
+          this.ambientParticlesGraphics.fillEllipse(
+            fPos.x + driftX * 0.6 + 10,
+            fPos.y - 8 + driftY,
+            fp.w * 0.65,
+            fp.h * 0.65
+          );
+        }
+
         const snowZones = [
           { gx: 10, gy: 4.5 },
           { gx: 19, gy: 5.0 },
@@ -3648,6 +3880,7 @@ export class AbbeyScene extends Phaser.Scene {
     for (const monk of this.monks) {
       monk.setSlot(slotId, instantPlaceMonks, currentHour);
     }
+    this.syncNightOnlyDoors(slotId);
     if (playBell) {
       this.audio.play('campana_hora');
     }
@@ -3869,16 +4102,23 @@ export class AbbeyScene extends Phaser.Scene {
           if (hasKey) {
             this.setDoorGroupOpen(grp, true, true);
             grp.autoCloseTimer = 0;
+            if (grp.nightOnlyLock) grp.unlockedByPlayerNight = true;
             this.alertMessage = `Has abierto: ${grp.label}.`;
+            this.alertMessageTimer = 3.0;
           } else {
             const keyName = this.keyLabels[grp.requiredKeyId] ?? grp.requiredKeyId;
             this.audio.play('interaccion');
-            this.alertMessage = `Cerrada. Necesitas la ${keyName} o la Llave Maestra (o seguir a un monje autorizado).`;
+            this.alertMessage = grp.nightOnlyLock
+              ? `${grp.label} permanece cerrada durante la noche. Vuelve de día o usa una llave.`
+              : `Cerrada. Necesitas la ${keyName} o la Llave Maestra (o seguir a un monje autorizado).`;
+            this.alertMessageTimer = 3.6;
           }
         } else {
           this.setDoorGroupOpen(grp, false, true);
           grp.autoCloseTimer = 0;
+          if (grp.nightOnlyLock) grp.unlockedByPlayerNight = false;
           this.alertMessage = `Has cerrado: ${grp.label}.`;
+          this.alertMessageTimer = 2.6;
         }
       }
       return;
@@ -4308,6 +4548,9 @@ export class AbbeyScene extends Phaser.Scene {
 
     for (const grp of this.doorLockGroups) {
       if (grp.floor !== this.currentFloor) continue;
+      if (grp.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id)) {
+        continue;
+      }
       for (const t of grp.tiles) {
         const d = Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5));
         if (d < 1.85 && d < bestDist + 0.25) {
@@ -4346,6 +4589,19 @@ export class AbbeyScene extends Phaser.Scene {
     this.nearbyInteraction = best;
   }
 
+  private syncNightOnlyDoors(slotId: string): void {
+    const night = this.isNightSlot(slotId);
+    for (const grp of this.doorLockGroups) {
+      if (!grp.nightOnlyLock) continue;
+      if (!night) {
+        grp.unlockedByPlayerNight = false;
+        this.setDoorGroupOpen(grp, true, false);
+      } else if (!grp.unlockedByPlayerNight) {
+        this.setDoorGroupOpen(grp, false, false);
+      }
+    }
+  }
+
   private setDoorGroupOpen(grp: DoorLockGroup, open: boolean, playSound: boolean): void {
     if (grp.isOpen === open) return;
     grp.isOpen = open;
@@ -4354,9 +4610,13 @@ export class AbbeyScene extends Phaser.Scene {
       fs.walkableGrid[t.gy][t.gx] = open;
       fs.solidGrid[t.gy][t.gx] = !open;
     }
-    const visible = this.currentFloor === grp.floor && !open;
+    const visibleClosed = this.currentFloor === grp.floor && !open;
+    const visibleOpen = this.currentFloor === grp.floor && open;
     for (const spr of grp.sprites) {
-      spr.setVisible(visible);
+      spr.setVisible(visibleClosed);
+    }
+    for (const spr of grp.openSprites ?? []) {
+      spr.setVisible(visibleOpen);
     }
     if (playSound && this.currentFloor === grp.floor) {
       this.audio.play('puerta_madera');
@@ -4364,7 +4624,15 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private updateDoorLocks(dt: number): void {
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    const isNight = this.isNightSlot(slotId);
     for (const grp of this.doorLockGroups) {
+      if (grp.nightOnlyLock && !isNight) {
+        if (!grp.isOpen) {
+          this.setDoorGroupOpen(grp, true, false);
+        }
+        continue;
+      }
       let authorizedMonkNear = false;
       let someoneInDoorway = false;
 
