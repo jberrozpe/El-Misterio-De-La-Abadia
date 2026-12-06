@@ -1,0 +1,2101 @@
+{
+  "zoneAccessBySlot": {
+    "laudes": {
+      "celda": "open",
+      "dormitorio": "open",
+      "escalera_alta": "open",
+      "escalera_baja": "open",
+      "comedor": "open",
+      "cocina": "open",
+      "jardin": "open",
+      "huerto": "open",
+      "exterior": "open",
+      "caballerizas": "open",
+      "almacenes": "open",
+      "celda_prior": "restricted",
+      "celda_celador": "restricted",
+      "celda_copista": "restricted",
+      "celda_boticario": "restricted",
+      "celda_iluminador": "restricted",
+      "celda_monaguillo": "restricted",
+      "celda_cocinero": "restricted",
+      "celda_jardinero": "restricted",
+      "celda_hortelano": "restricted",
+      "claustro": "open",
+      "patio": "open",
+      "iglesia": "open",
+      "botica": "restricted",
+      "scriptorium": "restricted",
+      "biblioteca": "restricted",
+      "biblioteca_galeria": "restricted",
+      "biblioteca_prohibida": "restricted",
+      "celda_organista": "restricted",
+      "celda_novicio_1": "restricted",
+      "celda_novicio_2": "restricted"
+    },
+    "tercia": {
+      "celda": "open",
+      "dormitorio": "open",
+      "escalera_alta": "open",
+      "escalera_baja": "open",
+      "comedor": "open",
+      "cocina": "open",
+      "jardin": "open",
+      "huerto": "open",
+      "exterior": "open",
+      "caballerizas": "open",
+      "almacenes": "open",
+      "celda_prior": "restricted",
+      "celda_celador": "restricted",
+      "celda_copista": "restricted",
+      "celda_boticario": "restricted",
+      "celda_iluminador": "restricted",
+      "celda_monaguillo": "restricted",
+      "celda_cocinero": "restricted",
+      "celda_jardinero": "restricted",
+      "celda_hortelano": "restricted",
+      "claustro": "open",
+      "patio": "open",
+      "iglesia": "open",
+      "botica": "open",
+      "scriptorium": "open",
+      "biblioteca": "restricted",
+      "biblioteca_galeria": "restricted",
+      "biblioteca_prohibida": "restricted",
+      "celda_organista": "restricted",
+      "celda_novicio_1": "restricted",
+      "celda_novicio_2": "restricted"
+    },
+    "sexta": {
+      "celda": "open",
+      "dormitorio": "open",
+      "escalera_alta": "open",
+      "escalera_baja": "open",
+      "comedor": "open",
+      "cocina": "open",
+      "jardin": "open",
+      "huerto": "open",
+      "exterior": "open",
+      "caballerizas": "open",
+      "almacenes": "open",
+      "celda_prior": "restricted",
+      "celda_celador": "restricted",
+      "celda_copista": "restricted",
+      "celda_boticario": "restricted",
+      "celda_iluminador": "restricted",
+      "celda_monaguillo": "restricted",
+      "celda_cocinero": "restricted",
+      "celda_jardinero": "restricted",
+      "celda_hortelano": "restricted",
+      "claustro": "open",
+      "patio": "open",
+      "iglesia": "open",
+      "botica": "open",
+      "scriptorium": "open",
+      "biblioteca": "restricted",
+      "biblioteca_galeria": "restricted",
+      "biblioteca_prohibida": "restricted",
+      "celda_organista": "restricted",
+      "celda_novicio_1": "restricted",
+      "celda_novicio_2": "restricted"
+    },
+    "visperas": {
+      "celda": "open",
+      "dormitorio": "open",
+      "escalera_alta": "open",
+      "escalera_baja": "open",
+      "comedor": "open",
+      "cocina": "open",
+      "jardin": "open",
+      "huerto": "open",
+      "exterior": "open",
+      "caballerizas": "open",
+      "almacenes": "open",
+      "celda_prior": "restricted",
+      "celda_celador": "restricted",
+      "celda_copista": "restricted",
+      "celda_boticario": "restricted",
+      "celda_iluminador": "restricted",
+      "celda_monaguillo": "restricted",
+      "celda_cocinero": "restricted",
+      "celda_jardinero": "restricted",
+      "celda_hortelano": "restricted",
+      "claustro": "open",
+      "patio": "open",
+      "iglesia": "open",
+      "botica": "restricted",
+      "scriptorium": "restricted",
+      "biblioteca": "restricted",
+      "biblioteca_galeria": "restricted",
+      "biblioteca_prohibida": "restricted",
+      "celda_organista": "restricted",
+      "celda_novicio_1": "restricted",
+      "celda_novicio_2": "restricted"
+    },
+    "completas": {
+      "celda": "open",
+      "dormitorio": "restricted",
+      "escalera_alta": "restricted",
+      "escalera_baja": "restricted",
+      "comedor": "restricted",
+      "cocina": "restricted",
+      "jardin": "restricted",
+      "huerto": "restricted",
+      "exterior": "restricted",
+      "caballerizas": "restricted",
+      "almacenes": "restricted",
+      "celda_prior": "restricted",
+      "celda_celador": "restricted",
+      "celda_copista": "restricted",
+      "celda_boticario": "restricted",
+      "celda_iluminador": "restricted",
+      "celda_monaguillo": "restricted",
+      "celda_cocinero": "restricted",
+      "celda_jardinero": "restricted",
+      "celda_hortelano": "restricted",
+      "claustro": "restricted",
+      "patio": "restricted",
+      "iglesia": "restricted",
+      "botica": "restricted",
+      "scriptorium": "restricted",
+      "biblioteca": "restricted",
+      "biblioteca_galeria": "restricted",
+      "biblioteca_prohibida": "restricted",
+      "celda_organista": "restricted",
+      "celda_novicio_1": "restricted",
+      "celda_novicio_2": "restricted"
+    },
+    "maitines": {
+      "celda": "open",
+      "dormitorio": "restricted",
+      "escalera_alta": "restricted",
+      "escalera_baja": "restricted",
+      "comedor": "restricted",
+      "cocina": "restricted",
+      "jardin": "restricted",
+      "huerto": "restricted",
+      "exterior": "restricted",
+      "caballerizas": "restricted",
+      "almacenes": "restricted",
+      "celda_prior": "restricted",
+      "celda_celador": "restricted",
+      "celda_copista": "restricted",
+      "celda_boticario": "restricted",
+      "celda_iluminador": "restricted",
+      "celda_monaguillo": "restricted",
+      "celda_cocinero": "restricted",
+      "celda_jardinero": "restricted",
+      "celda_hortelano": "restricted",
+      "claustro": "restricted",
+      "patio": "restricted",
+      "iglesia": "restricted",
+      "botica": "restricted",
+      "scriptorium": "restricted",
+      "biblioteca": "restricted",
+      "biblioteca_galeria": "restricted",
+      "biblioteca_prohibida": "restricted",
+      "celda_organista": "restricted",
+      "celda_novicio_1": "restricted",
+      "celda_novicio_2": "restricted"
+    }
+  },
+  "monks": [
+    {
+      "id": "bibliotecario",
+      "name": "Fray Malaquías (Bibliotecario)",
+      "role": "Custodio del Scriptorium",
+      "visualKey": "librarian",
+      "speed": 1.65,
+      "carriesLanternAtNight": true,
+      "sleepWindow": {
+        "floor": 0,
+        "startHour": 1.5,
+        "endHour": 5.5,
+        "room": "biblioteca_prohibida",
+        "gx": 72.5,
+        "gy": 20.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Asistiendo a misa de Laudes en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 58.5,
+              "gy": 19.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "tercia": {
+          "room": "scriptorium",
+          "activity": "Consultando pergaminos junto a las estanterías",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 56.5,
+              "gy": 2.2,
+              "waitSeconds": 7,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 64.5,
+              "gy": 10.2,
+              "waitSeconds": 7,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 59.5,
+              "gy": 10.2,
+              "waitSeconds": 6,
+              "facing": 6
+            }
+          ]
+        },
+        "sexta": {
+          "room": "botica",
+          "activity": "Revisando anaqueles en la Biblioteca",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 73.5,
+              "gy": 5.2,
+              "waitSeconds": 7,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 78.5,
+              "gy": 10.2,
+              "waitSeconds": 7,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 73.5,
+              "gy": 13.2,
+              "waitSeconds": 6,
+              "facing": 6
+            }
+          ]
+        },
+        "visperas": {
+          "room": "biblioteca",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 66.6,
+              "gy": 8,
+              "waitSeconds": 5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 72.5,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 60.5,
+              "gy": 17,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        },
+        "completas": {
+          "room": "biblioteca",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 72.5,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 75,
+              "gy": 14,
+              "waitSeconds": 5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 69,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 3,
+              "waitSeconds": 4.5,
+              "facing": 4
+            }
+          ]
+        },
+        "maitines": {
+          "room": "biblioteca",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 72.5,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 69,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "copista",
+      "name": "Fray Adelmo (Copista)",
+      "role": "Escriba de manuscritos",
+      "visualKey": "scribe",
+      "speed": 1.8,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_copista",
+        "gx": 16.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Asistiendo a misa en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 19.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "tercia": {
+          "room": "botica",
+          "activity": "Copiando manuscritos sentado en su pupitre",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 58.6,
+              "gy": 7.05,
+              "waitSeconds": 14,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 59.6,
+              "gy": 13.05,
+              "waitSeconds": 10,
+              "facing": 6
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 17.5,
+              "gy": 15.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Asistiendo a misa en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 19.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "completas": {
+          "room": "claustro",
+          "activity": "rezar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 41.6,
+              "gy": 12.5,
+              "waitSeconds": 6.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 2
+            }
+          ]
+        },
+        "maitines": {
+          "room": "claustro",
+          "activity": "rezar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 41.6,
+              "gy": 12.5,
+              "waitSeconds": 6,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 43.5,
+              "gy": 8,
+              "waitSeconds": 4.5,
+              "facing": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "celador",
+      "name": "Fray Anselmo (Celador)",
+      "role": "Monje vigilante del claustro",
+      "visualKey": "warden",
+      "speed": 1.85,
+      "carriesLanternAtNight": true,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 2.5,
+        "endHour": 5.5,
+        "room": "celda_celador",
+        "gx": 11.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "claustro",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 3,
+              "waitSeconds": 3.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 51.5,
+              "gy": 16.5,
+              "waitSeconds": 4,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 11,
+              "waitSeconds": 4,
+              "facing": 6
+            }
+          ]
+        },
+        "tercia": {
+          "room": "botica",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 40.5,
+              "gy": 18,
+              "waitSeconds": 4,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 12.5,
+              "waitSeconds": 4,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 51.8,
+              "gy": 3,
+              "waitSeconds": 3.5,
+              "facing": 2
+            }
+          ]
+        },
+        "sexta": {
+          "room": "claustro",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 44.2,
+              "gy": 2.4,
+              "waitSeconds": 4.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 29.5,
+              "gy": 16.2,
+              "waitSeconds": 3.5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 41.6,
+              "gy": 9.5,
+              "waitSeconds": 4.5,
+              "facing": 0
+            }
+          ]
+        },
+        "visperas": {
+          "room": "claustro",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 40.5,
+              "gy": 15.5,
+              "waitSeconds": 4,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 52.4,
+              "gy": 3,
+              "waitSeconds": 4.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 51.5,
+              "gy": 17.4,
+              "waitSeconds": 4,
+              "facing": 0
+            }
+          ]
+        },
+        "completas": {
+          "room": "claustro",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 40.8,
+              "gy": 3,
+              "waitSeconds": 4,
+              "facing": 0
+            },
+            {
+              "floor": 1,
+              "gx": 18,
+              "gy": 7.5,
+              "waitSeconds": 3.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 29.8,
+              "gy": 16.5,
+              "waitSeconds": 3.5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 40.5,
+              "gy": 15.5,
+              "waitSeconds": 4.5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 53,
+              "gy": 20,
+              "waitSeconds": 4.5,
+              "facing": 0
+            }
+          ]
+        },
+        "maitines": {
+          "room": "claustro",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 18,
+              "gy": 7.5,
+              "waitSeconds": 3.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 3,
+              "waitSeconds": 4,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 51.5,
+              "gy": 3,
+              "waitSeconds": 4,
+              "facing": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "boticario",
+      "name": "Fray Remigio (Boticario y Médico)",
+      "role": "Médico, Maestro de Hierbas y Alquimia",
+      "visualKey": "apothecary",
+      "speed": 1.6,
+      "carriesLanternAtNight": true,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_boticario",
+        "gx": 22.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Asistiendo a misa en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 59.5,
+              "gy": 19.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "tercia": {
+          "room": "botica",
+          "activity": "copiar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 38,
+              "gy": 17.4,
+              "waitSeconds": 6,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 40.5,
+              "gy": 22.5,
+              "waitSeconds": 5.5,
+              "facing": 1
+            },
+            {
+              "floor": 0,
+              "gx": 35,
+              "gy": 20.4,
+              "waitSeconds": 4.5,
+              "facing": 2
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 23.5,
+              "gy": 15.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "botica",
+          "activity": "Asistiendo a misa en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 59.5,
+              "gy": 19.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "completas": {
+          "room": "botica",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 39.5,
+              "gy": 17.8,
+              "waitSeconds": 5.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 44.5,
+              "gy": 21,
+              "waitSeconds": 5,
+              "facing": 4
+            }
+          ]
+        },
+        "maitines": {
+          "room": "botica",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 39.5,
+              "gy": 17.8,
+              "waitSeconds": 5.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 44.5,
+              "gy": 21,
+              "waitSeconds": 5,
+              "facing": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "iluminador",
+      "name": "Fray Berengario (Iluminador)",
+      "role": "Segundo copista y miniaturista",
+      "visualKey": "illuminator",
+      "speed": 1.85,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 0.5,
+        "endHour": 5.5,
+        "room": "celda_iluminador",
+        "gx": 28.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Asistiendo a misa en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 22.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "tercia": {
+          "room": "scriptorium",
+          "activity": "Iluminando miniaturas sentado en su pupitre",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 63.6,
+              "gy": 7.05,
+              "waitSeconds": 14,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 58.6,
+              "gy": 13.05,
+              "waitSeconds": 10,
+              "facing": 6
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 23.5,
+              "gy": 18.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Asistiendo a misa en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 22.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "completas": {
+          "room": "iglesia",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 60.5,
+              "gy": 17.4,
+              "waitSeconds": 4.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 64.8,
+              "gy": 22.5,
+              "waitSeconds": 5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 60.5,
+              "gy": 13.4,
+              "waitSeconds": 4,
+              "facing": 6
+            }
+          ]
+        },
+        "maitines": {
+          "room": "iglesia",
+          "activity": "rezar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 60.5,
+              "gy": 17.4,
+              "waitSeconds": 5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 64.8,
+              "gy": 22.5,
+              "waitSeconds": 5.5,
+              "facing": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prior",
+      "name": "Fray Severino (Prior)",
+      "role": "Autoridad de la abadía",
+      "visualKey": "prior",
+      "speed": 1.5,
+      "carriesLanternAtNight": true,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 23,
+        "endHour": 5.5,
+        "room": "celda_prior",
+        "gx": 6.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Oficiando la misa de Laudes",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 62.2,
+              "gy": 20.5,
+              "waitSeconds": 9,
+              "facing": 5
+            },
+            {
+              "floor": 0,
+              "gx": 62.2,
+              "gy": 20.5,
+              "waitSeconds": 6,
+              "facing": 1
+            }
+          ]
+        },
+        "tercia": {
+          "room": "claustro",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 47.5,
+              "gy": 3,
+              "waitSeconds": 5.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 57.5,
+              "gy": 3,
+              "waitSeconds": 5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 8,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Lectura en el púlpito del Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 16.5,
+              "gy": 12.2,
+              "waitSeconds": 12,
+              "facing": 1
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Oficiando la misa de Vísperas",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 62.2,
+              "gy": 20.5,
+              "waitSeconds": 9,
+              "facing": 5
+            },
+            {
+              "floor": 0,
+              "gx": 62.2,
+              "gy": 20.5,
+              "waitSeconds": 6,
+              "facing": 1
+            }
+          ]
+        },
+        "completas": {
+          "room": "iglesia",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 64.5,
+              "gy": 20,
+              "waitSeconds": 6,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 20,
+              "waitSeconds": 5,
+              "facing": 4
+            }
+          ]
+        },
+        "maitines": {
+          "room": "iglesia",
+          "activity": "rezar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 64.5,
+              "gy": 20,
+              "waitSeconds": 6,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 55.5,
+              "gy": 20,
+              "waitSeconds": 5,
+              "facing": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jardinero",
+      "name": "Fray Mateo (Jardinero)",
+      "role": "Cuidador del Jardín y Patio",
+      "visualKey": "gardener",
+      "speed": 1.65,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_jardinero",
+        "gx": 6.5,
+        "gy": 18.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "jardin",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 17.5,
+              "gy": 6.2,
+              "waitSeconds": 3.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 6.5,
+              "gy": 4.5,
+              "waitSeconds": 4,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 11.5,
+              "gy": 7.5,
+              "waitSeconds": 3.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 26.5,
+              "gy": 5.5,
+              "waitSeconds": 4,
+              "facing": 4
+            }
+          ]
+        },
+        "tercia": {
+          "room": "jardin",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 5.5,
+              "waitSeconds": 3.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 22.5,
+              "gy": 6.2,
+              "waitSeconds": 3.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 7.5,
+              "gy": 5.5,
+              "waitSeconds": 4,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 49.5,
+              "gy": 11,
+              "waitSeconds": 4,
+              "facing": 0
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 17.5,
+              "gy": 18.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "jardin",
+          "activity": "Asistiendo a misa de Vísperas en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 54.5,
+              "gy": 19.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "completas": {
+          "room": "jardin",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 30,
+              "gy": 8,
+              "waitSeconds": 5,
+              "facing": 4
+            }
+          ]
+        },
+        "maitines": {
+          "room": "patio",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 9.5,
+              "waitSeconds": 5.5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 30,
+              "gy": 8,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hortelano",
+      "name": "Fray Venancio (Hortelano)",
+      "role": "Cultivador de la Huerta",
+      "visualKey": "farmer",
+      "speed": 1.6,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_hortelano",
+        "gx": 11.5,
+        "gy": 18.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "huerto",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 15.5,
+              "gy": 11,
+              "waitSeconds": 5.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 24.5,
+              "gy": 14,
+              "waitSeconds": 5,
+              "facing": 6
+            }
+          ]
+        },
+        "tercia": {
+          "room": "huerto",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 14,
+              "waitSeconds": 6,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 20.5,
+              "gy": 11,
+              "waitSeconds": 5.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 27,
+              "gy": 21,
+              "waitSeconds": 4.5,
+              "facing": 2
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 19.5,
+              "gy": 15.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "almacenes",
+          "activity": "Asistiendo a misa de Vísperas en los bancos",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 54.5,
+              "gy": 22.5,
+              "waitSeconds": 14,
+              "facing": 1
+            }
+          ]
+        },
+        "completas": {
+          "room": "huerto",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 25.5,
+              "gy": 15.5,
+              "waitSeconds": 5,
+              "facing": 4
+            }
+          ]
+        },
+        "maitines": {
+          "room": "almacenes",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 27,
+              "gy": 21,
+              "waitSeconds": 5.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 29.5,
+              "gy": 14,
+              "waitSeconds": 4.5,
+              "facing": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cocinero",
+      "name": "Fray Teobaldo (Cocinero)",
+      "role": "Hermano cocinero del Refectorio",
+      "visualKey": "cook",
+      "speed": 1.7,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_cocinero",
+        "gx": 1.5,
+        "gy": 18.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "cocina",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 34.5,
+              "gy": 13,
+              "waitSeconds": 6,
+              "facing": 0
+            },
+            {
+              "floor": 1,
+              "gx": 33,
+              "gy": 18,
+              "waitSeconds": 4.5,
+              "facing": 4
+            }
+          ]
+        },
+        "tercia": {
+          "room": "almacenes",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 24.5,
+              "gy": 25.4,
+              "waitSeconds": 5,
+              "facing": 2
+            },
+            {
+              "floor": 1,
+              "gx": 34.5,
+              "gy": 13,
+              "waitSeconds": 6.5,
+              "facing": 0
+            },
+            {
+              "floor": 1,
+              "gx": 33,
+              "gy": 19.4,
+              "waitSeconds": 4.5,
+              "facing": 2
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Sirviendo el almuerzo a las mesas del Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 32.5,
+              "gy": 13.5,
+              "waitSeconds": 2.2,
+              "facing": 6
+            },
+            {
+              "floor": 1,
+              "gx": 18.5,
+              "gy": 13.2,
+              "waitSeconds": 2.8,
+              "facing": 2
+            },
+            {
+              "floor": 1,
+              "gx": 24.5,
+              "gy": 13.2,
+              "waitSeconds": 2.8,
+              "facing": 2
+            },
+            {
+              "floor": 1,
+              "gx": 24.5,
+              "gy": 16.2,
+              "waitSeconds": 2.8,
+              "facing": 2
+            },
+            {
+              "floor": 1,
+              "gx": 18.5,
+              "gy": 16.2,
+              "waitSeconds": 2.8,
+              "facing": 2
+            }
+          ]
+        },
+        "visperas": {
+          "room": "cocina",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 34.5,
+              "gy": 13,
+              "waitSeconds": 6,
+              "facing": 0
+            },
+            {
+              "floor": 1,
+              "gx": 25.5,
+              "gy": 18,
+              "waitSeconds": 4.5,
+              "facing": 4
+            }
+          ]
+        },
+        "completas": {
+          "room": "cocina",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 34.5,
+              "gy": 13,
+              "waitSeconds": 5,
+              "facing": 0
+            },
+            {
+              "floor": 1,
+              "gx": 31.5,
+              "gy": 16.5,
+              "waitSeconds": 4.5,
+              "facing": 4
+            }
+          ]
+        },
+        "maitines": {
+          "room": "cocina",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 34.5,
+              "gy": 13,
+              "waitSeconds": 6,
+              "facing": 0
+            },
+            {
+              "floor": 1,
+              "gx": 33,
+              "gy": 19.4,
+              "waitSeconds": 4.5,
+              "facing": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mozo",
+      "name": "Martín (Mozo)",
+      "role": "Encargado de Caballerizas y Almacenes",
+      "visualKey": "stablehand",
+      "speed": 1.75,
+      "carriesLanternAtNight": true,
+      "sleepWindow": {
+        "floor": 0,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "caballerizas",
+        "gx": 11.5,
+        "gy": 25.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "caballerizas",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 21,
+              "waitSeconds": 5.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 17.5,
+              "gy": 24,
+              "waitSeconds": 4.5,
+              "facing": 0
+            }
+          ]
+        },
+        "tercia": {
+          "room": "almacenes",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 23,
+              "gy": 21,
+              "waitSeconds": 5.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 21,
+              "waitSeconds": 5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 30,
+              "gy": 16.5,
+              "waitSeconds": 4,
+              "facing": 0
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 25.5,
+              "gy": 18.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "caballerizas",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 21,
+              "waitSeconds": 5.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 23,
+              "gy": 21,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        },
+        "completas": {
+          "room": "caballerizas",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 21,
+              "waitSeconds": 5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 23,
+              "gy": 22.5,
+              "waitSeconds": 4.5,
+              "facing": 0
+            }
+          ]
+        },
+        "maitines": {
+          "room": "caballerizas",
+          "activity": "vigilar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 14.5,
+              "gy": 21,
+              "waitSeconds": 5.5,
+              "facing": 6
+            },
+            {
+              "floor": 0,
+              "gx": 23,
+              "gy": 22.2,
+              "waitSeconds": 4.5,
+              "facing": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "monaguillo",
+      "name": "Novicio Pablo (Monaguillo)",
+      "role": "Ayudante de liturgia y altar",
+      "visualKey": "acolyte",
+      "speed": 1.9,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_monaguillo",
+        "gx": 34.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Ayudando al Prior en el altar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 63.5,
+              "gy": 19.2,
+              "waitSeconds": 12,
+              "facing": 3
+            }
+          ]
+        },
+        "tercia": {
+          "room": "iglesia",
+          "activity": "patrullar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 59.5,
+              "gy": 20,
+              "waitSeconds": 5.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 47.5,
+              "gy": 9.5,
+              "waitSeconds": 4.5,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 62.5,
+              "gy": 17.4,
+              "waitSeconds": 5,
+              "facing": 2
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 19.5,
+              "gy": 18.4,
+              "waitSeconds": 14,
+              "facing": 7
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Ayudando al Prior en el altar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 63.5,
+              "gy": 19.2,
+              "waitSeconds": 12,
+              "facing": 3
+            }
+          ]
+        },
+        "completas": {
+          "room": "iglesia",
+          "activity": "rezar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 64.5,
+              "gy": 17,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        },
+        "maitines": {
+          "room": "iglesia",
+          "activity": "rezar",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 64.5,
+              "gy": 17,
+              "waitSeconds": 5.5,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 57.5,
+              "gy": 17,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "organista",
+      "name": "Fray Anselmo (Organista)",
+      "role": "Maestro organista y director del coro",
+      "visualKey": "organist",
+      "speed": 1.65,
+      "carriesLanternAtNight": true,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_organista",
+        "gx": 40.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Tocando el órgano en la misa de Laudes",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 50.25,
+              "gy": 20.65,
+              "waitSeconds": 14,
+              "facing": 4
+            }
+          ]
+        },
+        "tercia": {
+          "room": "iglesia",
+          "activity": "Afinando tubos del órgano y revisando partituras",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 50.25,
+              "gy": 20.65,
+              "waitSeconds": 7,
+              "facing": 4
+            },
+            {
+              "floor": 0,
+              "gx": 45.5,
+              "gy": 4.5,
+              "waitSeconds": 5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 51.5,
+              "gy": 17.5,
+              "waitSeconds": 5,
+              "facing": 0
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 18.5,
+              "gy": 18.55,
+              "waitSeconds": 14,
+              "facing": 6
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Tocando el órgano en Vísperas",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 50.25,
+              "gy": 20.65,
+              "waitSeconds": 14,
+              "facing": 4
+            }
+          ]
+        },
+        "completas": {
+          "room": "celda_organista",
+          "activity": "Descansando en su celda",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 41.5,
+              "gy": 3.5,
+              "waitSeconds": 12,
+              "facing": 2
+            }
+          ]
+        },
+        "maitines": {
+          "room": "iglesia",
+          "activity": "Tocando el órgano en la misa de Maitines",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 50.25,
+              "gy": 20.65,
+              "waitSeconds": 14,
+              "facing": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "novicio_coro_1",
+      "name": "Novicio Mateo (Coro)",
+      "role": "Cantor del coro gregoriano",
+      "visualKey": "novice",
+      "speed": 1.85,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_novicio_1",
+        "gx": 45.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Cantando en el coro durante Laudes",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 22.3,
+              "waitSeconds": 14,
+              "facing": 0
+            }
+          ]
+        },
+        "tercia": {
+          "room": "claustro",
+          "activity": "Ensayando cantos gregorianos en el Claustro",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 42.5,
+              "gy": 4.5,
+              "waitSeconds": 6,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 18.5,
+              "gy": 5.5,
+              "waitSeconds": 5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 22.3,
+              "waitSeconds": 6,
+              "facing": 0
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 25.5,
+              "gy": 15.55,
+              "waitSeconds": 14,
+              "facing": 6
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Cantando en el coro durante Vísperas",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 22.3,
+              "waitSeconds": 14,
+              "facing": 0
+            }
+          ]
+        },
+        "completas": {
+          "room": "celda_novicio_1",
+          "activity": "Descansando en su celda",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 46.5,
+              "gy": 3.5,
+              "waitSeconds": 12,
+              "facing": 2
+            }
+          ]
+        },
+        "maitines": {
+          "room": "iglesia",
+          "activity": "Cantando en el coro durante Maitines",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 22.3,
+              "waitSeconds": 14,
+              "facing": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "novicio_coro_2",
+      "name": "Novicio Lucas (Coro)",
+      "role": "Cantor del coro gregoriano",
+      "visualKey": "novice_alt",
+      "speed": 1.85,
+      "carriesLanternAtNight": false,
+      "sleepWindow": {
+        "floor": 1,
+        "startHour": 22,
+        "endHour": 5.5,
+        "room": "celda_novicio_2",
+        "gx": 50.5,
+        "gy": 1.5,
+        "facing": 2
+      },
+      "schedule": {
+        "laudes": {
+          "room": "iglesia",
+          "activity": "Cantando en el coro durante Laudes",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 23.4,
+              "waitSeconds": 14,
+              "facing": 0
+            }
+          ]
+        },
+        "tercia": {
+          "room": "claustro",
+          "activity": "Ensayando salmos y paseando por el Claustro",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 43.5,
+              "gy": 12.5,
+              "waitSeconds": 6,
+              "facing": 0
+            },
+            {
+              "floor": 0,
+              "gx": 22.5,
+              "gy": 5.5,
+              "waitSeconds": 5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 23.4,
+              "waitSeconds": 6,
+              "facing": 0
+            }
+          ]
+        },
+        "sexta": {
+          "room": "comedor",
+          "activity": "Comiendo en el Refectorio",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 24.5,
+              "gy": 18.55,
+              "waitSeconds": 14,
+              "facing": 6
+            }
+          ]
+        },
+        "visperas": {
+          "room": "iglesia",
+          "activity": "Cantando en el coro durante Vísperas",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 23.4,
+              "waitSeconds": 14,
+              "facing": 0
+            }
+          ]
+        },
+        "completas": {
+          "room": "celda_novicio_2",
+          "activity": "Descansando en su celda",
+          "waypoints": [
+            {
+              "floor": 1,
+              "gx": 51.5,
+              "gy": 3.5,
+              "waitSeconds": 12,
+              "facing": 2
+            }
+          ]
+        },
+        "maitines": {
+          "room": "iglesia",
+          "activity": "Cantando en el coro durante Maitines",
+          "waypoints": [
+            {
+              "floor": 0,
+              "gx": 51.2,
+              "gy": 23.4,
+              "waitSeconds": 14,
+              "facing": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

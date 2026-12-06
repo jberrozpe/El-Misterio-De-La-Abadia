@@ -1,0 +1,1117 @@
+import Phaser from 'phaser';
+import type {
+  FloorId,
+  GridPoint,
+  MonkAIState,
+  MonkDefinition,
+  MonkSlotRoutine,
+  StairLink,
+  StealthConfig
+} from '../types';
+import { gridToIso, isoDepth } from './iso';
+import { findGridPath } from './pathfinding';
+
+export interface MonkWorldContext {
+  playerFloor: FloorId;
+  stairs: StairLink[];
+  getFloorBounds: (floor: FloorId) => { width: number; height: number };
+  isWalkableOnFloor: (floor: FloorId, tx: number, ty: number) => boolean;
+  blocksSightOnFloor: (floor: FloorId, tx: number, ty: number) => boolean;
+  playerGx: number;
+  playerGy: number;
+  playerRestricted: boolean;
+  playerInLight: boolean;
+  playerLanternOn: boolean;
+  slotId: string;
+  isNight: boolean;
+  isBenchAt: (floor: FloorId, tx: number, ty: number) => boolean;
+  currentGameHour: number;
+  torchIntensity: number;
+  escortInProgress: boolean;
+  escortCooldown: number;
+  globalSuspicion: number;
+  flameFrame: number;
+  time: number;
+  stealth: StealthConfig;
+  onSuspicionTriggered: (monk: MonkAgent) => void;
+  onTriggerEscort: (monk: MonkAgent) => void;
+}
+
+/**
+ * Convierte un octante de pantalla (0=E..7=NE) a un ángulo en espacio de rejilla (gx, gy).
+ */
+function screenOctantToGridAngle(octant: number): number {
+  const rad = (octant * Math.PI) / 4;
+  const sx = Math.cos(rad);
+  const sy = Math.sin(rad);
+  const gx = sx + sy;
+  const gy = sy - sx;
+  return Math.atan2(gy, gx);
+}
+
+/**
+ * Convierte un vector en espacio de rejilla (dgx, dgy) al octante visual de pantalla (0..7).
+ */
+function gridVectorToScreenOctant(dgx: number, dgy: number): number {
+  const screenX = dgx - dgy;
+  const screenY = (dgx + dgy) * 0.5;
+  const angle = Math.atan2(screenY, screenX);
+  return Math.round(angle / (Math.PI / 4) + 8) % 8;
+}
+
+function normalizeAngle(a: number): number {
+  let res = a;
+  while (res > Math.PI) res -= Math.PI * 2;
+  while (res < -Math.PI) res += Math.PI * 2;
+  return res;
+}
+
+export type MonkWorkActivity =
+  | 'praying'
+  | 'playing_organ'
+  | 'singing'
+  | 'studying'
+  | 'copying'
+  | 'illuminating'
+  | 'cataloging'
+  | 'inspecting'
+  | 'dining'
+  | 'cooking'
+  | 'gardening'
+  | 'farming'
+  | 'stables'
+  | 'apothecary'
+  | 'idle';
+
+const ROLE_MURMURS: Record<string, string[]> = {
+  prior: ['Ora et labora...', 'La regla sostiene esta abadía.', 'Dios vele por nosotros.'],
+  bibliotecario: ['Cada códice en su anaquel...', 'Silencio en la galería.', 'Qué frío entre los pergaminos.'],
+  copista: ['Esta tinta se espesa con el frío.', 'Con pulso firme...', 'Otro folio por copiar.'],
+  iluminador: ['Un toque de bermellón aquí...', 'El pan de oro luce mejor de día.', 'Qué miniatura tan fina.'],
+  boticario: ['Esta tintura reposa bien.', 'Salvia, romero y miel...', 'Cuidado con este frasco.'],
+  celador: ['Todo en orden por aquí.', 'Ninguna puerta sin cerrojo.', 'Mantén los ojos abiertos.'],
+  cocinero: ['El caldo ya casi hierve.', 'Más leña para el hogar...', 'El pan huele de maravilla.'],
+  jardinero: ['Hay que podar estos setos.', 'La helada aprieta las hojas.', 'El patio luce sereno.'],
+  hortelano: ['La tierra está dura hoy.', 'Buenas coles para el refectorio.', 'A labrar este bancal.'],
+  mozo: ['Tranquilo, muchacho...', 'Paja fresca para las cuadras.', 'Buen caballo, descansa.'],
+  monaguillo: ['Kyrie eleison...', 'Los cirios están listos.', 'Pronto tocará la campana.']
+};
+
+const NIGHT_MURMURS = [
+  'Qué silencio tan extraño...',
+  '¿Habéis oído pasos?',
+  'La noche está helada...'
+];
+
+export class MonkAgent {
+  public readonly def: MonkDefinition;
+  public floor: FloorId = 0;
+  public gx: number;
+  public gy: number;
+  public facingAngle = 0; // radianes en espacio de rejilla (gx, gy)
+  public facingOctant = 2;
+  public state: MonkAIState = 'RUTINA';
+  public alertMeter = 0; // 0..1 margen de reacción local
+  public currentRoutine: MonkSlotRoutine | null = null;
+  public path: GridPoint[] = [];
+  public carriesActiveLantern = false;
+  public isSleeping = false;
+
+  public readonly sprite: Phaser.GameObjects.Image;
+  public readonly nameLabel: Phaser.GameObjects.Text;
+  public readonly statusBadge: Phaser.GameObjects.Text;
+  public readonly speechBubble: Phaser.GameObjects.Text;
+  public readonly traySprite: Phaser.GameObjects.Image;
+  public readonly lanternSprite: Phaser.GameObjects.Image;
+  public readonly lanternGlow: Phaser.GameObjects.Image;
+
+  private labelsVisible = true;
+  private waypointIndex = 0;
+  private waitTimer = 0;
+  private blockedRetryTimer = 0;
+  private alertHoldTimer = 0;
+  private walkAnimTimer = 0;
+  private walkFrame = 0;
+  private posePhase = Math.random() * Math.PI * 2;
+  private speechTimer = 0;
+  private murmurCooldown = 6 + Math.random() * 14;
+  private playerGreetCooldown = 5 + Math.random() * 8;
+  private peerGreetCooldown = 8 + Math.random() * 10;
+  private peerPauseTimer = 0;
+  private peerLookTarget: GridPoint | null = null;
+  private idleGlanceTimer = 2.5 + Math.random() * 3.5;
+  private idleGlanceOffset = 0;
+  public activeWork: MonkWorkActivity = 'idle';
+  private currentVisionRange = 4.5;
+  private lastSeenPos: GridPoint | null = null;
+  private investigateTimer = 0;
+  private investigatingPos: GridPoint | null = null;
+
+  constructor(
+    scene: Phaser.Scene,
+    def: MonkDefinition,
+    initialSlotId: string,
+    stealth: StealthConfig,
+    initialGameHour?: number
+  ) {
+    this.def = def;
+    const routine = def.schedule[initialSlotId] ?? Object.values(def.schedule)[0];
+    this.currentRoutine = routine;
+    if (initialGameHour !== undefined && this.shouldSleepAt(initialGameHour) && def.sleepWindow) {
+      this.isSleeping = true;
+      this.floor = def.sleepWindow.floor ?? 0;
+      this.gx = def.sleepWindow.gx;
+      this.gy = def.sleepWindow.gy;
+      this.facingOctant = def.sleepWindow.facing;
+      this.facingAngle = screenOctantToGridAngle(def.sleepWindow.facing);
+    } else {
+      const startWp = routine.waypoints[0];
+      this.floor = startWp.floor ?? 0;
+      this.gx = startWp.gx;
+      this.gy = startWp.gy;
+      if (startWp.facing !== undefined) {
+        this.facingOctant = startWp.facing;
+        this.facingAngle = screenOctantToGridAngle(startWp.facing);
+      }
+    }
+
+    const pos = gridToIso(this.gx, this.gy);
+    this.sprite = scene.add.image(pos.x, pos.y, `monk_${def.visualKey}_${this.facingOctant}_0`);
+    this.sprite.setOrigin(0.5, 39 / 44);
+    this.sprite.setDepth(isoDepth(this.gx, this.gy, 8));
+
+    this.nameLabel = scene.add.text(pos.x, pos.y - 44, def.name, {
+      fontFamily: 'Segoe UI, sans-serif',
+      fontSize: '11px',
+      color: '#f0e6d2',
+      stroke: '#12100d',
+      strokeThickness: 3
+    });
+    this.nameLabel.setScale(0.45);
+    this.nameLabel.setOrigin(0.5, 1);
+    this.nameLabel.setDepth(25100);
+
+    this.statusBadge = scene.add.text(pos.x, pos.y - 55, '', {
+      fontFamily: 'Segoe UI, sans-serif',
+      fontSize: '11px',
+      fontStyle: 'bold',
+      color: '#ffd166',
+      stroke: '#141210',
+      strokeThickness: 3
+    });
+    this.statusBadge.setOrigin(0.5, 1);
+    this.statusBadge.setDepth(25200);
+    this.statusBadge.setVisible(false);
+
+    this.speechBubble = scene.add.text(pos.x, pos.y - 52, '', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '10px',
+      fontStyle: 'italic',
+      color: '#f5ead2',
+      stroke: '#120f0c',
+      strokeThickness: 3,
+      align: 'center',
+      wordWrap: { width: 220 }
+    });
+    this.speechBubble.setScale(0.45);
+    this.speechBubble.setOrigin(0.5, 1);
+    this.speechBubble.setDepth(25300);
+    this.speechBubble.setVisible(false);
+
+    this.traySprite = scene.add.image(pos.x + 8, pos.y - 16, 'food_tray');
+    this.traySprite.setOrigin(0.5, 0.5);
+    this.traySprite.setVisible(false);
+
+    this.lanternSprite = scene.add.image(pos.x + 9, pos.y - 14, 'lantern_0');
+    this.lanternSprite.setOrigin(0.5, 0.5);
+    this.lanternSprite.setVisible(false);
+
+    const lanternColor = Phaser.Display.Color.HexStringToColor(stealth.npcLantern.color).color;
+    this.lanternGlow = scene.add.image(pos.x + 9, pos.y - 14, 'light_glow');
+    this.lanternGlow.setBlendMode(Phaser.BlendModes.ADD);
+    this.lanternGlow.setTint(lanternColor);
+    this.lanternGlow.setScale((stealth.npcLantern.radius * 1.15) / 128);
+    this.lanternGlow.setDepth(20515);
+    this.lanternGlow.setAlpha(0);
+  }
+
+  public shouldSleepAt(hour: number): boolean {
+    const sw = this.def.sleepWindow;
+    if (!sw) return false;
+    const h = ((hour % 24) + 24) % 24;
+    if (sw.startHour <= sw.endHour) {
+      return h >= sw.startHour && h < sw.endHour;
+    }
+    return h >= sw.startHour || h < sw.endHour;
+  }
+
+  public setSlot(slotId: string, instantPlace = false, currentGameHour?: number): void {
+    const routine = this.def.schedule[slotId];
+    if (!routine) return;
+    this.currentRoutine = routine;
+    this.waypointIndex = 0;
+    this.waitTimer = 0;
+    this.path = [];
+    this.investigateTimer = 0;
+    this.investigatingPos = null;
+
+    if (instantPlace) {
+      if (
+        currentGameHour !== undefined &&
+        this.shouldSleepAt(currentGameHour) &&
+        this.def.sleepWindow
+      ) {
+        const sw = this.def.sleepWindow;
+        this.isSleeping = true;
+        this.floor = sw.floor ?? 0;
+        this.gx = sw.gx;
+        this.gy = sw.gy;
+        this.facingOctant = sw.facing;
+        this.facingAngle = screenOctantToGridAngle(sw.facing);
+      } else if (routine.waypoints.length > 0) {
+        this.isSleeping = false;
+        const wp = routine.waypoints[0];
+        this.floor = wp.floor ?? 0;
+        this.gx = wp.gx;
+        this.gy = wp.gy;
+        if (wp.facing !== undefined) {
+          this.facingOctant = wp.facing;
+          this.facingAngle = screenOctantToGridAngle(wp.facing);
+        }
+      }
+      this.state = 'RUTINA';
+      this.alertMeter = 0;
+    } else if (this.state !== 'ESCOLTA') {
+      this.state = 'RUTINA';
+      this.alertMeter = Math.min(this.alertMeter, 0.25);
+    }
+  }
+
+  public resetAlert(): void {
+    this.state = 'RUTINA';
+    this.alertMeter = 0;
+    this.alertHoldTimer = 0;
+    this.lastSeenPos = null;
+    this.investigateTimer = 0;
+    this.investigatingPos = null;
+  }
+
+  public setLabelsVisible(visible: boolean): void {
+    this.labelsVisible = visible;
+    this.nameLabel.setVisible(visible);
+  }
+
+  public getLanternWorldPos(): { x: number; y: number } {
+    return { x: this.lanternSprite.x, y: this.lanternSprite.y };
+  }
+
+  public getCurrentVisionRange(): number {
+    return this.currentVisionRange;
+  }
+
+  public update(dt: number, deltaMs: number, ctx: MonkWorldContext): void {
+    // Temporizadores de vida cotidiana (murmullos, saludos y pausa al cruzarse)
+    if (this.speechTimer > 0) {
+      this.speechTimer = Math.max(0, this.speechTimer - dt);
+    }
+    if (this.murmurCooldown > 0) this.murmurCooldown -= dt;
+    if (this.playerGreetCooldown > 0) this.playerGreetCooldown -= dt;
+    if (this.peerGreetCooldown > 0) this.peerGreetCooldown -= dt;
+
+    if (this.peerPauseTimer > 0) {
+      this.peerPauseTimer = Math.max(0, this.peerPauseTimer - dt);
+      if (this.peerLookTarget && this.state === 'RUTINA' && !this.isSleeping) {
+        this.lookAt(this.peerLookTarget.gx, this.peerLookTarget.gy, dt * 8);
+        this.walkFrame = 0;
+        this.syncVisuals(ctx);
+        return;
+      }
+    }
+
+    // 1. Determina alcance visual actual (día vs noche luz/sombra)
+    const v = ctx.stealth.vision;
+    let range = v.dayRangeTiles;
+    if (ctx.isNight) {
+      range = ctx.playerInLight ? v.nightLitRangeTiles : v.nightShadowRangeTiles;
+      if (ctx.playerLanternOn) {
+        range += v.lanternBonusTiles;
+      }
+    }
+    this.currentVisionRange = range;
+
+    // 2. Farol nocturno del monje (apagado mientras duerme)
+    const wantsToSleep = this.shouldSleepAt(ctx.currentGameHour);
+    if (this.isSleeping && (!wantsToSleep || this.state !== 'RUTINA')) {
+      this.isSleeping = false;
+      this.path = [];
+    }
+    this.carriesActiveLantern =
+      !this.isSleeping && this.def.carriesLanternAtNight && ctx.torchIntensity > 0.65;
+
+    // 3. Percepción del jugador (solo en la misma planta, zona restringida y sin escolta/cooldown)
+    const sameFloor = this.floor === ctx.playerFloor;
+    const canDetect =
+      sameFloor && ctx.playerRestricted && !ctx.escortInProgress && ctx.escortCooldown <= 0;
+
+    if (!sameFloor && (this.state === 'SOSPECHA' || this.state === 'ALERTA')) {
+      this.state = 'RUTINA';
+      this.alertMeter = 0;
+      this.lastSeenPos = null;
+      this.investigatingPos = null;
+      this.path = [];
+    }
+
+    if (this.isSleeping) {
+      this.walkFrame = 0;
+      this.alertMeter = Math.max(
+        0,
+        this.alertMeter - dt * ctx.stealth.detection.suspicionDecayPerSecond
+      );
+      const wakeRadius = ctx.stealth.vision.sleepLanternWakeRadiusTiles ?? 1.85;
+      const distToPlayer = Math.hypot(ctx.playerGx - this.gx, ctx.playerGy - this.gy);
+      if (
+        canDetect &&
+        ctx.playerLanternOn &&
+        distToPlayer <= wakeRadius &&
+        this.hasLineOfSight(ctx.playerGx, ctx.playerGy, ctx)
+      ) {
+        this.isSleeping = false;
+        this.state = 'SOSPECHA';
+        this.alertMeter = Math.max(this.alertMeter, 0.35);
+        this.lastSeenPos = { gx: ctx.playerGx, gy: ctx.playerGy };
+        this.investigateTimer = ctx.stealth.detection.investigateDurationSeconds;
+        this.investigatingPos = null;
+        this.path = [];
+        ctx.onSuspicionTriggered(this);
+      }
+      this.syncVisuals(ctx);
+      return;
+    }
+
+    const seesPlayer = canDetect && this.canSeePoint(ctx.playerGx, ctx.playerGy, range, ctx);
+
+    if (this.state === 'ESCOLTA') {
+      // Durante la escolta, la escena coordina al monje y al jugador hacia la celda
+      this.updateEscortWalk(dt, deltaMs);
+    } else if (this.state === 'ALERTA') {
+      this.alertHoldTimer -= dt;
+      this.lookAt(ctx.playerGx, ctx.playerGy, dt * 8);
+      if (this.alertHoldTimer <= 0) {
+        this.state = 'ESCOLTA';
+        ctx.onTriggerEscort(this);
+      }
+    } else {
+      if (seesPlayer) {
+        const wasRoutine = this.state === 'RUTINA';
+        this.lastSeenPos = { gx: ctx.playerGx, gy: ctx.playerGy };
+        this.investigateTimer = ctx.stealth.detection.investigateDurationSeconds;
+        this.investigatingPos = null;
+        this.path = [];
+        this.state = 'SOSPECHA';
+        if (wasRoutine) {
+          ctx.onSuspicionTriggered(this);
+        }
+        this.lookAt(ctx.playerGx, ctx.playerGy, dt * 6);
+        const rate = 1 / Math.max(0.4, ctx.stealth.detection.reactionMarginSeconds);
+        this.alertMeter = Math.min(1, this.alertMeter + dt * rate);
+
+        if (this.alertMeter >= 1) {
+          this.state = 'ALERTA';
+          this.alertHoldTimer = 0.55;
+          this.path = [];
+          ctx.onSuspicionTriggered(this);
+        }
+      } else if (this.state === 'SOSPECHA') {
+        if (this.lastSeenPos && sameFloor) {
+          if (!this.investigatingPos) {
+            const bounds = ctx.getFloorBounds(this.floor);
+            this.path = findGridPath(
+              { gx: this.gx, gy: this.gy },
+              this.lastSeenPos,
+              bounds.width,
+              bounds.height,
+              (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty)
+            );
+            this.investigatingPos = { ...this.lastSeenPos };
+          }
+
+          if (this.path.length > 0) {
+            this.followPathStep(dt, deltaMs, this.def.speed * 0.92, 0.12);
+            this.alertMeter = Math.max(
+              0,
+              this.alertMeter - dt * ctx.stealth.detection.suspicionDecayPerSecond * 0.5
+            );
+          } else {
+            this.walkFrame = 0;
+            this.investigateTimer = Math.max(0, this.investigateTimer - dt);
+            this.facingAngle = normalizeAngle(
+              this.facingAngle + Math.sin(ctx.time * 0.004) * dt * 1.4
+            );
+            this.facingOctant = gridVectorToScreenOctant(
+              Math.cos(this.facingAngle),
+              Math.sin(this.facingAngle)
+            );
+            this.alertMeter = Math.max(
+              0,
+              this.alertMeter - dt * ctx.stealth.detection.suspicionDecayPerSecond
+            );
+            if (this.investigateTimer <= 0 && this.alertMeter <= 0.01) {
+              this.state = 'RUTINA';
+              this.lastSeenPos = null;
+              this.investigatingPos = null;
+              this.path = [];
+            }
+          }
+        } else {
+          this.alertMeter = Math.max(
+            0,
+            this.alertMeter - dt * ctx.stealth.detection.suspicionDecayPerSecond
+          );
+          if (this.alertMeter <= 0.01) {
+            this.state = 'RUTINA';
+            this.investigatingPos = null;
+          }
+        }
+      } else {
+        this.alertMeter = Math.max(
+          0,
+          this.alertMeter - dt * ctx.stealth.detection.suspicionDecayPerSecond
+        );
+        if (wantsToSleep && this.def.sleepWindow) {
+          this.updateSleepWalk(dt, deltaMs, ctx);
+        } else {
+          this.updateRoutineMovement(dt, deltaMs, ctx);
+          this.updateAmbientSocialLife(dt, ctx);
+        }
+      }
+    }
+
+    this.syncVisuals(ctx);
+  }
+
+  public startEscortPath(
+    target: GridPoint,
+    width: number,
+    height: number,
+    isWalkable: (x: number, y: number) => boolean
+  ): void {
+    this.state = 'ESCOLTA';
+    this.path = findGridPath({ gx: this.gx, gy: this.gy }, target, width, height, isWalkable);
+  }
+
+  public isEscortComplete(): boolean {
+    return this.state === 'ESCOLTA' && this.path.length === 0;
+  }
+
+  private updateEscortWalk(dt: number, deltaMs: number): void {
+    if (this.path.length === 0) {
+      this.walkFrame = 0;
+      return;
+    }
+    const next = this.path[0];
+    const dx = next.gx - this.gx;
+    const dy = next.gy - this.gy;
+    const dist = Math.hypot(dx, dy);
+    const speed = this.def.speed * 1.45;
+
+    if (dist < 0.12) {
+      this.path.shift();
+    } else {
+      const step = Math.min(dist, speed * dt);
+      this.gx += (dx / dist) * step;
+      this.gy += (dy / dist) * step;
+      this.facingAngle = Math.atan2(dy, dx);
+      this.facingOctant = gridVectorToScreenOctant(dx, dy);
+      this.advanceWalkAnim(deltaMs);
+    }
+  }
+
+  private moveToward(
+    targetFloor: FloorId,
+    targetGx: number,
+    targetGy: number,
+    speed: number,
+    dt: number,
+    deltaMs: number,
+    ctx: MonkWorldContext
+  ): 'arrived' | 'moving' | 'blocked' {
+    if (this.floor !== targetFloor) {
+      const stair = ctx.stairs.find(
+        (s) => s.fromFloor === this.floor && s.toFloor === targetFloor
+      );
+      if (!stair) return 'blocked';
+
+      const distToStair = Math.hypot(stair.fromGx - this.gx, stair.fromGy - this.gy);
+      if (distToStair < 0.28) {
+        this.floor = stair.toFloor;
+        this.gx = stair.toGx;
+        this.gy = stair.toGy;
+        this.path = [];
+        return 'moving';
+      }
+
+      if (this.path.length === 0) {
+        const bounds = ctx.getFloorBounds(this.floor);
+        this.path = findGridPath(
+          { gx: this.gx, gy: this.gy },
+          { gx: stair.fromGx, gy: stair.fromGy },
+          bounds.width,
+          bounds.height,
+          (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty)
+        );
+        if (this.path.length === 0) {
+          return 'blocked';
+        }
+      }
+
+      this.followPathStep(dt, deltaMs, speed, 0.1);
+      return 'moving';
+    }
+
+    const distToGoal = Math.hypot(targetGx - this.gx, targetGy - this.gy);
+    if (distToGoal < 0.16) {
+      return 'arrived';
+    }
+
+    if (this.path.length === 0) {
+      const bounds = ctx.getFloorBounds(this.floor);
+      this.path = findGridPath(
+        { gx: this.gx, gy: this.gy },
+        { gx: targetGx, gy: targetGy },
+        bounds.width,
+        bounds.height,
+        (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty)
+      );
+      if (this.path.length === 0) {
+        return 'blocked';
+      }
+    }
+
+    this.followPathStep(dt, deltaMs, speed, 0.1);
+    return 'moving';
+  }
+
+  private updateSleepWalk(dt: number, deltaMs: number, ctx: MonkWorldContext): void {
+    const sw = this.def.sleepWindow;
+    if (!sw) return;
+
+    if (this.blockedRetryTimer > 0) {
+      this.blockedRetryTimer = Math.max(0, this.blockedRetryTimer - dt);
+      this.walkFrame = 0;
+      return;
+    }
+
+    const targetFloor: FloorId = sw.floor ?? 0;
+    const status = this.moveToward(targetFloor, sw.gx, sw.gy, this.def.speed, dt, deltaMs, ctx);
+    if (status === 'arrived') {
+      this.isSleeping = true;
+      this.path = [];
+      this.walkFrame = 0;
+      this.carriesActiveLantern = false;
+      this.facingOctant = sw.facing;
+      this.facingAngle = screenOctantToGridAngle(sw.facing);
+    } else if (status === 'blocked') {
+      this.blockedRetryTimer = 1.5;
+      this.walkFrame = 0;
+    }
+  }
+
+  private updateRoutineMovement(dt: number, deltaMs: number, ctx: MonkWorldContext): void {
+    if (!this.currentRoutine || this.currentRoutine.waypoints.length === 0) {
+      this.walkFrame = 0;
+      return;
+    }
+
+    if (this.blockedRetryTimer > 0) {
+      this.blockedRetryTimer = Math.max(0, this.blockedRetryTimer - dt);
+      this.walkFrame = 0;
+      return;
+    }
+
+    const wp = this.currentRoutine.waypoints[this.waypointIndex % this.currentRoutine.waypoints.length];
+    const targetFloor: FloorId = wp.floor ?? 0;
+    const status = this.moveToward(targetFloor, wp.gx, wp.gy, this.def.speed, dt, deltaMs, ctx);
+
+    if (status === 'arrived') {
+      this.path = [];
+      this.walkFrame = 0;
+      if (wp.facing !== undefined) {
+        // Miradas sutiles naturales hacia los lados mientras espera de día
+        if (!ctx.isNight) {
+          this.idleGlanceTimer -= dt;
+          if (this.idleGlanceTimer <= 0) {
+            this.idleGlanceTimer = 3.2 + Math.random() * 3.4;
+            this.idleGlanceOffset =
+              this.idleGlanceOffset === 0 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+          }
+        } else {
+          this.idleGlanceOffset = 0;
+        }
+        const glanceOct = (wp.facing + this.idleGlanceOffset + 8) % 8;
+        const targetAngle = screenOctantToGridAngle(glanceOct);
+        const diff = normalizeAngle(targetAngle - this.facingAngle);
+        this.facingAngle = normalizeAngle(this.facingAngle + diff * Math.min(1, dt * 5));
+        this.facingOctant = glanceOct;
+      }
+      this.waitTimer += dt;
+      if (this.waitTimer >= wp.waitSeconds) {
+        this.waitTimer = 0;
+        this.waypointIndex = (this.waypointIndex + 1) % this.currentRoutine.waypoints.length;
+      }
+    } else if (status === 'blocked') {
+      this.blockedRetryTimer = 1.5;
+      this.walkFrame = 0;
+      this.waypointIndex = (this.waypointIndex + 1) % this.currentRoutine.waypoints.length;
+    }
+  }
+
+  private followPathStep(
+    dt: number,
+    deltaMs: number,
+    speed: number,
+    arrivalThreshold: number
+  ): void {
+    const next = this.path[0];
+    if (!next) {
+      this.walkFrame = 0;
+      return;
+    }
+    const dx = next.gx - this.gx;
+    const dy = next.gy - this.gy;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < arrivalThreshold) {
+      this.path.shift();
+    } else {
+      const step = Math.min(dist, speed * dt);
+      this.gx += (dx / dist) * step;
+      this.gy += (dy / dist) * step;
+      const targetAngle = Math.atan2(dy, dx);
+      const diff = normalizeAngle(targetAngle - this.facingAngle);
+      this.facingAngle = normalizeAngle(this.facingAngle + diff * Math.min(1, dt * 9));
+      this.facingOctant = gridVectorToScreenOctant(dx, dy);
+      this.advanceWalkAnim(deltaMs);
+    }
+  }
+
+  private advanceWalkAnim(deltaMs: number): void {
+    this.walkAnimTimer += deltaMs;
+    if (this.walkAnimTimer >= 135) {
+      this.walkAnimTimer = 0;
+      this.walkFrame = (this.walkFrame + 1) % 4;
+    }
+  }
+
+  public sayBrief(text: string, durationSeconds = 2.8): void {
+    this.speechBubble.setText(text);
+    this.speechTimer = durationSeconds;
+  }
+
+  public canGreetPeer(): boolean {
+    return (
+      this.state === 'RUTINA' &&
+      !this.isSleeping &&
+      this.peerGreetCooldown <= 0 &&
+      this.peerPauseTimer <= 0 &&
+      this.speechTimer <= 0
+    );
+  }
+
+  public triggerPeerGreeting(otherGx: number, otherGy: number, line: string, pauseSeconds = 1.1): void {
+    this.peerGreetCooldown = 34 + Math.random() * 14;
+    this.peerPauseTimer = pauseSeconds;
+    this.peerLookTarget = { gx: otherGx, gy: otherGy };
+    this.sayBrief(line, 2.4);
+  }
+
+  private updateAmbientSocialLife(dt: number, ctx: MonkWorldContext): void {
+    if (this.floor !== ctx.playerFloor || this.state !== 'RUTINA' || this.isSleeping) return;
+    const distToPlayer = Math.hypot(ctx.playerGx - this.gx, ctx.playerGy - this.gy);
+
+    // 1. Saludo o mirada recelosa cuando el protagonista pasa cerca de día en zona permitida
+    if (!ctx.isNight && !ctx.playerRestricted && distToPlayer < 2.5 && this.playerGreetCooldown <= 0 && this.speechTimer <= 0) {
+      this.playerGreetCooldown = 26 + Math.random() * 14;
+      this.lookAt(ctx.playerGx, ctx.playerGy, Math.min(1, dt * 18 + 0.6));
+      if (ctx.globalSuspicion >= 40) {
+        const wary = ['Andáis muy inquieto hoy...', '¿Qué buscáis por aquí?', 'No os demoréis, novicio.'];
+        this.sayBrief(wary[Math.floor(Math.random() * wary.length)], 2.6);
+      } else {
+        const greets = ['Paz, novicio.', 'Dios os guarde.', 'Que sea buena la jornada.'];
+        this.sayBrief(greets[Math.floor(Math.random() * greets.length)], 2.4);
+      }
+      return;
+    }
+
+    // 2. Murmullo espontáneo de oficio, misa o refectorio cuando está cerca de la cámara
+    if (distToPlayer < 13.5 && this.murmurCooldown <= 0 && this.speechTimer <= 0) {
+      this.murmurCooldown = 14 + Math.random() * 14;
+      const inChurch = this.floor === 0 && this.gx >= 41 && this.gx <= 57 && this.gy >= 16 && this.gy <= 26;
+      const inRefectory = this.floor === 1 && this.gx >= 16 && this.gx <= 28 && this.gy >= 11 && this.gy <= 21;
+
+      if (inChurch && (ctx.slotId === 'laudes' || ctx.slotId === 'visperas')) {
+        if (this.def.id === 'prior') {
+          const massLines = ['Dominus vobiscum...', 'Oremus, hermanos.', 'In nomine Patris...'];
+          this.sayBrief(massLines[Math.floor(Math.random() * massLines.length)], 3.0);
+          return;
+        }
+        if (this.def.id === 'monaguillo') {
+          const acoLines = ['Et cum spiritu tuo.', 'Amén.', 'Gloria in excelsis...'];
+          this.sayBrief(acoLines[Math.floor(Math.random() * acoLines.length)], 2.6);
+          return;
+        }
+      }
+
+      if (ctx.slotId === 'sexta' && inRefectory) {
+        if (this.def.id === 'prior') {
+          const pulpitLines = ['Podéis comer, hermanos.', 'Escuchad la lectura de hoy...', 'Comed en silencio y gratitud.'];
+          this.sayBrief(pulpitLines[Math.floor(Math.random() * pulpitLines.length)], 3.0);
+          return;
+        }
+        if (this.def.id === 'cocinero') {
+          const serveLines = ['Aquí tenéis el caldo caliente.', 'Pan recién horneado, hermanos.', 'Buen provecho, hermanos.'];
+          this.sayBrief(serveLines[Math.floor(Math.random() * serveLines.length)], 2.8);
+          return;
+        }
+      }
+
+      const pool = ctx.isNight
+        ? NIGHT_MURMURS
+        : ROLE_MURMURS[this.def.id] ?? ROLE_MURMURS.copista;
+      this.sayBrief(pool[Math.floor(Math.random() * pool.length)], 2.9);
+    }
+  }
+
+  private lookAt(tx: number, ty: number, lerpFactor: number): void {
+    const dx = tx - this.gx;
+    const dy = ty - this.gy;
+    if (Math.hypot(dx, dy) < 0.01) return;
+    const target = Math.atan2(dy, dx);
+    const diff = normalizeAngle(target - this.facingAngle);
+    this.facingAngle = normalizeAngle(this.facingAngle + diff * Math.min(1, lerpFactor));
+    this.facingOctant = gridVectorToScreenOctant(Math.cos(this.facingAngle), Math.sin(this.facingAngle));
+  }
+
+  private canSeePoint(px: number, py: number, maxRange: number, ctx: MonkWorldContext): boolean {
+    const dx = px - this.gx;
+    const dy = py - this.gy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxRange) return false;
+
+    const halfFovRad = Phaser.Math.DegToRad(ctx.stealth.vision.fovDegrees * 0.5);
+    const angleToTarget = Math.atan2(dy, dx);
+    const angleDiff = Math.abs(normalizeAngle(angleToTarget - this.facingAngle));
+
+    const inPeripheral = dist <= ctx.stealth.vision.peripheralRadiusTiles;
+    if (!inPeripheral && angleDiff > halfFovRad) return false;
+
+    return this.hasLineOfSight(px, py, ctx);
+  }
+
+  public hasLineOfSight(tx: number, ty: number, ctx: MonkWorldContext): boolean {
+    const dx = tx - this.gx;
+    const dy = ty - this.gy;
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(2, Math.ceil(dist * 6));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const sx = Math.floor(this.gx + dx * t);
+      const sy = Math.floor(this.gy + dy * t);
+      if (ctx.blocksSightOnFloor(this.floor, sx, sy)) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Genera el polígono del cono de visión en espacio de rejilla usando raycasting contra muros y estanterías.
+   */
+  public computeVisionPolygon(ctx: MonkWorldContext, rays = 15): GridPoint[] {
+    if (this.isSleeping || this.floor !== ctx.playerFloor) return [];
+    const halfFov = Phaser.Math.DegToRad(ctx.stealth.vision.fovDegrees * 0.5);
+    const range = this.currentVisionRange;
+    const pts: GridPoint[] = [{ gx: this.gx, gy: this.gy }];
+
+    for (let i = 0; i <= rays; i++) {
+      const ratio = i / rays;
+      const angle = this.facingAngle - halfFov + ratio * halfFov * 2;
+      const dirX = Math.cos(angle);
+      const dirY = Math.sin(angle);
+
+      let hitDist = range;
+      const stepSize = 0.14;
+      for (let d = stepSize; d <= range; d += stepSize) {
+        const rx = this.gx + dirX * d;
+        const ry = this.gy + dirY * d;
+        if (ctx.blocksSightOnFloor(this.floor, Math.floor(rx), Math.floor(ry))) {
+          hitDist = Math.max(0.15, d - stepSize * 0.4);
+          break;
+        }
+      }
+      pts.push({
+        gx: this.gx + dirX * hitDist,
+        gy: this.gy + dirY * hitDist
+      });
+    }
+
+    return pts;
+  }
+
+  private syncVisuals(ctx: MonkWorldContext): void {
+    const onPlayerFloor = this.floor === ctx.playerFloor;
+    if (!onPlayerFloor) {
+      this.sprite.setVisible(false);
+      this.nameLabel.setVisible(false);
+      this.statusBadge.setVisible(false);
+      this.speechBubble.setVisible(false);
+      this.traySprite.setVisible(false);
+      this.lanternSprite.setVisible(false);
+      this.lanternGlow.setAlpha(0);
+      this.activeWork = 'idle';
+      return;
+    }
+
+    this.sprite.setVisible(true);
+    this.nameLabel.setVisible(this.labelsVisible);
+
+    const iso = gridToIso(this.gx, this.gy);
+    const sx = Math.round(iso.x);
+    let sy = Math.round(iso.y);
+
+    // Poses contextuales y trabajo activo cuando el monje está estacionario en rutina
+    const isIdleRoutine =
+      this.state === 'RUTINA' && !this.isSleeping && this.path.length === 0 && this.peerPauseTimer <= 0;
+    let poseScaleY = 1;
+    let poseAngle = 0;
+    this.activeWork = 'idle';
+
+    if (isIdleRoutine) {
+      const t = performance.now() * 0.0024 + this.posePhase;
+      const inRefectory =
+        this.floor === 1 && this.gx >= 15 && this.gx <= 29 && this.gy >= 10 && this.gy <= 22;
+      const inKitchen =
+        this.floor === 1 && this.gx >= 29 && this.gy >= 10 && this.gy <= 22;
+      const inChurch =
+        this.floor === 0 && this.gx >= 48 && this.gx <= 68 && this.gy >= 15 && this.gy <= 27;
+      const inStudy =
+        this.floor === 0 && ((this.gx >= 54 && this.gx <= 68 && this.gy <= 15) || this.gx >= 68);
+      const inBotica =
+        this.floor === 0 && this.gx >= 33 && this.gx <= 48 && this.gy >= 15 && this.gy <= 27;
+      const inGarden =
+        this.floor === 0 &&
+        ((this.gx <= 32 && this.gy <= 8.5) || (this.gx >= 45 && this.gx <= 54 && this.gy >= 6.5 && this.gy <= 15));
+      const inOrchard =
+        this.floor === 0 && this.gx <= 29 && this.gy > 7.5 && this.gy <= 15.5;
+      const inStables =
+        this.floor === 0 && this.gx >= 11 && this.gx <= 29 && this.gy >= 17;
+
+      const seatedOnBench = ctx.isBenchAt(this.floor, Math.floor(this.gx), Math.floor(this.gy));
+      if (inRefectory) {
+        this.activeWork = 'dining';
+        poseScaleY = seatedOnBench ? 0.84 + Math.sin(t * 1.5) * 0.015 : 0.96;
+        poseAngle = seatedOnBench ? Math.sin(t * 1.2) * 2.0 : 0;
+        if (seatedOnBench) sy += 3;
+      } else if (inChurch) {
+        if (this.def.id === 'organista') {
+          this.activeWork = 'playing_organ';
+          poseScaleY = 0.94 + Math.sin(t * 3.8) * 0.02;
+          poseAngle = Math.sin(t * 2.8) * 2.4;
+          sy += 1;
+        } else if (this.def.id === 'novicio_coro_1' || this.def.id === 'novicio_coro_2') {
+          this.activeWork = 'singing';
+          poseScaleY = 0.97 + Math.sin(t * 2.2) * 0.025;
+          poseAngle = Math.sin(t * 1.6) * 2.8;
+        } else {
+          this.activeWork = 'praying';
+          poseScaleY = seatedOnBench ? 0.85 + Math.sin(t * 0.9) * 0.012 : 0.96 + Math.sin(t * 0.8) * 0.015;
+          poseAngle = 2.2 + Math.sin(t * 0.7) * 1.2;
+          if (seatedOnBench) sy += 3;
+        }
+      } else if (inStudy) {
+        if (this.def.id === 'copista') {
+          this.activeWork = 'copying';
+          poseScaleY = 0.85 + Math.sin(t * 2.2) * 0.015;
+          poseAngle = -2.2 + Math.sin(t * 2.8) * 1.6;
+          sy += 3;
+        } else if (this.def.id === 'iluminador') {
+          this.activeWork = 'illuminating';
+          poseScaleY = 0.85 + Math.sin(t * 1.9) * 0.015;
+          poseAngle = 2.0 + Math.sin(t * 2.4) * 1.8;
+          sy += 3;
+        } else if (this.def.id === 'bibliotecario') {
+          this.activeWork = 'cataloging';
+          poseScaleY = 0.96 + Math.sin(t * 1.1) * 0.015;
+          poseAngle = Math.sin(t * 1.2) * 2.0;
+        } else {
+          this.activeWork = 'studying';
+          poseScaleY = 0.95 + Math.sin(t * 1.3) * 0.012;
+          poseAngle = -2.0 + Math.sin(t * 1.5) * 1.3;
+        }
+      } else if (this.def.id === 'celador') {
+        this.activeWork = 'inspecting';
+        poseScaleY = 0.97 + Math.sin(t * 1.6) * 0.015;
+        poseAngle = Math.sin(t * 1.6) * 2.5;
+      } else if (inKitchen) {
+        this.activeWork = 'cooking';
+        poseScaleY = 0.96 + Math.sin(t * 2.2) * 0.025;
+        poseAngle = Math.sin(t * 2.4) * 3.5;
+      } else if (inGarden && this.def.id === 'jardinero') {
+        // Jardinero podando y cuidando setos/árboles con movimiento rítmico
+        this.activeWork = 'gardening';
+        poseScaleY = 0.93 + Math.sin(t * 2.0) * 0.03;
+        poseAngle = Math.sin(t * 2.0) * 4.5;
+      } else if (inOrchard && this.def.id === 'hortelano') {
+        // Hortelano labrando bancales con vaivén de azada
+        this.activeWork = 'farming';
+        poseScaleY = 0.91 + Math.sin(t * 2.4) * 0.04;
+        poseAngle = 3.0 + Math.sin(t * 2.4) * 5.0;
+      } else if (inStables && this.def.id === 'mozo') {
+        // Mozo de cuadras atendiendo caballos y sacos de grano
+        this.activeWork = 'stables';
+        poseScaleY = 0.93 + Math.sin(t * 2.1) * 0.03;
+        poseAngle = Math.sin(t * 2.1) * 4.2;
+      } else if (inBotica && this.def.id === 'boticario') {
+        // Boticario removiendo tinturas y frascos
+        this.activeWork = 'apothecary';
+        poseScaleY = 0.96 + Math.sin(t * 1.8) * 0.02;
+        poseAngle = Math.sin(t * 1.8) * 2.6;
+      } else {
+        poseScaleY = 0.99 + Math.sin(t * 0.9) * 0.015;
+      }
+    }
+
+    if (this.isSleeping) {
+      // Sprite dedicado acostado y arropado bajo manta con respiración pausada
+      const sleepBreath = Math.sin(performance.now() * 0.0014 + this.posePhase) * 0.015;
+      poseScaleY = 1 + sleepBreath;
+      poseAngle = 0;
+      sy += 2;
+    }
+
+    const usesWorkPose =
+      !this.isSleeping &&
+      (this.activeWork === 'playing_organ' ||
+        this.activeWork === 'copying' ||
+        this.activeWork === 'illuminating' ||
+        this.activeWork === 'cooking' ||
+        this.activeWork === 'apothecary' ||
+        this.activeWork === 'gardening' ||
+        this.activeWork === 'farming' ||
+        this.activeWork === 'stables');
+
+    let spriteTex = `monk_${this.def.visualKey}_${this.facingOctant}_${this.walkFrame}`;
+    if (this.isSleeping) {
+      spriteTex = `monk_${this.def.visualKey}_sleep`;
+    } else if (usesWorkPose) {
+      const workSpeedMs = this.activeWork === 'playing_organ' ? 220 : 340;
+      const workFrame = Math.floor(performance.now() / workSpeedMs) % 2;
+      spriteTex = `monk_${this.def.visualKey}_${this.facingOctant}_work${workFrame}`;
+    }
+
+    this.sprite.setPosition(sx, sy);
+    this.sprite.setScale(1, poseScaleY);
+    this.sprite.setAngle(poseAngle);
+    this.sprite.setTexture(spriteTex);
+    this.sprite.setDepth(isoDepth(this.gx, this.gy, this.isSleeping ? 9 : 8));
+    this.sprite.setAlpha(this.isSleeping ? 0.96 : 1);
+
+    this.nameLabel.setPosition(sx, sy - 42);
+
+    if (this.state === 'SOSPECHA') {
+      const pct = Math.round(this.alertMeter * 100);
+      const text = this.alertMeter <= 0.05 && this.investigateTimer > 0 ? '?' : `? ${pct}%`;
+      this.statusBadge.setText(text);
+      this.statusBadge.setColor('#ffd166');
+      this.statusBadge.setPosition(sx, sy - 54);
+      this.statusBadge.setVisible(true);
+    } else if (this.state === 'ALERTA' || this.state === 'ESCOLTA') {
+      this.statusBadge.setText('!');
+      this.statusBadge.setColor('#ff5e5b');
+      this.statusBadge.setPosition(sx, sy - 54);
+      this.statusBadge.setVisible(true);
+    } else if (this.isSleeping) {
+      this.statusBadge.setText('Zzz');
+      this.statusBadge.setColor('#a8c8ff');
+      this.statusBadge.setPosition(sx, sy - 54);
+      this.statusBadge.setVisible(true);
+    } else {
+      this.statusBadge.setVisible(false);
+    }
+
+    if (this.speechTimer > 0) {
+      const bubbleY = this.statusBadge.visible ? sy - 64 : sy - 52;
+      this.speechBubble.setPosition(sx, bubbleY);
+      this.speechBubble.setAlpha(Math.min(0.88, this.speechTimer * 1.6));
+      this.speechBubble.setVisible(true);
+    } else {
+      this.speechBubble.setVisible(false);
+    }
+
+    // Accesorio de oficio en mano (bandeja del Cocinero, pluma, pincel, códice o llaves)
+    const carryingFood =
+      this.def.id === 'cocinero' &&
+      ctx.slotId === 'sexta' &&
+      !this.isSleeping &&
+      this.state === 'RUTINA';
+
+    let handPropTex: string | null = null;
+    if (carryingFood) {
+      handPropTex = 'food_tray';
+    } else if (this.activeWork === 'copying') {
+      handPropTex = 'work_quill';
+    } else if (this.activeWork === 'illuminating') {
+      handPropTex = 'work_brush';
+    } else if (this.activeWork === 'cataloging') {
+      handPropTex = 'work_codex';
+    } else if (this.activeWork === 'playing_organ') {
+      handPropTex = 'work_music';
+    } else if (this.activeWork === 'singing') {
+      handPropTex = 'work_choir';
+    } else if (this.activeWork === 'inspecting' && !this.carriesActiveLantern) {
+      handPropTex = 'work_keys';
+    }
+
+    if (handPropTex) {
+      const tRad = (this.facingOctant * Math.PI) / 4;
+      const tBob = this.walkFrame === 1 || this.walkFrame === 3 ? -1 : 0;
+      const isMusic = this.activeWork === 'playing_organ' || this.activeWork === 'singing';
+      const workJitter =
+        this.activeWork === 'copying' || this.activeWork === 'illuminating'
+          ? Math.sin(performance.now() * 0.012 + this.posePhase) * 2
+          : isMusic
+            ? Math.sin(performance.now() * 0.006 + this.posePhase) * 2.2
+            : this.activeWork === 'inspecting'
+              ? Math.sin(performance.now() * 0.007 + this.posePhase) * 1.5
+              : 0;
+      const musicFloatY = isMusic ? -26 + Math.sin(performance.now() * 0.005 + this.posePhase) * 3 : 0;
+      const tx = Math.round(sx + Math.cos(tRad) * (isMusic ? 6 : 9) + workJitter);
+      const ty = Math.round(sy - 16 + Math.sin(tRad) * 3 + tBob + musicFloatY);
+      this.traySprite.setTexture(handPropTex);
+      this.traySprite.setPosition(tx, ty);
+      this.traySprite.setDepth(isoDepth(this.gx, this.gy, 10));
+      this.traySprite.setVisible(true);
+    } else {
+      this.traySprite.setVisible(false);
+    }
+
+    // Farol nocturno del monje
+    const rad = (this.facingOctant * Math.PI) / 4;
+    const bob = this.walkFrame === 1 || this.walkFrame === 3 ? -1 : 0;
+    const lx = Math.round(sx + Math.cos(rad) * 10);
+    const ly = Math.round(sy - 14 + Math.sin(rad) * 3 + bob);
+    const lanternInFront = this.facingOctant >= 0 && this.facingOctant <= 4;
+
+    this.lanternSprite.setPosition(lx, ly);
+    this.lanternSprite.setDepth(isoDepth(this.gx, this.gy, lanternInFront ? 9 : 7));
+    this.lanternSprite.setTexture(`lantern_${ctx.flameFrame}`);
+    this.lanternSprite.setVisible(this.carriesActiveLantern);
+
+    this.lanternGlow.setPosition(lx, ly);
+    if (this.carriesActiveLantern) {
+      const flicker = 0.94 + 0.06 * Math.sin(ctx.time * 0.01 + this.gx);
+      this.lanternGlow.setAlpha(
+        Math.min(0.24, ctx.stealth.npcLantern.glowStrength * 0.78) * ctx.torchIntensity * flicker
+      );
+    } else {
+      this.lanternGlow.setAlpha(0);
+    }
+  }
+}

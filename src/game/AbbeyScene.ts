@@ -1,0 +1,4578 @@
+﻿import Phaser from 'phaser';
+import {
+  ALL_SAVE_SLOTS,
+  readSaveSlot,
+  writeSaveSlot,
+  type GameSaveData,
+  type SaveSlotKey
+} from './SaveManager';
+import abbeyMapRaw from '../../data/abbey_map.json';
+import lightingRaw from '../../data/lighting.json';
+import gameplayRaw from '../../data/gameplay.json';
+import schedulesRaw from '../../data/horarios.json';
+import stealthRaw from '../../data/sigilo.json';
+import cluesRaw from '../../data/pistas.json';
+import dialoguesRaw from '../../data/dialogos.json';
+import type {
+  AbbeyMapData,
+  CluesConfig,
+  DialoguesConfig,
+  DialogueOptionData,
+  FloorId,
+  FloorMapData,
+  GameplayConfig,
+  GridPoint,
+  InspectableClueData,
+  KeyboardMoveMode,
+  LightingConfig,
+  LiturgicalSlot,
+  SchedulesConfig,
+  StairLink,
+  StealthConfig,
+  ZoneAccessState
+} from '../types';
+import { gridToIso, isoDepth, isoToGrid } from './iso';
+import { generatePrototypeTextures } from './PixelArtFactory';
+import { findGridPath } from './pathfinding';
+import { AudioManager } from './AudioManager';
+import { MonkAgent, type MonkWorldContext } from './MonkAgent';
+import { MysteryManager, type CombineResult } from './MysteryManager';
+
+interface OccludableProp {
+  sprite: Phaser.GameObjects.Image;
+  gx: number;
+  gy: number;
+  screenX: number;
+  screenY: number;
+  occludeHeight: number;
+  occludeHalfWidth: number;
+  currentAlpha: number;
+  minAlpha?: number;
+}
+
+interface TorchVisual {
+  id: string;
+  floor: FloorId;
+  kind: 'candle' | 'torch';
+  texPrefix: 'torch' | 'candle' | 'floor_candelabra';
+  gx: number;
+  gy: number;
+  worldX: number;
+  worldY: number;
+  radius: number;
+  color: number;
+  flame: Phaser.GameObjects.Image;
+  glow: Phaser.GameObjects.Image;
+  flickerSeed: number;
+  cachedLightPoly?: { x: number; y: number }[];
+  cachedLibUnlocked?: boolean;
+}
+
+interface ClueMarkerVisual {
+  data: InspectableClueData;
+  floor: FloorId;
+  sprite: Phaser.GameObjects.Image;
+  baseY: number;
+}
+
+interface FloorRuntimeState {
+  data: FloorMapData;
+  solidGrid: boolean[][];
+  walkableGrid: boolean[][];
+  sightBlockingGrid: boolean[][];
+  displayObjects: Phaser.GameObjects.Image[];
+  occludables: OccludableProp[];
+  zoneLabels: Phaser.GameObjects.Text[];
+  torches: TorchVisual[];
+  lockedDoorSprites: Phaser.GameObjects.Image[];
+}
+
+export interface NearbyInteraction {
+  kind: 'clue' | 'monk' | 'locked_door' | 'door_lock' | 'stairs' | 'bed';
+  id: string;
+  label: string;
+}
+
+interface DoorLockGroup {
+  id: string;
+  floor: FloorId;
+  label: string;
+  requiredKeyId: string;
+  allowedMonkIds: string[];
+  tiles: Array<{ gx: number; gy: number }>;
+  sprites: Phaser.GameObjects.Image[];
+  isOpen: boolean;
+  autoCloseTimer: number;
+}
+
+export interface ActiveDialogueView {
+  monkId: string;
+  speaker: string;
+  greeting: string;
+  nightRiskTriggered: boolean;
+  suspicionBlockedCount: number;
+  options: DialogueOptionData[];
+}
+
+export interface HudSnapshot {
+  slotIndex: number;
+  slot: LiturgicalSlot;
+  formattedTime: string;
+  progress: number;
+  autoAdvance: boolean;
+  currentFloor: FloorId;
+  currentFloorName: string;
+  zoneId: string;
+  zoneLabel: string;
+  zoneAccess: ZoneAccessState;
+  playerInLight: boolean;
+  lanternOn: boolean;
+  globalSuspicion: number;
+  playerRest: number;
+  alertMessage: string;
+  nearbyInteraction: NearbyInteraction | null;
+  notebookCount: number;
+  caseSolved: boolean;
+  objectiveHint: string;
+  libraryUnlocked: boolean;
+  escortInProgress: boolean;
+}
+
+export class AbbeyScene extends Phaser.Scene {
+  private readonly mapData: AbbeyMapData = abbeyMapRaw as AbbeyMapData;
+  private readonly lightingData: LightingConfig = lightingRaw as LightingConfig;
+  private readonly gameplay: GameplayConfig = gameplayRaw as GameplayConfig;
+  private readonly schedules: SchedulesConfig = schedulesRaw as SchedulesConfig;
+  private readonly stealth: StealthConfig = stealthRaw as StealthConfig;
+  public readonly mystery = new MysteryManager(
+    cluesRaw as CluesConfig,
+    dialoguesRaw as DialoguesConfig
+  );
+
+  public readonly audio = new AudioManager();
+
+  private floorStates = new Map<FloorId, FloorRuntimeState>();
+  private currentFloor: FloorId = 1;
+  private monks: MonkAgent[] = [];
+  private clueMarkers: ClueMarkerVisual[] = [];
+  private libraryDebugUnlocked = false;
+  private wasLibraryUnlocked = false;
+
+  private nearbyInteraction: NearbyInteraction | null = null;
+  private doorLockGroups: DoorLockGroup[] = [];
+  private playerKeys = new Set<string>();
+  private readonly keyLabels: Record<string, string> = {
+    llave_sala_secreta: 'Llave de la Sala Secreta',
+    llave_biblioteca: 'Llave de la Biblioteca',
+    llave_botica: 'Llave de la Botica',
+    llave_scriptorium: 'Llave del Scriptorium',
+    llave_maestra: 'Llave Maestra de la Abadía'
+  };
+  private readonly monkSleepKeys: Record<string, string[]> = {
+    bibliotecario: ['llave_biblioteca', 'llave_sala_secreta'],
+    boticario: ['llave_botica'],
+    copista: ['llave_scriptorium'],
+    prior: ['llave_maestra']
+  };
+  private modalOpen = false;
+  private pendingNightEscortMonkId: string | null = null;
+  private onInspectClue?: (clue: InspectableClueData, isNew: boolean) => void;
+  private onOpenDialogue?: (view: ActiveDialogueView) => void;
+
+  private playerSprite!: Phaser.GameObjects.Image;
+  private lanternSprite!: Phaser.GameObjects.Image;
+  private lanternGlow!: Phaser.GameObjects.Image;
+  private lanternOn = false;
+  private lanternBlend = 0;
+  private readonly playerBed = { floor: 1 as FloorId, gx: 1.5, gy: 1.5 };
+  private playerRest = 100;
+  private playerGx = 2.5;
+  private playerGy = 2.5;
+  private playerDir = 2; // 0=E, 1=SE, 2=S, 3=SW, 4=W, 5=NW, 6=N, 7=NE
+  private walkAnimTimer = 0;
+  private walkFrame = 0;
+  private stepSoundTimer = 0;
+  private stairTransitionActive = false;
+  private stairAutoRearmNeeded = false;
+
+  private activePath: GridPoint[] = [];
+  private targetMarker!: Phaser.GameObjects.Graphics;
+  private targetMarkerAlpha = 0;
+  private targetMarkerPos: GridPoint | null = null;
+
+  private keys!: {
+    W: Phaser.Input.Keyboard.Key;
+    A: Phaser.Input.Keyboard.Key;
+    S: Phaser.Input.Keyboard.Key;
+    D: Phaser.Input.Keyboard.Key;
+    UP: Phaser.Input.Keyboard.Key;
+    DOWN: Phaser.Input.Keyboard.Key;
+    LEFT: Phaser.Input.Keyboard.Key;
+    RIGHT: Phaser.Input.Keyboard.Key;
+  };
+
+  // Reloj litúrgico e iluminación
+  private slotIndex = 0;
+  private slotElapsed = 0;
+  private autoAdvance = true;
+  private currentAmbient = { r: 30, g: 50, b: 86, a: 0.34 };
+  private currentTint = { r: 184, g: 208, b: 238, a: 0.14 };
+  private currentTorchIntensity = 0.45;
+  private flameAnimTimer = 0;
+  private flameFrame = 0;
+
+  private lightMaskCanvas!: Phaser.Textures.CanvasTexture;
+  private lightMaskImage!: Phaser.GameObjects.Image;
+  private lightMaskW = 0;
+  private lightMaskH = 0;
+  private lightMaskScale = 2;
+  private lightTempCanvas?: HTMLCanvasElement;
+  private tintOverlay!: Phaser.GameObjects.Rectangle;
+  private stainedGlassRays!: Phaser.GameObjects.Graphics;
+  private churchWindowSpecs: { gx: number; gy: number; color: number }[] = [];
+  private churchWindowSprites: Phaser.GameObjects.Image[] = [];
+  private ambientParticlesGraphics!: Phaser.GameObjects.Graphics;
+  private ambientMotes: {
+    floor: FloorId;
+    baseX: number;
+    baseY: number;
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    phase: number;
+    size: number;
+  }[] = [];
+
+  // Sigilo, sospecha y escolta
+  private visionGraphics!: Phaser.GameObjects.Graphics;
+  private globalSuspicion = 0;
+  private playerInLight = true;
+  private escortMonk: MonkAgent | null = null;
+  private escortPlayerPath: GridPoint[] = [];
+  private escortPhase: 'to_stairs' | 'to_cell' = 'to_cell';
+  private escortCooldown = 0;
+  private alertMessage = '';
+  private alertMessageTimer = 0;
+
+  // Depuración y variantes de prueba
+  private showCollisions = false;
+  private showVisionDebug = false;
+  private showLabels = true;
+  private keyboardMode: KeyboardMoveMode = 'corridors';
+  private clockPace: 'slow' | 'fast' = 'fast';
+  private autoApproachClick = false;
+  private pendingClickInteraction: { kind: 'clue' | 'monk' | 'stairs' | 'bed'; id: string } | null = null;
+  private debugGraphics!: Phaser.GameObjects.Graphics;
+
+  private currentZoneId = 'celda';
+  private currentZoneLabel = 'Celda del novicio';
+  private onHudUpdate?: (snapshot: HudSnapshot) => void;
+
+  constructor() {
+    super('AbbeyScene');
+  }
+
+  public setHudListener(cb: (snapshot: HudSnapshot) => void): void {
+    this.onHudUpdate = cb;
+    this.emitHudSnapshot();
+  }
+
+  public setInteractionListeners(
+    onInspectClue: (clue: InspectableClueData, isNew: boolean) => void,
+    onOpenDialogue: (view: ActiveDialogueView) => void
+  ): void {
+    this.onInspectClue = onInspectClue;
+    this.onOpenDialogue = onOpenDialogue;
+  }
+
+  public setModalOpen(open: boolean): void {
+    this.modalOpen = open;
+    if (open) {
+      this.activePath = [];
+      this.targetMarkerPos = null;
+      this.pendingClickInteraction = null;
+    }
+  }
+
+  public getLightingSlots(): LiturgicalSlot[] {
+    return this.lightingData.slots;
+  }
+
+  private getFloorState(floor: FloorId): FloorRuntimeState {
+    const state = this.floorStates.get(floor);
+    if (!state) {
+      throw new Error(`Planta ${floor} no encontrada en abbey_map.json`);
+    }
+    return state;
+  }
+
+  private getLibraryFloorState(): FloorRuntimeState | undefined {
+    for (const fs of this.floorStates.values()) {
+      if (fs.data.lockedAccess) return fs;
+    }
+    return undefined;
+  }
+
+  public create(): void {
+    generatePrototypeTextures(this);
+    this.keyboardMode = this.gameplay.player.keyboardMode ?? 'corridors';
+    this.currentFloor = this.mapData.spawn.floor;
+
+    this.cameras.main.setBackgroundColor('#0e1016');
+    this.cameras.main.setZoom(this.gameplay.camera.zoom);
+    this.cameras.main.roundPixels = true;
+
+    this.buildGridsAndMap();
+    this.syncLibraryDoorState(false);
+    this.buildLights();
+    this.buildClueMarkers();
+    this.buildPlayer();
+    this.buildMonks();
+    this.buildLightingOverlay();
+    this.buildDebugTools();
+    this.setupInput();
+    this.applyLightingImmediate(0);
+    this.applyFloorVisibility();
+    this.updateZoneDetection(false);
+
+    const startPos = gridToIso(this.playerGx, this.playerGy);
+    this.cameras.main.centerOn(startPos.x, startPos.y - 12);
+
+    this.scale.on('resize', this.handleResize, this);
+    this.emitHudSnapshot();
+  }
+
+  private buildGridsAndMap(): void {
+    this.floorStates.clear();
+
+    for (const floorData of this.mapData.floors) {
+      const { width, height, floorRows, structureRows } = floorData;
+      const solidGrid = Array.from({ length: height }, () => Array<boolean>(width).fill(true));
+      const walkableGrid = Array.from({ length: height }, () => Array<boolean>(width).fill(false));
+      const sightBlockingGrid = Array.from({ length: height }, () =>
+        Array<boolean>(width).fill(false)
+      );
+      const displayObjects: Phaser.GameObjects.Image[] = [];
+      const occludables: OccludableProp[] = [];
+      const zoneLabels: Phaser.GameObjects.Text[] = [];
+      const lockedDoorSprites: Phaser.GameObjects.Image[] = [];
+
+      const doorSet = new Set<string>();
+      for (const d of floorData.doors ?? []) {
+        doorSet.add(`${d.gx},${d.gy}`);
+      }
+      const visualWallSet = new Set<string>();
+      const addVisualWall = (gx: number, gy: number) => visualWallSet.add(`${gx},${gy}`);
+      if (floorData.id === 0) {
+        for (const [vx, vy] of [
+          [3, 17],
+          [13, 17],
+          [29, 8],
+          [39, 15],
+          [40, 15],
+          [10, 21]
+        ]) {
+          if ((floorRows[vy]?.[vx] ?? '.') === 'W' && (structureRows[vy]?.[vx] ?? '.') === '.') {
+            addVisualWall(vx, vy);
+          }
+        }
+      } else if (floorData.id === 1) {
+        for (const [vx, vy] of [
+          [33, 10],
+          [29, 15]
+        ]) {
+          if ((floorRows[vy]?.[vx] ?? '.') === 'W' && (structureRows[vy]?.[vx] ?? '.') === '.') {
+            addVisualWall(vx, vy);
+          }
+        }
+      }
+
+      const isWallChar = (c: string) => c === 'W' || c === 'Z' || c === 'o';
+      const isBaseSolidWall = (tx: number, ty: number): boolean => {
+        if (tx < 0 || ty < 0 || tx >= width || ty >= height) return false;
+        const sc = structureRows[ty]?.[tx] ?? '.';
+        return sc === 'W' || sc === 'o' || visualWallSet.has(`${tx},${ty}`);
+      };
+
+      // Detección general de portales y vanos entre muros (1..5 losas) cerrados por arriba
+      const portalMap = new Map<string, { axis: 'x' | 'y'; mode: 'single' | 'start' | 'end' | 'bridge' }>();
+      // 1) Vanos horizontales
+      for (let gy = 1; gy < height - 1; gy++) {
+        let x = 1;
+        while (x < width - 1) {
+          if (isBaseSolidWall(x - 1, gy) && !isBaseSolidWall(x, gy)) {
+            const start = x;
+            while (x < width - 1 && !isBaseSolidWall(x, gy) && x - start <= 6) {
+              x++;
+            }
+            const end = x - 1;
+            const len = end - start + 1;
+            if (len >= 1 && len <= 2 && x < width && isBaseSolidWall(x, gy)) {
+              let hasDoor = false;
+              for (let k = start; k <= end; k++) {
+                if (doorSet.has(`${k},${gy}`)) hasDoor = true;
+              }
+              const isSecretRoomEntry = floorData.id === 0 && gy === 19 && start === 72 && end === 73;
+              if (hasDoor || isSecretRoomEntry) {
+                for (let k = start; k <= end; k++) {
+                  const mode =
+                    len === 1 ? 'single' : k === start ? 'start' : k === end ? 'end' : 'bridge';
+                  portalMap.set(`${k},${gy}`, { axis: 'x', mode });
+                }
+              }
+            }
+          } else {
+            x++;
+          }
+        }
+      }
+      // 2) Vanos verticales
+      for (let gx = 1; gx < width - 1; gx++) {
+        let y = 1;
+        while (y < height - 1) {
+          if (isBaseSolidWall(gx, y - 1) && !isBaseSolidWall(gx, y)) {
+            const start = y;
+            while (y < height - 1 && !isBaseSolidWall(gx, y) && y - start <= 6) {
+              y++;
+            }
+            const end = y - 1;
+            const len = end - start + 1;
+            if (len >= 1 && len <= 2 && y < height && isBaseSolidWall(gx, y)) {
+              let hasDoor = false;
+              for (let k = start; k <= end; k++) {
+                if (doorSet.has(`${gx},${k}`)) hasDoor = true;
+              }
+              const isCloisterStairsPassage =
+                floorData.id === 0 && gx === 38 && start === 3 && end === 4;
+              if (hasDoor || isCloisterStairsPassage) {
+                for (let k = start; k <= end; k++) {
+                  if (!portalMap.has(`${gx},${k}`)) {
+                    const mode =
+                      len === 1 ? 'single' : k === start ? 'start' : k === end ? 'end' : 'bridge';
+                    portalMap.set(`${gx},${k}`, { axis: 'y', mode });
+                  }
+                }
+              }
+            }
+          } else {
+            y++;
+          }
+        }
+      }
+
+      const isWallConnected = (tx: number, ty: number): boolean => {
+        if (tx < 0 || ty < 0 || tx >= width || ty >= height) return false;
+        const sc = structureRows[ty]?.[tx] ?? '.';
+        return (
+          isWallChar(sc) ||
+          sc === 'A' ||
+          sc === 'K' ||
+          doorSet.has(`${tx},${ty}`) ||
+          visualWallSet.has(`${tx},${ty}`) ||
+          portalMap.has(`${tx},${ty}`)
+        );
+      };
+      const getWallMask = (gx: number, gy: number): number => {
+        let mask = 0;
+        if (isWallConnected(gx, gy - 1)) mask |= 1;
+        if (isWallConnected(gx + 1, gy)) mask |= 2;
+        if (isWallConnected(gx, gy + 1)) mask |= 4;
+        if (isWallConnected(gx - 1, gy)) mask |= 8;
+        return mask;
+      };
+      const inferVisualFloorKey = (gx: number, gy: number, fc: string): string | null => {
+        const direct = this.charToFloorTexture(fc, gx, gy);
+        if (direct) return direct;
+        const v = this.tileVariantHash(gx, gy, 4);
+        if (floorData.id === 0 && fc === '.') {
+          // Tapar el hueco negro en el camino entre el Claustro y el Jardín (sin tocar colisiones)
+          if (gx >= 32 && gx <= 38 && gy >= 12 && gy <= 14) {
+            return gx === 32 ? `floor_path_${v}` : `floor_garden_${v}`;
+          }
+          return null;
+        }
+        if (fc !== 'W') return null;
+
+        // Para casillas 'W' (muros finos y vanos), heredar el suelo interior adyacente
+        const dirs = [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+          [1, 1],
+          [-1, 1],
+          [1, -1],
+          [-1, -1]
+        ];
+        for (const [dx, dy] of dirs) {
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const nfc = floorRows[ny]?.[nx] ?? '.';
+          if (nfc !== '.' && nfc !== 'W') {
+            return this.charToFloorTexture(nfc, gx, gy);
+          }
+        }
+        return floorData.id === 0 ? `floor_path_${v}` : 'floor_cell';
+      };
+
+      // 1. Suelos
+      for (let gy = 0; gy < height; gy++) {
+        const fRow = floorRows[gy] ?? '';
+        const sRow = structureRows[gy] ?? '';
+        for (let gx = 0; gx < width; gx++) {
+          const fc = fRow[gx] ?? '.';
+          const sc = sRow[gx] ?? '.';
+
+          const floorKey = inferVisualFloorKey(gx, gy, fc);
+          if (floorKey) {
+            const pos = gridToIso(gx + 0.5, gy + 0.5);
+            const tile = this.add.image(pos.x, pos.y, floorKey);
+            tile.setOrigin(0.5, 16 / 36);
+            tile.setDepth(-2000 + (gx + gy));
+            displayObjects.push(tile);
+
+            // Sombras de contacto (ambient occlusion) sobre suelos transitables en ambas plantas
+            const isBlockingHere = isWallChar(sc) || sc === 'K' || sc === 'A';
+            if (!isBlockingHere) {
+              const nwNeighbor = structureRows[gy]?.[gx - 1] ?? '.';
+              const neNeighbor = structureRows[gy - 1]?.[gx] ?? '.';
+              if (nwNeighbor === 'W' || nwNeighbor === 'K' || nwNeighbor === 'A') {
+                const aoNw = this.add.image(pos.x, pos.y, 'tile_ao_nw');
+                aoNw.setOrigin(0.5, 16 / 36);
+                aoNw.setDepth(-1700 + (gx + gy));
+                displayObjects.push(aoNw);
+              }
+              if (neNeighbor === 'W' || neNeighbor === 'K' || neNeighbor === 'A') {
+                const aoNe = this.add.image(pos.x, pos.y, 'tile_ao_ne');
+                aoNe.setOrigin(0.5, 16 / 36);
+                aoNe.setDepth(-1700 + (gx + gy));
+                displayObjects.push(aoNe);
+              }
+            }
+          }
+
+          const hasFloor = fc !== '.' && fc !== 'W';
+          const hasBlockingStruct =
+            sc === 'W' ||
+            sc === 'A' ||
+            sc === 'K' ||
+            sc === 'B' ||
+            sc === 'D' ||
+            sc === 'H' ||
+            sc === 'T' ||
+            sc === 'L' ||
+            sc === 'Q' ||
+            sc === 'M' ||
+            sc === 'U' ||
+            sc === 'V' ||
+            sc === 'X' ||
+            sc === 'Z' ||
+            sc === '>' ||
+            sc === '<' ||
+            sc === 'c' ||
+            sc === 'n' ||
+            sc === 'j' ||
+            sc === 's' ||
+            sc === 'b' ||
+            sc === 'm' ||
+            sc === 'r' ||
+            sc === 'o' ||
+            sc === 'f';
+          const walkable = hasFloor && !hasBlockingStruct;
+          walkableGrid[gy][gx] = walkable;
+          solidGrid[gy][gx] = !walkable;
+          sightBlockingGrid[gy][gx] =
+            sc === 'W' ||
+            sc === 'K' ||
+            sc === 'H' ||
+            sc === 'Q' ||
+            sc === 'V' ||
+            sc === 'Z' ||
+            sc === 'o';
+        }
+      }
+
+      // 2. Estructuras y mobiliario
+
+      for (let gy = 0; gy < height; gy++) {
+        const sRow = structureRows[gy] ?? '';
+        for (let gx = 0; gx < width; gx++) {
+          const sc = sRow[gx] ?? '.';
+          const visualBridge = visualWallSet.has(`${gx},${gy}`);
+          if (sc === '.' && !visualBridge) {
+            // Arco de acceso transitable en los vanos abiertos de la galería del claustro
+            if (floorData.id === 0) {
+              const northIsArch = (structureRows[gy - 1]?.[gx] ?? '.') === 'A';
+              const southIsArch = (structureRows[gy + 1]?.[gx] ?? '.') === 'A';
+              const westIsArch = (sRow[gx - 1] ?? '.') === 'A';
+              const eastIsArch = (sRow[gx + 1] ?? '.') === 'A';
+              if ((northIsArch && southIsArch) || (westIsArch && eastIsArch)) {
+                const cxEntry = gx + 0.5;
+                const cyEntry = gy + 0.5;
+                const entryPos = gridToIso(cxEntry, cyEntry);
+                const entryKey = northIsArch && southIsArch ? 'arch_entry_y' : 'arch_entry_x';
+                const entryArch = this.add.image(entryPos.x, entryPos.y, entryKey);
+                entryArch.setOrigin(0.5, 88 / 104);
+                entryArch.setDepth(isoDepth(cxEntry, cyEntry, 12));
+                displayObjects.push(entryArch);
+                occludables.push({
+                  sprite: entryArch,
+                  gx: cxEntry,
+                  gy: cyEntry,
+                  screenX: entryPos.x,
+                  screenY: entryPos.y,
+                  occludeHeight: 92,
+                  occludeHalfWidth: 32,
+                  currentAlpha: 1
+                });
+              }
+            }
+            continue;
+          }
+
+          const cx = gx + 0.5;
+          const cy = gy + 0.5;
+          const pos = gridToIso(cx, cy);
+
+          if (sc === 'W' || visualBridge) {
+            // Muros finos altos auto-tiling (64x116): en 2ª planta, celdas/galerías encaladas y Refectorio/Cocinas en sillería 100% homogénea
+            const isPlasteredWall = floorData.id === 1 && (gy <= 9 || gx <= 14);
+            const mask = getWallMask(gx, gy);
+            const variant = this.tileVariantHash(gx, gy, 2);
+            const wallKey = isPlasteredWall
+              ? `wall_plaster_v${variant}_m${mask}`
+              : `wall_stone_v${variant}_m${mask}`;
+            const wall = this.add.image(pos.x, pos.y, wallKey);
+            wall.setOrigin(0.5, 100 / 116);
+            wall.setDepth(isoDepth(cx, cy, 10));
+            displayObjects.push(wall);
+            const isPerimeterWall =
+              gx === 0 || gx === width - 1 || gy === 0 || gy === height - 1;
+            occludables.push({
+              sprite: wall,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 98,
+              occludeHalfWidth: 32,
+              currentAlpha: 1,
+              minAlpha: isPerimeterWall ? 0.65 : undefined
+            });
+
+            // Si forma un bloque de muro doble 2x2 (como gy=10..11 en 2ª planta), tapar el hueco en la coronación superior
+            if (
+              isBaseSolidWall(gx + 1, gy) &&
+              isBaseSolidWall(gx, gy + 1) &&
+              isBaseSolidWall(gx + 1, gy + 1)
+            ) {
+              const capKey = isPlasteredWall ? 'wall_top_cap_plaster' : 'wall_top_cap_stone';
+              const cap = this.add.image(pos.x, pos.y, capKey);
+              cap.setOrigin(0.5, 100 / 116);
+              cap.setDepth(isoDepth(cx + 0.5, cy + 0.5, 13));
+              displayObjects.push(cap);
+            }
+          } else if (sc === 'K') {
+            const northArch = (structureRows[gy - 1]?.[gx] ?? '.') === 'A';
+            const southArch = (structureRows[gy + 1]?.[gx] ?? '.') === 'A';
+            const eastArch = (sRow[gx + 1] ?? '.') === 'A';
+            const westArch = (sRow[gx - 1] ?? '.') === 'A';
+            const cornerKey =
+              southArch && eastArch
+                ? 'cloister_corner_se'
+                : southArch && westArch
+                  ? 'cloister_corner_sw'
+                  : northArch && eastArch
+                    ? 'cloister_corner_ne'
+                    : northArch && westArch
+                      ? 'cloister_corner_nw'
+                      : southArch && !northArch
+                        ? 'cloister_corner_s'
+                        : northArch && !southArch
+                          ? 'cloister_corner_n'
+                          : 'pillar_corner';
+            const corner = this.add.image(pos.x, pos.y, cornerKey);
+            corner.setOrigin(0.5, 88 / 104);
+            corner.setDepth(isoDepth(cx, cy, 12));
+            displayObjects.push(corner);
+            occludables.push({
+              sprite: corner,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 86,
+              occludeHalfWidth: 26,
+              currentAlpha: 1
+            });
+          } else if (sc === 'A') {
+            const leftChar = sRow[gx - 1] ?? '.';
+            const rightChar = sRow[gx + 1] ?? '.';
+            const isHorizontal =
+              leftChar === 'A' ||
+              leftChar === 'K' ||
+              leftChar === 'W' ||
+              rightChar === 'A' ||
+              rightChar === 'W';
+            const hasFreeEnd = isHorizontal
+              ? rightChar === '.'
+              : (structureRows[gy + 1]?.[gx] ?? '.') === '.';
+            const key = isHorizontal
+              ? hasFreeEnd
+                ? 'arch_x_cap'
+                : 'arch_x'
+              : hasFreeEnd
+                ? 'arch_y_cap'
+                : 'arch_y';
+            const arch = this.add.image(pos.x, pos.y, key);
+            arch.setOrigin(0.5, 88 / 104);
+            arch.setDepth(isoDepth(cx, cy, 12));
+            displayObjects.push(arch);
+            occludables.push({
+              sprite: arch,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 92,
+              occludeHalfWidth: 32,
+              currentAlpha: 1
+            });
+          } else if (sc === 'H') {
+            const hv = this.tileVariantHash(gx, gy, 3);
+            const shelfKey = hv === 0 ? 'bookshelf' : hv === 1 ? 'bookshelf_1' : 'bookshelf_2';
+            const shelf = this.add.image(pos.x, pos.y, shelfKey);
+            shelf.setOrigin(0.5, 88 / 104);
+            shelf.setDepth(isoDepth(cx, cy, 11));
+            displayObjects.push(shelf);
+            occludables.push({
+              sprite: shelf,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 84,
+              occludeHalfWidth: 30,
+              currentAlpha: 1
+            });
+          } else if (sc === 'Q') {
+            const rackKey = this.tileVariantHash(gx, gy, 2) === 0 ? 'herb_rack' : 'herb_rack_1';
+            const rack = this.add.image(pos.x, pos.y, rackKey);
+            rack.setOrigin(0.5, 88 / 104);
+            rack.setDepth(isoDepth(cx, cy, 11));
+            displayObjects.push(rack);
+            occludables.push({
+              sprite: rack,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 84,
+              occludeHalfWidth: 30,
+              currentAlpha: 1
+            });
+          } else if (sc === 'V') {
+            const pillar = this.add.image(pos.x, pos.y, 'church_pillar');
+            pillar.setOrigin(0.5, 100 / 116);
+            pillar.setDepth(isoDepth(cx, cy, 12));
+            displayObjects.push(pillar);
+            occludables.push({
+              sprite: pillar,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 96,
+              occludeHalfWidth: 24,
+              currentAlpha: 1
+            });
+          } else if (sc === 'Z') {
+            const door = this.add.image(pos.x, pos.y, 'locked_door');
+            door.setOrigin(0.5, 100 / 116);
+            door.setDepth(isoDepth(cx, cy, 11));
+            displayObjects.push(door);
+            lockedDoorSprites.push(door);
+            occludables.push({
+              sprite: door,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 96,
+              occludeHalfWidth: 28,
+              currentAlpha: 1
+            });
+          } else if (sc === '>') {
+            const st = this.add.image(pos.x, pos.y, 'stairs_up');
+            st.setOrigin(0.5, 96 / 112);
+            st.setDepth(isoDepth(cx, cy, 11));
+            displayObjects.push(st);
+            occludables.push({
+              sprite: st,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 90,
+              occludeHalfWidth: 32,
+              currentAlpha: 1
+            });
+          } else if (sc === '<') {
+            const st = this.add.image(pos.x, pos.y, 'stairs_down');
+            st.setOrigin(0.5, 44 / 64);
+            st.setDepth(isoDepth(cx, cy, 8));
+            displayObjects.push(st);
+          } else if (sc === 'o') {
+            const hearth = this.add.image(pos.x, pos.y, 'hearth');
+            hearth.setOrigin(0.5, 100 / 116);
+            hearth.setDepth(isoDepth(cx, cy, 11));
+            displayObjects.push(hearth);
+            occludables.push({
+              sprite: hearth,
+              gx: cx,
+              gy: cy,
+              screenX: pos.x,
+              screenY: pos.y,
+              occludeHeight: 96,
+              occludeHalfWidth: 30,
+              currentAlpha: 1
+            });
+          } else {
+            const propSpec: Record<string, { tex: string; originY: number; depthOff: number }> = {
+              B: { tex: 'bed', originY: 40 / 56, depthOff: 5 },
+              D: { tex: 'desk', originY: 36 / 52, depthOff: 6 },
+              T:
+                floorData.id === 1
+                  ? { tex: 'kitchen_table', originY: 38 / 56, depthOff: 7 }
+                  : { tex: 'copy_table', originY: 36 / 52, depthOff: 6 },
+              L: { tex: 'lectern', originY: 42 / 58, depthOff: 7 },
+              M: {
+                tex: this.tileVariantHash(gx, gy, 2) === 0 ? 'apothecary_table' : 'apothecary_table_1',
+                originY: 36 / 52,
+                depthOff: 6
+              },
+              U:
+                floorData.id === 1
+                  ? { tex: 'refectory_bench', originY: 32 / 48, depthOff: 4 }
+                  : { tex: 'pew', originY: 36 / 52, depthOff: 6 },
+              X: { tex: 'altar', originY: 86 / 112, depthOff: 12 },
+              c: { tex: `crop_bed_${this.tileVariantHash(gx, gy, 3)}`, originY: 32 / 48, depthOff: 5 },
+              n: { tex: 'fountain', originY: 54 / 74, depthOff: 8 },
+              j: { tex: `cloister_tree_${this.tileVariantHash(gx, gy, 3)}`, originY: 68 / 76, depthOff: 14 },
+              s: { tex: `grain_sacks_${this.tileVariantHash(gx, gy, 3)}`, originY: 36 / 52, depthOff: 7 },
+              b: { tex: `barrel_crate_${(gx + gy) % 3}`, originY: 36 / 52, depthOff: 7 },
+              m: { tex: `stable_manger_${this.tileVariantHash(gx, gy, 2)}`, originY: 36 / 52, depthOff: 7 },
+              r: { tex: `stable_horse_${this.tileVariantHash(gx, gy, 2)}`, originY: 42 / 58, depthOff: 8 },
+              f: { tex: 'dining_table', originY: 38 / 56, depthOff: 7 }
+            };
+            const spec = propSpec[sc];
+            if (spec) {
+              const targetGx = sc === 'n' ? gx : cx;
+              const targetGy = sc === 'n' ? gy + 1 : cy;
+              const targetPos = sc === 'n' ? gridToIso(targetGx, targetGy) : pos;
+              const spr = this.add.image(targetPos.x, targetPos.y, spec.tex);
+              spr.setOrigin(0.5, spec.originY);
+              spr.setDepth(isoDepth(targetGx, targetGy, spec.depthOff));
+              displayObjects.push(spr);
+              if (sc === 'r') {
+                // Caballo vivo: respiración + ligero avance/retroceso isométrico en el suelo + cabeceo y cola
+                const seed = (cx * 7 + cy * 13) % 5;
+                const baseTex = spec.tex;
+                let alt = false;
+                this.tweens.add({
+                  targets: spr,
+                  scaleY: 1.03,
+                  duration: 1400 + seed * 160,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'Sine.easeInOut',
+                  delay: seed * 220
+                });
+                const stepDir = seed % 2 === 0 ? 1 : -1;
+                this.tweens.add({
+                  targets: spr,
+                  x: targetPos.x + stepDir * 4,
+                  y: targetPos.y + stepDir * 2,
+                  duration: 2800 + seed * 360,
+                  yoyo: true,
+                  repeat: -1,
+                  hold: 1600 + seed * 260,
+                  repeatDelay: 1400 + seed * 220,
+                  ease: 'Sine.easeInOut',
+                  delay: seed * 480
+                });
+                this.time.addEvent({
+                  delay: 1500 + seed * 320,
+                  loop: true,
+                  callback: () => {
+                    if (!spr.active) return;
+                    alt = !alt;
+                    spr.setTexture(alt ? `${baseTex}_b` : baseTex);
+                  }
+                });
+              }
+              if (sc === 'n') {
+                occludables.push({
+                  sprite: spr,
+                  gx: targetGx,
+                  gy: targetGy,
+                  screenX: targetPos.x,
+                  screenY: targetPos.y,
+                  occludeHeight: 62,
+                  occludeHalfWidth: 34,
+                  currentAlpha: 1
+                });
+              }
+              if (sc === 'X') {
+                occludables.push({
+                  sprite: spr,
+                  gx: targetGx,
+                  gy: targetGy,
+                  screenX: targetPos.x,
+                  screenY: targetPos.y,
+                  occludeHeight: 96,
+                  occludeHalfWidth: 46,
+                  currentAlpha: 1
+                });
+              }
+              if (sc === 'j') {
+                occludables.push({
+                  sprite: spr,
+                  gx: targetGx,
+                  gy: targetGy,
+                  screenX: targetPos.x,
+                  screenY: targetPos.y,
+                  occludeHeight: 68,
+                  occludeHalfWidth: 26,
+                  currentAlpha: 1
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // 2b. Portales y puertas cerrados por arriba, umbrales, vidrieras en la Iglesia y árbol en el Patio
+      for (const [key, portal] of portalMap.entries()) {
+        const [gxStr, gyStr] = key.split(',');
+        const gx = Number(gxStr);
+        const gy = Number(gyStr);
+        const pos = gridToIso(gx + 0.5, gy + 0.5);
+        const isPlasteredDoor = floorData.id === 1 && (gy <= 9 || gx <= 14);
+        const prefix = isPlasteredDoor ? 'door_plaster' : 'door';
+        const doorKey = `${prefix}_${portal.axis}_${portal.mode}`;
+        const scAtPortal = structureRows[gy]?.[gx] ?? '.';
+
+        const doorSprite = this.add.image(pos.x, pos.y, doorKey);
+        doorSprite.setOrigin(0.5, 100 / 116);
+        doorSprite.setDepth(isoDepth(gx + 0.5, gy + 0.5, scAtPortal === 'Z' ? 10 : 11));
+        displayObjects.push(doorSprite);
+        occludables.push({
+          sprite: doorSprite,
+          gx: gx + 0.5,
+          gy: gy + 0.5,
+          screenX: pos.x,
+          screenY: pos.y,
+          occludeHeight: 96,
+          occludeHalfWidth: 28,
+          currentAlpha: 1
+        });
+      }
+
+      for (const door of floorData.doors ?? []) {
+        if (door.gy < height && door.gx < width) {
+          const portal = portalMap.get(`${door.gx},${door.gy}`);
+          const isHorizWall = portal
+            ? portal.axis === 'x'
+            : isWallConnected(door.gx - 1, door.gy) || isWallConnected(door.gx + 1, door.gy);
+          const stepAxis: 'x' | 'y' = isHorizWall ? 'y' : 'x';
+          const pos = gridToIso(door.gx + 0.5, door.gy + 0.5);
+
+          const step = this.add.image(pos.x, pos.y, stepAxis === 'x' ? 'step_x' : 'step_y');
+          step.setOrigin(0.5, 16 / 36);
+          step.setDepth(-1500 + (door.gx + door.gy));
+          step.setAlpha(0.85);
+          displayObjects.push(step);
+        }
+      }
+
+      if (floorData.id === 0) {
+        // Vidrieras góticas colocadas dinámicamente sobre el muro norte real de la Iglesia
+        const churchZone = floorData.zones.find((z) => z.id === 'iglesia');
+        if (churchZone) {
+          const wallGy = Math.floor(churchZone.minGy);
+          const minX = Math.ceil(churchZone.minGx) + 1;
+          const maxX = Math.floor(churchZone.maxGx) - 1;
+          const colors = [0x4b89d6, 0xd45b4a, 0xe6be5a, 0x4fb387];
+          let colorIdx = 0;
+          this.churchWindowSpecs = [];
+          this.churchWindowSprites = [];
+          for (let gx = minX; gx <= maxX; gx += 2) {
+            if ((structureRows[wallGy]?.[gx] ?? '.') === 'W') {
+              const wx = gx + 0.5;
+              const wy = wallGy + 0.78;
+              const pos = gridToIso(wx, wy);
+              const win = this.add.image(pos.x, pos.y - 24, 'stained_glass');
+              win.setOrigin(0.5, 50 / 60);
+              win.setDepth(isoDepth(wx, wy, 14));
+              displayObjects.push(win);
+              this.churchWindowSprites.push(win);
+              this.churchWindowSpecs.push({
+                gx: wx,
+                gy: wallGy + 1.45,
+                color: colors[colorIdx % colors.length]
+              });
+              colorIdx++;
+            }
+          }
+
+          // Alfombra ceremonial carmesí y oro a lo largo de la nave central hacia el altar
+          const runnerGy = 20;
+          for (let gx = 52; gx <= 62; gx++) {
+            const rPos = gridToIso(gx + 0.5, runnerGy + 0.5);
+            const runner = this.add.image(rPos.x, rPos.y, `floor_library_carpet_${gx % 4}`);
+            runner.setOrigin(0.5, 16 / 36);
+            runner.setDepth(-1900 + (gx + runnerGy));
+            displayObjects.push(runner);
+          }
+
+          // Alfombra íntima en el dormitorio del Bibliotecario (Cámara Prohibida NO)
+          for (let rgy = 20; rgy <= 22; rgy++) {
+            for (let rgx = 71; rgx <= 74; rgx++) {
+              const bPos = gridToIso(rgx + 0.5, rgy + 0.5);
+              const rug = this.add.image(bPos.x, bPos.y, `floor_library_carpet_${(rgx + rgy) % 4}`);
+              rug.setOrigin(0.5, 16 / 36);
+              rug.setDepth(-1900 + (rgx + rgy));
+              displayObjects.push(rug);
+            }
+          }
+
+          // Grandes ventanales con vidrieras en el muro norte del Scriptorium
+          const scriptWindows = [
+            { gx: 57.5, color: 0x4b89d6 },
+            { gx: 60.5, color: 0xe6be5a },
+            { gx: 63.5, color: 0x4fb387 }
+          ];
+          for (const sw of scriptWindows) {
+            const wy = 0.78;
+            const pos = gridToIso(sw.gx, wy);
+            const win = this.add.image(pos.x, pos.y - 22, 'scriptorium_stained_glass');
+            win.setOrigin(0.5, 62 / 76);
+            win.setDepth(isoDepth(sw.gx, wy, 14));
+            displayObjects.push(win);
+            this.churchWindowSprites.push(win);
+            this.churchWindowSpecs.push({
+              gx: sw.gx,
+              gy: 2.0,
+              color: sw.color
+            });
+          }
+
+          // Ventanas románicas en muros de piedra que dan al exterior (Claustro, Escalera, Botica, Caballerizas y Almacenes)
+          const romanesqueFloor0 = [
+            { gx: 35.5, gy: 0.78 },
+            { gx: 43.5, gy: 0.78 },
+            { gx: 48.5, gy: 0.78 },
+            { gx: 35.5, gy: 15.78 },
+            { gx: 37.5, gy: 15.78 },
+            { gx: 12.5, gy: 17.78 },
+            { gx: 18.5, gy: 17.78 },
+            { gx: 22.5, gy: 17.78 },
+            { gx: 27.5, gy: 17.78 }
+          ];
+          const winTilesFloor0 = new Set<string>(
+            romanesqueFloor0.map((rw) => `${Math.floor(rw.gx)},${Math.floor(rw.gy)}`)
+          );
+          for (const rw of romanesqueFloor0) {
+            const pos = gridToIso(rw.gx, rw.gy);
+            const win = this.add.image(pos.x, pos.y - 24, 'romanesque_window');
+            win.setOrigin(0.5, 44 / 52);
+            win.setDepth(isoDepth(rw.gx, rw.gy, 14));
+            displayObjects.push(win);
+            this.churchWindowSprites.push(win);
+          }
+
+          // Cuadros de monjes y tapices en muros sólidos de la Planta Baja (nunca sobre puertas, suelo ni ventanas)
+          let decorIdx0 = 0;
+          for (const wallGy of [0, 15]) {
+            for (let gx = 24; gx < width - 2; gx += 3) {
+              if (wallGy === 0 && gx >= 56 && gx <= 65) continue;
+              if (winTilesFloor0.has(`${gx},${wallGy}`)) continue;
+              if (
+                (structureRows[wallGy]?.[gx] ?? '.') === 'W' &&
+                (structureRows[wallGy + 1]?.[gx] ?? '.') !== 'W' &&
+                (structureRows[wallGy + 1]?.[gx] ?? '.') !== 'H' &&
+                (structureRows[wallGy + 1]?.[gx] ?? '.') !== 'Q' &&
+                (structureRows[wallGy - 1]?.[gx] ?? '.') !== 'W' &&
+                !doorSet.has(`${gx},${wallGy}`) &&
+                !portalMap.has(`${gx},${wallGy}`)
+              ) {
+                const px = gx + 0.5;
+                const py = wallGy + 0.78;
+                const pPos = gridToIso(px, py);
+                const useTapestry = decorIdx0 % 3 === 1;
+                const texKey = useTapestry
+                  ? `tapestry_${decorIdx0 % 4}`
+                  : `monk_painting_${decorIdx0 % 4}`;
+                const dec = this.add.image(
+                  pPos.x,
+                  pPos.y - (useTapestry ? 22 : 28),
+                  texKey
+                );
+                dec.setOrigin(0.5, useTapestry ? 42 / 52 : 30 / 38);
+                dec.setDepth(isoDepth(px, py, 14));
+                displayObjects.push(dec);
+                decorIdx0++;
+              }
+            }
+          }
+
+          // Decoración de la Iglesia: incensario junto al altar y pila de agua bendita en la entrada
+          const censerPos = gridToIso(61.5, 21.4);
+          const censer = this.add.image(censerPos.x, censerPos.y, 'church_censer');
+          censer.setOrigin(0.5, 44 / 52);
+          censer.setDepth(isoDepth(61.5, 21.4, 10));
+          displayObjects.push(censer);
+
+          const fontPos = gridToIso(52.5, 17.5);
+          const font = this.add.image(fontPos.x, fontPos.y, 'holy_water_font');
+          font.setOrigin(0.5, 40 / 48);
+          font.setDepth(isoDepth(52.5, 17.5, 9));
+          displayObjects.push(font);
+
+          // Botica y Enfermería: Zona médica (suroeste, alejada de la puerta) y Zona de farmacia y alquimia (este)
+          for (const ms of [
+            { gx: 33.3, gy: 21.5 },
+            { gx: 33.3, gy: 23.0 }
+          ]) {
+            walkableGrid[Math.floor(ms.gy)][Math.floor(ms.gx)] = false;
+            solidGrid[Math.floor(ms.gy)][Math.floor(ms.gx)] = true;
+            const mp = gridToIso(ms.gx, ms.gy);
+            const shelf = this.add.image(mp.x, mp.y, 'medical_shelf');
+            shelf.setOrigin(0.5, 88 / 104);
+            shelf.setDepth(isoDepth(ms.gx, ms.gy, 12));
+            displayObjects.push(shelf);
+            occludables.push({
+              sprite: shelf,
+              gx: ms.gx,
+              gy: ms.gy,
+              screenX: mp.x,
+              screenY: mp.y,
+              occludeHeight: 84,
+              occludeHalfWidth: 30,
+              currentAlpha: 1
+            });
+          }
+          for (const cy of [21.2, 22.7, 24.2]) {
+            walkableGrid[Math.floor(cy)][35] = false;
+            solidGrid[Math.floor(cy)][35] = true;
+            const cotPos = gridToIso(35.5, cy);
+            const cot = this.add.image(cotPos.x, cotPos.y, 'medical_cot');
+            cot.setOrigin(0.5, 42 / 56);
+            cot.setDepth(isoDepth(35.5, cy, 8));
+            displayObjects.push(cot);
+          }
+
+          walkableGrid[22][37] = false;
+          solidGrid[22][37] = true;
+          const mTblPos = gridToIso(37.5, 22.7);
+          const mTbl = this.add.image(mTblPos.x, mTblPos.y, 'medical_table');
+          mTbl.setOrigin(0.5, 42 / 56);
+          mTbl.setDepth(isoDepth(37.5, 22.7, 8));
+          displayObjects.push(mTbl);
+
+          for (const ax of [35, 36, 37, 38]) {
+            walkableGrid[16][ax] = false;
+            solidGrid[16][ax] = true;
+          }
+          const alchPos = gridToIso(36.5, 16.8);
+          const alchTbl = this.add.image(alchPos.x, alchPos.y, 'alchemy_long_table');
+          alchTbl.setOrigin(0.5, 70 / 96);
+          alchTbl.setDepth(isoDepth(36.5, 16.8, 9));
+          displayObjects.push(alchTbl);
+        }
+
+        // Árboles medievales centrados simétricamente alrededor del eje del Patio (x=49.0)
+        const treeSpots = [
+          { gx: 47.2, gy: 8.2 },
+          { gx: 51.5, gy: 7.9 },
+          { gx: 46.8, gy: 12.6 },
+          { gx: 51.5, gy: 12.6 }
+        ];
+        for (let i = 0; i < treeSpots.length; i++) {
+          const spot = treeSpots[i];
+          const treePos = gridToIso(spot.gx, spot.gy);
+          const tree = this.add.image(treePos.x, treePos.y, `cloister_tree_${i % 3}`);
+          tree.setOrigin(0.5, 68 / 76);
+          tree.setDepth(isoDepth(spot.gx, spot.gy, 14));
+          displayObjects.push(tree);
+          occludables.push({
+            sprite: tree,
+            gx: spot.gx,
+            gy: spot.gy,
+            screenX: treePos.x,
+            screenY: treePos.y,
+            occludeHeight: 68,
+            occludeHalfWidth: 26,
+            currentAlpha: 1
+          });
+        }
+
+        // Telarañas discretas en esquinas altas de Almacenes y Biblioteca
+        const cobwebSpots = [
+          { gx: 21.2, gy: 18.2 },
+          { gx: 28.2, gy: 18.2 },
+          { gx: 70.2, gy: 1.2 },
+          { gx: 84.2, gy: 1.2 },
+          { gx: 71.2, gy: 20.2 }
+        ];
+        for (const cw of cobwebSpots) {
+          const cwPos = gridToIso(cw.gx, cw.gy);
+          const web = this.add.image(cwPos.x, cwPos.y - 46, 'cobweb');
+          web.setOrigin(0.5, 0.5);
+          web.setDepth(isoDepth(cw.gx, cw.gy, 15));
+          displayObjects.push(web);
+        }
+
+        // Valla perimetral isométrica baja rodeando el jardín/exterior con bloques de esquina en L
+        const placeFence = (
+          fx: number,
+          fy: number,
+          tex: 'garden_fence_x' | 'garden_fence_y' | 'garden_fence_corner_nw' | 'garden_fence_corner_sw'
+        ) => {
+          walkableGrid[fy][fx] = false;
+          solidGrid[fy][fx] = true;
+          const fPos = gridToIso(fx + 0.5, fy + 0.5);
+          const fence = this.add.image(fPos.x, fPos.y, tex);
+          fence.setOrigin(0.5, 100 / 116);
+          fence.setDepth(isoDepth(fx + 0.5, fy + 0.5, 10));
+          displayObjects.push(fence);
+        };
+        placeFence(0, 0, 'garden_fence_corner_nw');
+        placeFence(0, 27, 'garden_fence_corner_sw');
+        for (let fx = 1; fx <= 30; fx++) placeFence(fx, 0, 'garden_fence_x');
+        for (let fx = 1; fx <= 9; fx++) placeFence(fx, 27, 'garden_fence_x');
+        for (let fy = 1; fy <= 26; fy++) {
+          if (fy === 7 || fy === 8) continue;
+          placeFence(0, fy, 'garden_fence_y');
+        }
+
+        // Puerta medieval isométrica con verjas empalmando las 2 losas de la entrada oeste (fy=7..8) + oclusión
+        walkableGrid[7][0] = false;
+        solidGrid[7][0] = true;
+        walkableGrid[8][0] = false;
+        solidGrid[8][0] = true;
+        const gatePos = gridToIso(0.5, 8.0);
+        const gate = this.add.image(gatePos.x, gatePos.y, 'medieval_gate');
+        gate.setOrigin(0.5, 108 / 128);
+        gate.setDepth(isoDepth(0.5, 8.0, 14));
+        displayObjects.push(gate);
+        occludables.push({
+          sprite: gate,
+          gx: 0.5,
+          gy: 8.0,
+          screenX: gatePos.x,
+          screenY: gatePos.y,
+          occludeHeight: 92,
+          occludeHalfWidth: 34,
+          currentAlpha: 1
+        });
+
+        for (const colGx of [2.5, 5.5, 8.5]) {
+          for (const colGy of [6.9, 9.1]) {
+            const tx = Math.floor(colGx);
+            const ty = Math.floor(colGy);
+            walkableGrid[ty][tx] = false;
+            solidGrid[ty][tx] = true;
+            const cPos = gridToIso(colGx, colGy);
+            const col = this.add.image(cPos.x, cPos.y, 'entrance_column');
+            col.setOrigin(0.5, 72 / 84);
+            col.setDepth(isoDepth(colGx, colGy, 13));
+            displayObjects.push(col);
+            occludables.push({
+              sprite: col,
+              gx: colGx,
+              gy: colGy,
+              screenX: cPos.x,
+              screenY: cPos.y,
+              occludeHeight: 68,
+              occludeHalfWidth: 22,
+              currentAlpha: 1
+            });
+          }
+        }
+
+        // Dos estatuas católicas flanqueando simétricamente la placita de la Fuente del Jardín (eje x=19.5)
+        for (const st of [
+          { gx: 13.5, gy: 3.5 },
+          { gx: 25.5, gy: 3.5 }
+        ]) {
+          const tx = Math.floor(st.gx);
+          const ty = Math.floor(st.gy);
+          walkableGrid[ty][tx] = false;
+          solidGrid[ty][tx] = true;
+          const sPos = gridToIso(st.gx, st.gy);
+          const cst = this.add.image(sPos.x, sPos.y, 'catholic_statue');
+          cst.setOrigin(0.5, 82 / 96);
+          cst.setDepth(isoDepth(st.gx, st.gy, 13));
+          displayObjects.push(cst);
+          occludables.push({
+            sprite: cst,
+            gx: st.gx,
+            gy: st.gy,
+            screenX: sPos.x,
+            screenY: sPos.y,
+            occludeHeight: 78,
+            occludeHalfWidth: 26,
+            currentAlpha: 1
+          });
+        }
+
+        // Configurar puertas con cerradura (abierto/cerrado) definidas en abbey_map.json
+        const grouped = new Map<string, DoorLockGroup>();
+        for (const door of floorData.doors ?? []) {
+          if (!door.lockGroupId || !door.startsLocked || !door.requiredKeyId) continue;
+          let grp = grouped.get(door.lockGroupId);
+          if (!grp) {
+            grp = {
+              id: door.lockGroupId,
+              floor: floorData.id,
+              label: door.label ?? 'Puerta cerrada',
+              requiredKeyId: door.requiredKeyId,
+              allowedMonkIds: door.allowedMonkIds ?? [],
+              tiles: [],
+              sprites: [],
+              isOpen: false,
+              autoCloseTimer: 0
+            };
+            grouped.set(door.lockGroupId, grp);
+          }
+          grp.tiles.push({ gx: door.gx, gy: door.gy });
+          walkableGrid[door.gy][door.gx] = false;
+          solidGrid[door.gy][door.gx] = true;
+          const scAtDoor = structureRows[door.gy]?.[door.gx] ?? '.';
+          if (scAtDoor !== 'Z') {
+            const portal = portalMap.get(`${door.gx},${door.gy}`);
+            const axis = portal?.axis ?? (isWallConnected(door.gx - 1, door.gy) || isWallConnected(door.gx + 1, door.gy) ? 'x' : 'y');
+            const mode = portal?.mode === 'start' || portal?.mode === 'end' ? portal.mode : 'single';
+            const dPos = gridToIso(door.gx + 0.5, door.gy + 0.5);
+            const spr = this.add.image(dPos.x, dPos.y, `closed_door_${axis}_${mode}`);
+            spr.setOrigin(0.5, 100 / 116);
+            spr.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 11));
+            displayObjects.push(spr);
+            occludables.push({
+              sprite: spr,
+              gx: door.gx + 0.5,
+              gy: door.gy + 0.5,
+              screenX: dPos.x,
+              screenY: dPos.y,
+              occludeHeight: 60,
+              occludeHalfWidth: 26,
+              currentAlpha: 1
+            });
+            grp.sprites.push(spr);
+          } else {
+            grp.sprites.push(...lockedDoorSprites);
+          }
+        }
+        for (const grp of grouped.values()) {
+          this.doorLockGroups.push(grp);
+        }
+
+        // Gárgolas góticas naciendo en voladizo de la cara exterior de los muros perimetrales sur y este
+        for (const g of [
+          { gx: 13.5, gy: 27.65, flipX: false },
+          { gx: 21.5, gy: 27.65, flipX: false },
+          { gx: 29.5, gy: 27.65, flipX: false },
+          { gx: 37.5, gy: 27.65, flipX: false },
+          { gx: 45.5, gy: 27.65, flipX: false },
+          { gx: 53.5, gy: 27.65, flipX: false },
+          { gx: 61.5, gy: 27.65, flipX: false },
+          { gx: 69.5, gy: 27.65, flipX: false },
+          { gx: 78.5, gy: 27.65, flipX: false },
+          { gx: 86.65, gy: 4.5, flipX: true },
+          { gx: 86.65, gy: 10.5, flipX: true },
+          { gx: 86.65, gy: 16.5, flipX: true },
+          { gx: 86.65, gy: 22.5, flipX: true }
+        ]) {
+          const gPos = gridToIso(g.gx, g.gy);
+          const garg = this.add.image(gPos.x, gPos.y - 54, 'gargoyle');
+          garg.setOrigin(0.5, 0.5);
+          garg.setFlipX(g.flipX);
+          garg.setDepth(isoDepth(g.gx, g.gy, 22));
+          displayObjects.push(garg);
+        }
+
+        // Órgano de tubos monumental adosado a la pared oeste de la Iglesia (por delante de los muros x=48, y=19..22)
+        walkableGrid[20][49] = false;
+        solidGrid[20][49] = true;
+        walkableGrid[21][49] = false;
+        solidGrid[21][49] = true;
+        const organGx = 49.55;
+        const organGy = 20.8;
+        const organPos = gridToIso(organGx, organGy);
+        const organ = this.add.image(organPos.x, organPos.y, 'church_organ');
+        organ.setOrigin(0.5, 114 / 136);
+        organ.setDepth(isoDepth(organGx, organGy, 12));
+        displayObjects.push(organ);
+        occludables.push({
+          sprite: organ,
+          gx: organGx,
+          gy: organGy,
+          screenX: organPos.x,
+          screenY: organPos.y,
+          occludeHeight: 108,
+          occludeHalfWidth: 40,
+          currentAlpha: 1
+        });
+
+        // Pieza focal exclusiva de la Sala Secreta: Esfera armilar de latón sobre pedestal (gx=76.5, gy=21.5)
+        walkableGrid[21][76] = false;
+        solidGrid[21][76] = true;
+        const armPos = gridToIso(76.5, 21.5);
+        const arm = this.add.image(armPos.x, armPos.y, 'armillary_sphere');
+        arm.setOrigin(0.5, 52 / 64);
+        arm.setDepth(isoDepth(76.5, 21.5, 11));
+        displayObjects.push(arm);
+        occludables.push({
+          sprite: arm,
+          gx: 76.5,
+          gy: 21.5,
+          screenX: armPos.x,
+          screenY: armPos.y,
+          occludeHeight: 50,
+          occludeHalfWidth: 22,
+          currentAlpha: 1
+        });
+
+        // Estatua central con gran cruz en el centro geométrico exacto del patio (gx=49.0, gy=9.5)
+        walkableGrid[9][48] = false;
+        solidGrid[9][48] = true;
+        walkableGrid[9][49] = false;
+        solidGrid[9][49] = true;
+        const statueGx = 49.0;
+        const statueGy = 9.5;
+        const statuePos = gridToIso(statueGx, statueGy);
+        const statue = this.add.image(statuePos.x, statuePos.y, 'cloister_statue');
+        statue.setOrigin(0.5, 92 / 108);
+        statue.setDepth(isoDepth(statueGx, statueGy, 13));
+        displayObjects.push(statue);
+        occludables.push({
+          sprite: statue,
+          gx: statueGx,
+          gy: statueGy,
+          screenX: statuePos.x,
+          screenY: statuePos.y,
+          occludeHeight: 92,
+          occludeHalfWidth: 26,
+          currentAlpha: 1
+        });
+      } else if (floorData.id === 1) {
+        // Decoración de Cocina (alacenas isométricas en pared oeste, mesa larga continua y pucheros junto al hogar)
+        for (const kc of [
+          { gx: 30.3, gy: 12.6 },
+          { gx: 30.3, gy: 14.1 }
+        ]) {
+          walkableGrid[Math.floor(kc.gy)][Math.floor(kc.gx)] = false;
+          solidGrid[Math.floor(kc.gy)][Math.floor(kc.gx)] = true;
+          const kp = gridToIso(kc.gx, kc.gy);
+          const cup = this.add.image(kp.x, kp.y, 'kitchen_cupboard');
+          cup.setOrigin(0.5, 88 / 104);
+          cup.setDepth(isoDepth(kc.gx, kc.gy, 12));
+          displayObjects.push(cup);
+        }
+        {
+          for (const tx of [32, 33, 34]) {
+            walkableGrid[15][tx] = false;
+            solidGrid[15][tx] = true;
+          }
+          const tp = gridToIso(33.2, 15.3);
+          const tbl = this.add.image(tp.x, tp.y, 'kitchen_prep_table');
+          tbl.setOrigin(0.5, 62 / 84);
+          tbl.setDepth(isoDepth(33.2, 15.3, 9));
+          displayObjects.push(tbl);
+        }
+        for (const kp of [
+          { gx: 32.4, gy: 12.3 },
+          { gx: 35.8, gy: 14.2 }
+        ]) {
+          const pp = gridToIso(kp.gx, kp.gy);
+          const pot = this.add.image(pp.x, pp.y, 'kitchen_pots');
+          pot.setOrigin(0.5, 36 / 48);
+          pot.setDepth(isoDepth(kp.gx, kp.gy, 8));
+          displayObjects.push(pot);
+        }
+        for (const sb of [
+          { gx: 18.8, gy: 11.4 },
+          { gx: 25.5, gy: 11.4 }
+        ]) {
+          walkableGrid[Math.floor(sb.gy)][Math.floor(sb.gx)] = false;
+          solidGrid[Math.floor(sb.gy)][Math.floor(sb.gx)] = true;
+          const sp = gridToIso(sb.gx, sb.gy);
+          const side = this.add.image(sp.x, sp.y, 'refectory_sideboard');
+          side.setOrigin(0.5, 56 / 68);
+          side.setDepth(isoDepth(sb.gx, sb.gy, 10));
+          displayObjects.push(side);
+          occludables.push({
+            sprite: side,
+            gx: sb.gx,
+            gy: sb.gy,
+            screenX: sp.x,
+            screenY: sp.y,
+            occludeHeight: 54,
+            occludeHalfWidth: 24,
+            currentAlpha: 1
+          });
+        }
+
+        // Alfombras continuas en todo el pasillo de la Segunda Planta incluyendo el ala este (x=2..52)
+        for (let gx = 2; gx <= 52; gx++) {
+          for (const gy of [7, 8]) {
+            const cPos = gridToIso(gx + 0.5, gy + 0.5);
+            const carpet = this.add.image(cPos.x, cPos.y, `floor_library_carpet_${(gx + gy) % 4}`);
+            carpet.setOrigin(0.5, 16 / 36);
+            carpet.setDepth(-1800 + (gx + gy));
+            displayObjects.push(carpet);
+          }
+        }
+
+        // Ventanas románicas en Segunda Planta (las 10 celdas norte incluyendo ala este, Comedor y Cocina)
+        const romanesqueFloor1 = [
+          { gx: 2.5, gy: 0.78 },
+          { gx: 7.5, gy: 0.78 },
+          { gx: 12.5, gy: 0.78 },
+          { gx: 17.5, gy: 0.78 },
+          { gx: 23.5, gy: 0.78 },
+          { gx: 29.5, gy: 0.78 },
+          { gx: 35.5, gy: 0.78 },
+          { gx: 41.5, gy: 0.78 },
+          { gx: 46.5, gy: 0.78 },
+          { gx: 51.5, gy: 0.78 },
+          { gx: 17.5, gy: 10.78 },
+          { gx: 25.5, gy: 10.78 },
+          { gx: 33.5, gy: 10.78 }
+        ];
+        for (const rw of romanesqueFloor1) {
+          const pos = gridToIso(rw.gx, rw.gy);
+          const win = this.add.image(pos.x, pos.y - 24, 'romanesque_window');
+          win.setOrigin(0.5, 44 / 52);
+          win.setDepth(isoDepth(rw.gx, rw.gy, 14));
+          displayObjects.push(win);
+          this.churchWindowSprites.push(win);
+        }
+
+        // Decoración mural de la galería encalada de Celdas (incluyendo ala este)
+        const galleryWallGy = 5;
+        const decorSpots: Array<{ gx: number; tex: 'gallery_window' | 'wall_cross' }> = [
+          { gx: 4, tex: 'wall_cross' },
+          { gx: 9, tex: 'gallery_window' },
+          { gx: 14, tex: 'wall_cross' },
+          { gx: 19, tex: 'gallery_window' },
+          { gx: 25, tex: 'wall_cross' },
+          { gx: 31, tex: 'gallery_window' },
+          { gx: 37, tex: 'wall_cross' },
+          { gx: 43, tex: 'gallery_window' },
+          { gx: 48, tex: 'wall_cross' },
+          { gx: 53, tex: 'gallery_window' }
+        ];
+        const galleryDecorGx = new Set<number>(decorSpots.map((d) => d.gx));
+
+        // Tapices medievales y cuadros de monjes en muros sólidos de la Segunda Planta (evitando ventanas, puertas y decorSpots)
+        const winTilesFloor1 = new Set<string>(
+          romanesqueFloor1.map((rw) => `${Math.floor(rw.gx)},${Math.floor(rw.gy)}`)
+        );
+        let decorIdx1 = 0;
+        for (const wallGy of [0, 5, 10]) {
+          for (let gx = 2; gx < width - 1; gx += 3) {
+            if (winTilesFloor1.has(`${gx},${wallGy}`)) continue;
+            if (wallGy === galleryWallGy && galleryDecorGx.has(gx)) continue;
+            if (
+              (structureRows[wallGy]?.[gx] ?? '.') === 'W' &&
+              (structureRows[wallGy + 1]?.[gx] ?? '.') !== 'W' &&
+              (structureRows[wallGy - 1]?.[gx] ?? '.') !== 'W' &&
+              !doorSet.has(`${gx},${wallGy}`) &&
+              !portalMap.has(`${gx},${wallGy}`)
+            ) {
+              const tx = gx + 0.5;
+              const ty = wallGy + 0.78;
+              const tPos = gridToIso(tx, ty);
+              const usePainting = decorIdx1 % 3 === 1;
+              const texKey = usePainting
+                ? `monk_painting_${decorIdx1 % 4}`
+                : `tapestry_${decorIdx1 % 4}`;
+              const dec = this.add.image(
+                tPos.x,
+                tPos.y - (usePainting ? 28 : 22),
+                texKey
+              );
+              dec.setOrigin(0.5, usePainting ? 30 / 38 : 42 / 52);
+              dec.setDepth(isoDepth(tx, ty, 14));
+              displayObjects.push(dec);
+              decorIdx1++;
+            }
+          }
+        }
+
+        for (const d of decorSpots) {
+          if ((structureRows[galleryWallGy]?.[d.gx] ?? '.') === 'W') {
+            const dx = d.gx + 0.5;
+            const dy = galleryWallGy + 0.78;
+            const dPos = gridToIso(dx, dy);
+            const dec = this.add.image(
+              dPos.x,
+              dPos.y - (d.tex === 'gallery_window' ? 22 : 34),
+              d.tex
+            );
+            dec.setOrigin(0.5, d.tex === 'gallery_window' ? 38 / 48 : 0.5);
+            dec.setDepth(isoDepth(dx, dy, 14));
+            displayObjects.push(dec);
+          }
+        }
+      }
+
+      // 3. Etiquetas claras de zonas en el mapa (elevadas sobre los muros altos)
+      for (const zone of floorData.zones) {
+        const pos = gridToIso(zone.labelGx, zone.labelGy);
+        const label = this.add.text(pos.x, pos.y - 62, zone.label.toUpperCase(), {
+          fontFamily: 'Segoe UI, sans-serif',
+          fontSize: '10px',
+          fontStyle: 'bold',
+          color: '#efe2c6',
+          stroke: '#12100d',
+          strokeThickness: 3
+        });
+        label.setScale(0.45);
+        label.setOrigin(0.5, 0.5);
+        label.setDepth(25000);
+        zoneLabels.push(label);
+      }
+
+      this.floorStates.set(floorData.id, {
+        data: floorData,
+        solidGrid,
+        walkableGrid,
+        sightBlockingGrid,
+        displayObjects,
+        occludables,
+        zoneLabels,
+        torches: [],
+        lockedDoorSprites
+      });
+    }
+  }
+
+  private tileVariantHash(gx: number, gy: number, count: number): number {
+    const h = ((gx * 73856093) ^ (gy * 19349663)) >>> 0;
+    return h % count;
+  }
+
+  private charToFloorTexture(c: string, gx: number, gy: number): string | null {
+    const v = this.tileVariantHash(gx, gy, 4);
+    switch (c) {
+      case 'C':
+        return `floor_cell_${v}`;
+      case 'S':
+        return `floor_cloister_${v}`;
+      case 'G':
+        return `floor_garden_${v}`;
+      case 'P':
+        return `floor_path_${v}`;
+      case 'R':
+        return `floor_scriptorium_${v}`;
+      case 'O':
+        return `floor_botica_${v}`;
+      case 'I':
+        return `floor_church_${v}`;
+      case 'F':
+        return `floor_library_${v}`;
+      case 'Y':
+        return `floor_library_carpet_${v}`;
+      case 'e':
+        return `floor_soil_${v}`;
+      case 'h':
+        return `floor_straw_${v}`;
+      case 'a':
+        return `floor_warehouse_${v}`;
+      case 'd':
+        return `floor_dining_${v}`;
+      default:
+        return null;
+    }
+  }
+
+  private buildLights(): void {
+    for (const fs of this.floorStates.values()) {
+      for (const light of fs.data.lights) {
+        const pos = gridToIso(light.gx, light.gy);
+        const scAtLight = fs.data.structureRows[Math.floor(light.gy)]?.[Math.floor(light.gx)] ?? '.';
+        const isTableSurface =
+          scAtLight === 'T' ||
+          scAtLight === 'D' ||
+          scAtLight === 'M' ||
+          scAtLight === 'L' ||
+          scAtLight === 'X' ||
+          scAtLight === 'f';
+        const isOpenFloorCandle =
+          light.kind === 'candle' &&
+          !isTableSurface &&
+          !light.id.startsWith('candelabro_altar') &&
+          light.id !== 'hogar_cocina';
+
+        const texPrefix: 'torch' | 'candle' | 'floor_candelabra' = isOpenFloorCandle
+          ? 'floor_candelabra'
+          : light.kind === 'candle'
+            ? 'candle'
+            : 'torch';
+
+        const yOffset =
+          light.id === 'hogar_cocina'
+            ? -8
+            : light.id.startsWith('candelabro_altar')
+              ? -58
+              : isOpenFloorCandle
+                ? -24
+                : light.kind === 'candle'
+                  ? -18
+                  : -30;
+        const worldX = pos.x;
+        const worldY = pos.y + yOffset;
+
+        const flameKey = `${texPrefix}_0`;
+        const flame = this.add.image(
+          worldX,
+          isOpenFloorCandle ? pos.y + 4 : worldY,
+          flameKey
+        );
+        flame.setOrigin(0.5, isOpenFloorCandle ? 30 / 34 : 0.7);
+        flame.setDepth(isoDepth(light.gx, light.gy, isOpenFloorCandle ? 8 : 22));
+
+        const colorNum = Phaser.Display.Color.HexStringToColor(light.color).color;
+        const glow = this.add.image(worldX, worldY - 2, 'light_glow');
+        glow.setBlendMode(Phaser.BlendModes.ADD);
+        glow.setTint(colorNum);
+        glow.setScale((light.radius * 2) / 128);
+        glow.setDepth(20500);
+        glow.setAlpha(0);
+
+        fs.torches.push({
+          id: light.id,
+          floor: fs.data.id,
+          kind: light.kind,
+          texPrefix,
+          gx: light.gx,
+          gy: light.gy,
+          worldX,
+          worldY,
+          radius: light.radius,
+          color: colorNum,
+          flame,
+          glow,
+          flickerSeed: Math.random() * 100
+        });
+      }
+    }
+  }
+
+  private buildPlayer(): void {
+    this.playerGx = this.mapData.spawn.gx;
+    this.playerGy = this.mapData.spawn.gy;
+    this.lanternOn = this.gameplay.lantern?.defaultOn ?? false;
+    this.lanternBlend = this.lanternOn ? 1 : 0;
+
+    const pos = gridToIso(this.playerGx, this.playerGy);
+    this.playerSprite = this.add.image(pos.x, pos.y, 'player_2_0');
+    this.playerSprite.setOrigin(0.5, 39 / 44);
+    this.playerSprite.setDepth(isoDepth(this.playerGx, this.playerGy, 8));
+
+    this.lanternSprite = this.add.image(pos.x + 9, pos.y - 14, 'lantern_0');
+    this.lanternSprite.setOrigin(0.5, 0.5);
+    this.lanternSprite.setDepth(isoDepth(this.playerGx, this.playerGy, 9));
+    this.lanternSprite.setVisible(this.lanternOn);
+
+    const lanternColor = Phaser.Display.Color.HexStringToColor(
+      this.gameplay.lantern?.color ?? '#ffba5c'
+    ).color;
+    this.lanternGlow = this.add.image(pos.x + 9, pos.y - 14, 'light_glow');
+    this.lanternGlow.setBlendMode(Phaser.BlendModes.ADD);
+    this.lanternGlow.setTint(lanternColor);
+    this.lanternGlow.setScale(((this.gameplay.lantern?.radius ?? 118) * 1.15) / 128);
+    this.lanternGlow.setDepth(20520);
+    this.lanternGlow.setAlpha(0);
+
+    this.targetMarker = this.add.graphics();
+    this.targetMarker.setDepth(-1000);
+  }
+
+  private buildMonks(): void {
+    const initialSlot = this.lightingData.slots[this.slotIndex].id;
+    const initialHour = this.getCurrentGameHour();
+    this.monks = this.schedules.monks.map(
+      (def) => new MonkAgent(this, def, initialSlot, this.stealth, initialHour)
+    );
+  }
+
+  private buildClueMarkers(): void {
+    this.clueMarkers = this.mystery.getInspectables().map((clue) => {
+      const pos = gridToIso(clue.gx, clue.gy);
+      const baseY = pos.y - 22;
+      const sprite = this.add.image(pos.x, baseY, 'clue_marker_new');
+      sprite.setOrigin(0.5, 0.5);
+      sprite.setDepth(isoDepth(clue.gx, clue.gy, 26));
+      return { data: clue, floor: clue.floor ?? 0, sprite, baseY };
+    });
+  }
+
+  private applyFloorVisibility(): void {
+    const libUnlocked = this.isLibraryUnlocked();
+    for (const [floorId, fs] of this.floorStates.entries()) {
+      const active = floorId === this.currentFloor;
+      for (const obj of fs.displayObjects) {
+        obj.setVisible(active);
+      }
+      for (const doorSpr of fs.lockedDoorSprites) {
+        doorSpr.setVisible(active && !libUnlocked);
+      }
+      for (const label of fs.zoneLabels) {
+        label.setVisible(active && this.showLabels);
+      }
+      for (const torch of fs.torches) {
+        torch.flame.setVisible(active);
+        torch.glow.setVisible(active);
+      }
+    }
+    for (const marker of this.clueMarkers) {
+      const discovered = this.mystery.isDiscovered(marker.data.id);
+      marker.sprite.setVisible(marker.floor === this.currentFloor && !discovered);
+    }
+  }
+
+  private startStairTransition(stair: {
+    fromFloor: FloorId;
+    fromGx: number;
+    fromGy: number;
+    toFloor: FloorId;
+    toGx: number;
+    toGy: number;
+  }): void {
+    if (this.stairTransitionActive) return;
+    this.stairTransitionActive = true;
+    this.activePath = [];
+    this.targetMarkerPos = null;
+    this.pendingClickInteraction = null;
+
+    const goingUp = stair.toFloor > stair.fromFloor;
+    const stairBaseIso = gridToIso(stair.fromGx, stair.fromGy);
+    this.playerDir = goingUp ? 7 : 3;
+
+    let stepTick = 0;
+    const stepTimer = this.time.addEvent({
+      delay: 110,
+      repeat: 5,
+      callback: () => {
+        stepTick++;
+        this.walkFrame = (this.walkFrame + 1) % 4;
+        this.playerSprite.setTexture(`player_${this.playerDir}_${this.walkFrame}`);
+        if (stepTick === 1 || stepTick === 3 || stepTick === 5) {
+          this.audio.play('paso_piedra');
+        }
+      }
+    });
+
+    const endX = goingUp ? stairBaseIso.x + 14 : stairBaseIso.x;
+    const endY = goingUp ? stairBaseIso.y - 34 : stairBaseIso.y + 16;
+
+    this.tweens.add({
+      targets: this.playerSprite,
+      x: endX,
+      y: endY,
+      alpha: 0.12,
+      duration: 420,
+      ease: 'Sine.easeIn',
+      onUpdate: () => {
+        this.lanternSprite.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+        this.lanternGlow.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+      },
+      onComplete: () => {
+        this.switchFloor(stair.toFloor, stair.toGx, stair.toGy, false);
+        const destIso = gridToIso(stair.toGx, stair.toGy);
+        this.playerDir = goingUp ? 1 : 3;
+        const startEmX = goingUp ? destIso.x - 8 : destIso.x + 10;
+        const startEmY = goingUp ? destIso.y + 12 : destIso.y - 22;
+        this.playerSprite.setPosition(startEmX, startEmY);
+        this.playerSprite.setAlpha(0.15);
+
+        this.tweens.add({
+          targets: this.playerSprite,
+          x: Math.round(destIso.x),
+          y: Math.round(destIso.y),
+          alpha: 1,
+          duration: 300,
+          ease: 'Sine.easeOut',
+          onUpdate: () => {
+            this.lanternSprite.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+            this.lanternGlow.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+          },
+          onComplete: () => {
+            stepTimer.remove(false);
+            this.walkFrame = 0;
+            this.playerSprite.setAlpha(1);
+            this.stairTransitionActive = false;
+            this.stairAutoRearmNeeded = true;
+            this.syncPlayerSprite();
+          }
+        });
+      }
+    });
+  }
+
+  private switchFloor(targetFloor: FloorId, gx: number, gy: number, playSound = true): void {
+    this.currentFloor = targetFloor;
+    this.playerGx = gx;
+    this.playerGy = gy;
+    this.activePath = [];
+    this.targetMarkerPos = null;
+    this.pendingClickInteraction = null;
+    this.syncPlayerSprite();
+    this.applyFloorVisibility();
+    this.updateZoneDetection(false);
+
+    const iso = gridToIso(this.playerGx, this.playerGy);
+    this.cameras.main.centerOn(iso.x, iso.y - 12);
+    if (playSound) {
+      this.audio.play('paso_piedra');
+    }
+    this.emitHudSnapshot();
+  }
+
+  private buildLightingOverlay(): void {
+    const w = this.scale.width;
+    const h = this.scale.height;
+
+    this.tintOverlay = this.add.rectangle(w / 2, h / 2, w, h, 0xffffff, 0);
+    this.tintOverlay.setScrollFactor(0);
+    this.tintOverlay.setDepth(19900);
+
+    const zoom = this.cameras.main.zoom || 2;
+    this.lightMaskW = Math.max(64, Math.ceil(w / zoom) + 8);
+    this.lightMaskH = Math.max(64, Math.ceil(h / zoom) + 8);
+
+    if (this.textures.exists('dynamic_light_mask')) {
+      this.textures.remove('dynamic_light_mask');
+    }
+    const canvasTex = this.textures.createCanvas(
+      'dynamic_light_mask',
+      this.lightMaskW * this.lightMaskScale,
+      this.lightMaskH * this.lightMaskScale
+    );
+    if (canvasTex) {
+      this.lightMaskCanvas = canvasTex;
+    }
+
+    this.lightMaskImage = this.add.image(0, 0, 'dynamic_light_mask');
+    this.lightMaskImage.setOrigin(0, 0);
+    this.lightMaskImage.setDisplaySize(this.lightMaskW, this.lightMaskH);
+    this.lightMaskImage.setScrollFactor(1);
+    this.lightMaskImage.setDepth(20000);
+
+    if (!this.lightTempCanvas) {
+      this.lightTempCanvas = document.createElement('canvas');
+      this.lightTempCanvas.width = 360;
+      this.lightTempCanvas.height = 360;
+    }
+
+    // Capas ambientales: reflejos de vidrieras de la Iglesia y motas/pavesas flotantes
+    this.stainedGlassRays = this.add.graphics();
+    this.stainedGlassRays.setDepth(-1200);
+
+    this.ambientParticlesGraphics = this.add.graphics();
+    this.ambientParticlesGraphics.setDepth(20600);
+    const moteCenters: { floor: FloorId; gx: number; gy: number }[] = [
+      // Planta 0: haces de luz de Iglesia y Scriptorium
+      { floor: 0, gx: 51.5, gy: 19.5 },
+      { floor: 0, gx: 56.5, gy: 21.0 },
+      { floor: 0, gx: 59.0, gy: 4.5 },
+      { floor: 0, gx: 62.5, gy: 5.0 },
+      // Planta 1: galería de celdas y Refectorio
+      { floor: 1, gx: 10.0, gy: 6.5 },
+      { floor: 1, gx: 22.0, gy: 15.5 },
+      { floor: 1, gx: 36.0, gy: 6.5 }
+    ];
+    this.ambientMotes = [];
+    for (let i = 0; i < 28; i++) {
+      const c = moteCenters[i % moteCenters.length];
+      const base = gridToIso(c.gx + (Math.random() - 0.5) * 3, c.gy + (Math.random() - 0.5) * 3);
+      const bx = base.x;
+      const by = base.y - 14 - Math.random() * 24;
+      this.ambientMotes.push({
+        floor: c.floor,
+        baseX: bx,
+        baseY: by,
+        x: bx,
+        y: by,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: -1.8 - Math.random() * 3.2,
+        phase: Math.random() * Math.PI * 2,
+        size: i % 3 === 0 ? 2 : 1.5
+      });
+    }
+  }
+
+  private buildDebugTools(): void {
+    this.visionGraphics = this.add.graphics();
+    this.visionGraphics.setDepth(20100);
+
+    this.debugGraphics = this.add.graphics();
+    this.debugGraphics.setDepth(26000);
+  }
+
+  private setupInput(): void {
+    const kb = this.input.keyboard;
+    if (kb) {
+      this.keys = {
+        W: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+        A: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+        S: kb.addKey(Phaser.Input.Keyboard.KeyCodes.S),
+        D: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+        UP: kb.addKey(Phaser.Input.Keyboard.KeyCodes.UP),
+        DOWN: kb.addKey(Phaser.Input.Keyboard.KeyCodes.DOWN),
+        LEFT: kb.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT),
+        RIGHT: kb.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT)
+      };
+
+      kb.on('keydown-F', () => {
+        if (!this.escortMonk && !this.modalOpen) {
+          this.toggleLantern();
+        }
+      });
+
+      kb.on('keydown-E', () => {
+        if (!this.escortMonk && !this.modalOpen) {
+          this.triggerNearbyInteraction();
+        }
+      });
+    }
+
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.button !== 0 || this.escortMonk || this.modalOpen) return;
+      const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+      const gridPos = isoToGrid(worldPoint.x, worldPoint.y);
+
+      if (this.tryDirectClickInteraction(gridPos)) {
+        return;
+      }
+      this.handleGroundClick(gridPos);
+    });
+  }
+
+  private handleGroundClick(rawTarget: GridPoint): void {
+    const target = this.findNearestWalkablePoint(rawTarget, this.currentFloor);
+    if (!target) return;
+
+    const fs = this.getFloorState(this.currentFloor);
+    this.pendingClickInteraction = null;
+    const path = findGridPath(
+      { gx: this.playerGx, gy: this.playerGy },
+      target,
+      fs.data.width,
+      fs.data.height,
+      (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+    );
+
+    if (path.length > 0) {
+      this.activePath = path;
+      this.targetMarkerPos = target;
+      this.targetMarkerAlpha = 1;
+      this.audio.play('interaccion');
+    }
+  }
+
+  private findNearestWalkablePoint(pt: GridPoint, floor = this.currentFloor): GridPoint | null {
+    const tx = Math.floor(pt.gx);
+    const ty = Math.floor(pt.gy);
+    if (this.isTileWalkable(floor, tx, ty)) {
+      const margin = this.gameplay.player.collisionRadius + 0.04;
+      const clampedX = Phaser.Math.Clamp(pt.gx, tx + margin, tx + 1 - margin);
+      const clampedY = Phaser.Math.Clamp(pt.gy, ty + margin, ty + 1 - margin);
+      return { gx: clampedX, gy: clampedY };
+    }
+
+    let best: GridPoint | null = null;
+    let bestDist = Infinity;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = tx + dx;
+        const ny = ty + dy;
+        if (!this.isTileWalkable(floor, nx, ny)) continue;
+        const cx = nx + 0.5;
+        const cy = ny + 0.5;
+        const d = Math.hypot(cx - pt.gx, cy - pt.gy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { gx: cx, gy: cy };
+        }
+      }
+    }
+    return bestDist <= 1.25 ? best : null;
+  }
+
+  private isTileWalkable(floor: FloorId, tx: number, ty: number): boolean {
+    const fs = this.getFloorState(floor);
+    if (tx < 0 || ty < 0 || tx >= fs.data.width || ty >= fs.data.height) {
+      return false;
+    }
+    return fs.walkableGrid[ty][tx];
+  }
+
+  private isTileSolid(floor: FloorId, tx: number, ty: number): boolean {
+    const fs = this.getFloorState(floor);
+    if (tx < 0 || ty < 0 || tx >= fs.data.width || ty >= fs.data.height) {
+      return true;
+    }
+    return fs.solidGrid[ty][tx];
+  }
+
+  private blocksSight(floor: FloorId, tx: number, ty: number): boolean {
+    const fs = this.getFloorState(floor);
+    if (tx < 0 || ty < 0 || tx >= fs.data.width || ty >= fs.data.height) {
+      return true;
+    }
+    return fs.sightBlockingGrid[ty][tx];
+  }
+
+  public update(time: number, delta: number): void {
+    const dt = Math.min(delta / 1000, 0.05);
+
+    if (this.escortCooldown > 0) {
+      this.escortCooldown = Math.max(0, this.escortCooldown - dt);
+    }
+    if (this.alertMessageTimer > 0) {
+      this.alertMessageTimer = Math.max(0, this.alertMessageTimer - dt);
+      if (this.alertMessageTimer <= 0) {
+        this.alertMessage = '';
+      }
+    }
+
+    if (!this.modalOpen) {
+      if (this.escortMonk) {
+        this.updateEscortSequence(dt, delta);
+      } else {
+        this.updateMovement(dt, delta);
+      }
+    }
+
+    this.updateZoneDetection(true);
+    this.updatePlayerIlluminationState();
+    this.updateClueMarkers(time);
+    this.updateDoorLocks(dt);
+    this.updateNearbyInteraction();
+    if (!this.modalOpen) {
+      this.updateMonks(dt, delta, time);
+    }
+    this.updateCamera();
+    this.updateOcclusion(dt);
+    if (!this.modalOpen) {
+      this.updateLiturgicalClock(dt, delta, time);
+    }
+    this.updateAmbientAtmosphere(dt, time);
+    this.updateTargetMarker(dt);
+    this.renderVisionCones();
+    this.renderDebugOverlay();
+    this.emitHudSnapshot();
+  }
+
+  private updateMovement(dt: number, deltaMs: number): void {
+    if (this.stairTransitionActive) return;
+    let screenDx = 0;
+    let screenDy = 0;
+
+    if (this.keys) {
+      if (this.keys.A.isDown || this.keys.LEFT.isDown) screenDx -= 1;
+      if (this.keys.D.isDown || this.keys.RIGHT.isDown) screenDx += 1;
+      if (this.keys.W.isDown || this.keys.UP.isDown) screenDy -= 1;
+      if (this.keys.S.isDown || this.keys.DOWN.isDown) screenDy += 1;
+    }
+
+    let moveGx = 0;
+    let moveGy = 0;
+
+    if (screenDx !== 0 || screenDy !== 0) {
+      this.activePath = [];
+      this.targetMarkerPos = null;
+      this.pendingClickInteraction = null;
+
+      if (this.keyboardMode === 'corridors') {
+        const len = Math.hypot(screenDx, screenDy) || 1;
+        moveGx = screenDx / len;
+        moveGy = screenDy / len;
+      } else {
+        const rawGx = screenDx + screenDy;
+        const rawGy = screenDy - screenDx;
+        const len = Math.hypot(rawGx, rawGy) || 1;
+        moveGx = rawGx / len;
+        moveGy = rawGy / len;
+      }
+    } else if (this.activePath.length > 0) {
+      const next = this.activePath[0];
+      const dx = next.gx - this.playerGx;
+      const dy = next.gy - this.playerGy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 0.08) {
+        this.activePath.shift();
+      } else {
+        moveGx = dx / dist;
+        moveGy = dy / dist;
+      }
+    }
+
+    const isMoving = Math.abs(moveGx) > 0.001 || Math.abs(moveGy) > 0.001;
+
+    if (isMoving) {
+      const speed = this.gameplay.player.speed;
+      const fatigueFactor = this.playerRest <= 0 ? 0.82 : 1;
+      const stepX = moveGx * speed * fatigueFactor * dt;
+      const stepY = moveGy * speed * fatigueFactor * dt;
+
+      const prevGx = this.playerGx;
+      const prevGy = this.playerGy;
+
+      this.playerGx += stepX;
+      this.resolveCollisions();
+      this.playerGy += stepY;
+      this.resolveCollisions();
+
+      const screenMoveX = moveGx - moveGy;
+      const screenMoveY = (moveGx + moveGy) * 0.5;
+      const angle = Math.atan2(screenMoveY, screenMoveX);
+      const octant = Math.round(angle / (Math.PI / 4) + 8) % 8;
+      this.playerDir = octant;
+
+      const movedDist = Math.hypot(this.playerGx - prevGx, this.playerGy - prevGy);
+      if (movedDist > 0.001) {
+        this.walkAnimTimer += deltaMs;
+        if (this.walkAnimTimer >= 120) {
+          this.walkAnimTimer = 0;
+          this.walkFrame = (this.walkFrame + 1) % 4;
+        }
+        this.stepSoundTimer += deltaMs;
+        if (this.stepSoundTimer >= this.gameplay.player.stepSoundIntervalMs) {
+          this.stepSoundTimer = 0;
+          this.audio.playFootstep(
+            this.getFootstepSurfaceAt(this.currentFloor, this.playerGx, this.playerGy)
+          );
+        }
+      }
+    } else {
+      this.walkFrame = 0;
+      this.walkAnimTimer = 0;
+      this.stepSoundTimer = this.gameplay.player.stepSoundIntervalMs * 0.65;
+    }
+
+    this.syncPlayerSprite();
+    this.checkAutoStairTransition(isMoving);
+    if (this.stairTransitionActive) return;
+
+    if (this.activePath.length === 0 && this.pendingClickInteraction) {
+      const pending = this.pendingClickInteraction;
+      this.pendingClickInteraction = null;
+      if (pending.kind === 'clue') {
+        const clue = this.mystery.getInspectables().find((c) => c.id === pending.id);
+        if (
+          clue &&
+          (clue.floor ?? 0) === this.currentFloor &&
+          Math.hypot(this.playerGx - clue.gx, this.playerGy - clue.gy) < 2.05
+        ) {
+          this.inspectClue(clue);
+        }
+      } else if (pending.kind === 'stairs') {
+        const stair = this.mapData.stairs.find((s) => s.id === pending.id);
+        if (
+          stair &&
+          stair.fromFloor === this.currentFloor &&
+          Math.hypot(this.playerGx - stair.fromGx, this.playerGy - stair.fromGy) < 2.0
+        ) {
+          this.startStairTransition(stair);
+        }
+      } else if (pending.kind === 'bed') {
+        if (
+          this.currentFloor === this.playerBed.floor &&
+          Math.hypot(this.playerGx - this.playerBed.gx, this.playerGy - this.playerBed.gy) < 2.1
+        ) {
+          this.restInBed();
+        }
+      } else {
+        const monk = this.monks.find((m) => m.def.id === pending.id);
+        if (
+          monk &&
+          monk.floor === this.currentFloor &&
+          Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy) < 2.25
+        ) {
+          this.openMonkDialogue(monk.def.id);
+        }
+      }
+    }
+  }
+
+  private getFootstepSurfaceAt(
+    floor: FloorId,
+    gx: number,
+    gy: number
+  ): 'stone' | 'grass' | 'carpet' {
+    const fs = this.getFloorState(floor);
+    const tx = Math.floor(gx);
+    const ty = Math.floor(gy);
+    const fc = fs.data.floorRows[ty]?.[tx] ?? '.';
+    if (fc === 'G' || fc === 'e' || fc === 'h') return 'grass';
+    if (fc === 'Y') return 'carpet';
+    if (floor === 1 && gy >= 6 && gy <= 8 && gx >= 2 && gx <= 52) return 'carpet';
+    return 'stone';
+  }
+
+  private checkAutoStairTransition(isMoving: boolean): void {
+    if (this.stairTransitionActive || this.escortMonk || this.modalOpen) return;
+
+    const floorStairs = this.mapData.stairs.filter((s) => s.fromFloor === this.currentFloor);
+    if (floorStairs.length === 0) return;
+
+    const triggerDist = 1.05;
+    const rearmDist = 1.45;
+
+    if (this.stairAutoRearmNeeded) {
+      const clearOfAll = floorStairs.every(
+        (st) => Math.hypot(this.playerGx - st.fromGx, this.playerGy - st.fromGy) >= rearmDist
+      );
+      if (clearOfAll) {
+        this.stairAutoRearmNeeded = false;
+      }
+      return;
+    }
+
+    if (!isMoving) return;
+
+    for (const st of floorStairs) {
+      const d = Math.hypot(this.playerGx - st.fromGx, this.playerGy - st.fromGy);
+      if (d < triggerDist) {
+        this.startStairTransition(st);
+        return;
+      }
+    }
+  }
+
+  private syncPlayerSprite(): void {
+    const iso = gridToIso(this.playerGx, this.playerGy);
+    this.playerSprite.setPosition(Math.round(iso.x), Math.round(iso.y));
+    this.playerSprite.setTexture(`player_${this.playerDir}_${this.walkFrame}`);
+    this.playerSprite.setDepth(isoDepth(this.playerGx, this.playerGy, 8));
+    const isIdle = this.walkFrame === 0 && this.activePath.length === 0;
+    const breathScaleY = isIdle ? 1 + Math.sin(this.time.now * 0.0028) * 0.012 : 1;
+    this.playerSprite.setScale(1, breathScaleY);
+
+    const rad = (this.playerDir * Math.PI) / 4;
+    const bob = this.walkFrame === 1 || this.walkFrame === 3 ? -1 : 0;
+    const lx = Math.round(iso.x + Math.cos(rad) * 10);
+    const ly = Math.round(iso.y - 14 + Math.sin(rad) * 3 + bob);
+    const lanternInFront = this.playerDir >= 0 && this.playerDir <= 4;
+    this.lanternSprite.setPosition(lx, ly);
+    this.lanternSprite.setDepth(isoDepth(this.playerGx, this.playerGy, lanternInFront ? 9 : 7));
+    this.lanternGlow.setPosition(lx, ly);
+  }
+
+  private triggerEscort(monk: MonkAgent): void {
+    if (this.escortMonk || this.stairTransitionActive) return;
+
+    this.escortMonk = monk;
+    this.activePath = [];
+    this.targetMarkerPos = null;
+    this.pendingClickInteraction = null;
+    this.globalSuspicion = Math.min(
+      this.stealth.detection.globalSuspicionMax,
+      this.globalSuspicion + this.stealth.detection.escortPenaltySuspicion
+    );
+
+    this.alertMessage = `${monk.def.name} te ha sorprendido en zona restringida y te escolta a tu celda.`;
+    this.alertMessageTimer = 5.0;
+    this.audio.play('sospecha_alerta');
+
+    const spawnFloor = this.mapData.spawn.floor;
+    if (this.currentFloor !== spawnFloor) {
+      const stair = this.mapData.stairs.find(
+        (s) => s.fromFloor === this.currentFloor && s.toFloor === spawnFloor
+      );
+      if (stair) {
+        const fs = this.getFloorState(this.currentFloor);
+        this.escortPhase = 'to_stairs';
+        this.escortPlayerPath = findGridPath(
+          { gx: this.playerGx, gy: this.playerGy },
+          { gx: stair.fromGx, gy: stair.fromGy },
+          fs.data.width,
+          fs.data.height,
+          (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+        );
+        monk.startEscortPath(
+          { gx: stair.fromGx, gy: stair.fromGy },
+          fs.data.width,
+          fs.data.height,
+          (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+        );
+        return;
+      }
+    }
+
+    this.startEscortFinalLeg(monk);
+  }
+
+  private startEscortFinalLeg(monk: MonkAgent): void {
+    const spawnFloor = this.mapData.spawn.floor;
+    const fs = this.getFloorState(spawnFloor);
+    this.escortPhase = 'to_cell';
+    const cellTarget = { gx: this.mapData.spawn.gx, gy: this.mapData.spawn.gy };
+    const cellDoorTarget = { gx: this.mapData.spawn.gx, gy: this.mapData.spawn.gy + 3 };
+
+    this.escortPlayerPath = findGridPath(
+      { gx: this.playerGx, gy: this.playerGy },
+      cellTarget,
+      fs.data.width,
+      fs.data.height,
+      (tx, ty) => this.isTileWalkable(spawnFloor, tx, ty)
+    );
+    monk.startEscortPath(
+      cellDoorTarget,
+      fs.data.width,
+      fs.data.height,
+      (tx, ty) => this.isTileWalkable(spawnFloor, tx, ty)
+    );
+  }
+
+  private updateEscortSequence(dt: number, deltaMs: number): void {
+    if (!this.escortMonk) return;
+    if (this.escortMonk.state !== 'ESCOLTA') {
+      this.escortMonk = null;
+      this.escortPlayerPath = [];
+      return;
+    }
+
+    if (this.escortPlayerPath.length > 0) {
+      const next = this.escortPlayerPath[0];
+      const dx = next.gx - this.playerGx;
+      const dy = next.gy - this.playerGy;
+      const dist = Math.hypot(dx, dy);
+      const speed = this.gameplay.player.speed * 0.9;
+
+      if (dist < 0.1) {
+        this.escortPlayerPath.shift();
+      } else {
+        const step = Math.min(dist, speed * dt);
+        this.playerGx += (dx / dist) * step;
+        this.playerGy += (dy / dist) * step;
+
+        const screenMoveX = dx - dy;
+        const screenMoveY = (dx + dy) * 0.5;
+        const angle = Math.atan2(screenMoveY, screenMoveX);
+        this.playerDir = Math.round(angle / (Math.PI / 4) + 8) % 8;
+
+        this.walkAnimTimer += deltaMs;
+        if (this.walkAnimTimer >= 130) {
+          this.walkAnimTimer = 0;
+          this.walkFrame = (this.walkFrame + 1) % 4;
+        }
+      }
+    } else {
+      this.walkFrame = 0;
+    }
+
+    this.syncPlayerSprite();
+
+    if (this.escortPhase === 'to_stairs' && this.escortPlayerPath.length === 0) {
+      const spawnFloor = this.mapData.spawn.floor;
+      const stair = this.mapData.stairs.find(
+        (s) => s.fromFloor === this.currentFloor && s.toFloor === spawnFloor
+      );
+      if (stair) {
+        this.escortMonk.floor = stair.toFloor;
+        this.escortMonk.gx = stair.toGx;
+        this.escortMonk.gy = stair.toGy;
+        this.switchFloor(stair.toFloor, stair.toGx, stair.toGy, true);
+        this.startEscortFinalLeg(this.escortMonk);
+        return;
+      }
+    }
+
+    if (
+      this.escortPhase === 'to_cell' &&
+      this.escortPlayerPath.length === 0 &&
+      this.escortMonk.isEscortComplete()
+    ) {
+      this.escortMonk.resetAlert();
+      this.escortMonk = null;
+      this.escortCooldown = this.stealth.detection.escortCooldownSeconds;
+      this.alertMessage = 'Has regresado a tu celda. Espera el momento oportuno para salir.';
+      this.alertMessageTimer = 3.2;
+    }
+  }
+
+  private isNightSlot(slotId: string): boolean {
+    return slotId === 'completas' || slotId === 'maitines';
+  }
+
+  private updatePlayerIlluminationState(): void {
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    const isNightLike = this.isNightSlot(slotId) || slotId === 'visperas';
+
+    if (!isNightLike) {
+      this.playerInLight = true;
+      return;
+    }
+
+    if (this.lanternOn) {
+      this.playerInLight = true;
+      return;
+    }
+
+    const pIso = gridToIso(this.playerGx, this.playerGy);
+    const factor = this.stealth.lightingThreshold.playerLitDistanceFactor;
+    const fs = this.getFloorState(this.currentFloor);
+
+    const hasLightLineOfSight = (x0: number, y0: number, x1: number, y1: number): boolean => {
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const steps = Math.max(1, Math.ceil(dist * 4));
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const tx = Math.floor(x0 + (x1 - x0) * t);
+        const ty = Math.floor(y0 + (y1 - y0) * t);
+        if (tx < 0 || ty < 0 || tx >= fs.data.width || ty >= fs.data.height) return false;
+        const sc = fs.data.structureRows[ty]?.[tx] ?? '.';
+        if (sc === 'W' || sc === 'Z' || sc === 'o') return false;
+      }
+      return true;
+    };
+
+    for (const torch of fs.torches) {
+      const d = Math.hypot(pIso.x - torch.worldX, pIso.y - 14 - torch.worldY);
+      if (d <= torch.radius * factor && hasLightLineOfSight(this.playerGx, this.playerGy, torch.gx, torch.gy)) {
+        this.playerInLight = true;
+        return;
+      }
+    }
+
+    for (const monk of this.monks) {
+      if (monk.floor !== this.currentFloor || !monk.carriesActiveLantern) continue;
+      const lp = monk.getLanternWorldPos();
+      const d = Math.hypot(pIso.x - lp.x, pIso.y - 14 - lp.y);
+      if (d <= this.stealth.npcLantern.radius * factor && hasLightLineOfSight(this.playerGx, this.playerGy, monk.gx, monk.gy)) {
+        this.playerInLight = true;
+        return;
+      }
+    }
+
+    this.playerInLight = false;
+  }
+
+  private getCurrentZoneAccess(): ZoneAccessState {
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    const slotMap = this.schedules.zoneAccessBySlot[slotId];
+    return slotMap?.[this.currentZoneId] ?? 'open';
+  }
+
+  private isTileWalkableForMonk(floor: FloorId, tx: number, ty: number): boolean {
+    if (this.isTileWalkable(floor, tx, ty)) return true;
+    const fs = this.getFloorState(floor);
+    const sc = fs.data.structureRows[ty]?.[tx] ?? '.';
+    if (sc === 'U' || sc === 'B') return true; // Los monjes pueden sentarse en bancos y acostarse en sus camas
+    const locked = fs.data.lockedAccess;
+    if (locked && locked.tiles.some((t) => t.gx === tx && t.gy === ty)) {
+      return true;
+    }
+    return false;
+  }
+
+  private buildMonkContext(time: number): MonkWorldContext {
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    return {
+      playerFloor: this.currentFloor,
+      stairs: this.mapData.stairs,
+      getFloorBounds: (floor) => {
+        const fs = this.getFloorState(floor);
+        return { width: fs.data.width, height: fs.data.height };
+      },
+      isWalkableOnFloor: (floor, tx, ty) => this.isTileWalkableForMonk(floor, tx, ty),
+      blocksSightOnFloor: (floor, tx, ty) => this.blocksSight(floor, tx, ty),
+      playerGx: this.playerGx,
+      playerGy: this.playerGy,
+      playerRestricted: this.getCurrentZoneAccess() === 'restricted',
+      playerInLight: this.playerInLight,
+      playerLanternOn: this.lanternOn,
+      slotId,
+      isNight: this.isNightSlot(slotId) || slotId === 'visperas',
+      isBenchAt: (floor, tx, ty) =>
+        (this.getFloorState(floor).data.structureRows[ty]?.[tx] ?? '.') === 'U',
+      currentGameHour: this.getCurrentGameHour(),
+      torchIntensity: this.currentTorchIntensity,
+      escortInProgress: this.escortMonk !== null,
+      escortCooldown: this.escortCooldown,
+      globalSuspicion: this.globalSuspicion,
+      flameFrame: this.flameFrame,
+      time,
+      stealth: this.stealth,
+      onSuspicionTriggered: () => this.audio.play('sospecha_alerta'),
+      onTriggerEscort: (m) => this.triggerEscort(m)
+    };
+  }
+
+  private peerGreetCheckTimer = 0;
+
+  private updateMonks(dt: number, deltaMs: number, time: number): void {
+    const ctx = this.buildMonkContext(time);
+    for (const monk of this.monks) {
+      monk.update(dt, deltaMs, ctx);
+    }
+
+    // Saludos breves cuando dos monjes se cruzan de día en la misma planta
+    if (!ctx.isNight) {
+      this.peerGreetCheckTimer += dt;
+      if (this.peerGreetCheckTimer >= 0.45) {
+        this.peerGreetCheckTimer = 0;
+        for (let i = 0; i < this.monks.length; i++) {
+          const a = this.monks[i];
+          if (a.floor !== this.currentFloor || !a.canGreetPeer()) continue;
+          for (let j = i + 1; j < this.monks.length; j++) {
+            const b = this.monks[j];
+            if (b.floor !== this.currentFloor || !b.canGreetPeer()) continue;
+            const d = Math.hypot(a.gx - b.gx, a.gy - b.gy);
+            if (d < 1.85 && (a.path.length > 0 || b.path.length > 0)) {
+              a.triggerPeerGreeting(b.gx, b.gy, 'Paz, hermano.', 1.1);
+              b.triggerPeerGreeting(a.gx, a.gy, 'Paz contigo.', 1.1);
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private renderVisionCones(): void {
+    this.visionGraphics.clear();
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    if (!this.showVisionDebug) {
+      const isNightSlot = slotId === 'visperas' || this.isNightSlot(slotId);
+      const anyAlert = this.monks.some(
+        (m) => m.floor === this.currentFloor && m.state !== 'RUTINA'
+      );
+      const isRestricted = this.getCurrentZoneAccess() === 'restricted';
+      if (!isRestricted && !isNightSlot && !anyAlert) {
+        return;
+      }
+    }
+    const ctx = this.buildMonkContext(0);
+
+    for (const monk of this.monks) {
+      if (monk.floor !== this.currentFloor) continue;
+      const poly = monk.computeVisionPolygon(ctx, 16);
+      if (poly.length < 3) continue;
+
+      let fillColor = 0xe8c468;
+      let fillAlpha = this.showVisionDebug ? 0.24 : 0.15;
+      let lineAlpha = this.showVisionDebug ? 0.55 : 0.28;
+
+      if (monk.state === 'SOSPECHA') {
+        fillColor = 0xff9f38;
+        fillAlpha = this.showVisionDebug ? 0.34 : 0.24;
+        lineAlpha = 0.65;
+      } else if (monk.state === 'ALERTA' || monk.state === 'ESCOLTA') {
+        fillColor = 0xff4c4c;
+        fillAlpha = 0.32;
+        lineAlpha = 0.75;
+      }
+
+      this.visionGraphics.fillStyle(fillColor, fillAlpha);
+      this.visionGraphics.lineStyle(1, fillColor, lineAlpha);
+      this.visionGraphics.beginPath();
+      const first = gridToIso(poly[0].gx, poly[0].gy);
+      this.visionGraphics.moveTo(first.x, first.y);
+      for (let i = 1; i < poly.length; i++) {
+        const p = gridToIso(poly[i].gx, poly[i].gy);
+        this.visionGraphics.lineTo(p.x, p.y);
+      }
+      this.visionGraphics.closePath();
+      this.visionGraphics.fillPath();
+      this.visionGraphics.strokePath();
+
+      if (this.showVisionDebug) {
+        if (monk.path.length > 0) {
+          this.visionGraphics.lineStyle(1.5, 0x8be9fd, 0.85);
+          this.visionGraphics.beginPath();
+          const mIso = gridToIso(monk.gx, monk.gy);
+          this.visionGraphics.moveTo(mIso.x, mIso.y);
+          for (const node of monk.path) {
+            const np = gridToIso(node.gx, node.gy);
+            this.visionGraphics.lineTo(np.x, np.y);
+          }
+          this.visionGraphics.strokePath();
+        }
+
+        if (monk.currentRoutine) {
+          for (const wp of monk.currentRoutine.waypoints) {
+            if ((wp.floor ?? 0) !== this.currentFloor) continue;
+            const wpIso = gridToIso(wp.gx, wp.gy);
+            this.visionGraphics.lineStyle(1, fillColor, 0.7);
+            this.visionGraphics.strokeEllipse(wpIso.x, wpIso.y, 12, 6);
+          }
+        }
+      }
+    }
+  }
+
+  private resolveCollisions(): void {
+    const r = this.gameplay.player.collisionRadius;
+    const minTx = Math.floor(this.playerGx - r) - 1;
+    const maxTx = Math.floor(this.playerGx + r) + 1;
+    const minTy = Math.floor(this.playerGy - r) - 1;
+    const maxTy = Math.floor(this.playerGy + r) + 1;
+
+    for (let ty = minTy; ty <= maxTy; ty++) {
+      for (let tx = minTx; tx <= maxTx; tx++) {
+        if (!this.isTileSolid(this.currentFloor, tx, ty)) continue;
+
+        const closestX = Phaser.Math.Clamp(this.playerGx, tx, tx + 1);
+        const closestY = Phaser.Math.Clamp(this.playerGy, ty, ty + 1);
+
+        const dx = this.playerGx - closestX;
+        const dy = this.playerGy - closestY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < r * r) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const overlap = r - dist;
+            this.playerGx += (dx / dist) * overlap;
+            this.playerGy += (dy / dist) * overlap;
+          } else {
+            const pushLeft = this.playerGx - tx;
+            const pushRight = tx + 1 - this.playerGx;
+            const pushTop = this.playerGy - ty;
+            const pushBottom = ty + 1 - this.playerGy;
+            const minPush = Math.min(pushLeft, pushRight, pushTop, pushBottom);
+            if (minPush === pushLeft) this.playerGx = tx - r;
+            else if (minPush === pushRight) this.playerGx = tx + 1 + r;
+            else if (minPush === pushTop) this.playerGy = ty - r;
+            else this.playerGy = ty + 1 + r;
+          }
+        }
+      }
+    }
+  }
+
+  private updateCamera(): void {
+    const target = gridToIso(this.playerGx, this.playerGy);
+    const cam = this.cameras.main;
+    const desiredX = target.x - cam.width * 0.5;
+    const desiredY = target.y - 12 - cam.height * 0.5;
+    const lerp = this.gameplay.camera.followLerp;
+    cam.scrollX = Phaser.Math.Linear(cam.scrollX, desiredX, lerp);
+    cam.scrollY = Phaser.Math.Linear(cam.scrollY, desiredY, lerp);
+  }
+
+  private updateOcclusion(dt: number): void {
+    const pIso = gridToIso(this.playerGx, this.playerGy);
+    const playerDepthKey = this.playerGx + this.playerGy;
+    const { fadedAlpha, fadeSpeed, screenMarginX, screenMarginTop, screenMarginBottom } =
+      this.gameplay.occlusion;
+    const fs = this.getFloorState(this.currentFloor);
+
+    const visibleMonks = this.monks
+      .filter((m) => m.floor === this.currentFloor)
+      .map((m) => ({ depthKey: m.gx + m.gy, iso: gridToIso(m.gx, m.gy) }));
+
+    for (const item of fs.occludables) {
+      const itemDepthKey = item.gx + item.gy;
+      const isInFront =
+        item.sprite.depth > this.playerSprite.depth || itemDepthKey > playerDepthKey + 0.02;
+
+      let playerFadeStrength = 0;
+      if (isInFront) {
+        const dx = Math.abs(pIso.x - item.screenX);
+        const dy = item.screenY - pIso.y;
+        const maxDx = item.occludeHalfWidth + screenMarginX * 0.45;
+        if (
+          dx < maxDx &&
+          dy > -screenMarginBottom * 0.2 &&
+          dy < item.occludeHeight + screenMarginTop * 0.1
+        ) {
+          // Transición suave por distancia horizontal (evita el corte rectangular brusco)
+          const t = Phaser.Math.Clamp(1 - dx / maxDx, 0, 1);
+          playerFadeStrength = t * t * (3 - 2 * t);
+        }
+      }
+
+      let monkFadeStrength = 0;
+      if (playerFadeStrength < 0.8) {
+        for (const m of visibleMonks) {
+          if (itemDepthKey <= m.depthKey + 0.05) continue;
+          const dx = Math.abs(m.iso.x - item.screenX);
+          const dy = item.screenY - m.iso.y;
+          const maxDx = item.occludeHalfWidth + 8;
+          if (dx < maxDx && dy > -4 && dy < item.occludeHeight) {
+            const t = Phaser.Math.Clamp(1 - dx / maxDx, 0, 1);
+            monkFadeStrength = Math.max(monkFadeStrength, t * t * (3 - 2 * t));
+          }
+        }
+      }
+
+      const basePlayerAlpha = item.minAlpha ?? fadedAlpha;
+      const baseMonkAlpha = Math.max(0.6, item.minAlpha ?? 0.6);
+      const targetFromPlayer = Phaser.Math.Linear(1, basePlayerAlpha, playerFadeStrength);
+      const targetFromMonk = Phaser.Math.Linear(1, baseMonkAlpha, monkFadeStrength);
+      const targetAlpha = Math.min(targetFromPlayer, targetFromMonk);
+      item.currentAlpha = Phaser.Math.Linear(
+        item.currentAlpha,
+        targetAlpha,
+        Math.min(1, dt * fadeSpeed)
+      );
+      item.sprite.setAlpha(item.currentAlpha);
+    }
+  }
+
+  private getCurrentSlotDurationSeconds(): number {
+    const slot = this.lightingData.slots[this.slotIndex];
+    const secPerHour = this.clockPace === 'fast' ? 30 : this.lightingData.secondsPerGameHour;
+    return slot.durationHours * secPerHour;
+  }
+
+  private getCurrentGameHour(): number {
+    const slot = this.lightingData.slots[this.slotIndex];
+    const progress = Phaser.Math.Clamp(
+      this.slotElapsed / this.getCurrentSlotDurationSeconds(),
+      0,
+      0.9999
+    );
+    return (slot.startHour + progress * slot.durationHours) % 24;
+  }
+
+  private getFormattedLiturgicalTime(): string {
+    const totalHours = this.getCurrentGameHour();
+    const totalMinutes = Math.floor((totalHours * 60) / 5) * 5;
+    const hh = Math.floor(totalMinutes / 60) % 24;
+    const mm = totalMinutes % 60;
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  private updateLiturgicalClock(dt: number, deltaMs: number, time: number): void {
+    if (this.autoAdvance) {
+      this.slotElapsed += dt;
+      if (this.slotElapsed >= this.getCurrentSlotDurationSeconds()) {
+        this.slotElapsed = 0;
+        this.setLiturgicalSlot((this.slotIndex + 1) % this.lightingData.slots.length, true, false);
+      }
+    }
+
+    const slot = this.lightingData.slots[this.slotIndex];
+    const targetAmbient = Phaser.Display.Color.HexStringToColor(slot.ambientColor);
+    const targetTint = Phaser.Display.Color.HexStringToColor(slot.tintColor);
+    const t = Math.min(1, dt * this.lightingData.transitionSpeed);
+
+    this.currentAmbient.r = Phaser.Math.Linear(this.currentAmbient.r, targetAmbient.red, t);
+    this.currentAmbient.g = Phaser.Math.Linear(this.currentAmbient.g, targetAmbient.green, t);
+    this.currentAmbient.b = Phaser.Math.Linear(this.currentAmbient.b, targetAmbient.blue, t);
+    this.currentAmbient.a = Phaser.Math.Linear(this.currentAmbient.a, slot.ambientAlpha, t);
+
+    this.currentTint.r = Phaser.Math.Linear(this.currentTint.r, targetTint.red, t);
+    this.currentTint.g = Phaser.Math.Linear(this.currentTint.g, targetTint.green, t);
+    this.currentTint.b = Phaser.Math.Linear(this.currentTint.b, targetTint.blue, t);
+    this.currentTint.a = Phaser.Math.Linear(this.currentTint.a, slot.tintAlpha, t);
+
+    this.currentTorchIntensity = Phaser.Math.Linear(
+      this.currentTorchIntensity,
+      slot.torchIntensity,
+      t
+    );
+
+    this.flameAnimTimer += deltaMs;
+    if (this.flameAnimTimer >= 190) {
+      this.flameAnimTimer = 0;
+      this.flameFrame = this.flameFrame === 0 ? 1 : 0;
+    }
+
+    const tintColor = Phaser.Display.Color.GetColor(
+      Math.round(this.currentTint.r),
+      Math.round(this.currentTint.g),
+      Math.round(this.currentTint.b)
+    );
+    this.tintOverlay.setFillStyle(tintColor, this.currentTint.a);
+
+    const cam = this.cameras.main;
+    const zoom = cam.zoom || 2;
+    const viewX = cam.scrollX + cam.width * 0.5 * (1 - 1 / zoom) - 4;
+    const viewY = cam.scrollY + cam.height * 0.5 * (1 - 1 / zoom) - 4;
+    this.lightMaskImage.setPosition(viewX, viewY);
+
+    const ctx = this.lightMaskCanvas.getContext();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, this.lightMaskW * this.lightMaskScale, this.lightMaskH * this.lightMaskScale);
+    ctx.setTransform(this.lightMaskScale, 0, 0, this.lightMaskScale, 0, 0);
+
+    const drawMask = this.currentAmbient.a > 0.01;
+    if (drawMask) {
+      ctx.fillStyle = `rgba(${Math.round(this.currentAmbient.r)}, ${Math.round(
+        this.currentAmbient.g
+      )}, ${Math.round(this.currentAmbient.b)}, ${this.currentAmbient.a.toFixed(3)})`;
+      ctx.fillRect(0, 0, this.lightMaskW, this.lightMaskH);
+      ctx.globalCompositeOperation = 'destination-out';
+    }
+
+    const punchLight = (
+      worldX: number,
+      worldY: number,
+      radius: number,
+      strength: number,
+      clipPoly?: { x: number; y: number }[]
+    ) => {
+      if (!drawMask || strength <= 0.02 || radius <= 2) return;
+      const lx = worldX - viewX;
+      const ly = worldY - viewY;
+      if (
+        lx + radius < 0 ||
+        ly + radius < 0 ||
+        lx - radius > this.lightMaskW ||
+        ly - radius > this.lightMaskH
+      ) {
+        return;
+      }
+      const alpha = Math.min(1, strength);
+      const grad = ctx.createRadialGradient(lx, ly, 4, lx, ly, radius);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.32, `rgba(255, 255, 255, ${(alpha * 0.92).toFixed(3)})`);
+      grad.addColorStop(0.62, `rgba(255, 255, 255, ${(alpha * 0.32).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+
+      if (clipPoly && clipPoly.length >= 3 && this.lightTempCanvas) {
+        const pad = 18;
+        const boxSize = Math.ceil(radius * 2 + pad * 2);
+        if (this.lightTempCanvas.width < boxSize || this.lightTempCanvas.height < boxSize) {
+          this.lightTempCanvas.width = boxSize;
+          this.lightTempCanvas.height = boxSize;
+        }
+        const tCtx = this.lightTempCanvas.getContext('2d');
+        if (tCtx) {
+          const cx = radius + pad;
+          const cy = radius + pad;
+          tCtx.setTransform(1, 0, 0, 1, 0, 0);
+          tCtx.clearRect(0, 0, boxSize, boxSize);
+          tCtx.save();
+          tCtx.beginPath();
+          tCtx.moveTo(clipPoly[0].x - worldX + cx, clipPoly[0].y - worldY + cy);
+          for (let i = 1; i < clipPoly.length; i++) {
+            tCtx.lineTo(clipPoly[i].x - worldX + cx, clipPoly[i].y - worldY + cy);
+          }
+          tCtx.closePath();
+          tCtx.clip();
+          const tGrad = tCtx.createRadialGradient(cx, cy, 4, cx, cy, radius);
+          tGrad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+          tGrad.addColorStop(0.32, `rgba(255, 255, 255, ${(alpha * 0.92).toFixed(3)})`);
+          tGrad.addColorStop(0.62, `rgba(255, 255, 255, ${(alpha * 0.32).toFixed(3)})`);
+          tGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          tCtx.fillStyle = tGrad;
+          tCtx.beginPath();
+          tCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+          tCtx.fill();
+          tCtx.restore();
+
+          ctx.save();
+          ctx.filter = 'blur(7px)';
+          ctx.drawImage(
+            this.lightTempCanvas,
+            0,
+            0,
+            boxSize,
+            boxSize,
+            lx - cx,
+            ly - cy,
+            boxSize,
+            boxSize
+          );
+          ctx.restore();
+
+          // Corona cálida tenebrista recortada contra muros en la banda de transición
+          const warmAlpha = Math.min(0.18, alpha * this.currentAmbient.a * 0.24);
+          if (warmAlpha > 0.015) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.beginPath();
+            ctx.moveTo(clipPoly[0].x - viewX, clipPoly[0].y - viewY);
+            for (let i = 1; i < clipPoly.length; i++) {
+              ctx.lineTo(clipPoly[i].x - viewX, clipPoly[i].y - viewY);
+            }
+            ctx.closePath();
+            ctx.clip();
+            const wGrad = ctx.createRadialGradient(lx, ly, radius * 0.22, lx, ly, radius * 0.96);
+            wGrad.addColorStop(0, 'rgba(255, 178, 84, 0)');
+            wGrad.addColorStop(0.48, `rgba(255, 152, 58, ${warmAlpha.toFixed(3)})`);
+            wGrad.addColorStop(1, 'rgba(255, 130, 42, 0)');
+            ctx.fillStyle = wGrad;
+            ctx.beginPath();
+            ctx.arc(lx, ly, radius * 0.96, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      } else {
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const fs = this.getFloorState(this.currentFloor);
+    const libUnlockedNow = this.isLibraryUnlocked();
+    // 1. Luces fijas de la planta actual (con recorte real contra muros y estanterías altas)
+    for (const torch of fs.torches) {
+      const flicker =
+        0.94 +
+        0.06 *
+          Math.sin(time * 0.008 + torch.flickerSeed) *
+          Math.cos(time * 0.013 + torch.flickerSeed);
+      const flameTex = `${torch.texPrefix}_${this.flameFrame}`;
+      torch.flame.setTexture(flameTex);
+      torch.flame.setVisible(this.currentTorchIntensity > 0.12 || torch.kind === 'candle');
+      torch.flame.setAlpha(
+        torch.kind === 'candle' ? 0.95 : Phaser.Math.Clamp(this.currentTorchIntensity * 1.4, 0, 1)
+      );
+
+      const baseIntensity =
+        torch.id === 'hogar_cocina'
+          ? Math.max(0.62, this.currentTorchIntensity)
+          : this.currentTorchIntensity;
+      const intensity = baseIntensity * flicker;
+      const glowStrength = torch.id.startsWith('candelabro_altar')
+        ? 0.14
+        : torch.id === 'hogar_cocina'
+          ? 0.30
+          : torch.kind === 'candle'
+            ? 0.20
+            : 0.22;
+      const effectiveRadius = torch.radius * 0.64;
+      torch.glow.setAlpha(Math.min(0.36, intensity * glowStrength));
+      torch.glow.setScale(((effectiveRadius * 1.18) / 128) * (0.95 + 0.05 * flicker));
+
+      if (intensity > 0.04) {
+        if (!torch.cachedLightPoly || torch.cachedLibUnlocked !== libUnlockedNow) {
+          const baseIso = gridToIso(torch.gx, torch.gy);
+          const yShift = (torch.worldY - baseIso.y) * 0.45;
+          torch.cachedLightPoly = this.computeLightClipPoly(
+            this.currentFloor,
+            torch.gx,
+            torch.gy,
+            effectiveRadius * 1.05,
+            yShift
+          );
+          torch.cachedLibUnlocked = libUnlockedNow;
+        }
+        punchLight(
+          torch.worldX,
+          torch.worldY,
+          effectiveRadius * (0.95 + 0.05 * flicker),
+          intensity * 1.05,
+          torch.cachedLightPoly
+        );
+      }
+    }
+
+    // 2. Faroles nocturnos de los monjes en esta planta (respetan muros y anaqueles)
+    if (this.currentTorchIntensity > 0.2) {
+      const npcRadius = this.stealth.npcLantern.radius * 0.68;
+      for (const monk of this.monks) {
+        if (monk.floor !== this.currentFloor || !monk.carriesActiveLantern) continue;
+        const lp = monk.getLanternWorldPos();
+        const monkPoly = this.computeLightClipPoly(
+          this.currentFloor,
+          monk.gx,
+          monk.gy,
+          npcRadius * 1.05,
+          -10
+        );
+        punchLight(
+          lp.x,
+          lp.y,
+          npcRadius,
+          this.currentTorchIntensity * 0.96,
+          monkPoly
+        );
+      }
+    }
+
+    // 3. Candil portátil del protagonista (respetando muros y estanterías en la Biblioteca)
+    this.lanternBlend = Phaser.Math.Linear(
+      this.lanternBlend,
+      this.lanternOn ? 1 : 0,
+      Math.min(1, dt * 9)
+    );
+    const lanternFlicker = 0.95 + 0.05 * Math.sin(time * 0.011) * Math.cos(time * 0.017);
+    this.lanternSprite.setVisible(this.lanternBlend > 0.05);
+    this.lanternSprite.setAlpha(this.lanternBlend);
+    this.lanternSprite.setTexture(`lantern_${this.flameFrame}`);
+
+    const lanternRadius = this.gameplay.lantern?.radius ?? 118;
+    const lanternGlowStrength = this.gameplay.lantern?.glowStrength ?? 0.3;
+    const darknessFactor = Phaser.Math.Clamp(this.currentAmbient.a * 1.2, 0.18, 1);
+    this.lanternGlow.setAlpha(
+      this.lanternBlend * Math.min(0.20, lanternGlowStrength * 0.62) * darknessFactor * lanternFlicker
+    );
+    this.lanternGlow.setScale(((lanternRadius * 1.12) / 128) * (0.95 + 0.05 * lanternFlicker));
+
+    if (this.lanternBlend > 0.02) {
+      const playerLightPoly = this.computeLightClipPoly(
+        this.currentFloor,
+        this.playerGx,
+        this.playerGy,
+        lanternRadius * 1.05,
+        -10
+      );
+      punchLight(
+        this.lanternSprite.x,
+        this.lanternSprite.y,
+        lanternRadius * (0.95 + 0.05 * lanternFlicker),
+        this.lanternBlend * 0.98,
+        playerLightPoly
+      );
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    this.lightMaskCanvas.refresh();
+  }
+
+  /**
+   * Calcula un polígono de visibilidad 2D en rejilla para recortar la luz contra muros y estanterías altas.
+   */
+  private computeLightClipPoly(
+    floor: FloorId,
+    originGx: number,
+    originGy: number,
+    radiusPx: number,
+    yShiftPx: number
+  ): { x: number; y: number }[] {
+    const fs = this.getFloorState(floor);
+    const libUnlocked = this.isLibraryUnlocked();
+    const isBlocked = (tx: number, ty: number): boolean => {
+      if (tx < 0 || ty < 0 || tx >= fs.data.width || ty >= fs.data.height) return true;
+      const sc = fs.data.structureRows[ty]?.[tx] ?? '.';
+      if (sc === 'Z' && libUnlocked) return false;
+      return fs.sightBlockingGrid[ty]?.[tx] ?? false;
+    };
+
+    // Si la luz está montada sobre un muro o fogón, desplazamos el origen hacia la sala abierta adyacente
+    let ox = originGx;
+    let oy = originGy;
+    if (isBlocked(Math.floor(ox), Math.floor(oy))) {
+      const nudges = [
+        [0, 0.72],
+        [0.72, 0],
+        [-0.72, 0],
+        [0, -0.72],
+        [0.6, 0.6],
+        [-0.6, 0.6]
+      ];
+      for (const [nx, ny] of nudges) {
+        if (!isBlocked(Math.floor(ox + nx), Math.floor(oy + ny))) {
+          ox += nx;
+          oy += ny;
+          break;
+        }
+      }
+    }
+
+    const rays = 120;
+    const maxDist = Math.max(2.6, radiusPx / 22);
+    const step = 0.1;
+    const poly: { x: number; y: number }[] = [];
+
+    for (let i = 0; i < rays; i++) {
+      const ang = (i / rays) * Math.PI * 2;
+      const cos = Math.cos(ang);
+      const sin = Math.sin(ang);
+      let hitD = maxDist;
+      for (let d = 0.16; d <= maxDist; d += step) {
+        const rx = ox + cos * d;
+        const ry = oy + sin * d;
+        if (isBlocked(Math.floor(rx), Math.floor(ry))) {
+          // Penetra suavemente en la cara visible del muro sin atravesar tabiques de 1 casilla
+          hitD = Math.min(maxDist, d + 0.38);
+          break;
+        }
+      }
+      const p = gridToIso(ox + cos * hitD, oy + sin * hitD);
+      poly.push({ x: p.x, y: p.y + yShiftPx });
+    }
+    return poly;
+  }
+
+  private updateAmbientAtmosphere(dt: number, time: number): void {
+    // 1. Reflejos coloreados y luminosidad de las vidrieras de la Iglesia según luz diurna
+    const daylight = Phaser.Math.Clamp(1 - this.currentAmbient.a * 1.18, 0, 1);
+    if (this.churchWindowSprites.length > 0) {
+      const r = Math.round(Phaser.Math.Linear(48, 255, daylight));
+      const g = Math.round(Phaser.Math.Linear(56, 255, daylight));
+      const b = Math.round(Phaser.Math.Linear(78, 255, daylight));
+      const winTint = Phaser.Display.Color.GetColor(r, g, b);
+      for (const win of this.churchWindowSprites) {
+        if (daylight > 0.85) {
+          win.clearTint();
+        } else {
+          win.setTint(winTint);
+        }
+      }
+    }
+    if (this.stainedGlassRays) {
+      this.stainedGlassRays.clear();
+      if (this.currentFloor === 0 && daylight > 0.12) {
+        for (const ray of this.churchWindowSpecs) {
+          const p = gridToIso(ray.gx, ray.gy);
+          // Halo suave exterior de la vidriera
+          this.stainedGlassRays.fillStyle(ray.color, 0.10 * daylight);
+          this.stainedGlassRays.beginPath();
+          this.stainedGlassRays.moveTo(p.x - 14, p.y - 10);
+          this.stainedGlassRays.lineTo(p.x + 14, p.y - 2);
+          this.stainedGlassRays.lineTo(p.x + 4, p.y + 18);
+          this.stainedGlassRays.lineTo(p.x - 24, p.y + 10);
+          this.stainedGlassRays.closePath();
+          this.stainedGlassRays.fillPath();
+
+          // Cuatro paneles interiores proyectados en paralelogramos isométricos 2:1
+          this.stainedGlassRays.fillStyle(ray.color, 0.17 * daylight);
+          for (const [ox, oy] of [
+            [-9, -3],
+            [1, 0],
+            [-13, 4],
+            [-3, 7]
+          ]) {
+            this.stainedGlassRays.beginPath();
+            this.stainedGlassRays.moveTo(p.x + ox, p.y + oy);
+            this.stainedGlassRays.lineTo(p.x + ox + 8, p.y + oy + 2.5);
+            this.stainedGlassRays.lineTo(p.x + ox + 4, p.y + oy + 7.5);
+            this.stainedGlassRays.lineTo(p.x + ox - 4, p.y + oy + 5);
+            this.stainedGlassRays.closePath();
+            this.stainedGlassRays.fillPath();
+          }
+        }
+
+        // Haces de luz diurna de los ventanales con vidrieras del Scriptorium
+        const scriptBeams = [
+          { gx: 57.5, gy: 2.5, color: 0x5298e8 },
+          { gx: 60.5, gy: 2.5, color: 0xfae082 },
+          { gx: 63.5, gy: 2.5, color: 0x5ec99d }
+        ];
+        for (const sb of scriptBeams) {
+          const sp = gridToIso(sb.gx, sb.gy);
+          this.stainedGlassRays.fillStyle(sb.color, 0.14 * daylight);
+          this.stainedGlassRays.beginPath();
+          this.stainedGlassRays.moveTo(sp.x - 28, sp.y - 12);
+          this.stainedGlassRays.lineTo(sp.x + 28, sp.y + 8);
+          this.stainedGlassRays.lineTo(sp.x + 8, sp.y + 34);
+          this.stainedGlassRays.lineTo(sp.x - 44, sp.y + 14);
+          this.stainedGlassRays.closePath();
+          this.stainedGlassRays.fillPath();
+
+          this.stainedGlassRays.fillStyle(0xfff0c4, 0.10 * daylight);
+          this.stainedGlassRays.beginPath();
+          this.stainedGlassRays.moveTo(sp.x - 18, sp.y - 8);
+          this.stainedGlassRays.lineTo(sp.x + 18, sp.y + 6);
+          this.stainedGlassRays.lineTo(sp.x + 4, sp.y + 26);
+          this.stainedGlassRays.lineTo(sp.x - 30, sp.y + 10);
+          this.stainedGlassRays.closePath();
+          this.stainedGlassRays.fillPath();
+        }
+      }
+    }
+
+    // 2. Motas de polvo flotando en la luz y pavesas sutiles en antorchas encendidas
+    if (this.ambientParticlesGraphics) {
+      this.ambientParticlesGraphics.clear();
+      const isDark = this.currentAmbient.a > 0.45;
+      const moteColor = isDark ? 0xffc670 : 0xfff3cf;
+      const moteAlphaBase = isDark ? 0.22 : 0.28;
+
+      for (const m of this.ambientMotes) {
+        if (m.floor !== this.currentFloor) continue;
+        m.x += (m.vx + Math.sin(time * 0.001 + m.phase) * 2.2) * dt;
+        m.y += m.vy * dt;
+        if (m.y < m.baseY - 26 || Math.abs(m.x - m.baseX) > 28) {
+          m.x = m.baseX + (Math.random() - 0.5) * 18;
+          m.y = m.baseY + 12 + Math.random() * 10;
+        }
+        const pulse = 0.55 + 0.45 * Math.sin(time * 0.003 + m.phase);
+        this.ambientParticlesGraphics.fillStyle(moteColor, moteAlphaBase * pulse);
+        this.ambientParticlesGraphics.fillRect(Math.round(m.x), Math.round(m.y), m.size, m.size);
+      }
+
+      // Chispas ascendentes muy discretas sobre antorchas encendidas y hogar de cocinas
+      const activeTorches = this.floorStates.get(this.currentFloor)?.torches ?? [];
+      if (this.currentTorchIntensity > 0.35 || this.currentFloor === 1) {
+        for (let i = 0; i < activeTorches.length; i++) {
+          const torch = activeTorches[i];
+          if (torch.kind !== 'torch') continue;
+          if (this.currentTorchIntensity <= 0.35 && torch.id !== 'hogar_cocina') continue;
+          const cycle = (time * 0.0009 + i * 0.37) % 1;
+          const sx = torch.worldX + Math.sin(cycle * 9 + i) * 3;
+          const sy = torch.worldY - 5 - cycle * 16;
+          const alpha = (1 - cycle) * 0.55 * Math.max(0.6, this.currentTorchIntensity);
+          this.ambientParticlesGraphics.fillStyle(0xffcb66, alpha);
+          this.ambientParticlesGraphics.fillRect(Math.round(sx), Math.round(sy), 1.5, 1.5);
+        }
+      }
+
+      // Copos de nieve invernal en exteriores de Planta Baja (Patio, Jardín, Huerto)
+      if (this.currentFloor === 0) {
+        // Agua centelleante y ondas animadas centradas en la pila de la Fuente del Jardín (gx=19, gy=5)
+        const fIso = gridToIso(19, 5);
+        const basinY = fIso.y - 15;
+        const rippleCycle = (time * 0.0011) % 1;
+        this.ambientParticlesGraphics.lineStyle(1, 0xc4e6f7, (1 - rippleCycle) * 0.52);
+        this.ambientParticlesGraphics.strokeEllipse(
+          fIso.x,
+          basinY,
+          10 + rippleCycle * 22,
+          4 + rippleCycle * 9
+        );
+        // Gotas/chorros de agua cayendo desde el surtidor central hacia la pila
+        for (let w = 0; w < 6; w++) {
+          const wt = (time * 0.0022 + w * 0.166) % 1;
+          const side = w % 2 === 0 ? 1 : -1;
+          const wx = fIso.x + side * (2 + wt * 10);
+          const wy = fIso.y - 35 + wt * wt * 20;
+          this.ambientParticlesGraphics.fillStyle(0xdcf2ff, (1 - wt * 0.55) * 0.78);
+          this.ambientParticlesGraphics.fillRect(Math.round(wx), Math.round(wy), 1.5, 1.5);
+        }
+
+        // Incienso tenue ascendiendo junto al Altar Mayor de la Iglesia
+        const aIso = gridToIso(61.5, 21.4);
+        for (let s = 0; s < 5; s++) {
+          const st = (time * 0.00045 + s * 0.2) % 1;
+          const ix = aIso.x + Math.sin(st * 6 + s * 1.4) * 5;
+          const iy = aIso.y - 34 - st * 28;
+          const ia = Math.sin(st * Math.PI) * 0.22;
+          this.ambientParticlesGraphics.fillStyle(0xefe6d5, ia);
+          this.ambientParticlesGraphics.fillCircle(ix, iy, 2 + st * 2.5);
+        }
+
+        const snowZones = [
+          { gx: 10, gy: 4.5 },
+          { gx: 19, gy: 5.0 },
+          { gx: 10, gy: 12.5 },
+          { gx: 20, gy: 13.5 },
+          { gx: 26, gy: 5.5 },
+          { gx: 49, gy: 9.5 },
+          { gx: 39, gy: 10.5 }
+        ];
+        const snowAlpha = isDark ? 0.16 : 0.56;
+        const snowMainColor = isDark ? 0xb8cbe0 : 0xf2f7fc;
+        const snowCrossColor = isDark ? 0x8ea6c2 : 0xd4e2f0;
+        for (let i = 0; i < 42; i++) {
+          const z = snowZones[i % snowZones.length];
+          const phase = (time * 0.00018 + i * 0.137) % 1;
+          const base = gridToIso(
+            z.gx + ((i * 1.7) % 7) - 3.5,
+            z.gy + ((i * 2.3) % 6) - 3.0
+          );
+          const fx = Math.round(base.x + Math.sin(time * 0.0012 + i * 1.9) * 14);
+          const fy = Math.round(base.y - 75 + phase * 95);
+          const isBig = i % 3 === 0;
+          this.ambientParticlesGraphics.fillStyle(snowMainColor, snowAlpha);
+          if (isBig) {
+            this.ambientParticlesGraphics.fillRect(fx, fy, 3, 3);
+            this.ambientParticlesGraphics.fillStyle(snowCrossColor, snowAlpha * 0.65);
+            this.ambientParticlesGraphics.fillRect(fx + 1, fy - 1, 1, 5);
+            this.ambientParticlesGraphics.fillRect(fx - 1, fy + 1, 5, 1);
+          } else {
+            this.ambientParticlesGraphics.fillRect(fx, fy, 2.5, 2.5);
+          }
+        }
+      } else if (this.currentFloor === 1) {
+        // Vapor cálido suave subiendo del caldero en Cocinas (gx=31.5, gy=11.4)
+        const kIso = gridToIso(31.5, 11.4);
+        for (let v = 0; v < 6; v++) {
+          const vt = (time * 0.0007 + v * 0.166) % 1;
+          const vx = kIso.x + Math.sin(vt * 7 + v * 1.3) * 4.5;
+          const vy = kIso.y - 22 - vt * 26;
+          const va = Math.sin(vt * Math.PI) * 0.28;
+          this.ambientParticlesGraphics.fillStyle(0xf5ece0, va);
+          this.ambientParticlesGraphics.fillCircle(vx, vy, 2 + vt * 3);
+        }
+      }
+
+      // Micro-efectos de trabajo activo de los monjes (Jardinero, Hortelano, Mozo, Boticario, Iglesia)
+      for (let mIdx = 0; mIdx < this.monks.length; mIdx++) {
+        const monk = this.monks[mIdx];
+        if (monk.floor !== this.currentFloor || monk.activeWork === 'idle') continue;
+        const mIso = gridToIso(monk.gx, monk.gy);
+
+        if (monk.activeWork === 'gardening') {
+          // Hojitas verdes podadas cayendo alrededor del Jardinero
+          for (let k = 0; k < 3; k++) {
+            const kt = (time * 0.0011 + k * 0.33 + mIdx * 0.17) % 1;
+            const lx = mIso.x + Math.sin(kt * 6 + k * 2) * 9;
+            const ly = mIso.y - 18 + kt * 18;
+            this.ambientParticlesGraphics.fillStyle(k % 2 === 0 ? 0x6ba84a : 0x4b7d34, (1 - kt) * 0.85);
+            this.ambientParticlesGraphics.fillRect(Math.round(lx), Math.round(ly), 2, 1.5);
+          }
+        } else if (monk.activeWork === 'farming') {
+          // Motas de tierra labrada saltando al cavar el Hortelano
+          for (let k = 0; k < 3; k++) {
+            const kt = (time * 0.0015 + k * 0.33) % 1;
+            const arc = Math.sin(kt * Math.PI);
+            const sx = mIso.x + (k - 1) * 7 + kt * 5;
+            const sy = mIso.y - 4 - arc * 9;
+            this.ambientParticlesGraphics.fillStyle(k % 2 === 0 ? 0x5c4028 : 0x825d3b, (1 - kt * 0.5) * 0.85);
+            this.ambientParticlesGraphics.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+          }
+        } else if (monk.activeWork === 'stables') {
+          // Briznas doradas de paja flotando mientras trabaja el Mozo de cuadras
+          for (let k = 0; k < 3; k++) {
+            const kt = (time * 0.0012 + k * 0.33) % 1;
+            const px = mIso.x + Math.sin(kt * 5 + k * 2.1) * 10;
+            const py = mIso.y - 15 + kt * 14;
+            this.ambientParticlesGraphics.fillStyle(0xd9b252, (1 - kt * 0.4) * 0.8);
+            this.ambientParticlesGraphics.fillRect(Math.round(px), Math.round(py), 3, 1);
+          }
+        } else if (monk.activeWork === 'apothecary') {
+          // Burbujitas esmeralda/ámbar tenues en la Botica
+          for (let k = 0; k < 2; k++) {
+            const kt = (time * 0.0009 + k * 0.5) % 1;
+            const bx = mIso.x + Math.sin(kt * 6 + k) * 5;
+            const by = mIso.y - 16 - kt * 14;
+            this.ambientParticlesGraphics.fillStyle(k === 0 ? 0x7ae896 : 0xf2c265, Math.sin(kt * Math.PI) * 0.65);
+            this.ambientParticlesGraphics.fillCircle(bx, by, 1.5);
+          }
+        } else if (monk.activeWork === 'illuminating') {
+          // Destellos muy tenues de pan de oro y bermellón junto al Iluminador
+          for (let k = 0; k < 2; k++) {
+            const kt = (time * 0.001 + k * 0.5) % 1;
+            const ix = mIso.x + Math.sin(kt * 6 + k * 2) * 6;
+            const iy = mIso.y - 16 - kt * 10;
+            this.ambientParticlesGraphics.fillStyle(
+              k === 0 ? 0xf5d061 : 0xd9483b,
+              Math.sin(kt * Math.PI) * 0.65
+            );
+            this.ambientParticlesGraphics.fillRect(Math.round(ix), Math.round(iy), 2, 2);
+          }
+        } else if (monk.activeWork === 'cataloging') {
+          // Motitas de polvo de pergamino al revisar anaqueles el Bibliotecario
+          for (let k = 0; k < 2; k++) {
+            const kt = (time * 0.0007 + k * 0.5) % 1;
+            const cx = mIso.x + Math.sin(kt * 5 + k) * 7;
+            const cy = mIso.y - 20 - kt * 12;
+            this.ambientParticlesGraphics.fillStyle(0xe8dec5, Math.sin(kt * Math.PI) * 0.45);
+            this.ambientParticlesGraphics.fillRect(Math.round(cx), Math.round(cy), 1.5, 1.5);
+          }
+        } else if (monk.activeWork === 'inspecting' && !isDark) {
+          // Pequeño destello dorado en las llaves del Celador al inspeccionar
+          const kt = (time * 0.0012) % 1;
+          if (kt < 0.35) {
+            this.ambientParticlesGraphics.fillStyle(0xffe48a, (1 - kt / 0.35) * 0.75);
+            this.ambientParticlesGraphics.fillRect(Math.round(mIso.x + 8), Math.round(mIso.y - 18), 2, 2);
+          }
+        } else if (monk.activeWork === 'praying' && !isDark) {
+          // Tenues notas/partículas doradas de canto gregoriano en la Iglesia
+          const nt = (time * 0.0006 + mIdx * 0.29) % 1;
+          const nx = mIso.x + Math.sin(nt * 5 + mIdx) * 5;
+          const ny = mIso.y - 36 - nt * 18;
+          this.ambientParticlesGraphics.fillStyle(0xf5d98c, Math.sin(nt * Math.PI) * 0.55);
+          this.ambientParticlesGraphics.fillRect(Math.round(nx), Math.round(ny), 2, 2);
+          this.ambientParticlesGraphics.fillRect(Math.round(nx) + 1, Math.round(ny) - 3, 1, 3);
+        }
+      }
+    }
+  }
+
+  private applyLightingImmediate(index: number): void {
+    this.slotIndex = index;
+    const slot = this.lightingData.slots[index];
+    const amb = Phaser.Display.Color.HexStringToColor(slot.ambientColor);
+    const tint = Phaser.Display.Color.HexStringToColor(slot.tintColor);
+    this.currentAmbient = { r: amb.red, g: amb.green, b: amb.blue, a: slot.ambientAlpha };
+    this.currentTint = { r: tint.red, g: tint.green, b: tint.blue, a: slot.tintAlpha };
+    this.currentTorchIntensity = slot.torchIntensity;
+  }
+
+  private updateTargetMarker(dt: number): void {
+    this.targetMarker.clear();
+    if (!this.targetMarkerPos) {
+      this.targetMarkerAlpha = Math.max(0, this.targetMarkerAlpha - dt * 3);
+      return;
+    }
+
+    const dist = Math.hypot(
+      this.targetMarkerPos.gx - this.playerGx,
+      this.targetMarkerPos.gy - this.playerGy
+    );
+    if (dist < 0.16 && this.activePath.length === 0) {
+      this.targetMarkerPos = null;
+      return;
+    }
+
+    const pos = gridToIso(this.targetMarkerPos.gx, this.targetMarkerPos.gy);
+    this.targetMarker.lineStyle(1.5, 0xf2cf7e, 0.85);
+    this.targetMarker.strokeEllipse(pos.x, pos.y, 18, 9);
+    this.targetMarker.fillStyle(0xf2cf7e, 0.25);
+    this.targetMarker.fillEllipse(pos.x, pos.y, 10, 5);
+  }
+
+  private updateZoneDetection(playDoorSound = true): void {
+    const prevZoneId = this.currentZoneId;
+    const fs = this.getFloorState(this.currentFloor);
+    let nextId = prevZoneId;
+    let nextLabel = this.currentZoneLabel;
+
+    for (const z of fs.data.zones) {
+      if (
+        this.playerGx >= z.minGx &&
+        this.playerGx <= z.maxGx &&
+        this.playerGy >= z.minGy &&
+        this.playerGy <= z.maxGy
+      ) {
+        nextId = z.id;
+        nextLabel = z.label;
+      }
+    }
+
+    if (playDoorSound && prevZoneId !== nextId) {
+      const crossedDoor = fs.data.doors.some(
+        (d) =>
+          (d.zoneA === prevZoneId && d.zoneB === nextId) ||
+          (d.zoneB === prevZoneId && d.zoneA === nextId) ||
+          (prevZoneId === 'scriptorium' && nextId.startsWith('biblioteca')) ||
+          (nextId === 'scriptorium' && prevZoneId.startsWith('biblioteca'))
+      );
+      if (crossedDoor) {
+        this.audio.play('puerta_madera');
+      }
+    }
+
+    this.currentZoneId = nextId;
+    this.currentZoneLabel = nextLabel;
+  }
+
+  private renderDebugOverlay(): void {
+    this.debugGraphics.clear();
+    if (!this.showCollisions) return;
+
+    const fs = this.getFloorState(this.currentFloor);
+    const { width, height, floorRows, structureRows } = fs.data;
+
+    for (let gy = 0; gy < height; gy++) {
+      for (let gx = 0; gx < width; gx++) {
+        const fc = floorRows[gy]?.[gx] ?? '.';
+        const sc = structureRows[gy]?.[gx] ?? '.';
+        if (fc === '.' && sc === '.') continue;
+        if (!fs.solidGrid[gy][gx]) continue;
+
+        const pTop = gridToIso(gx, gy);
+        const pRight = gridToIso(gx + 1, gy);
+        const pBottom = gridToIso(gx + 1, gy + 1);
+        const pLeft = gridToIso(gx, gy + 1);
+
+        const blocksSight = fs.sightBlockingGrid[gy][gx];
+        this.debugGraphics.lineStyle(1, blocksSight ? 0xff5a5a : 0xffb84d, 0.85);
+        this.debugGraphics.fillStyle(blocksSight ? 0xff4242 : 0xff9f2e, 0.18);
+        this.debugGraphics.beginPath();
+        this.debugGraphics.moveTo(pTop.x, pTop.y);
+        this.debugGraphics.lineTo(pRight.x, pRight.y);
+        this.debugGraphics.lineTo(pBottom.x, pBottom.y);
+        this.debugGraphics.lineTo(pLeft.x, pLeft.y);
+        this.debugGraphics.closePath();
+        this.debugGraphics.fillPath();
+        this.debugGraphics.strokePath();
+      }
+    }
+
+    const pIso = gridToIso(this.playerGx, this.playerGy);
+    const r = this.gameplay.player.collisionRadius;
+    this.debugGraphics.lineStyle(1.5, 0x5eff9a, 0.95);
+    this.debugGraphics.strokeEllipse(pIso.x, pIso.y, r * 64, r * 32);
+
+    if (this.activePath.length > 0) {
+      this.debugGraphics.lineStyle(1.5, 0x6cd4ff, 0.9);
+      this.debugGraphics.beginPath();
+      this.debugGraphics.moveTo(pIso.x, pIso.y);
+      for (const node of this.activePath) {
+        const np = gridToIso(node.gx, node.gy);
+        this.debugGraphics.lineTo(np.x, np.y);
+      }
+      this.debugGraphics.strokePath();
+    }
+  }
+
+  private handleResize(gameSize: Phaser.Structs.Size): void {
+    const w = gameSize.width;
+    const h = gameSize.height;
+    if (this.tintOverlay) {
+      this.tintOverlay.setPosition(w / 2, h / 2);
+      this.tintOverlay.setSize(w, h);
+    }
+    if (this.lightMaskCanvas) {
+      const zoom = this.cameras.main.zoom || 2;
+      this.lightMaskW = Math.max(64, Math.ceil(w / zoom) + 8);
+      this.lightMaskH = Math.max(64, Math.ceil(h / zoom) + 8);
+      this.lightMaskCanvas.setSize(
+        this.lightMaskW * this.lightMaskScale,
+        this.lightMaskH * this.lightMaskScale
+      );
+      if (this.lightMaskImage) {
+        this.lightMaskImage.setDisplaySize(this.lightMaskW, this.lightMaskH);
+      }
+    }
+  }
+
+  // --- API para el HUD y Panel de pruebas ---
+
+  public setLiturgicalSlot(
+    index: number,
+    playBell = true,
+    instantPlaceMonks = true,
+    fromBedRest = false
+  ): void {
+    const safeIndex =
+      ((index % this.lightingData.slots.length) + this.lightingData.slots.length) %
+      this.lightingData.slots.length;
+    this.slotIndex = safeIndex;
+    this.slotElapsed = 0;
+    this.cancelActiveEscort();
+    const slotId = this.lightingData.slots[safeIndex].id;
+    if (!fromBedRest) {
+      if (this.globalSuspicion > 0) {
+        this.globalSuspicion = Math.max(0, this.globalSuspicion - 20);
+      }
+      this.playerRest = Math.max(0, this.playerRest - (this.isNightSlot(slotId) ? 20 : 12));
+    }
+    const currentHour = this.getCurrentGameHour();
+    for (const monk of this.monks) {
+      monk.setSlot(slotId, instantPlaceMonks, currentHour);
+    }
+    if (playBell) {
+      this.audio.play('campana_hora');
+    }
+    this.emitHudSnapshot();
+  }
+
+  public advanceLiturgicalSlot(): void {
+    this.setLiturgicalSlot(this.slotIndex + 1, true, true);
+  }
+
+  public toggleAutoAdvance(): boolean {
+    this.autoAdvance = !this.autoAdvance;
+    this.emitHudSnapshot();
+    return this.autoAdvance;
+  }
+
+  public setShowCollisions(show: boolean): void {
+    this.showCollisions = show;
+  }
+
+  public setShowVisionDebug(show: boolean): void {
+    this.showVisionDebug = show;
+  }
+
+  public setShowLabels(show: boolean): void {
+    this.showLabels = show;
+    for (const fs of this.floorStates.values()) {
+      const active = fs.data.id === this.currentFloor;
+      for (const label of fs.zoneLabels) {
+        label.setVisible(active && this.showLabels);
+      }
+    }
+    for (const monk of this.monks) {
+      monk.setLabelsVisible(this.showLabels);
+    }
+  }
+
+  public getKeyboardMode(): KeyboardMoveMode {
+    return this.keyboardMode;
+  }
+
+  public setKeyboardMode(mode: KeyboardMoveMode): void {
+    this.keyboardMode = mode;
+    this.audio.play('interaccion');
+  }
+
+  public getClockPace(): 'slow' | 'fast' {
+    return this.clockPace;
+  }
+
+  public setClockPace(pace: 'slow' | 'fast'): void {
+    this.clockPace = pace;
+    this.audio.play('interaccion');
+    this.emitHudSnapshot();
+  }
+
+  public isAutoApproachClick(): boolean {
+    return this.autoApproachClick;
+  }
+
+  public setAutoApproachClick(enabled: boolean): void {
+    this.autoApproachClick = enabled;
+    this.audio.play('interaccion');
+  }
+
+  public toggleLantern(): boolean {
+    this.lanternOn = !this.lanternOn;
+    this.audio.play('interaccion');
+    this.emitHudSnapshot();
+    return this.lanternOn;
+  }
+
+  public isLanternOn(): boolean {
+    return this.lanternOn;
+  }
+
+  public isEscortInProgress(): boolean {
+    return this.escortMonk !== null;
+  }
+
+  private cancelActiveEscort(): void {
+    if (this.escortMonk) {
+      this.escortMonk.resetAlert();
+      this.escortMonk = null;
+    }
+    this.escortPlayerPath = [];
+    this.escortPhase = 'to_cell';
+    this.pendingNightEscortMonkId = null;
+  }
+
+  public setFloorDebug(floor: FloorId): void {
+    if (this.currentFloor === floor) return;
+    if (floor === 0) {
+      this.teleportTo('claustro');
+    } else {
+      this.teleportTo('dormitorio');
+    }
+  }
+
+  public teleportTo(zoneKey: string): void {
+    const tp = this.mapData.teleports?.[zoneKey];
+    if (!tp) return;
+    this.cancelActiveEscort();
+    this.switchFloor(tp.floor, tp.gx, tp.gy, false);
+    this.audio.play('interaccion');
+  }
+
+  public resetSuspicion(): void {
+    this.globalSuspicion = 0;
+    this.escortMonk = null;
+    this.escortPlayerPath = [];
+    this.escortPhase = 'to_cell';
+    this.escortCooldown = 0;
+    this.pendingNightEscortMonkId = null;
+    this.alertMessage = '';
+    this.alertMessageTimer = 0;
+    for (const monk of this.monks) {
+      monk.resetAlert();
+    }
+    this.audio.play('interaccion');
+    this.emitHudSnapshot();
+  }
+
+  public unlockAllClues(): void {
+    this.mystery.unlockAllClues();
+    this.audio.play('pagina_pergamino');
+    this.alertMessage = 'Todas las pistas y testimonios desbloqueados en el cuaderno (Tab).';
+    this.alertMessageTimer = 3.2;
+    this.emitHudSnapshot();
+  }
+
+  public isLibraryUnlocked(): boolean {
+    if (this.libraryDebugUnlocked) return true;
+    const locked = this.getLibraryFloorState()?.data.lockedAccess;
+    if (!locked) return true;
+    return locked.requiredAnyClueIds.some((id) => this.mystery.isDiscovered(id));
+  }
+
+  public setLibraryDebugUnlocked(unlocked: boolean): void {
+    this.libraryDebugUnlocked = unlocked;
+    this.syncLibraryDoorState(true);
+    this.emitHudSnapshot();
+  }
+
+  private syncLibraryDoorState(announce: boolean): void {
+    const fs = this.getLibraryFloorState();
+    const locked = fs?.data.lockedAccess;
+    if (!fs || !locked) return;
+    const unlocked = this.isLibraryUnlocked();
+    const floorActive = fs.data.id === this.currentFloor;
+
+    for (const tile of locked.tiles) {
+      if (tile.gy >= 0 && tile.gy < fs.data.height && tile.gx >= 0 && tile.gx < fs.data.width) {
+        fs.walkableGrid[tile.gy][tile.gx] = unlocked;
+        fs.solidGrid[tile.gy][tile.gx] = !unlocked;
+        fs.sightBlockingGrid[tile.gy][tile.gx] = !unlocked;
+      }
+    }
+
+    for (const spr of fs.lockedDoorSprites) {
+      spr.setVisible(floorActive && !unlocked);
+    }
+
+    if (announce && unlocked && !this.wasLibraryUnlocked) {
+      this.audio.play('puerta_madera');
+      this.alertMessage = locked.unlockedMessage;
+      this.alertMessageTimer = 5.0;
+    }
+    this.wasLibraryUnlocked = unlocked;
+  }
+
+  public resetCase(): void {
+    this.mystery.resetCase();
+    this.libraryDebugUnlocked = false;
+    this.playerRest = 100;
+    this.syncLibraryDoorState(false);
+    this.resetSuspicion();
+    this.alertMessage = 'Caso reiniciado: cuaderno vacío, Biblioteca sellada y sospecha al 0%.';
+    this.alertMessageTimer = 3.0;
+    this.emitHudSnapshot();
+  }
+
+  public combineClues(idA: string, idB: string): CombineResult {
+    const res = this.mystery.combineEntries(idA, idB);
+    if (res.ok && !res.alreadyUnlocked) {
+      this.audio.play('deduccion_ok');
+      this.syncLibraryDoorState(true);
+    } else {
+      this.audio.play('interaccion');
+    }
+    this.emitHudSnapshot();
+    return res;
+  }
+
+  public triggerNearbyInteraction(): void {
+    if (!this.nearbyInteraction || this.escortMonk) return;
+
+    if (this.nearbyInteraction.kind === 'stairs') {
+      const stair = this.mapData.stairs.find((s) => s.id === this.nearbyInteraction?.id);
+      if (stair) {
+        this.startStairTransition(stair);
+      }
+      return;
+    }
+
+    if (this.nearbyInteraction.kind === 'bed') {
+      this.restInBed();
+      return;
+    }
+
+    if (this.nearbyInteraction.kind === 'door_lock') {
+      const grp = this.doorLockGroups.find((g) => g.id === this.nearbyInteraction?.id);
+      if (grp) {
+        const hasKey =
+          this.playerKeys.has('llave_maestra') ||
+          this.playerKeys.has(grp.requiredKeyId) ||
+          (grp.id === 'biblioteca' && this.isLibraryUnlocked());
+        if (!grp.isOpen) {
+          if (hasKey) {
+            this.setDoorGroupOpen(grp, true, true);
+            grp.autoCloseTimer = 0;
+            this.alertMessage = `Has abierto: ${grp.label}.`;
+          } else {
+            const keyName = this.keyLabels[grp.requiredKeyId] ?? grp.requiredKeyId;
+            this.audio.play('interaccion');
+            this.alertMessage = `Cerrada. Necesitas la ${keyName} o la Llave Maestra (o seguir a un monje autorizado).`;
+          }
+        } else {
+          this.setDoorGroupOpen(grp, false, true);
+          grp.autoCloseTimer = 0;
+          this.alertMessage = `Has cerrado: ${grp.label}.`;
+        }
+      }
+      return;
+    }
+
+    if (this.nearbyInteraction.kind === 'locked_door') {
+      const locked = this.getFloorState(this.currentFloor).data.lockedAccess;
+      if (locked) {
+        this.audio.play('interaccion');
+        this.alertMessage = locked.lockedMessage;
+        this.alertMessageTimer = 5.5;
+        this.emitHudSnapshot();
+      }
+      return;
+    }
+
+    if (this.nearbyInteraction.kind === 'clue') {
+      const clue = this.mystery.getInspectables().find((c) => c.id === this.nearbyInteraction?.id);
+      if (clue) {
+        this.inspectClue(clue);
+      }
+    } else if (this.nearbyInteraction.kind === 'monk') {
+      const monk = this.monks.find((m) => m.def.id === this.nearbyInteraction?.id);
+      if (monk && monk.isSleeping) {
+        const carryKeys = (this.monkSleepKeys[monk.def.id] ?? []).filter((k) => !this.playerKeys.has(k));
+        if (carryKeys.length > 0) {
+          for (const k of carryKeys) this.playerKeys.add(k);
+          const names = carryKeys.map((k) => this.keyLabels[k] ?? k).join(' y ');
+          this.audio.play('interaccion');
+          this.alertMessage = `En sigilo has tomado de ${monk.def.name}: ${names}.`;
+          return;
+        }
+      }
+      this.openMonkDialogue(this.nearbyInteraction.id);
+    }
+  }
+
+  private getNearbyStair(gridPt: GridPoint, maxDist: number): StairLink | null {
+    let best: StairLink | null = null;
+    let bestD = maxDist;
+    for (const st of this.mapData.stairs) {
+      if (st.fromFloor !== this.currentFloor) continue;
+      const d = Math.hypot(gridPt.gx - st.fromGx, gridPt.gy - st.fromGy);
+      if (d < bestD) {
+        bestD = d;
+        best = st;
+      }
+    }
+    return best;
+  }
+
+  private tryDirectClickInteraction(clickGrid: GridPoint): boolean {
+    const fs = this.getFloorState(this.currentFloor);
+
+    const clickedStair = this.getNearbyStair(clickGrid, 1.45);
+    if (clickedStair) {
+      const playerDist = Math.hypot(
+        this.playerGx - clickedStair.fromGx,
+        this.playerGy - clickedStair.fromGy
+      );
+      if (playerDist < 1.9) {
+        this.startStairTransition(clickedStair);
+        return true;
+      }
+      if (this.autoApproachClick) {
+        const target = this.findNearestWalkablePoint({
+          gx: clickedStair.fromGx,
+          gy: clickedStair.fromGy
+        });
+        if (target) {
+          const path = findGridPath(
+            { gx: this.playerGx, gy: this.playerGy },
+            target,
+            fs.data.width,
+            fs.data.height,
+            (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+          );
+          if (path.length > 0) {
+            this.activePath = path;
+            this.targetMarkerPos = target;
+            this.targetMarkerAlpha = 1;
+            this.pendingClickInteraction = { kind: 'stairs', id: clickedStair.id };
+            this.audio.play('interaccion');
+            return true;
+          }
+        }
+      }
+    }
+
+    if (this.currentFloor === this.playerBed.floor) {
+      const clickBedDist = Math.hypot(
+        clickGrid.gx - this.playerBed.gx,
+        clickGrid.gy - this.playerBed.gy
+      );
+      if (clickBedDist < 0.95) {
+        const playerDist = Math.hypot(
+          this.playerGx - this.playerBed.gx,
+          this.playerGy - this.playerBed.gy
+        );
+        if (playerDist < 1.95) {
+          this.restInBed();
+          return true;
+        }
+        if (this.autoApproachClick) {
+          const target = this.findNearestWalkablePoint({
+            gx: this.playerBed.gx,
+            gy: this.playerBed.gy
+          });
+          if (target) {
+            const path = findGridPath(
+              { gx: this.playerGx, gy: this.playerGy },
+              target,
+              fs.data.width,
+              fs.data.height,
+              (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+            );
+            if (path.length > 0) {
+              this.activePath = path;
+              this.targetMarkerPos = target;
+              this.targetMarkerAlpha = 1;
+              this.pendingClickInteraction = { kind: 'bed', id: 'cama_novicio' };
+              this.audio.play('interaccion');
+              return true;
+            }
+          }
+        }
+      }
+    }
+
+    for (const marker of this.clueMarkers) {
+      if (marker.floor !== this.currentFloor) continue;
+      const clickDist = Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy);
+      if (clickDist < 0.85) {
+        const playerDist = Math.hypot(this.playerGx - marker.data.gx, this.playerGy - marker.data.gy);
+        if (playerDist < 1.85) {
+          this.inspectClue(marker.data);
+          return true;
+        }
+        if (this.autoApproachClick) {
+          const target = this.findNearestWalkablePoint({ gx: marker.data.gx, gy: marker.data.gy });
+          if (target) {
+            const path = findGridPath(
+              { gx: this.playerGx, gy: this.playerGy },
+              target,
+              fs.data.width,
+              fs.data.height,
+              (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+            );
+            if (path.length > 0) {
+              this.activePath = path;
+              this.targetMarkerPos = target;
+              this.targetMarkerAlpha = 1;
+              this.pendingClickInteraction = { kind: 'clue', id: marker.data.id };
+              this.audio.play('interaccion');
+              return true;
+            }
+          }
+        }
+      }
+    }
+
+    for (const monk of this.monks) {
+      if (monk.floor !== this.currentFloor) continue;
+      const clickDist = Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy);
+      if (clickDist < 0.85) {
+        const playerDist = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
+        if (playerDist < 1.95) {
+          this.openMonkDialogue(monk.def.id);
+          return true;
+        }
+        if (this.autoApproachClick) {
+          const target = this.findNearestWalkablePoint({ gx: monk.gx, gy: monk.gy });
+          if (target) {
+            const path = findGridPath(
+              { gx: this.playerGx, gy: this.playerGy },
+              target,
+              fs.data.width,
+              fs.data.height,
+              (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+            );
+            if (path.length > 0) {
+              this.activePath = path;
+              this.targetMarkerPos = target;
+              this.targetMarkerAlpha = 1;
+              this.pendingClickInteraction = { kind: 'monk', id: monk.def.id };
+              this.audio.play('interaccion');
+              return true;
+            }
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
+  private restInBed(): void {
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    const isEveningOrNight =
+      slotId === 'visperas' || slotId === 'completas' || slotId === 'maitines';
+
+    if (isEveningOrNight) {
+      this.playerRest = 100;
+      this.globalSuspicion = Math.max(0, this.globalSuspicion - 35);
+      this.setLiturgicalSlot(0, true, true, true);
+      this.alertMessage =
+        'Has dormido hasta Laudes (06:00). Recuperas fuerzas y los ánimos en la abadía se calman.';
+      this.alertMessageTimer = 5.0;
+    } else {
+      const nextIndex = (this.slotIndex + 1) % this.lightingData.slots.length;
+      const nextSlotName = this.lightingData.slots[nextIndex].name;
+      this.playerRest = Math.min(100, this.playerRest + 35);
+      this.globalSuspicion = Math.max(0, this.globalSuspicion - 20);
+      this.setLiturgicalSlot(nextIndex, true, true, true);
+      this.alertMessage = `Has descansado en tu celda hasta ${nextSlotName}.`;
+      this.alertMessageTimer = 4.2;
+    }
+    this.emitHudSnapshot();
+  }
+
+  private inspectClue(clue: InspectableClueData): void {
+    const isNew = this.mystery.discoverClue(clue.id);
+    if (!isNew) return;
+    this.audio.play('pagina_pergamino');
+    this.setModalOpen(true);
+    this.onInspectClue?.(clue, true);
+    this.emitHudSnapshot();
+  }
+
+  private openMonkDialogue(monkId: string): void {
+    const monk = this.monks.find((m) => m.def.id === monkId);
+    if (monk?.isSleeping) {
+      this.audio.play('interaccion');
+      this.alertMessage = `${monk.def.name} duerme profundamente. Apaga el candil si no quieres despertarlo.`;
+      this.alertMessageTimer = 3.5;
+      this.emitHudSnapshot();
+      return;
+    }
+
+    const data = this.mystery.getMonkDialogue(monkId);
+    if (!data) return;
+
+    const slotId = this.lightingData.slots[this.slotIndex].id;
+    const isRestrictedZone = this.getCurrentZoneAccess() === 'restricted';
+
+    this.audio.play('voz_murmullo');
+    this.setModalOpen(true);
+
+    const rawOptions = this.mystery.getAvailableDialogueOptions(
+      monkId,
+      slotId,
+      this.globalSuspicion
+    );
+    const canResolveHere = rawOptions.some((o) => o.resolvesCase);
+    const suspicionBlockedCount = this.mystery.countSuspicionBlockedOptions(
+      monkId,
+      slotId,
+      this.globalSuspicion
+    );
+
+    const grandSolved = this.mystery.isGrandMysterySolved();
+    const firstPartSolved = this.mystery.isFirstPartSolved();
+
+    let greeting = data.greetings.default;
+    let nightRiskTriggered = false;
+    let options = rawOptions;
+    this.pendingNightEscortMonkId = null;
+
+    if (grandSolved) {
+      greeting = data.greetings.solved;
+    } else if (isRestrictedZone && !canResolveHere) {
+      greeting = data.nightRestrictedWarning;
+      nightRiskTriggered = true;
+      this.audio.play('sospecha_alerta');
+      this.pendingNightEscortMonkId = monkId;
+      options = [];
+    } else if (
+      firstPartSolved &&
+      (monkId === 'bibliotecario' || monkId === 'copista' || monkId === 'celador')
+    ) {
+      greeting = data.greetings.solved;
+    } else if (this.globalSuspicion >= 50) {
+      greeting = data.greetings.highSuspicion;
+    } else if (this.isNightSlot(slotId)) {
+      greeting = data.greetings.night;
+    }
+
+    this.onOpenDialogue?.({
+      monkId,
+      speaker: data.speaker,
+      greeting,
+      nightRiskTriggered,
+      suspicionBlockedCount,
+      options
+    });
+    this.emitHudSnapshot();
+  }
+
+  public chooseDialogueOption(
+    monkId: string,
+    optionId: string
+  ): { response: string; grantedClueTitle?: string; caseResolved?: boolean } | null {
+    const data = this.mystery.getMonkDialogue(monkId);
+    if (!data) return null;
+    const opt = data.options.find((o) => o.id === optionId);
+    if (!opt) return null;
+
+    this.mystery.markOptionAsked(opt.id);
+
+    let grantedClueTitle: string | undefined;
+    if (opt.grantsClue) {
+      const added = this.mystery.discoverClue(opt.grantsClue);
+      if (added) {
+        const entry = this.mystery.getEntries().find((e) => e.id === opt.grantsClue);
+        grantedClueTitle = entry?.title;
+        this.audio.play('pagina_pergamino');
+      }
+    }
+
+    let caseResolved = false;
+    if (opt.resolvesCase) {
+      this.mystery.resolveCase(data.speaker, opt.id);
+      this.pendingNightEscortMonkId = null;
+      this.audio.play('deduccion_ok');
+      this.alertMessage =
+        opt.id === 'pri_resolver_final'
+          ? 'El Prior guarda el folio bajo llave. El Iluminador será juzgado, pero la deuda que ocultaba el folio apunta a algo mucho mayor. Esto es solo el principio.'
+          : `Has probado ante el ${data.speaker} que el Copista entró en el Scriptorium, pero él solo quería leer. El folio sigue desaparecido: el caso NO está cerrado.`;
+      this.alertMessageTimer = 7.0;
+      caseResolved = true;
+    } else {
+      this.audio.play('voz_murmullo');
+    }
+
+    this.emitHudSnapshot();
+    return { response: opt.response, grantedClueTitle, caseResolved };
+  }
+
+  public closeDialogue(): void {
+    this.setModalOpen(false);
+    if (this.pendingNightEscortMonkId) {
+      const monk = this.monks.find((m) => m.def.id === this.pendingNightEscortMonkId);
+      this.pendingNightEscortMonkId = null;
+      if (monk && !this.escortMonk) {
+        this.triggerEscort(monk);
+      }
+    }
+  }
+
+  private updateClueMarkers(time: number): void {
+    for (let i = 0; i < this.clueMarkers.length; i++) {
+      const marker = this.clueMarkers[i];
+      if (marker.floor !== this.currentFloor) {
+        marker.sprite.setVisible(false);
+        continue;
+      }
+      const discovered = this.mystery.isDiscovered(marker.data.id);
+      if (discovered) {
+        marker.sprite.setVisible(false);
+        continue;
+      }
+      marker.sprite.setVisible(true);
+      marker.sprite.setTexture('clue_marker_new');
+      const bob = Math.sin(time * 0.004 + i * 1.3) * 2.2;
+      marker.sprite.setY(marker.baseY + bob);
+      marker.sprite.setAlpha(0.95);
+    }
+  }
+
+  private updateNearbyInteraction(): void {
+    if (this.escortMonk) {
+      this.nearbyInteraction = null;
+      return;
+    }
+
+    let best: NearbyInteraction | null = null;
+    let bestDist = 1.9;
+
+    if (this.currentFloor === this.playerBed.floor) {
+      const d = Math.hypot(this.playerGx - this.playerBed.gx, this.playerGy - this.playerBed.gy);
+      if (d < 1.85 && d < bestDist) {
+        const slotId = this.lightingData.slots[this.slotIndex].id;
+        const isEveningOrNight =
+          slotId === 'visperas' || slotId === 'completas' || slotId === 'maitines';
+        bestDist = d;
+        best = {
+          kind: 'bed',
+          id: 'cama_novicio',
+          label: isEveningOrNight ? 'Dormir hasta Laudes (06:00)' : 'Descansar hasta la siguiente hora'
+        };
+      }
+    }
+
+    for (const marker of this.clueMarkers) {
+      if (marker.floor !== this.currentFloor) continue;
+      const d = Math.hypot(this.playerGx - marker.data.gx, this.playerGy - marker.data.gy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = {
+          kind: 'clue',
+          id: marker.data.id,
+          label: `Examinar: ${marker.data.shortLabel}`
+        };
+      }
+    }
+
+    for (const monk of this.monks) {
+      if (monk.floor !== this.currentFloor) continue;
+      const d = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
+      if (d < bestDist) {
+        const stealableKeys = monk.isSleeping
+          ? (this.monkSleepKeys[monk.def.id] ?? []).filter((k) => !this.playerKeys.has(k))
+          : [];
+        bestDist = d;
+        best = {
+          kind: 'monk',
+          id: monk.def.id,
+          label:
+            stealableKeys.length > 0
+              ? `Sustraer llave en sigilo (${monk.def.name})`
+              : monk.isSleeping
+                ? `Observar a ${monk.def.name} (durmiendo)`
+                : `Hablar con ${monk.def.name}`
+        };
+      }
+    }
+
+    for (const grp of this.doorLockGroups) {
+      if (grp.floor !== this.currentFloor) continue;
+      for (const t of grp.tiles) {
+        const d = Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5));
+        if (d < 1.85 && d < bestDist + 0.25) {
+          bestDist = Math.min(bestDist, d);
+          const hasKey =
+            this.playerKeys.has('llave_maestra') ||
+            this.playerKeys.has(grp.requiredKeyId) ||
+            (grp.id === 'biblioteca' && this.isLibraryUnlocked());
+          best = {
+            kind: 'door_lock',
+            id: grp.id,
+            label: grp.isOpen
+              ? `Cerrar: ${grp.label}`
+              : hasKey
+                ? `Abrir con llave: ${grp.label}`
+                : `${grp.label} (cerrada con llave)`
+          };
+        }
+      }
+    }
+
+    const locked = this.getFloorState(this.currentFloor).data.lockedAccess;
+    if (locked && !this.isLibraryUnlocked()) {
+      for (const t of locked.tiles) {
+        const d = Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5));
+        if (d < 1.85 && d < bestDist + 0.25) {
+          best = {
+            kind: 'locked_door',
+            id: locked.id,
+            label: locked.lockedLabel
+          };
+        }
+      }
+    }
+
+    this.nearbyInteraction = best;
+  }
+
+  private setDoorGroupOpen(grp: DoorLockGroup, open: boolean, playSound: boolean): void {
+    if (grp.isOpen === open) return;
+    grp.isOpen = open;
+    const fs = this.getFloorState(grp.floor);
+    for (const t of grp.tiles) {
+      fs.walkableGrid[t.gy][t.gx] = open;
+      fs.solidGrid[t.gy][t.gx] = !open;
+    }
+    const visible = this.currentFloor === grp.floor && !open;
+    for (const spr of grp.sprites) {
+      spr.setVisible(visible);
+    }
+    if (playSound && this.currentFloor === grp.floor) {
+      this.audio.play('puerta_madera');
+    }
+  }
+
+  private updateDoorLocks(dt: number): void {
+    for (const grp of this.doorLockGroups) {
+      let authorizedMonkNear = false;
+      let someoneInDoorway = false;
+
+      if (this.currentFloor === grp.floor) {
+        for (const t of grp.tiles) {
+          if (Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5)) < 0.95) {
+            someoneInDoorway = true;
+          }
+        }
+      }
+
+      for (const monk of this.monks) {
+        if (monk.floor !== grp.floor) continue;
+        for (const t of grp.tiles) {
+          const d = Math.hypot(monk.gx - (t.gx + 0.5), monk.gy - (t.gy + 0.5));
+          if (d < 0.95) someoneInDoorway = true;
+          if (d < 1.85 && grp.allowedMonkIds.includes(monk.def.id)) {
+            authorizedMonkNear = true;
+          }
+        }
+      }
+
+      if (authorizedMonkNear) {
+        if (!grp.isOpen) {
+          this.setDoorGroupOpen(grp, true, true);
+        }
+        grp.autoCloseTimer = 4.0;
+      } else if (grp.isOpen && grp.autoCloseTimer > 0) {
+        grp.autoCloseTimer -= dt;
+        if (grp.autoCloseTimer <= 0 && !someoneInDoorway) {
+          this.setDoorGroupOpen(grp, false, true);
+          grp.autoCloseTimer = 0;
+        }
+      }
+    }
+  }
+
+  public toggleMasterKey(): boolean {
+    if (this.playerKeys.has('llave_maestra')) {
+      this.playerKeys.delete('llave_maestra');
+      this.alertMessage = 'Llave Maestra retirada (modo pruebas).';
+      return false;
+    }
+    this.playerKeys.add('llave_maestra');
+    this.audio.play('interaccion');
+    this.alertMessage = 'Llave Maestra añadida: puedes abrir todas las puertas restringidas.';
+    return true;
+  }
+
+  public hasMasterKey(): boolean {
+    return this.playerKeys.has('llave_maestra');
+  }
+
+  public resetPlayerPosition(): void {
+    this.teleportTo('celda');
+  }
+
+  public exportSaveData(slotKey: SaveSlotKey): GameSaveData {
+    const slot = this.lightingData.slots[this.slotIndex];
+    const floorData = this.getFloorState(this.currentFloor).data;
+    const prog = this.mystery.getDeductionProgress();
+    const slotMeta = ALL_SAVE_SLOTS.find((s) => s.key === slotKey);
+    return {
+      version: 1,
+      savedAt: Date.now(),
+      slotLabel: slotMeta?.label ?? slotKey,
+      meta: {
+        hourName: slot.name,
+        formattedTime: this.getFormattedLiturgicalTime(),
+        floorName: floorData.name,
+        zoneLabel: this.currentZoneLabel,
+        cluesCount: this.mystery.getDiscoveredCount(),
+        deductionsFound: prog.found,
+        deductionsTotal: prog.total
+      },
+      player: {
+        floor: this.currentFloor,
+        gx: this.playerGx,
+        gy: this.playerGy,
+        dir: this.playerDir,
+        lanternOn: this.lanternOn,
+        rest: this.playerRest
+      },
+      world: {
+        slotIndex: this.slotIndex,
+        slotElapsed: this.slotElapsed,
+        autoAdvance: this.autoAdvance,
+        globalSuspicion: this.globalSuspicion,
+        debugLibraryUnlocked: this.libraryDebugUnlocked
+      },
+      mystery: this.mystery.exportState()
+    };
+  }
+
+  public saveToSlot(slotKey: SaveSlotKey, showToast = true): boolean {
+    const data = this.exportSaveData(slotKey);
+    const ok = writeSaveSlot(slotKey, data);
+    if (ok && showToast) {
+      this.alertMessage = `Partida guardada en ${data.slotLabel}.`;
+      this.alertMessageTimer = 2.4;
+      this.audio.play('pagina_pergamino');
+    }
+    return ok;
+  }
+
+  public loadFromSlot(slotKey: SaveSlotKey): boolean {
+    const data = readSaveSlot(slotKey);
+    if (!data) return false;
+
+    this.cancelActiveEscort();
+    this.mystery.importState(data.mystery);
+    this.libraryDebugUnlocked = Boolean(data.world.debugLibraryUnlocked);
+    this.syncLibraryDoorState(false);
+    this.globalSuspicion = data.world.globalSuspicion ?? 0;
+    this.autoAdvance = data.world.autoAdvance ?? true;
+    this.playerRest = data.player.rest ?? 100;
+    this.lanternOn = Boolean(data.player.lanternOn);
+    this.lanternBlend = this.lanternOn ? 1 : 0;
+    this.playerDir = data.player.dir ?? 2;
+
+    const targetSlot = Phaser.Math.Clamp(
+      data.world.slotIndex ?? 0,
+      0,
+      this.lightingData.slots.length - 1
+    );
+    this.slotElapsed = data.world.slotElapsed ?? 0;
+    this.setLiturgicalSlot(targetSlot, false, true, true);
+    this.applyLightingImmediate(targetSlot);
+    this.slotElapsed = data.world.slotElapsed ?? 0;
+
+    this.switchFloor(data.player.floor ?? this.mapData.spawn.floor, data.player.gx, data.player.gy, false);
+    this.applyFloorVisibility();
+    this.alertMessage = `Partida cargada (${data.slotLabel}).`;
+    this.alertMessageTimer = 2.6;
+    this.audio.play('pagina_pergamino');
+    this.emitHudSnapshot();
+    return true;
+  }
+
+  public startNewGame(): void {
+    this.cancelActiveEscort();
+    this.mystery.resetCase();
+    this.libraryDebugUnlocked = false;
+    this.syncLibraryDoorState(false);
+    this.globalSuspicion = 0;
+    this.playerRest = 100;
+    this.lanternOn = this.gameplay.lantern?.defaultOn ?? false;
+    this.lanternBlend = this.lanternOn ? 1 : 0;
+    this.autoAdvance = true;
+    this.slotElapsed = 0;
+    this.setLiturgicalSlot(0, false, true, true);
+    this.applyLightingImmediate(0);
+    this.switchFloor(
+      this.mapData.spawn.floor,
+      this.mapData.spawn.gx,
+      this.mapData.spawn.gy,
+      false
+    );
+    this.applyFloorVisibility();
+    this.saveToSlot('auto', false);
+    this.emitHudSnapshot();
+  }
+
+  private getObjectiveHint(): string {
+    if (this.mystery.isGrandMysterySolved()) {
+      return 'Primer caso cerrado: el Iluminador robó el folio. Su deuda oculta apunta a algo más grande en la abadía.';
+    }
+    if (this.mystery.isDiscovered('ded_culpable_iluminador')) {
+      return 'Presenta la prueba final del folio arrancado al Prior.';
+    }
+    if (this.mystery.isCaseSolved()) {
+      return 'Investiga la Biblioteca, la Botica y el altar de la Iglesia para hallar al ladrón del folio.';
+    }
+    if (this.mystery.isDiscovered('ded_culpable_copista')) {
+      return 'Presenta tus pruebas al Bibliotecario o al Celador (o investiga la Biblioteca).';
+    }
+    if (this.mystery.getDiscoveredCount() === 0) {
+      return 'Examina la nota sobre el pupitre de tu celda (E).';
+    }
+    return 'Reúne pistas y testimonios, y combínalos en el Cuaderno (Tab).';
+  }
+
+  private emitHudSnapshot(): void {
+    if (!this.onHudUpdate) return;
+    const floorData = this.getFloorState(this.currentFloor).data;
+    this.onHudUpdate({
+      slotIndex: this.slotIndex,
+      slot: this.lightingData.slots[this.slotIndex],
+      formattedTime: this.getFormattedLiturgicalTime(),
+      progress: Phaser.Math.Clamp(this.slotElapsed / this.getCurrentSlotDurationSeconds(), 0, 1),
+      autoAdvance: this.autoAdvance,
+      currentFloor: this.currentFloor,
+      currentFloorName: floorData.name,
+      zoneId: this.currentZoneId,
+      zoneLabel: this.currentZoneLabel,
+      zoneAccess: this.getCurrentZoneAccess(),
+      playerInLight: this.playerInLight,
+      lanternOn: this.lanternOn,
+      globalSuspicion: this.globalSuspicion,
+      playerRest: this.playerRest,
+      alertMessage: this.alertMessage,
+      nearbyInteraction: this.nearbyInteraction,
+      notebookCount: this.mystery.getDiscoveredCount(),
+      caseSolved: this.mystery.isCaseSolved(),
+      objectiveHint: this.getObjectiveHint(),
+      libraryUnlocked: this.isLibraryUnlocked(),
+      escortInProgress: this.escortMonk !== null
+    });
+  }
+}
+

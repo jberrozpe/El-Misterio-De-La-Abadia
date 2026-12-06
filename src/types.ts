@@ -1,0 +1,336 @@
+export type KeyboardMoveMode = 'corridors' | 'screen';
+export type FloorId = 0 | 1;
+
+export interface GameplayConfig {
+  tileWidth: number;
+  tileHeight: number;
+  player: {
+    speed: number;
+    collisionRadius: number;
+    cornerNudgeStrength: number;
+    stepSoundIntervalMs: number;
+    keyboardMode: KeyboardMoveMode;
+  };
+  lantern: {
+    defaultOn: boolean;
+    radius: number;
+    color: string;
+    glowStrength: number;
+  };
+  occlusion: {
+    fadedAlpha: number;
+    fadeSpeed: number;
+    screenMarginX: number;
+    screenMarginTop: number;
+    screenMarginBottom: number;
+  };
+  camera: {
+    zoom: number;
+    followLerp: number;
+  };
+}
+
+export interface LiturgicalSlot {
+  id: string;
+  name: string;
+  clockLabel: string;
+  startHour: number;
+  durationHours: number;
+  description: string;
+  ambientColor: string;
+  ambientAlpha: number;
+  tintColor: string;
+  tintAlpha: number;
+  torchIntensity: number;
+  torchVisible: boolean;
+}
+
+export interface LightingConfig {
+  secondsPerGameHour: number;
+  transitionSpeed: number;
+  slots: LiturgicalSlot[];
+}
+
+export interface LightSourceData {
+  id: string;
+  kind: 'candle' | 'torch';
+  gx: number;
+  gy: number;
+  radius: number;
+  color: string;
+}
+
+export interface ZoneData {
+  id: string;
+  label: string;
+  minGx: number;
+  maxGx: number;
+  minGy: number;
+  maxGy: number;
+  labelGx: number;
+  labelGy: number;
+}
+
+export interface TeleportPoint {
+  floor: FloorId;
+  gx: number;
+  gy: number;
+  label: string;
+}
+
+export interface StairLink {
+  id: string;
+  label: string;
+  fromFloor: FloorId;
+  fromGx: number;
+  fromGy: number;
+  toFloor: FloorId;
+  toGx: number;
+  toGy: number;
+}
+
+export interface FloorMapData {
+  id: FloorId;
+  name: string;
+  width: number;
+  height: number;
+  floorRows: string[];
+  structureRows: string[];
+  lights: LightSourceData[];
+  zones: ZoneData[];
+  doors: DoorTransition[];
+  lockedAccess?: LockedAccessData;
+}
+
+export interface DoorTransition {
+  id: string;
+  gx: number;
+  gy: number;
+  zoneA: string;
+  zoneB: string;
+  lockGroupId?: string;
+  requiredKeyId?: string;
+  allowedMonkIds?: string[];
+  startsLocked?: boolean;
+  label?: string;
+}
+
+export interface LockedAccessData {
+  id: string;
+  tiles: { gx: number; gy: number }[];
+  requiredAnyClueIds: string[];
+  lockedLabel: string;
+  lockedMessage: string;
+  unlockedMessage: string;
+}
+
+export interface AbbeyMapData {
+  name: string;
+  spawn: { floor: FloorId; gx: number; gy: number };
+  stairs: StairLink[];
+  teleports: Record<string, TeleportPoint>;
+  legend: Record<string, string>;
+  floors: FloorMapData[];
+}
+
+export type ZoneAccessState = 'open' | 'restricted';
+export type MonkActivity = 'rezar' | 'copiar' | 'patrullar' | 'vigilar' | 'dormir' | 'comer';
+export type MonkVisualKey =
+  | 'librarian'
+  | 'scribe'
+  | 'warden'
+  | 'apothecary'
+  | 'illuminator'
+  | 'prior'
+  | 'gardener'
+  | 'farmer'
+  | 'cook'
+  | 'stablehand'
+  | 'acolyte'
+  | 'organist'
+  | 'novice'
+  | 'novice_alt';
+export type MonkAIState = 'RUTINA' | 'SOSPECHA' | 'ALERTA' | 'ESCOLTA';
+
+export interface MonkWaypoint {
+  floor?: FloorId;
+  gx: number;
+  gy: number;
+  waitSeconds: number;
+  facing?: number;
+}
+
+export interface MonkSlotRoutine {
+  room: string;
+  activity: MonkActivity;
+  waypoints: MonkWaypoint[];
+}
+
+export interface MonkSleepWindow {
+  floor?: FloorId;
+  startHour: number;
+  endHour: number;
+  room: string;
+  gx: number;
+  gy: number;
+  facing: number;
+}
+
+export interface MonkDefinition {
+  id: string;
+  name: string;
+  role: string;
+  visualKey: MonkVisualKey;
+  speed: number;
+  carriesLanternAtNight: boolean;
+  sleepWindow?: MonkSleepWindow;
+  schedule: Record<string, MonkSlotRoutine>;
+}
+
+export interface SchedulesConfig {
+  zoneAccessBySlot: Record<string, Record<string, ZoneAccessState>>;
+  monks: MonkDefinition[];
+}
+
+export interface StealthConfig {
+  vision: {
+    dayRangeTiles: number;
+    nightLitRangeTiles: number;
+    nightShadowRangeTiles: number;
+    lanternBonusTiles: number;
+    fovDegrees: number;
+    peripheralRadiusTiles: number;
+    sleepLanternWakeRadiusTiles?: number;
+  };
+  detection: {
+    reactionMarginSeconds: number;
+    suspicionDecayPerSecond: number;
+    investigateDurationSeconds: number;
+    escortPenaltySuspicion: number;
+    escortCooldownSeconds: number;
+    globalSuspicionMax: number;
+  };
+  lightingThreshold: {
+    playerLitDistanceFactor: number;
+  };
+  npcLantern: {
+    radius: number;
+    color: string;
+    glowStrength: number;
+  };
+}
+
+export interface GridPoint {
+  gx: number;
+  gy: number;
+}
+
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+export type SoundEventName =
+  | 'paso_piedra'
+  | 'campana_hora'
+  | 'interaccion'
+  | 'puerta_madera'
+  | 'pagina_pergamino'
+  | 'sospecha_alerta'
+  | 'deduccion_ok'
+  | 'voz_murmullo';
+
+export type ClueKind = 'pista' | 'testimonio' | 'deduccion';
+
+export interface InspectableClueData {
+  id: string;
+  title: string;
+  shortLabel: string;
+  room: string;
+  floor?: FloorId;
+  gx: number;
+  gy: number;
+  kind: 'pista';
+  summary: string;
+  detail: string;
+}
+
+export interface TestimonyData {
+  id: string;
+  title: string;
+  kind: 'testimonio';
+  summary: string;
+}
+
+export interface DeductionData {
+  id: string;
+  title: string;
+  summary: string;
+  isFinalProof?: boolean;
+  pairs: [string, string][];
+}
+
+export interface CluesConfig {
+  caseTitle: string;
+  caseGoal: string;
+  inspectables: InspectableClueData[];
+  testimonies: TestimonyData[];
+  deductions: DeductionData[];
+}
+
+export interface DialogueOptionData {
+  id: string;
+  label: string;
+  response: string;
+  requiresClue?: string;
+  grantsClue?: string;
+  resolvesCase?: boolean;
+  allowedSlots?: string[];
+  maxSuspicion?: number;
+}
+
+export interface MonkDialogueData {
+  speaker: string;
+  nightRestrictedWarning: string;
+  greetings: {
+    default: string;
+    highSuspicion: string;
+    night: string;
+    solved: string;
+  };
+  options: DialogueOptionData[];
+}
+
+export interface DialoguesConfig {
+  monks: Record<string, MonkDialogueData>;
+}
+
+export interface NotebookEntry {
+  id: string;
+  title: string;
+  summary: string;
+  detail?: string;
+  kind: ClueKind;
+  isFinalProof?: boolean;
+}
+
+export interface MonasteryRuleArticle {
+  id: string;
+  title: string;
+  summary: string;
+}
+
+export interface MonasteryRestShift {
+  monkId: string;
+  monkName: string;
+  windowLabel: string;
+  roomLabel: string;
+  note: string;
+}
+
+export interface MonasteryRulesConfig {
+  title: string;
+  subtitle: string;
+  articles: MonasteryRuleArticle[];
+  shifts: MonasteryRestShift[];
+}

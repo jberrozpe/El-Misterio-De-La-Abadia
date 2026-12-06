@@ -1,0 +1,27 @@
+{
+  "vision": {
+    "dayRangeTiles": 4.8,
+    "nightLitRangeTiles": 4.5,
+    "nightShadowRangeTiles": 2.0,
+    "lanternBonusTiles": 1.3,
+    "fovDegrees": 72,
+    "peripheralRadiusTiles": 0.95,
+    "sleepLanternWakeRadiusTiles": 1.85
+  },
+  "detection": {
+    "reactionMarginSeconds": 1.5,
+    "suspicionDecayPerSecond": 0.45,
+    "investigateDurationSeconds": 2.4,
+    "escortPenaltySuspicion": 25,
+    "escortCooldownSeconds": 3.5,
+    "globalSuspicionMax": 100
+  },
+  "lightingThreshold": {
+    "playerLitDistanceFactor": 0.72
+  },
+  "npcLantern": {
+    "radius": 110,
+    "color": "#ffb657",
+    "glowStrength": 0.34
+  }
+}

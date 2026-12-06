@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>El Misterio de la Abadía</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-container"></div>
+
+      <!-- HUD superior izquierdo: Reloj litúrgico + Sospecha + Cuaderno -->
+      <div id="left-hud-stack">
+        <div id="liturgical-hud" class="hud-card" aria-label="Reloj litúrgico">
+          <div class="hud-header">
+            <span class="hud-kicker">RELOJ LITÚRGICO</span>
+            <span id="hud-clock-state" class="hud-badge">Auto</span>
+          </div>
+          <div class="hud-hour-row">
+            <div class="hud-hour-title-group">
+              <canvas id="hud-hour-icon" class="hud-hour-icon" width="24" height="24" aria-hidden="true"></canvas>
+              <div id="hud-hour-name" class="hud-hour-name">Laudes</div>
+            </div>
+            <div id="hud-hour-time" class="hud-hour-time">06:00</div>
+          </div>
+          <div id="hud-hour-desc" class="hud-hour-desc">Mañana fría y silenciosa</div>
+          <div class="hud-progress-track">
+            <div id="hud-progress-bar" class="hud-progress-bar"></div>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-next-hour" class="ui-btn ui-btn-primary" type="button">Siguiente hora ▸</button>
+            <button id="btn-toggle-clock" class="ui-btn" type="button">Pausar</button>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-toggle-lantern" class="ui-btn ui-btn-full" type="button">🕯 Sacar candil (F)</button>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-open-notebook" class="ui-btn ui-btn-full" type="button">
+              📖 Cuaderno (Tab) · <span id="notebook-count">0</span>
+            </button>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-open-pause" class="ui-btn ui-btn-full" type="button">
+              ☰ Menú / Guardar (Esc)
+            </button>
+          </div>
+        </div>
+
+        <div id="stealth-hud" class="hud-card" aria-label="Estado de sigilo y sospecha">
+          <div class="hud-header">
+            <span class="hud-kicker">SOSPECHA</span>
+            <span id="hud-suspicion-value" class="hud-suspicion-value">0%</span>
+          </div>
+          <div class="hud-progress-track">
+            <div id="hud-suspicion-bar" class="hud-suspicion-bar"></div>
+          </div>
+          <div class="stealth-pills">
+            <span id="pill-access" class="stealth-pill pill-open">Zona permitida</span>
+            <span id="pill-light" class="stealth-pill pill-lit">En luz</span>
+            <span id="pill-rest" class="stealth-pill pill-rest">Descansado</span>
+          </div>
+        </div>
+
+        <div id="objective-hud" class="hud-card" aria-label="Objetivo actual">
+          <div class="hud-header">
+            <span class="hud-kicker">OBJETIVO</span>
+          </div>
+          <div id="hud-objective-text" class="hud-objective-text">
+            Examina la nota sobre el pupitre de tu celda (E).
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso temporal de alerta / escolta / resolución -->
+      <div id="alert-toast" class="alert-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Botón contextual de interacción cercana ([E]) -->
+      <button id="interact-prompt" class="interact-prompt hidden" type="button">
+        <span class="interact-key">E</span>
+        <span id="interact-label">Examinar</span>
+      </button>
+
+      <!-- Pantalla de Título -->
+      <div id="title-screen" class="title-screen" role="dialog" aria-modal="true" aria-label="Pantalla de título">
+        <div class="hud-card title-card">
+          <div class="title-emblem" aria-hidden="true">✠</div>
+          <div class="title-kicker">CRÓNICA DE UN MONASTERIO EN INVIERNO</div>
+          <h1 class="title-heading">El Misterio de la Abadía</h1>
+          <p class="title-subtitle">
+            Seis horas litúrgicas, un secreto tras los muros. Observa las rutinas, guarda silencio en la sombra y deduce la verdad.
+          </p>
+
+          <div class="title-menu-buttons">
+            <button id="btn-title-continue" class="ui-btn ui-btn-primary title-btn hidden" type="button">
+              <span>Continuar partida</span>
+              <span id="title-continue-meta" class="title-continue-meta"></span>
+            </button>
+            <button id="btn-title-new" class="ui-btn ui-btn-primary title-btn" type="button">
+              Nueva partida
+            </button>
+            <button id="btn-title-load" class="ui-btn title-btn" type="button">
+              Cargar partida
+            </button>
+            <button id="btn-title-audio" class="ui-btn title-btn title-btn-subtle" type="button">
+              🔊 Sonido: Activo
+            </button>
+          </div>
+
+          <div class="title-footer-hint">
+            WASD / Clic para moverte · E interactuar · F candil · Tab cuaderno · Esc pausa
+          </div>
+        </div>
+      </div>
+
+      <!-- Menú de Pausa (Esc) -->
+      <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Menú de pausa">
+        <div class="hud-card modal-card modal-pause">
+          <div class="modal-header">
+            <div>
+              <div class="hud-kicker">PAUSA</div>
+              <h2 class="modal-title">Menú de la Abadía</h2>
+            </div>
+            <button id="btn-pause-resume-x" class="ui-btn" type="button">Esc</button>
+          </div>
+          <div class="pause-menu-buttons">
+            <button id="btn-pause-resume" class="ui-btn ui-btn-primary title-btn" type="button">
+              Reanudar partida
+            </button>
+            <button id="btn-pause-save" class="ui-btn title-btn" type="button">
+              💾 Guardar partida
+            </button>
+            <button id="btn-pause-load" class="ui-btn title-btn" type="button">
+              📂 Cargar partida
+            </button>
+            <button id="btn-pause-title" class="ui-btn title-btn title-btn-subtle" type="button">
+              Volver a la pantalla de título
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de Guardar / Cargar Partida -->
+      <div id="save-load-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Guardar o cargar partida">
+        <div class="hud-card modal-card modal-saveload">
+          <div class="modal-header">
+            <div>
+              <div id="saveload-kicker" class="hud-kicker">ARCHIVO DE PARTIDAS</div>
+              <h2 id="saveload-title" class="modal-title">Guardar partida</h2>
+            </div>
+            <button id="btn-close-saveload" class="ui-btn" type="button">Volver</button>
+          </div>
+          <div id="saveload-feedback" class="dialogue-note hidden"></div>
+          <div id="saveload-slots-list" class="saveload-slots-list"></div>
+        </div>
+      </div>
+
+      <!-- Modal de inspección rápida de pista -->
+      <div id="clue-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="hud-card modal-card modal-small">
+          <div class="modal-header">
+            <div>
+              <div id="clue-modal-kicker" class="hud-kicker">PISTA ANOTADA EN EL CUADERNO</div>
+              <h2 id="clue-modal-title" class="modal-title">Objeto</h2>
+            </div>
+            <button id="btn-close-clue" class="ui-btn" type="button">Cerrar</button>
+          </div>
+          <p id="clue-modal-detail" class="modal-body-text"></p>
+          <div class="modal-footer-actions">
+            <button id="btn-clue-open-notebook" class="ui-btn ui-btn-primary" type="button">Abrir cuaderno (Tab)</button>
+            <button id="btn-clue-ok" class="ui-btn" type="button">Seguir explorando</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de diálogo con monjes -->
+      <div id="dialogue-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="hud-card modal-card modal-dialogue">
+          <div class="modal-header">
+            <div class="dialogue-speaker-group">
+              <div class="dialogue-portrait-frame">
+                <canvas id="dialogue-portrait" class="dialogue-portrait-canvas" width="32" height="32" aria-hidden="true"></canvas>
+              </div>
+              <div>
+                <div id="dialogue-kicker" class="hud-kicker">CONVERSACIÓN</div>
+                <h2 id="dialogue-speaker" class="modal-title">Monje</h2>
+              </div>
+            </div>
+            <button id="btn-close-dialogue" class="ui-btn" type="button">Despedirse</button>
+          </div>
+          <p id="dialogue-text" class="modal-body-text"></p>
+          <div id="dialogue-note" class="dialogue-note hidden"></div>
+          <div id="dialogue-options" class="dialogue-options"></div>
+        </div>
+      </div>
+
+      <!-- Cuaderno de deducción (Tab) -->
+      <div id="notebook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="hud-card modal-card modal-notebook">
+          <div class="modal-header">
+            <div>
+              <div class="hud-kicker">CUADERNO DE INVESTIGACIÓN</div>
+              <h2 id="notebook-case-title" class="modal-title">El intruso de Completas</h2>
+            </div>
+            <div class="notebook-header-right">
+              <span id="notebook-case-status" class="hud-badge">En curso</span>
+              <button id="btn-close-notebook" class="ui-btn" type="button">Cerrar (Tab)</button>
+            </div>
+          </div>
+
+          <p id="notebook-case-goal" class="notebook-goal"></p>
+
+          <div class="notebook-tabs">
+            <button id="tab-clues" class="ui-btn notebook-tab active" type="button">Pistas y Testimonios</button>
+            <button id="tab-deductions" class="ui-btn notebook-tab" type="button">Mesa de Deducciones</button>
+            <button id="tab-rules" class="ui-btn notebook-tab" type="button">Regla del Monasterio</button>
+          </div>
+
+          <!-- Pestaña 1: Pistas y Testimonios -->
+          <div id="pane-clues" class="notebook-pane">
+            <div id="notebook-entries-list" class="notebook-list"></div>
+          </div>
+
+          <!-- Pestaña 2: Mesa de combinación -->
+          <div id="pane-deductions" class="notebook-pane hidden">
+            <div class="deduction-hint">
+              Elige <strong>2 entradas compatibles</strong> (pistas, testimonios o deducciones previas) para formular una hipótesis:
+              <span id="deduction-progress" class="deduction-progress">0/4 deducciones</span>
+            </div>
+            <div class="combine-slots">
+              <div id="slot-a" class="combine-slot">1. Selecciona una entrada</div>
+              <div class="combine-plus">+</div>
+              <div id="slot-b" class="combine-slot">2. Selecciona otra entrada</div>
+              <button id="btn-combine" class="ui-btn ui-btn-primary" type="button">Combinar</button>
+            </div>
+            <div id="combine-feedback" class="combine-feedback hidden"></div>
+            <div id="deduction-pick-list" class="notebook-list compact"></div>
+          </div>
+
+          <!-- Pestaña 3: Regla del Monasterio -->
+          <div id="pane-rules" class="notebook-pane hidden">
+            <div id="monastery-rules-list" class="notebook-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de pruebas plegable (F1 o botón) -->
+      <div id="debug-wrapper">
+        <button id="btn-toggle-debug" class="ui-btn debug-toggle-btn" type="button" title="Abrir o cerrar panel de pruebas (F1)">
+          ⚙ Pruebas (F1)
+        </button>
+        <aside id="debug-panel" class="hud-card debug-panel collapsed" aria-label="Panel de pruebas">
+          <div class="debug-section">
+            <div class="debug-title">Franja horaria</div>
+            <div id="debug-hours-grid" class="debug-hours-grid"></div>
+          </div>
+
+          <div class="debug-section">
+            <div class="debug-title">Planta actual</div>
+            <div class="debug-hours-grid">
+              <button id="btn-floor-0" class="ui-btn debug-hour-btn" type="button">Planta Baja</button>
+              <button id="btn-floor-1" class="ui-btn debug-hour-btn active" type="button">2ª Planta</button>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <div class="debug-title">Teletransporte</div>
+            <div class="debug-tp-grid">
+              <button id="btn-tp-celda" class="ui-btn debug-hour-btn" type="button">Celda</button>
+              <button id="btn-tp-dormitorio" class="ui-btn debug-hour-btn" type="button">Celdas</button>
+              <button id="btn-tp-comedor" class="ui-btn debug-hour-btn" type="button">Comedor</button>
+              <button id="btn-tp-cocina" class="ui-btn debug-hour-btn" type="button">Cocinas</button>
+              <button id="btn-tp-claustro" class="ui-btn debug-hour-btn" type="button">Claustro</button>
+              <button id="btn-tp-scriptorium" class="ui-btn debug-hour-btn" type="button">Scriptorium</button>
+              <button id="btn-tp-iglesia" class="ui-btn debug-hour-btn" type="button">Iglesia</button>
+              <button id="btn-tp-botica" class="ui-btn debug-hour-btn" type="button">Botica</button>
+              <button id="btn-tp-biblioteca" class="ui-btn debug-hour-btn" type="button">Biblioteca</button>
+              <button id="btn-tp-jardin" class="ui-btn debug-hour-btn" type="button">Jardín</button>
+              <button id="btn-tp-huerto" class="ui-btn debug-hour-btn" type="button">Huerto</button>
+              <button id="btn-tp-caballerizas" class="ui-btn debug-hour-btn" type="button">Caballerizas</button>
+              <button id="btn-tp-almacenes" class="ui-btn debug-hour-btn" type="button">Almacenes</button>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <div class="debug-title">Vistas de depuración</div>
+            <label class="debug-check">
+              <input id="chk-vision" type="checkbox" />
+              <span>Conos de visión y rutas</span>
+            </label>
+            <label class="debug-check">
+              <input id="chk-collisions" type="checkbox" />
+              <span>Cajas de colisión y ruta</span>
+            </label>
+            <label class="debug-check">
+              <input id="chk-labels" type="checkbox" checked />
+              <span>Etiquetas de zonas y monjes</span>
+            </label>
+          </div>
+
+          <div class="debug-section">
+            <div class="debug-title">Audio y prueba de sonidos</div>
+            <div class="audio-controls-row">
+              <button id="btn-mute-audio" class="ui-btn audio-mute-btn" type="button" title="Silenciar o activar audio">
+                🔊 Activo
+              </button>
+              <input id="rng-volume" class="audio-volume-slider" type="range" min="0" max="100" value="70" aria-label="Volumen de audio" />
+              <span id="lbl-volume" class="audio-volume-label">70%</span>
+            </div>
+            <div id="debug-sounds-grid" class="debug-hours-grid"></div>
+          </div>
+
+          <div class="debug-section">
+            <div class="debug-title">Ritmo del reloj</div>
+            <div class="debug-hours-grid">
+              <button id="btn-pace-slow" class="ui-btn debug-hour-btn" type="button">Reloj 60s</button>
+              <button id="btn-pace-fast" class="ui-btn debug-hour-btn active" type="button">Reloj 30s</button>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <div class="debug-title">Misterio y pruebas</div>
+            <label class="debug-check">
+              <input id="chk-unlock-library" type="checkbox" />
+              <span>Desbloquear acceso Biblioteca</span>
+            </label>
+            <div class="debug-hours-grid">
+              <button id="btn-unlock-clues" class="ui-btn debug-hour-btn" type="button">★ Todas las pistas</button>
+              <button id="btn-reset-case" class="ui-btn debug-hour-btn" type="button">↺ Reiniciar caso</button>
+              <button id="btn-reset-pos" class="ui-btn debug-hour-btn" type="button">↺ Ir a celda</button>
+              <button id="btn-reset-suspicion" class="ui-btn debug-hour-btn" type="button">↺ Sospecha 0%</button>
+              <button id="btn-master-key" class="ui-btn debug-hour-btn" type="button">🗝️ Llave maestra: OFF</button>
+            </div>
+          </div>
+
+          <div class="debug-footer">
+            <div><strong>Mover:</strong> Clic o WASD · <strong>Interactuar:</strong> E</div>
+            <div><strong>Candil:</strong> F · <strong>Cuaderno:</strong> Tab · <strong>Pruebas:</strong> F1</div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Indicador sutil de zona actual -->
+      <div id="zone-banner" class="zone-banner">Celda del novicio</div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

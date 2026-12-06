@@ -1,0 +1,28 @@
+{
+  "tileWidth": 64,
+  "tileHeight": 32,
+  "player": {
+    "speed": 4.15,
+    "collisionRadius": 0.27,
+    "cornerNudgeStrength": 0.35,
+    "stepSoundIntervalMs": 300,
+    "keyboardMode": "corridors"
+  },
+  "lantern": {
+    "defaultOn": false,
+    "radius": 84,
+    "color": "#ffba5c",
+    "glowStrength": 0.34
+  },
+  "occlusion": {
+    "fadedAlpha": 0.45,
+    "fadeSpeed": 8.0,
+    "screenMarginX": 30,
+    "screenMarginTop": 52,
+    "screenMarginBottom": 8
+  },
+  "camera": {
+    "zoom": 4.125,
+    "followLerp": 0.14
+  }
+}

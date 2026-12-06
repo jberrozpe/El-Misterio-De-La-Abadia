@@ -1,0 +1,115 @@
+{
+  "title": "Regla del Monasterio",
+  "subtitle": "Normas de clausura, dos plantas, exterior y descanso escalonado",
+  "articles": [
+    {
+      "id": "clausura_celdas",
+      "title": "I. Clausura de Celdas (2ª Planta y Puestos)",
+      "summary": "Todos los hermanos y oficios duermen en la Segunda Planta salvo dos excepciones: el Bibliotecario descansa en la Cámara Prohibida y el Mozo de cuadras en su rincón de las Caballerizas. Entrar en la celda privada de otro hermano incumple la Regla a cualquier hora."
+    },
+    {
+      "id": "silencio_mayor",
+      "title": "II. Silencio Mayor (22:00 – 06:00)",
+      "summary": "En Completas y Maitines solo la propia celda del novicio es zona permitida. Las galerías de la Segunda Planta, el Comedor, las Cocinas, el Claustro, la Zona Exterior y el segundo edificio quedan restringidos hasta Laudes."
+    },
+    {
+      "id": "vida_diurna_exterior",
+      "title": "III. Trabajo Diurno, Huerta y Refectorio",
+      "summary": "De Laudes a Vísperas permanecen abiertos el Jardín, el Huerto, las Caballerizas, los Almacenes, el Comedor y las Cocinas. En Sexta los hermanos se reúnen en el Comedor de la Segunda Planta para el almuerzo comunitario."
+    },
+    {
+      "id": "descanso_escalonado",
+      "title": "IV. Descanso Escalonado y Respeto al Sueño",
+      "summary": "Cada miembro de la abadía duerme entre 3 y 3,5 horas en turnos nocturnos alternos. Quien duerme no patrulla ni atiende preguntas, pero acercarse con el candil encendido (F) lo despierta en estado de sospecha."
+    },
+    {
+      "id": "oficios_liturgicos",
+      "title": "V. Culto y Vigilancia Continua",
+      "summary": "El Prior, los monjes y el Monaguillo asisten a Laudes y Vísperas en la Iglesia; por la noche el Celador patrulla tanto la Planta Baja y el Exterior como la galería de Celdas de la Segunda Planta."
+    },
+    {
+      "id": "guia_estancias",
+      "title": "VI. Guía de Estancias Diurnas",
+      "summary": "En Laudes y Vísperas el Prior, el Monaguillo, el Copista, el Boticario y el Iluminador rezan en la Iglesia. En Tercia trabajan en Scriptorium, Botica, Huerta, Jardín, Caballerizas y Almacenes. En Sexta casi toda la comunidad almuerza reunida en el Comedor de la Segunda Planta."
+    }
+  ],
+  "shifts": [
+    {
+      "monkId": "hortelano",
+      "monkName": "Hortelano",
+      "windowLabel": "22:15 – 01:45",
+      "roomLabel": "Celda del Hortelano (2ª Planta)",
+      "note": "Primer turno tras recoger los aperos del Huerto y cerrar los Almacenes."
+    },
+    {
+      "monkId": "boticario",
+      "monkName": "Boticario",
+      "windowLabel": "22:00 – 05:30",
+      "roomLabel": "Celda del Boticario (2ª Planta)",
+      "note": "Reposa tras apagar los alambiques y retoma su guardia en Botica durante Maitines."
+    },
+    {
+      "monkId": "monaguillo",
+      "monkName": "Monaguillo",
+      "windowLabel": "22:30 – 02:00",
+      "roomLabel": "Celda del Monaguillo (2ª Planta)",
+      "note": "Duerme en la primera mitad de la noche y prepara los cirios de la Iglesia antes de Laudes."
+    },
+    {
+      "monkId": "jardinero",
+      "monkName": "Jardinero",
+      "windowLabel": "22:45 – 02:15",
+      "roomLabel": "Celda del Jardinero (2ª Planta)",
+      "note": "Descansa tras cerrar la verja oeste hacia el Jardín Monástico."
+    },
+    {
+      "monkId": "prior",
+      "monkName": "Prior",
+      "windowLabel": "23:00 – 02:30",
+      "roomLabel": "Celda del Prior (2ª Planta)",
+      "note": "Reposa en su celda de la Segunda Planta y vuelve al altar en Maitines."
+    },
+    {
+      "monkId": "cocinero",
+      "monkName": "Cocinero",
+      "windowLabel": "23:15 – 02:45",
+      "roomLabel": "Celda del Cocinero (2ª Planta)",
+      "note": "Deja las brasas del hogar recogidas y vuelve temprano a encender el fuego antes de Laudes."
+    },
+    {
+      "monkId": "copista",
+      "monkName": "Copista",
+      "windowLabel": "22:00 – 05:30",
+      "roomLabel": "Celda del Copista (2ª Planta)",
+      "note": "Se retira pasada la media noche y baja de nuevo al claustro sur en Maitines."
+    },
+    {
+      "monkId": "mozo",
+      "monkName": "Mozo de cuadras",
+      "windowLabel": "00:00 – 03:30",
+      "roomLabel": "Caballerizas (2º Edificio)",
+      "note": "Duerme junto a los pesebres tras asegurar las puertas de Caballerizas y Almacenes."
+    },
+    {
+      "monkId": "iluminador",
+      "monkName": "Iluminador",
+      "windowLabel": "00:30 – 04:00",
+      "roomLabel": "Celda del Iluminador (2ª Planta)",
+      "note": "Duerme a caballo entre Completas y Maitines tras su rezo en la Iglesia."
+    },
+    {
+      "monkId": "bibliotecario",
+      "monkName": "Bibliotecario",
+      "windowLabel": "01:30 – 05:30",
+      "roomLabel": "Cámara Prohibida (Planta Baja)",
+      "note": "No ocupa celda en la Segunda Planta: reposa junto a los volúmenes sellados."
+    },
+    {
+      "monkId": "celador",
+      "monkName": "Celador",
+      "windowLabel": "02:30 – 05:30",
+      "roomLabel": "Celda del Celador (2ª Planta)",
+      "note": "Vigila Claustro, Exterior y Ala de Celdas en Completas y descansa al final de Maitines."
+    }
+  ]
+}

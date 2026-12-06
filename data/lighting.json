@@ -1,0 +1,90 @@
+{
+  "secondsPerGameHour": 60,
+  "transitionSpeed": 1.4,
+  "slots": [
+    {
+      "id": "laudes",
+      "name": "Laudes",
+      "clockLabel": "06:00",
+      "startHour": 6,
+      "durationHours": 3,
+      "description": "Mañana fría y bruma sobre la piedra",
+      "ambientColor": "#1e3256",
+      "ambientAlpha": 0.34,
+      "tintColor": "#b8d0ee",
+      "tintAlpha": 0.14,
+      "torchIntensity": 0.45,
+      "torchVisible": true
+    },
+    {
+      "id": "tercia",
+      "name": "Tercia",
+      "clockLabel": "09:00",
+      "startHour": 9,
+      "durationHours": 3,
+      "description": "Luz clara de media mañana en el claustro",
+      "ambientColor": "#162030",
+      "ambientAlpha": 0.10,
+      "tintColor": "#f4f0dc",
+      "tintAlpha": 0.08,
+      "torchIntensity": 0.08,
+      "torchVisible": false
+    },
+    {
+      "id": "sexta",
+      "name": "Sexta",
+      "clockLabel": "12:00",
+      "startHour": 12,
+      "durationHours": 6.5,
+      "description": "Mediodía luminoso y sombras nítidas",
+      "ambientColor": "#0c1018",
+      "ambientAlpha": 0.03,
+      "tintColor": "#fff7e0",
+      "tintAlpha": 0.06,
+      "torchIntensity": 0.0,
+      "torchVisible": false
+    },
+    {
+      "id": "visperas",
+      "name": "Vísperas",
+      "clockLabel": "18:30",
+      "startHour": 18.5,
+      "durationHours": 3.5,
+      "description": "Atardecer ámbar; se encienden las antorchas",
+      "ambientColor": "#140912",
+      "ambientAlpha": 0.50,
+      "tintColor": "#d97329",
+      "tintAlpha": 0.08,
+      "torchIntensity": 0.80,
+      "torchVisible": true
+    },
+    {
+      "id": "completas",
+      "name": "Completas",
+      "clockLabel": "22:00",
+      "startHour": 22,
+      "durationHours": 4,
+      "description": "Noche cerrada; primeros turnos de descanso y ronda nocturna",
+      "ambientColor": "#040714",
+      "ambientAlpha": 0.87,
+      "tintColor": "#080e22",
+      "tintAlpha": 0.06,
+      "torchIntensity": 0.94,
+      "torchVisible": true
+    },
+    {
+      "id": "maitines",
+      "name": "Maitines",
+      "clockLabel": "02:00",
+      "startHour": 2,
+      "durationHours": 4,
+      "description": "Madrugada honda; relevo nocturno y silencio de celdas",
+      "ambientColor": "#05091a",
+      "ambientAlpha": 0.84,
+      "tintColor": "#0a1228",
+      "tintAlpha": 0.08,
+      "torchIntensity": 0.90,
+      "torchVisible": true
+    }
+  ]
+}

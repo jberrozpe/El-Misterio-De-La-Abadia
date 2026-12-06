@@ -1,0 +1,22 @@
+{
+  "name": "el-misterio-de-la-abadia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.87.0"
+  },
+  "devDependencies": {
+    "rollup": "npm:@rollup/wasm-node@^4.34.8",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.11"
+  },
+  "overrides": {
+    "rollup": "$rollup"
+  }
+}

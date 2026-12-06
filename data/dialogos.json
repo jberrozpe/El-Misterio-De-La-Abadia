@@ -1,0 +1,594 @@
+﻿{
+  "monks": {
+    "bibliotecario": {
+      "speaker": "Bibliotecario",
+      "nightRestrictedWarning": "¿Qué haces fuera de tu celda en Completas? ¡Este lugar está cerrado hasta Laudes! Tendré que dar parte al Celador.",
+      "greetings": {
+        "default": "Silencio, hermano. Cada pergamino tiene su hora y su lugar en esta casa.",
+        "highSuspicion": "Te observo desde hace rato, novicio. Más vale que tus preguntas sean breves y justificadas.",
+        "night": "No deberías deambular con la noche cerrada. Habla deprisa si es urgente.",
+        "solved": "Gracias a tu discreción el Scriptorium vuelve a estar a salvo. El Prior recibirá mi informe hoy mismo."
+      },
+      "options": [
+        {
+          "id": "bib_llave",
+          "label": "Preguntar quién tiene llave del Scriptorium",
+          "response": "Solo yo custodio la llave y echo el cerrojo al sonar Vísperas. Además, jamás toco la tinta negra de agallas: solo rubrico índices con bermellón.",
+          "grantsClue": "testimonio_bibliotecario",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "bib_cerradura",
+          "label": "Mencionar la cera hallada en la cerradura",
+          "requiresClue": "cerradura_scriptorium",
+          "response": "¿Cera dentro del pestillo? ¡Por todos los santos! Entonces el cerrojo nunca llegó a cerrar cuando pasé la llave en Vísperas...",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "bib_botica",
+          "label": "Preguntar por la tinta y cera retiradas de la Botica",
+          "requiresClue": "frasco_botica",
+          "response": "En Sexta bajo a la Botica solo a por goma arábiga y bermellón. La tinta negra de agallas y la cera blanda las pide el Copista para sus cuadernos.",
+          "grantsClue": "testimonio_bibliotecario",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "bib_pigmento",
+          "label": "Preguntar por la tinta oscura del atril",
+          "requiresClue": "pigmento_atril",
+          "response": "Esa tinta espesa de agallas y plomo es la que mezcla el Copista cada mañana en Tercia. Si estaba fresca tras Completas, alguien trabajó allí a escondidas.",
+          "grantsClue": "testimonio_bibliotecario",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "bib_acusar",
+          "label": "Demostrar quién entró en Completas (fue el Copista)",
+          "requiresClue": "ded_culpable_copista",
+          "response": "Tinta negra fresca en el atril, el pestillo saboteado y la contradicción con la ronda del Celador... No cabe duda: fue el Copista. Hablaré con él de inmediato. Pero el Copista sostiene que cuando llegó el sello ya estaba roto. El folio sigue sin aparecer: no des el caso por cerrado.",
+          "resolvesCase": true,
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas",
+            "completas",
+            "maitines"
+          ]
+        },
+        {
+          "id": "bib_tratado",
+          "label": "Preguntar por el tratado con el sello roto en la Biblioteca",
+          "requiresClue": "tratado_prohibido",
+          "response": "¿Has llegado hasta la Cámara Prohibida? Ese tratado guarda una crónica incómoda sobre la fundación de la abadía. Si falta el folio final, el misterio es mucho más hondo de lo que temíamos.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "copista": {
+      "speaker": "Copista",
+      "nightRestrictedWarning": "¡Shh! ¿Qué haces tú aquí a estas horas? Vuelve a tu celda antes de que el Celador nos sorprenda a los dos.",
+      "greetings": {
+        "default": "La pluma no descansa mientras haya luz en el claustro. ¿Buscas algún manuscrito?",
+        "highSuspicion": "Pareces muy nervioso, hermano... Espero que no estés husmeando en las mesas ajenas.",
+        "night": "A estas horas solo rezo en silencio. Déjame en paz.",
+        "solved": "Admito mi falta... Solo quería revisar un pasaje del códice prohibido antes de que lo guardaran bajo llave."
+      },
+      "options": [
+        {
+          "id": "cop_horarios",
+          "label": "Preguntar dónde estuvo durante Completas",
+          "response": "En Completas jamás subo al Scriptorium. Me quedo rezando en el claustro sur hasta el alba, y nunca uso mi tinta negra sin luz del sol.",
+          "grantsClue": "testimonio_copista",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cop_botica",
+          "label": "Preguntar por la cera blanda y tinta de la Botica",
+          "requiresClue": "frasco_botica",
+          "response": "La cera era... para encerar el hilo de encuadernar, nada más. Y la tinta de agallas la recojo en Tercia como todos los días.",
+          "grantsClue": "testimonio_copista",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cop_iglesia",
+          "label": "Mostrar el cirio manchado de su banco en la Iglesia",
+          "requiresClue": "cirio_iglesia",
+          "response": "¿Rebuscando bajo los bancos del coro? Ese cirio se me cayó en Vísperas... No demuestra que yo entrara por la puerta de la Iglesia al Scriptorium.",
+          "grantsClue": "testimonio_copista",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cop_tinta",
+          "label": "Preguntar por las manchas de tinta en su hábito",
+          "requiresClue": "pigmento_atril",
+          "response": "Es... tinta de agallas de esta mañana, claro. Todos los copistas nos manchamos los dedos. No tiene nada que ver con lo que haya en ese atril.",
+          "grantsClue": "testimonio_copista",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cop_registro",
+          "label": "Insinuar que alguien raspó el registro de préstamos",
+          "requiresClue": "registro_prestamos",
+          "response": "Cualquiera puede cometer un error al copiar un nombre y rasparlo con cuchilla... Deberías preguntar al Bibliotecario, no a mí.",
+          "allowedSlots": [
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cop_biblioteca",
+          "label": "Mostrar el plano cifrado hallado en la Biblioteca",
+          "requiresClue": "mapa_biblioteca",
+          "response": "¿Cómo has entrado en el laberinto...? Escucha: yo solo quería leer ese tratado, pero cuando llegué a la Cámara Prohibida el sello ya estaba roto. Hay alguien más moviéndose de noche.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "celador": {
+      "speaker": "Celador",
+      "nightRestrictedWarning": "¡Alto ahí! En Completas ningún novicio tiene permiso para rondar fuera de su celda. Esto elevará la sospecha.",
+      "greetings": {
+        "default": "El orden de la abadía depende de que cada hermano respete las campanas.",
+        "highSuspicion": "Tu nombre ya circula con recelo por el claustro. No me des motivos para escoltarte de nuevo.",
+        "night": "Mantén la calma y vuelve a tu celda de inmediato.",
+        "solved": "Bien atado, novicio. Con tus pruebas ya sabemos quién aprovechó mi descenso al claustro sur. Buen trabajo."
+      },
+      "options": [
+        {
+          "id": "cel_ronda",
+          "label": "Preguntar qué vio en su ronda de Completas",
+          "response": "Cuando bajé hacia el claustro sur y la Botica, distinguí una silueta sin farol subiendo desde allí mismo rumbo al Scriptorium. El Bibliotecario llevaba farol, así que no era él.",
+          "grantsClue": "testimonio_celador",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cel_iglesia",
+          "label": "Preguntar por el paso entre la Iglesia y el Scriptorium",
+          "response": "En Laudes y Vísperas todos rezan en la Iglesia, pero en Completas cierro tanto la Botica como la nave. Si alguien conocía mis rondas, pudo deslizarse desde el claustro sur.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "cel_nota",
+          "label": "Mostrar la nota sobre su ronda nocturna",
+          "requiresClue": "nota_claustro",
+          "response": "¿Así que alguien anotó el instante exacto en que bajo al claustro sur? Eso confirma que el intruso conocía bien mis pasos y esperaba sin farol.",
+          "grantsClue": "testimonio_celador",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "cel_acusar",
+          "label": "Presentar pruebas: el Copista entró en Completas",
+          "requiresClue": "ded_culpable_copista",
+          "response": "El Copista mintió sobre su rezo en el claustro sur y dejó su tinta negra fresca en el atril... Todo encaja con la silueta sin farol que vi. Pero el folio final no apareció entre sus cosas. Alguien más estuvo allí: sigue buscando.",
+          "resolvesCase": true,
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas",
+            "completas",
+            "maitines"
+          ]
+        }
+      ]
+    },
+    "boticario": {
+      "speaker": "Boticario",
+      "nightRestrictedWarning": "¡Cuidado con los frascos! En Completas la Botica está cerrada; vuelve a tu celda antes de que avise al Celador.",
+      "greetings": {
+        "default": "Entre hierbas, resinas y tinturas rara vez miente la materia, hermano.",
+        "highSuspicion": "Las habladurías corren deprisa por el claustro. No toques los frascos sin permiso.",
+        "night": "Solo reviso que los alambiques estén apagados. Retírate a descansar.",
+        "solved": "Al fin se sabe la verdad sobre mis frascos. Que la paz vuelva a la Botica."
+      },
+      "options": [
+        {
+          "id": "bot_entregas",
+          "label": "Preguntar quién pidió tintas o ceras ayer",
+          "response": "El Copista vino en Tercia a por tinta negra de agallas y cera blanda. Más tarde, antes de Vísperas, el Iluminador me pidió un frasquito de aceite disolvente de lacre y pigmento azul índigo.",
+          "grantsClue": "testimonio_boticario",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "bot_lacre",
+          "label": "Preguntar para qué sirve el aceite disolvente de lacre",
+          "requiresClue": "lacre_botica",
+          "response": "Ablanda sellos abaciales antiguos para despegarlos sin partir la cera de golpe. Jamás se entrega sin orden del Bibliotecario, pero el Iluminador insistió en que era urgente.",
+          "grantsClue": "testimonio_boticario",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        }
+      ]
+    },
+    "iluminador": {
+      "speaker": "Iluminador",
+      "nightRestrictedWarning": "¿Qué buscas en la penumbra, novicio? No tengo nada que hablar contigo a estas horas.",
+      "greetings": {
+        "default": "El azul índigo y el pan de oro exigen pulso firme y poca charla.",
+        "highSuspicion": "Te vigilan de cerca, hermano. Mejor no me metas en tus averiguaciones.",
+        "night": "Vuelve a tu celda antes de que nos sorprenda el Prior.",
+        "solved": "No tenía elección... Ese folio ocultaba una deuda que nuestra orden prefirió enterrar."
+      },
+      "options": [
+        {
+          "id": "ilu_coartada",
+          "label": "Preguntar por sus pasos en Vísperas y Completas",
+          "response": "En Vísperas estuve rezando junto al altar de la Iglesia, como siempre. Jamás he entrado en la Cámara Prohibida ni he usado aceite de lacre.",
+          "grantsClue": "testimonio_iluminador",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "ilu_lacre",
+          "label": "Confrontarlo por el recibo de aceite de lacre",
+          "requiresClue": "lacre_botica",
+          "response": "El Boticario confunde las fechas... Pedí aceite hace semanas para limpiar un pincel, no para abrir ningún tratado sellado.",
+          "grantsClue": "testimonio_iluminador",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        },
+        {
+          "id": "ilu_folio",
+          "label": "Mencionar el folio manchado de azul índigo hallado en el altar",
+          "requiresClue": "folio_iglesia",
+          "response": "¿Has... has revisado detrás del altar? ¡Cállate, novicio! No entiendes lo que contiene esa hoja...",
+          "grantsClue": "testimonio_iluminador",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75
+        }
+      ]
+    },
+    "prior": {
+      "speaker": "Prior",
+      "nightRestrictedWarning": "Novicio, romper el silencio de Completas es una falta grave. Regresa a tu celda de inmediato.",
+      "greetings": {
+        "default": "La paz sea contigo, novicio. Confío en que avances con prudencia en el encargo del pupitre.",
+        "highSuspicion": "Me han llegado quejas sobre tus andanzas por zonas cerradas. Actúa con mayor mesura.",
+        "night": "Solo el deber me mantiene despierto ante el altar. Vuelve a tu descanso.",
+        "solved": "Has demostrado temple, discreción y agudeza. La abadía está en deuda contigo, hermano."
+      },
+      "options": [
+        {
+          "id": "pri_encargo",
+          "label": "Preguntar por la gravedad de lo ocurrido en el Scriptorium",
+          "response": "No se trata solo de un acceso indebido: si alguien llegó hasta la Cámara Prohibida y sustrajo un folio sellado, toda la crónica fundacional peligra. Tráeme pruebas firmes.",
+          "grantsClue": "testimonio_prior",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "pri_tratado",
+          "label": "Informar sobre el tratado con el sello roto",
+          "requiresClue": "tratado_prohibido",
+          "response": "Mis temores eran ciertos... Encuentra el folio arrancado y demuestra quién disolvió el sello abacial. Cuando tengas la prueba concluyente, preséntamela aquí mismo.",
+          "grantsClue": "testimonio_prior",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "pri_resolver_final",
+          "label": "Entregar el folio arrancado y demostrar que fue el Iluminador",
+          "requiresClue": "ded_culpable_iluminador",
+          "response": "Aceite disolvente de la Botica, el sello abacial abierto y el folio manchado de azul índigo oculto bajo mi propio altar... El Iluminador deberá responder ante el capítulo. Pero el folio habla de una deuda que la orden enterró, y no creo que el Iluminador actuara solo. Este es solo el principio, hermano.",
+          "resolvesCase": true,
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas",
+            "completas",
+            "maitines"
+          ]
+        }
+      ]
+    },
+    "jardinero": {
+      "speaker": "Jardinero",
+      "nightRestrictedWarning": "¿A estas horas paseando por el jardín o las celdas? Vuelve dentro antes de que el Celador te vea.",
+      "greetings": {
+        "default": "La fuente y los setos del jardín dan sosiego al espíritu entre oración y oración.",
+        "highSuspicion": "Últimamente todo el claustro anda nervioso. No pises los macizos, hermano.",
+        "night": "Los jardines quedan en silencio tras Vísperas. Deberías recogerte.",
+        "solved": "Por fin vuelve la calma a la abadía. Hasta las flores del claustro parecen agradecidas."
+      },
+      "options": [
+        {
+          "id": "jar_rutina",
+          "label": "Preguntar por su trabajo entre el Jardín y el Claustro",
+          "response": "Por la mañana cuido la fuente y los setos del jardín exterior; al mediodía subo al Comedor y por la tarde riego también el patio del claustro.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        },
+        {
+          "id": "jar_movimiento",
+          "label": "Preguntar si vio a alguien entrar por la puerta oeste",
+          "response": "A veces el Copista o el Boticario cruzan hacia los almacenes, pero al caer la noche cierro la verja hacia el claustro.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "hortelano": {
+      "speaker": "Hortelano",
+      "nightRestrictedWarning": "La huerta y los almacenes están vedados tras Completas. Regresa a la Segunda Planta.",
+      "greetings": {
+        "default": "El pan de la abadía empieza aquí en los caballones y termina en los sacos del almacén.",
+        "highSuspicion": "No es buena hora para husmear entre los aperos, novicio.",
+        "night": "De noche las eras descansan bajo el rocío. Vuelve a tu celda.",
+        "solved": "Con el culpable descubierto podremos centrarnos de nuevo en la cosecha."
+      },
+      "options": [
+        {
+          "id": "hor_cosecha",
+          "label": "Preguntar qué se guarda en los Almacenes del segundo edificio",
+          "response": "Allí apilamos los sacos de trigo y harina molida junto a las hortalizas frescas. El Cocinero pasa casi todos los días a recoger víveres.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "cocinero": {
+      "speaker": "Cocinero",
+      "nightRestrictedWarning": "¡Fuera de las cocinas a estas horas! El hogar está apagado hasta el alba.",
+      "greetings": {
+        "default": "Con el fuego encendido y el trigo del almacén no faltará caldo caliente en el Refectorio.",
+        "highSuspicion": "Si vienes a meter la nariz en las ollas, ten cuidado con lo que dices por ahí.",
+        "night": "La cocina descansa hasta antes de Laudes. Retírate a tu celda.",
+        "solved": "Qué alivio. Hoy prepararé un pan especial para celebrar en el Comedor."
+      },
+      "options": [
+        {
+          "id": "coc_comedor",
+          "label": "Preguntar por las comidas en el Refectorio",
+          "response": "En Sexta suben casi todos los hermanos al Comedor de la Segunda Planta. Antes de mediodía bajo al Almacén a por sacos de harina y hortalizas.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "mozo": {
+      "speaker": "Mozo de cuadras",
+      "nightRestrictedWarning": "¡Eh! Las caballerizas y el almacén quedan cerrados de noche. No espantes a las bestias.",
+      "greetings": {
+        "default": "Mientras las mulas tengan heno seco y agua limpia, los carros de grano no se detienen.",
+        "highSuspicion": "El Celador anda mirando con lupa a todos los novicios. No me metas en líos.",
+        "night": "Yo duermo aquí mismo en mi rincón junto a las cuadras. No armes ruido.",
+        "solved": "Me alegra que todo se aclarase sin tener que ensillar caballos a medianoche."
+      },
+      "options": [
+        {
+          "id": "moz_cuadras",
+          "label": "Preguntar por su vida en el edificio exterior",
+          "response": "Paso el día entre los pesebres y los carros de trigo del almacén contiguo. Solo subo al Comedor en Sexta; por la noche duermo aquí junto a los animales.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "monaguillo": {
+      "speaker": "Monaguillo",
+      "nightRestrictedWarning": "¿Qué haces levantado en estas horas, hermano? El Prior castiga romper el silencio.",
+      "greetings": {
+        "default": "Preparo los cirios, el incienso y el misal antes de que tañan las campanas.",
+        "highSuspicion": "Por favor, no me pidas favores raros... el Prior me vigila mucho.",
+        "night": "Si el Prior me ve fuera de la celda sin permiso, me quedaré sin cena.",
+        "solved": "¡Sabía que descubrirías la verdad en la Iglesia y el Scriptorium!"
+      },
+      "options": [
+        {
+          "id": "mon_misas",
+          "label": "Preguntar por los oficios y el altar de la Iglesia",
+          "response": "En Laudes y Vísperas ayudo al Prior en el altar, y el resto del día ordeno los bancos del coro y los cirios. Por cierto... vi al Iluminador rondar cerca del altar más de la cuenta.",
+          "grantsClue": "testimonio_monaguillo",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ]
+        }
+      ]
+    },
+    "organista": {
+      "speaker": "Fray Anselmo (Organista)",
+      "nightRestrictedWarning": "Hermano, solo los músicos y el Prior deben bajar a la Iglesia en horas de vigilia.",
+      "greetings": {
+        "default": "El órgano de esta abadía resuena desde el muro oeste hasta lo más hondo de la nave.",
+        "highSuspicion": "Ahora mismo solo puedo pensar en templar los tubos antes del oficio, hermano.",
+        "night": "En Maitines el sonido de los tubos espanta el frío y despierta las conciencias.",
+        "solved": "Alabado sea Dios: volveremos a entonar el Te Deum con el corazón en paz."
+      },
+      "options": [
+        {
+          "id": "org_musica",
+          "label": "Preguntar por el órgano y los oficios en la Iglesia",
+          "response": "En Laudes, Vísperas y Maitines acompaño a los novicios del coro desde el órgano del muro oeste. Desde aquí arriba veo quién entra y sale de la nave durante los rezos.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas",
+            "maitines"
+          ]
+        }
+      ]
+    },
+    "novicio_coro_1": {
+      "speaker": "Novicio Mateo (Coro)",
+      "nightRestrictedWarning": "¡Shh! Si nos sorprenden hablando fuera de horas nos castigarán sin recreo.",
+      "greetings": {
+        "default": "Fray Anselmo nos hace ensayar cada antífona hasta que las voces suenan al unísono.",
+        "highSuspicion": "Prefiero no meterme en líos, hermano... ya tengo bastante con memorizar los salmos.",
+        "night": "En Maitines cuesta mantener los ojos abiertos, pero cantar junto al órgano ayuda.",
+        "solved": "¡Por fin vuelve la calma al coro y a toda la abadía!"
+      },
+      "options": [
+        {
+          "id": "nov1_coro",
+          "label": "Preguntar por el coro y sus rutinas",
+          "response": "Lucas y yo cantamos junto al órgano en cada misa, comemos en el Refectorio a Sexta y descansamos en el ala nueva del dormitorio antes de bajar a Maitines.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas",
+            "maitines"
+          ]
+        }
+      ]
+    },
+    "novicio_coro_2": {
+      "speaker": "Novicio Lucas (Coro)",
+      "nightRestrictedWarning": "Hermano, guarda silencio o despertaremos a todo el ala de celdas.",
+      "greetings": {
+        "default": "Cantar en la nave mientras resuena el órgano del muro oeste pone los pelos de punta.",
+        "highSuspicion": "No sé nada de asuntos prohibidos, hermano, yo solo canto en el coro.",
+        "night": "Las sombras en la Iglesia durante Maitines parecen moverse al compás de los tubos...",
+        "solved": "Qué alivio saber que el misterio ha quedado resuelto."
+      },
+      "options": [
+        {
+          "id": "nov2_coro",
+          "label": "Preguntar si han visto algo extraño desde el coro",
+          "response": "Desde nuestro puesto junto al órgano se domina toda la nave hasta el altar. A veces, al terminar Vísperas, se oyen pasos apresurados hacia la puerta del Scriptorium.",
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas",
+            "maitines"
+          ]
+        }
+      ]
+    }
+  }
+}
+
