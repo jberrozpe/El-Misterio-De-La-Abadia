@@ -5,3 +5,9 @@
 3. **Un hito cada vez:** No adelantes sistemas de fases futuras hasta que el hito actual esté validado en el navegador.
 4. **Panel de pruebas visible:** Mantén siempre un panel discreto en pantalla (plegable con `F1` o botón) para cambiar la hora del día, alternar vistas de depuración (colisiones, visión, rutas) y probar variantes sin fricción.
 5. **Transparencia ante dudas:** Si algo de diseño o jugabilidad admite dos enfoques buenos, dime cuáles son y qué cambia en la experiencia antes de elegir.
+
+## Continuidad entre chats
+
+Al comenzar un hito, localiza su alcance y prueba de cierre en [el plan](docs/PLAN_DESARROLLO.md). Consulta solo los apartados pertinentes de [decisiones](docs/DECISIONES_DISENO.md), [guion y misiones](docs/GUION_Y_MISIONES.md) o [dirección artística](docs/DIRECCION_ARTISTICA.md). La lámina de referencia está enlazada en la guía artística.
+
+Distingue el juego actual del diseño aprobado y de las propuestas abiertas. Al cerrar un hito, anota en el plan qué se verificó y qué queda pendiente. Si el usuario aprueba un cambio de criterio, actualiza el registro de decisiones y el documento afectado.

@@ -1,0 +1,53 @@
+# Dirección artística · Otoño castellano
+
+**Referencia aprobada el 13 de diciembre de 2026.** Salamanca, 1310. El jugador debe poder reconocer dónde está, qué se hace allí y por dónde puede salir, incluso con los rótulos ocultos.
+
+![Concepto 01. Celda iluminada por el sol, claustro tras la lluvia, iglesia en Vísperas y Biblioteca a la luz del candil](referencias/concepto-01-otono-castellano.png)
+
+[Lámina original](referencias/concepto-01-otono-castellano.png) · [Plan de trabajo](PLAN_DESARROLLO.md) · [Acuerdos y cuestiones abiertas](DECISIONES_DISENO.md)
+
+## Cómo interpretar las cuatro escenas
+
+| Escena | Qué conservar al llevarla al juego | Prueba visual |
+|---|---|---|
+| Celda, arriba izquierda | Madera usada, yeso irregular, cama sencilla. La luz de la ventana dirige la mirada a la carta. | Desde la entrada se localizan pupitre, cama y puerta. |
+| Claustro, arriba derecha | Piedra ocre, capiteles, patio verde apagado y hojas cobrizas. La cruz orienta y las lomas dan distancia. | Tras la lluvia siguen distinguiéndose las losas transitables del borde del jardín. |
+| Iglesia, abajo izquierda | Pilares robustos, arcos apuntados, velas y reflejos de vidriera. El rojo conduce al altar. | Se reconoce el eje de la nave aunque desaparezcan los detalles en penumbra. |
+| Torre, abajo derecha | Madera oscura, luz azul exterior y luz cálida del candil. La escalera y la talla solar distinguen el cruce. | Al volver desde el lado contrario se reconoce el lugar y se distingue al novicio entre los anaqueles. |
+
+La composición es una referencia de ambiente, materiales y contraste. Para el juego se mantiene la cámara isométrica, la losa de **64 × 32**, las diagonales 2 a 1 y el píxel nítido. Adaptar los encuadres a la rejilla y al recorrido real. Un detalle pintado en la lámina no implica una acción nueva.
+
+## Materiales y escala
+
+- **Arquitectura.** Piedra cálida, arcos de medio punto y jambas profundas en el núcleo románico. Nervios y arcos apuntados en ampliaciones de transición al gótico. Mostrar qué sostienen pilares y ménsulas.
+- **Desgaste.** Cantos pulidos en umbrales, humedad en zócalos, hollín sobre hogares y roces junto a cerraduras. Variar juntas y manchas. Reducir el contraste del damero bajo muebles y personajes.
+- **Color.** Madera de castaño, barro cocido, cal, oliva y ocre. Reservar los brillos para el metal, los objetos de culto y las pistas relevantes. Los lomos corrientes no deben competir con un manuscrito abierto.
+- **Personajes.** El hábito marfil y el cinturón oscuro recortan la figura del novicio. Mantener legibles rostro, manos y orientación en sombra. El reparto y las animaciones se revisarán en la auditoría 4.
+- **Otoño.** Hojas secas, tierra húmeda, surcos, paja, huellas y cielo frío. Probar niebla y lluvia sin perder las rutas. Prolongar el mundo exterior con lomas y árboles de bajo contraste sin sugerir salidas falsas. Sustituir nieve y referencias invernales en A.5.6.
+
+## Identidad de las estancias
+
+Conservar la austeridad de las celdas privadas. Ensayar dos o tres detalles por oficio. El Prior puede tener un arca y documentos sellados, el Celador un farol y una ronda anotada, el Copista plumas y recortes, el Iluminador pigmentos y un dibujo incompleto. Mantener diferencias entre decoración y objetos examinables.
+
+En el refectorio, el púlpito debe reconocerse aun con las mesas vacías. En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
+
+### Torre de la Biblioteca
+
+Hacer perceptible el paso entre edificios. Una galería cubierta con vista al exterior es una opción. Una base de piedra gruesa y vanos estrechos puede sostener plantas de lectura más luminosas. Repetir un rasgo de la escalera y variar el capitel o el rellano por nivel. Destacar cada bifurcación con una referencia reconocible desde ambos sentidos.
+
+El archivo de M2 debe parecer usado a diario. En el sótano, proteger los documentos de la humedad sobre apoyos elevados. Para M6, una junta antigua o un espesor inesperado puede revelar la entrada. Evitar anticipar la Cámara de Seshat con símbolos evidentes. El número de niveles y el observatorio se decidirán en A.6.1.
+
+## Pruebas visuales por hito
+
+La auditoría 3 encontró problemas de ocultación. Al cambiar gráficos, conservar colisiones, horarios y rutas. Comprobar el orden de dibujo y la transparencia tanto al andar como al detenerse. Las coordenadas siguientes corresponden al mapa de A.3.
+
+| Lugar | Reproducción | Resultado deseado |
+|---|---|---|
+| Biblioteca | Desde (71,5 · 2,5), avanzar con S hasta la unión de estantes. Probar ambos sentidos. | Distinguir cabeza y hombros, conservar la base del mueble y ver la salida. |
+| Paso de almacenes a Botica y muro de la Cámara | Cruzar la esquina con candil guardado y encendido. | Ver apoyo bajo los pies y media losa hacia delante sin descubrir toda la sala vecina. |
+| Escalera inferior | Desde (34,5 · 2,5), subir con A mantenida. | Identificar peldaños y posición de llegada durante la transición. |
+| Huerto | Mirar la verja desde (8,5 · 16,5) con colisiones ocultas. | Reconocer el acceso antes de chocar con el muro. |
+
+Comparar Sexta y Maitines en F1 sin etiquetas. Revisar 1366 × 768, 1920 × 1080 y 2560 × 1440. En A.5.2 probar cercano, normal y alejado. Comparar 3× y 4× con el 4,125× de A.3 antes de fijar valores. Revisar también el panel izquierdo, los textos ambientales y la precisión del clic.
+
+La referencia de antes y después está fuera del repositorio, en la carpeta hermana **Auditoria 3 - capturas**, con su **Indice.md**. Buscar las imágenes letras2, pasillo1366, D80, escalera1 y reja1366. Si no están disponibles en otro equipo, reproducir los recorridos de la tabla.

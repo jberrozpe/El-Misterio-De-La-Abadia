@@ -1,0 +1,51 @@
+# Decisiones de diseño · A.4.0
+
+**Corte del 13 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Jugabilidad
+
+| Acuerdo | Qué cambia para el jugador | Hito |
+|---|---|---|
+| Exploración libre y resolución ordenada | Se guardan los hallazgos adelantados. M1 precede al cierre de M2. La entrega exige haber recuperado el folio. | A.1 y revisión A.4.1 |
+| Indicios, hipótesis revisables y acusaciones fundamentadas | Es posible equivocarse al interpretar una prueba y rectificar. Una acusación exige corroboración independiente. Cada ficha recoge solo la declaración escuchada. | A.4.1 |
+| Reloj natural y espera dentro del mundo | Reservar pausa libre del reloj y saltos arbitrarios a F1. Conservar cama, descanso y pausa de menú. Los días transcurridos no provocan fracaso narrativo. | A.4.2 |
+| Llave maestra limitada | Reservar accesos especiales para permisos, otras llaves o mecanismos. Comprobar entrada y salida sin depender de un único objeto. | A.4.2 y A.6 |
+| Continuidad al cargar | Recuperar el estado de cada monje, incluso a mitad de camino. Evitar que una recarga convierta una patrulla en una cama ocupada. | A.4.3 |
+| Biblioteca laberíntica | Interpretar un plano debe cambiar una decisión de navegación. El plano general de la abadía y el plano secreto cumplen funciones diferentes. | A.5.7 y A.6 |
+
+Hoy los controles ordinarios aún permiten manipular la hora, la llave maestra abre las cerraduras generales y la carga recoloca a los monjes por franja. Estos tres comportamientos se revisarán en A.4.
+
+## Narrativa
+
+| Acuerdo aprobado | Consecuencia |
+|---|---|
+| Reparto original y verosímil en Castilla | Elegir nombres propios en A.4.4. Conservar la relación entre oficios, diálogos, horarios y guardados. |
+| Gerardo fue traicionado | En 1278 curó la peste con tinta negra. Otra persona usó la roja contra los 31 testigos. El Tratado recoge el secreto. La denuncia posterior es un hecho distinto. |
+| Concilio de Salamanca y proceso templario | El otoño de 1310 sitúa la intriga. Las actas dan al antagonista un motivo para querer cambiar lo escrito. |
+| Redención del Prior | Depende de la confrontación, de las decisiones del jugador y de que el Prior asuma su responsabilidad. No exige completar todas las opcionales. |
+
+## Arte y arquitectura
+
+1. Mantener el pixel art isométrico y aumentar la calidad del detalle.
+2. Ambientar la aventura en el otoño castellano. El título invernal actual queda pendiente de A.5.6.
+3. Personalizar cada celda según oficio y personalidad.
+4. Conservar habitaciones individuales por su papel en la investigación y el sigilo.
+5. Extender visualmente el paisaje más allá del recinto transitable.
+6. Ofrecer tres niveles de zoom y adaptar la escala inicial a la pantalla.
+7. Combinar románico castellano y gótico de transición con materiales envejecidos.
+8. Dar carácter propio a cada planta de la Torre independiente, comunicada con el Scriptorium, con varias alturas y sótano secreto.
+
+La lámina **Concepto 01 · Otoño castellano** es la referencia aprobada. La silueta del protagonista orientará la auditoría 4. La lámina no determina medidas de colisión ni el plano de las salas.
+
+## Decisiones aún abiertas
+
+| Momento | Pregunta que requiere diseño |
+|---|---|
+| A.4.1 | ¿Qué huella o testimonio independiente demuestra cada acusación? ¿Cómo se rectifica una hipótesis? |
+| A.4.2 | ¿Qué cerraduras quedan excluidas de la llave maestra? ¿Qué otras oportunidades hay para entrar y salir? ¿Cómo se perciben cansancio y sospecha? |
+| A.4.4 | ¿Qué nombres sustituyen a los actuales? ¿Qué pasó exactamente entre el sabotaje, la rotura del sello y la entrada del Copista? |
+| A.5 | ¿Qué escalas funcionan en cada resolución? ¿Cómo se representan el barro, la lluvia y los reflejos sin ocultar pistas? |
+| A.6.1 | ¿Cuántas plantas, qué tamaño y qué conexiones tendrá la Torre? ¿Se incluye el observatorio? ¿Se usan dos planos discrepantes? |
+| Antes de B | ¿Quién traicionó a Gerardo, por qué eligió a esos testigos, qué sobrevivió y quién lo sabía? ¿Qué desea alterar Orsini? ¿Cómo se transmite la Paleta y qué cuesta restituir los nombres? ¿Cómo se recupera el texto del folio? |
+
+**Criterio editorial de A.4.0.** Se mantienen S1, I1, P2, P3 y P6 como requisitos del guion previo y se protegen frente al archivado. P1, P4, P5 e I2 siguen siendo opcionales. Revisar la disponibilidad de sus fuentes antes de implementar B. La identidad del traidor sigue sin asignarse.
