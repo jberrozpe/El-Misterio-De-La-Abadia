@@ -1,6 +1,6 @@
 {
   "caseTitle": "El intruso de Completas y el folio arrancado",
-  "caseGoal": "Averigua quién entró al Scriptorium en Completas y descubre quién arrancó y ocultó el folio final del tratado prohibido para entregarlo al Prior.",
+  "caseGoal": "Averigua quién entró al Scriptorium en Completas.",
   "inspectables": [
     {
       "id": "nota_celda",
@@ -28,6 +28,7 @@
     },
     {
       "id": "cerradura_scriptorium",
+      "surface": "door",
       "title": "Cerradura del Scriptorium",
       "shortLabel": "Cerradura sospechosa",
       "room": "claustro",
@@ -219,7 +220,7 @@
     {
       "id": "ded_acceso_saboteado",
       "title": "Acceso saboteado en Vísperas",
-      "summary": "El intruso no usó llave: calzó el pestillo con cera blanda tomada de la Botica o la Iglesia al cerrar en Vísperas para volver a medianoche.",
+      "summary": "La cera blanda mantuvo el pestillo abierto después de Vísperas. Quien preparó la cerradura pudo regresar en Completas sin usar una llave.",
       "pairs": [
         [
           "cerradura_scriptorium",
@@ -246,7 +247,7 @@
     {
       "id": "ded_coartada_rota",
       "title": "Contradicción en los horarios",
-      "summary": "El Copista mintió sobre quedarse rezando en el claustro sur: la silueta sin farol que vio el Celador en Completas salió justo desde allí hacia el Scriptorium.",
+      "summary": "Lo ocurrido en el claustro durante Completas merece una segunda mirada. Contrasta los movimientos del Copista con cualquier rastro que lo sitúe en el Scriptorium.",
       "pairs": [
         [
           "testimonio_copista",
@@ -266,7 +267,7 @@
       "id": "ded_culpable_copista",
       "title": "Prueba concluyente: fue el Copista",
       "isFinalProof": true,
-      "summary": "La tinta negra de agallas de la Botica, las gotas frescas en el atril y el cirio del coro delatan al Copista, cuya coartada nocturna contradice la ronda del Celador. Ya puedes demostrarlo ante el Bibliotecario o el Celador.",
+      "summary": "Las pruebas que has relacionado apuntan al Copista como el monje que entró en el Scriptorium. Presenta lo que has averiguado al Bibliotecario o al Celador.",
       "pairs": [
         [
           "pigmento_atril",
@@ -297,7 +298,7 @@
     {
       "id": "ded_secreto_biblioteca",
       "title": "El objetivo en la Cámara Prohibida",
-      "summary": "El intruso no solo entró al Scriptorium: siguió la alfombra carmesí por el laberinto hasta la Cámara Prohibida para arrancar el folio final del tratado sellado.",
+      "summary": "La Cámara Prohibida guardaba un tratado sellado. Alguien abrió el volumen y arrancó su última hoja. El hallazgo plantea una pregunta distinta a la del acceso al Scriptorium: ¿quién se llevó el folio?",
       "pairs": [
         [
           "mapa_biblioteca",
@@ -315,8 +316,8 @@
     },
     {
       "id": "ded_sello_disuelto",
-      "title": "Sello disuelto con aceite de la Botica",
-      "summary": "El sello abacial del tratado no se rompió por azar: se ablandó con el aceite disolvente de lacre que el Iluminador retiró de la Botica antes de Vísperas.",
+      "title": "Un indicio sobre el aceite y el sello abacial",
+      "summary": "El aceite disolvente relaciona al Iluminador con el sello abacial. Vale la pena seguir esa pista, aunque por sí sola no demuestra quién se llevó el folio.",
       "pairs": [
         [
           "tratado_prohibido",
@@ -333,6 +334,10 @@
         [
           "borrador_iluminador",
           "tratado_prohibido"
+        ],
+        [
+          "ded_secreto_biblioteca",
+          "lacre_botica"
         ]
       ]
     },
@@ -340,7 +345,10 @@
       "id": "ded_culpable_iluminador",
       "title": "Prueba final: el Iluminador robó el folio",
       "isFinalProof": true,
-      "summary": "El Iluminador aprovechó la puerta saboteada por el Copista, disolvió el sello del tratado con aceite de la Botica y escondió el folio manchado de azul índigo bajo el altar de la Iglesia. Puedes presentar la prueba al Prior.",
+      "summary": "La hoja hallada bajo el altar es la que falta en el tratado. El aceite y el azul índigo del folio, unidos a lo que has averiguado del Iluminador, lo vinculan al robo. Puedes entregar el folio y presentar tus pruebas al Prior.",
+      "requiresClues": ["folio_iglesia", "mapa_biblioteca", "tratado_prohibido"],
+      "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
+      "requirementsHint": "Aclara primero quién entró en el Scriptorium y examina el plano y el tratado de la Biblioteca para identificar el folio.",
       "pairs": [
         [
           "folio_iglesia",
@@ -352,10 +360,6 @@
         ],
         [
           "folio_iglesia",
-          "lacre_botica"
-        ],
-        [
-          "ded_secreto_biblioteca",
           "lacre_botica"
         ],
         [

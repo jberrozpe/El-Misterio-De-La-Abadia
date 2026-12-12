@@ -5,6 +5,7 @@ import type {
   DialogueOptionData,
   InspectableClueData,
   MonkDialogueData,
+  NarrativeRequirements,
   NotebookEntry
 } from '../types';
 
@@ -58,6 +59,13 @@ export class MysteryManager {
 
   public markOptionAsked(optionId: string): void {
     this.askedOptionIds.add(optionId);
+  }
+
+  private meetsRequirements(item: NarrativeRequirements): boolean {
+    return (
+      (!item.requiresClues || item.requiresClues.every((id) => this.discoveredIds.has(id))) &&
+      (!item.requiresAnyResolution || item.requiresAnyResolution.some((id) => this.resolvedOptionIds.has(id)))
+    );
   }
 
   public isOptionAsked(optionId: string): boolean {
@@ -128,6 +136,10 @@ export class MysteryManager {
       );
       if (!matches) continue;
 
+      if (!this.discoveredIds.has(idA) || !this.discoveredIds.has(idB) || !this.meetsRequirements(ded)) {
+        return { ok: false, message: ded.requirementsHint ?? 'Todavía te faltan pruebas para unir estas pistas.' };
+      }
+
       if (this.discoveredIds.has(ded.id)) {
         return {
           ok: true,
@@ -165,24 +177,18 @@ export class MysteryManager {
     const data = this.getMonkDialogue(monkId);
     if (!data) return [];
 
-    return data.options.filter((opt) => {
-      if (opt.allowedSlots && !opt.allowedSlots.includes(slotId)) {
-        return false;
-      }
-      if (opt.requiresClue && !this.discoveredIds.has(opt.requiresClue)) {
-        return false;
-      }
-      if (opt.maxSuspicion !== undefined && globalSuspicion > opt.maxSuspicion) {
-        return false;
-      }
-      if (opt.resolvesCase && this.resolvedOptionIds.has(opt.id)) {
-        return false;
-      }
-      if ((opt.id === 'bib_acusar' || opt.id === 'cel_acusar') && this.isFirstPartSolved()) {
-        return false;
-      }
-      return true;
-    });
+    return data.options.filter((opt) =>
+      this.isOptionEligible(opt, slotId) &&
+      (opt.maxSuspicion === undefined || globalSuspicion <= opt.maxSuspicion)
+    );
+  }
+
+  private isOptionEligible(opt: DialogueOptionData, slotId: string): boolean {
+    return this.meetsRequirements(opt) &&
+      (!opt.allowedSlots || opt.allowedSlots.includes(slotId)) &&
+      (!opt.requiresClue || this.discoveredIds.has(opt.requiresClue)) &&
+      !this.resolvedOptionIds.has(opt.id) &&
+      !((opt.id === 'bib_acusar' || opt.id === 'cel_acusar') && this.isFirstPartSolved());
   }
 
   public countSuspicionBlockedOptions(
@@ -195,10 +201,7 @@ export class MysteryManager {
 
     let blocked = 0;
     for (const opt of data.options) {
-      if (opt.allowedSlots && !opt.allowedSlots.includes(slotId)) continue;
-      if (opt.requiresClue && !this.discoveredIds.has(opt.requiresClue)) continue;
-      if (opt.resolvesCase && this.resolvedOptionIds.has(opt.id)) continue;
-      if ((opt.id === 'bib_acusar' || opt.id === 'cel_acusar') && this.isFirstPartSolved()) continue;
+      if (!this.isOptionEligible(opt, slotId)) continue;
       if (opt.maxSuspicion !== undefined && globalSuspicion > opt.maxSuspicion) {
         blocked++;
       }
@@ -267,5 +270,19 @@ export class MysteryManager {
     this.resolvedOptionIds = new Set(state.resolvedOptionIds ?? []);
     this.caseSolved = Boolean(state.caseSolved);
     this.solvedBySpeaker = state.solvedBySpeaker ?? '';
+
+    // Las partidas anteriores podían guardar una acusación sin el folio o antes de M1.
+    for (const deduction of this.cluesConfig.deductions) {
+      if (!this.meetsRequirements(deduction)) this.discoveredIds.delete(deduction.id);
+    }
+    for (const dialogue of Object.values(this.dialoguesConfig.monks)) {
+      for (const option of dialogue.options) {
+        if (!this.meetsRequirements(option) || (option.requiresClue && !this.isDiscovered(option.requiresClue))) {
+          this.resolvedOptionIds.delete(option.id);
+        }
+      }
+    }
+    this.caseSolved = this.resolvedOptionIds.size > 0;
+    if (!this.caseSolved) this.solvedBySpeaker = '';
   }
 }

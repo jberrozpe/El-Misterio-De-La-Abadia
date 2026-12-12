@@ -250,6 +250,7 @@ export interface InspectableClueData {
   shortLabel: string;
   room: string;
   floor?: FloorId;
+  surface?: 'door';
   gx: number;
   gy: number;
   kind: 'pista';
@@ -264,11 +265,17 @@ export interface TestimonyData {
   summary: string;
 }
 
-export interface DeductionData {
+export interface NarrativeRequirements {
+  requiresClues?: string[];
+  requiresAnyResolution?: string[];
+}
+
+export interface DeductionData extends NarrativeRequirements {
   id: string;
   title: string;
   summary: string;
   isFinalProof?: boolean;
+  requirementsHint?: string;
   pairs: [string, string][];
 }
 
@@ -280,7 +287,7 @@ export interface CluesConfig {
   deductions: DeductionData[];
 }
 
-export interface DialogueOptionData {
+export interface DialogueOptionData extends NarrativeRequirements {
   id: string;
   label: string;
   response: string;

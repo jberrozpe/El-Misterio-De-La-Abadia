@@ -168,6 +168,26 @@ body,
   display: none;
 }
 
+.save-status {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 65;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #232c24;
+  color: #e3eedb;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.save-status.danger {
+  background: #4a2421;
+  color: #ffe8e3;
+}
+
 .debug-tp-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

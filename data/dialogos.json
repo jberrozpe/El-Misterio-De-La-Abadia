@@ -66,7 +66,7 @@
           "id": "bib_acusar",
           "label": "Demostrar quién entró en Completas (fue el Copista)",
           "requiresClue": "ded_culpable_copista",
-          "response": "Tinta negra fresca en el atril, el pestillo saboteado y la contradicción con la ronda del Celador... No cabe duda: fue el Copista. Hablaré con él de inmediato. Pero el Copista sostiene que cuando llegó el sello ya estaba roto. El folio sigue sin aparecer: no des el caso por cerrado.",
+          "response": "Tus pruebas señalan al Copista como el intruso del Scriptorium. Hablaré con él de inmediato. Si quieres saber qué buscaba, pregúntaselo tú mismo.",
           "resolvesCase": true,
           "allowedSlots": [
             "laudes",
@@ -170,9 +170,9 @@
         },
         {
           "id": "cop_biblioteca",
-          "label": "Mostrar el plano cifrado hallado en la Biblioteca",
-          "requiresClue": "mapa_biblioteca",
-          "response": "¿Cómo has entrado en el laberinto...? Escucha: yo solo quería leer ese tratado, pero cuando llegué a la Cámara Prohibida el sello ya estaba roto. Hay alguien más moviéndose de noche.",
+          "label": "Preguntar qué buscaba al entrar en el Scriptorium",
+          "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
+          "response": "Yo solo quería leer el tratado. Si sigues la alfombra carmesí desde la Biblioteca, podrás encontrar la Cámara Prohibida. Cuando llegué, el sello ya estaba roto.",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -234,7 +234,7 @@
           "id": "cel_acusar",
           "label": "Presentar pruebas: el Copista entró en Completas",
           "requiresClue": "ded_culpable_copista",
-          "response": "El Copista mintió sobre su rezo en el claustro sur y dejó su tinta negra fresca en el atril... Todo encaja con la silueta sin farol que vi. Pero el folio final no apareció entre sus cosas. Alguien más estuvo allí: sigue buscando.",
+          "response": "La silueta sin farol que vi debía de ser el Copista. Tus pruebas explican quién entró en el Scriptorium. Tendrás que hablar con él si quieres saber qué fue a buscar.",
           "resolvesCase": true,
           "allowedSlots": [
             "laudes",
@@ -350,6 +350,7 @@
       "options": [
         {
           "id": "pri_encargo",
+          "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
           "label": "Preguntar por la gravedad de lo ocurrido en el Scriptorium",
           "response": "No se trata solo de un acceso indebido: si alguien llegó hasta la Cámara Prohibida y sustrajo un folio sellado, toda la crónica fundacional peligra. Tráeme pruebas firmes.",
           "grantsClue": "testimonio_prior",
@@ -377,7 +378,9 @@
           "id": "pri_resolver_final",
           "label": "Entregar el folio arrancado y demostrar que fue el Iluminador",
           "requiresClue": "ded_culpable_iluminador",
-          "response": "Aceite disolvente de la Botica, el sello abacial abierto y el folio manchado de azul índigo oculto bajo mi propio altar... El Iluminador deberá responder ante el capítulo. Pero el folio habla de una deuda que la orden enterró, y no creo que el Iluminador actuara solo. Este es solo el principio, hermano.",
+          "requiresClues": ["folio_iglesia"],
+          "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
+          "response": "Reconozco el folio del tratado. El aceite y el azul índigo que has encontrado lo vinculan al Iluminador. Deberá responder ante el capítulo. Guardaré el folio bajo llave. Habla de una deuda que la orden enterró, y aún queda mucho por aclarar.",
           "resolvesCase": true,
           "allowedSlots": [
             "laudes",

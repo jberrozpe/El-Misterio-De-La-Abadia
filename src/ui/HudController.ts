@@ -29,6 +29,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const pillRestEl = document.getElementById('pill-rest');
   const objectiveTextEl = document.getElementById('hud-objective-text');
   const alertToastEl = document.getElementById('alert-toast');
+  const saveStatusEl = document.getElementById('save-status');
 
   const btnNextHour = document.getElementById('btn-next-hour');
   const btnToggleClock = document.getElementById('btn-toggle-clock');
@@ -187,6 +188,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   };
 
   const enterGameplayFromTitle = () => {
+    selectedIds = [];
     titleOpen = false;
     titleScreen?.classList.add('hidden');
     saveLoadModal?.classList.add('hidden');
@@ -204,6 +206,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       dialogueModal.classList.add('hidden');
       scene.closeDialogue();
     }
+    if (scene.isEscortInProgress()) return;
     if (notebookOpen) {
       notebookOpen = false;
       notebookModal?.classList.add('hidden');
@@ -290,6 +293,9 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
         btnLoad.addEventListener('click', () => {
           if (scene.loadFromSlot(s.key)) {
             enterGameplayFromTitle();
+          } else if (saveLoadFeedback) {
+            saveLoadFeedback.textContent = 'No se pudo leer la partida. Elige otra ranura.';
+            saveLoadFeedback.className = 'dialogue-note danger';
           }
         });
         actions.appendChild(btnLoad);
@@ -612,6 +618,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       dialogueModal.classList.add('hidden');
       scene.closeDialogue();
     }
+    if (scene.isEscortInProgress()) return;
     notebookOpen = true;
     combineFeedbackEl?.classList.add('hidden');
     setNotebookTab(tab);
@@ -653,7 +660,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
     if (res.ok) {
       selectedIds = [];
-      scene.saveToSlot('auto', false);
     }
     renderNotebook();
   });
@@ -667,9 +673,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
     if (clueModalTitle) clueModalTitle.textContent = clue.title;
     if (clueModalDetail) clueModalDetail.textContent = clue.detail;
-    if (isNew) {
-      scene.saveToSlot('auto', false);
-    }
     clueModal?.classList.remove('hidden');
   };
 
@@ -739,7 +742,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
                 dialogueNote.textContent =
                   opt.id === 'pri_resolver_final'
                     ? 'Primer caso cerrado. El folio revela una deuda que la orden enterró: esto es solo el comienzo.'
-                    : 'El Copista entró, pero no robó nada. El caso sigue abierto: busca el folio arrancado en la Biblioteca.';
+                    : 'Has resuelto la intrusión. Pregunta al Copista qué buscaba en el Scriptorium.';
                 dialogueNote.className = 'dialogue-note';
                 btn.remove();
               } else if (result.grantedClueTitle) {
@@ -1012,9 +1015,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
 
   btnMasterKey?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const active = scene.toggleMasterKey();
-    btnMasterKey.textContent = active ? '🗝️ Llave maestra: ON' : '🗝️ Llave maestra: OFF';
-    btnMasterKey.classList.toggle('active', active);
+    scene.toggleMasterKey();
   });
 
   btnResetSuspicion?.addEventListener('click', (e) => {
@@ -1056,11 +1057,26 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   let lastInLight: boolean | null = null;
   let lastRested: boolean | null = null;
   let lastAlertMsg = '';
+  let lastSaveStatus: HudSnapshot['saveStatus'] = null;
+  let lastMasterKey: boolean | null = null;
+  let lastEscort = false;
   let lastInteractKey = '';
   let lastNotebookCount = -1;
   let lastObjectiveHint = '';
 
   const updateHud = (snap: HudSnapshot) => {
+    const hasMasterKey = scene.hasMasterKey();
+    if (btnMasterKey && hasMasterKey !== lastMasterKey) {
+      lastMasterKey = hasMasterKey;
+      btnMasterKey.textContent = hasMasterKey ? '🗝️ Llave maestra: ON' : '🗝️ Llave maestra: OFF';
+      btnMasterKey.classList.toggle('active', hasMasterKey);
+    }
+    if (snap.escortInProgress !== lastEscort) {
+      lastEscort = snap.escortInProgress;
+      for (const button of [btnNextHour, btnToggleClock, btnToggleLantern, btnOpenNotebook, btnOpenPause]) {
+        if (button instanceof HTMLButtonElement) button.disabled = lastEscort;
+      }
+    }
     if (progressBarEl) {
       progressBarEl.style.width = `${Math.round(snap.progress * 100)}%`;
     }
@@ -1171,6 +1187,14 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       if (objectiveTextEl) {
         objectiveTextEl.textContent = snap.objectiveHint;
       }
+      if (notebookCaseGoal) notebookCaseGoal.textContent = snap.objectiveHint;
+    }
+
+    if (saveStatusEl && snap.saveStatus !== lastSaveStatus) {
+      lastSaveStatus = snap.saveStatus;
+      saveStatusEl.textContent = snap.saveStatus?.message ?? '';
+      saveStatusEl.classList.toggle('hidden', !snap.saveStatus);
+      saveStatusEl.classList.toggle('danger', snap.saveStatus?.ok === false);
     }
 
     if (snap.alertMessage !== lastAlertMsg) {
@@ -1190,7 +1214,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
 
     const interactKey = snap.nearbyInteraction
-      ? `${snap.nearbyInteraction.kind}:${snap.nearbyInteraction.id}`
+      ? `${snap.nearbyInteraction.kind}:${snap.nearbyInteraction.id}:${snap.nearbyInteraction.label}`
       : '';
     if (interactKey !== lastInteractKey) {
       lastInteractKey = interactKey;

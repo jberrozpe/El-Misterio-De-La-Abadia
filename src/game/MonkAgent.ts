@@ -296,6 +296,17 @@ export class MonkAgent {
     this.investigatingPos = null;
   }
 
+  public resetForRun(): void {
+    this.resetAlert();
+    this.blockedRetryTimer = 0;
+    this.peerPauseTimer = 0;
+    this.peerLookTarget = null;
+    this.speechTimer = 0;
+    this.walkFrame = 0;
+    this.walkAnimTimer = 0;
+    this.activeWork = 'idle';
+  }
+
   public setLabelsVisible(visible: boolean): void {
     this.labelsVisible = visible;
     this.nameLabel.setVisible(visible);
@@ -397,8 +408,8 @@ export class MonkAgent {
       this.alertHoldTimer -= dt;
       this.lookAt(ctx.playerGx, ctx.playerGy, dt * 8);
       if (this.alertHoldTimer <= 0) {
-        this.state = 'ESCOLTA';
-        ctx.onTriggerEscort(this);
+        if (ctx.escortInProgress || ctx.escortCooldown > 0) this.resetAlert();
+        else ctx.onTriggerEscort(this);
       }
     } else {
       if (seesPlayer) {

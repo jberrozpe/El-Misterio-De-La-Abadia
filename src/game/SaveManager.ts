@@ -30,6 +30,7 @@ export interface GameSaveData {
     dir: number;
     lanternOn: boolean;
     rest: number;
+    keys: string[];
   };
   world: {
     slotIndex: number;
@@ -67,14 +68,34 @@ export function readSaveSlot(key: SaveSlotKey): GameSaveData | null {
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + key);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as GameSaveData;
-    if (!parsed || parsed.version !== 1 || !parsed.player || !parsed.world || !parsed.mystery) {
+    const parsed = JSON.parse(raw) as GameSaveData | null;
+    if (!parsed || parsed.version !== 1 || !Number.isFinite(parsed.savedAt) ||
+        typeof parsed.slotLabel !== 'string' || !parsed.meta ||
+        !parsed.player || !parsed.world || !parsed.mystery) {
       return null;
     }
+    const { player, world, mystery, meta } = parsed;
+    if ((player.floor !== 0 && player.floor !== 1) ||
+        ![player.gx, player.gy, player.rest, world.slotElapsed, world.globalSuspicion,
+          meta.cluesCount, meta.deductionsFound, meta.deductionsTotal].every(Number.isFinite) ||
+        ![player.dir, world.slotIndex].every(Number.isInteger) ||
+        ![player.lanternOn, world.autoAdvance, world.debugLibraryUnlocked, mystery.caseSolved]
+          .every((value) => typeof value === 'boolean') ||
+        ![meta.hourName, meta.formattedTime, meta.floorName, meta.zoneLabel, mystery.solvedBySpeaker]
+          .every((value) => typeof value === 'string') ||
+        ![mystery.discoveredIds, mystery.askedOptionIds, mystery.resolvedOptionIds].every(isStringList) ||
+        (player.keys !== undefined && !isStringList(player.keys))) {
+      return null;
+    }
+    player.keys ??= [];
     return parsed;
   } catch {
     return null;
   }
+}
+
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
 export function deleteSaveSlot(key: SaveSlotKey): void {

@@ -157,9 +157,9 @@ export function findGridPath(
     tilePath.shift();
   }
   if (tilePath.length > 0) {
-    tilePath[tilePath.length - 1] = { gx: goal.gx, gy: goal.gy };
+    tilePath[tilePath.length - 1] = { gx: finalGoalX, gy: finalGoalY };
   } else {
-    tilePath.push({ gx: goal.gx, gy: goal.gy });
+    tilePath.push({ gx: finalGoalX, gy: finalGoalY });
   }
 
   return tilePath;

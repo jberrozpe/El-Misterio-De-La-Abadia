@@ -34,6 +34,7 @@ import type {
 import { gridToIso, isoDepth, isoToGrid } from './iso';
 import { generatePrototypeTextures } from './PixelArtFactory';
 import { findGridPath } from './pathfinding';
+import { hasInteractionReach } from './interactionReach';
 import { AudioManager } from './AudioManager';
 import { MonkAgent, type MonkWorldContext } from './MonkAgent';
 import { MysteryManager, type CombineResult } from './MysteryManager';
@@ -133,6 +134,7 @@ export interface HudSnapshot {
   globalSuspicion: number;
   playerRest: number;
   alertMessage: string;
+  saveStatus: { ok: boolean; message: string } | null;
   nearbyInteraction: NearbyInteraction | null;
   notebookCount: number;
   caseSolved: boolean;
@@ -183,6 +185,7 @@ export class AbbeyScene extends Phaser.Scene {
     prior: ['llave_maestra']
   };
   private modalOpen = false;
+  private activeDialogue: ActiveDialogueView | null = null;
   private pendingNightEscortMonkId: string | null = null;
   private onInspectClue?: (clue: InspectableClueData, isNew: boolean) => void;
   private onOpenDialogue?: (view: ActiveDialogueView) => void;
@@ -202,6 +205,7 @@ export class AbbeyScene extends Phaser.Scene {
   private stepSoundTimer = 0;
   private stairTransitionActive = false;
   private stairAutoRearmNeeded = false;
+  private stairStepTimer?: Phaser.Time.TimerEvent;
 
   private activePath: GridPoint[] = [];
   private targetMarker!: Phaser.GameObjects.Graphics;
@@ -260,8 +264,11 @@ export class AbbeyScene extends Phaser.Scene {
   private escortPlayerPath: GridPoint[] = [];
   private escortPhase: 'to_stairs' | 'to_cell' = 'to_cell';
   private escortCooldown = 0;
+  private escortElapsed = 0;
   private alertMessage = '';
   private alertMessageTimer = 0;
+  private saveStatus: HudSnapshot['saveStatus'] = null;
+  private saveStatusTimer = 0;
 
   // Depuración y variantes de prueba
   private showCollisions = false;
@@ -295,6 +302,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public setModalOpen(open: boolean): void {
+    if (open && this.escortMonk) return;
     this.modalOpen = open;
     if (open) {
       this.activePath = [];
@@ -2066,7 +2074,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.playerDir = goingUp ? 7 : 3;
 
     let stepTick = 0;
-    const stepTimer = this.time.addEvent({
+    this.stairStepTimer = this.time.addEvent({
       delay: 110,
       repeat: 5,
       callback: () => {
@@ -2114,7 +2122,8 @@ export class AbbeyScene extends Phaser.Scene {
             this.lanternGlow.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
           },
           onComplete: () => {
-            stepTimer.remove(false);
+            this.stairStepTimer?.remove(false);
+            this.stairStepTimer = undefined;
             this.walkFrame = 0;
             this.playerSprite.setAlpha(1);
             this.stairTransitionActive = false;
@@ -2254,7 +2263,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (pointer.button !== 0 || this.escortMonk || this.modalOpen) return;
+      if (pointer.button !== 0 || this.escortMonk || this.modalOpen || this.stairTransitionActive) return;
       const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       const gridPos = isoToGrid(worldPoint.x, worldPoint.y);
 
@@ -2340,6 +2349,24 @@ export class AbbeyScene extends Phaser.Scene {
     return fs.sightBlockingGrid[ty][tx];
   }
 
+  private canReach(
+    target: GridPoint & { floor?: FloorId },
+    radius = 1.9,
+    surface: 'floor' | 'furniture' | 'door' = 'floor',
+    from = { gx: this.playerGx, gy: this.playerGy }
+  ): boolean {
+    const floor = this.currentFloor;
+    if ((target.floor ?? 0) !== floor) return false;
+    const x = Math.floor(target.gx);
+    const y = Math.floor(target.gy);
+    const allowSolidTarget = surface === 'door' || (
+      surface === 'furniture' && !this.blocksSight(floor, x, y) &&
+      !this.doorLockGroups.some((group) =>
+        group.floor === floor && !group.isOpen && group.tiles.some((tile) => tile.gx === x && tile.gy === y))
+    );
+    return hasInteractionReach(from, target, radius, (tx, ty) => this.isTileSolid(floor, tx, ty), allowSolidTarget);
+  }
+
   public update(time: number, delta: number): void {
     const dt = Math.min(delta / 1000, 0.05);
 
@@ -2352,13 +2379,15 @@ export class AbbeyScene extends Phaser.Scene {
         this.alertMessage = '';
       }
     }
+    if (this.saveStatusTimer > 0) {
+      this.saveStatusTimer -= dt;
+      if (this.saveStatusTimer <= 0) this.saveStatus = null;
+    }
 
-    if (!this.modalOpen) {
-      if (this.escortMonk) {
-        this.updateEscortSequence(dt, delta);
-      } else {
-        this.updateMovement(dt, delta);
-      }
+    if (this.escortMonk) {
+      this.updateEscortSequence(dt, delta);
+    } else if (!this.modalOpen) {
+      this.updateMovement(dt, delta);
     }
 
     this.updateZoneDetection(true);
@@ -2478,38 +2507,14 @@ export class AbbeyScene extends Phaser.Scene {
       this.pendingClickInteraction = null;
       if (pending.kind === 'clue') {
         const clue = this.mystery.getInspectables().find((c) => c.id === pending.id);
-        if (
-          clue &&
-          (clue.floor ?? 0) === this.currentFloor &&
-          Math.hypot(this.playerGx - clue.gx, this.playerGy - clue.gy) < 2.05
-        ) {
-          this.inspectClue(clue);
-        }
+        if (clue) this.inspectClue(clue);
       } else if (pending.kind === 'stairs') {
         const stair = this.mapData.stairs.find((s) => s.id === pending.id);
-        if (
-          stair &&
-          stair.fromFloor === this.currentFloor &&
-          Math.hypot(this.playerGx - stair.fromGx, this.playerGy - stair.fromGy) < 2.0
-        ) {
-          this.startStairTransition(stair);
-        }
+        if (stair) this.interactWithStair(stair);
       } else if (pending.kind === 'bed') {
-        if (
-          this.currentFloor === this.playerBed.floor &&
-          Math.hypot(this.playerGx - this.playerBed.gx, this.playerGy - this.playerBed.gy) < 2.1
-        ) {
-          this.restInBed();
-        }
+        this.restInBed();
       } else {
-        const monk = this.monks.find((m) => m.def.id === pending.id);
-        if (
-          monk &&
-          monk.floor === this.currentFloor &&
-          Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy) < 2.25
-        ) {
-          this.openMonkDialogue(monk.def.id);
-        }
+        this.interactWithMonk(pending.id);
       }
     }
   }
@@ -2551,8 +2556,7 @@ export class AbbeyScene extends Phaser.Scene {
     if (!isMoving) return;
 
     for (const st of floorStairs) {
-      const d = Math.hypot(this.playerGx - st.fromGx, this.playerGy - st.fromGy);
-      if (d < triggerDist) {
+      if (this.canReach({ floor: st.fromFloor, gx: st.fromGx, gy: st.fromGy }, triggerDist)) {
         this.startStairTransition(st);
         return;
       }
@@ -2582,6 +2586,8 @@ export class AbbeyScene extends Phaser.Scene {
     if (this.escortMonk || this.stairTransitionActive) return;
 
     this.escortMonk = monk;
+    this.escortElapsed = 0;
+    this.nearbyInteraction = null;
     this.activePath = [];
     this.targetMarkerPos = null;
     this.pendingClickInteraction = null;
@@ -2593,6 +2599,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.alertMessage = `${monk.def.name} te ha sorprendido en zona restringida y te escolta a tu celda.`;
     this.alertMessageTimer = 5.0;
     this.audio.play('sospecha_alerta');
+    this.saveToSlot('auto');
 
     const spawnFloor = this.mapData.spawn.floor;
     if (this.currentFloor !== spawnFloor) {
@@ -2609,6 +2616,10 @@ export class AbbeyScene extends Phaser.Scene {
           fs.data.height,
           (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
         );
+        if (!this.escortPlayerPath.length) {
+          this.finishEscort();
+          return;
+        }
         monk.startEscortPath(
           { gx: stair.fromGx, gy: stair.fromGy },
           fs.data.width,
@@ -2636,6 +2647,10 @@ export class AbbeyScene extends Phaser.Scene {
       fs.data.height,
       (tx, ty) => this.isTileWalkable(spawnFloor, tx, ty)
     );
+    if (this.currentFloor !== spawnFloor || !this.escortPlayerPath.length) {
+      this.finishEscort();
+      return;
+    }
     monk.startEscortPath(
       cellDoorTarget,
       fs.data.width,
@@ -2646,14 +2661,18 @@ export class AbbeyScene extends Phaser.Scene {
 
   private updateEscortSequence(dt: number, deltaMs: number): void {
     if (!this.escortMonk) return;
-    if (this.escortMonk.state !== 'ESCOLTA') {
-      this.escortMonk = null;
-      this.escortPlayerPath = [];
+    this.escortElapsed += dt;
+    if (this.escortMonk.state !== 'ESCOLTA' || this.escortElapsed > 75) {
+      this.finishEscort();
       return;
     }
 
     if (this.escortPlayerPath.length > 0) {
       const next = this.escortPlayerPath[0];
+      if (!this.isTileWalkable(this.currentFloor, Math.floor(next.gx), Math.floor(next.gy))) {
+        this.finishEscort();
+        return;
+      }
       const dx = next.gx - this.playerGx;
       const dy = next.gy - this.playerGy;
       const dist = Math.hypot(dx, dy);
@@ -2703,12 +2722,22 @@ export class AbbeyScene extends Phaser.Scene {
       this.escortPlayerPath.length === 0 &&
       this.escortMonk.isEscortComplete()
     ) {
-      this.escortMonk.resetAlert();
-      this.escortMonk = null;
-      this.escortCooldown = this.stealth.detection.escortCooldownSeconds;
-      this.alertMessage = 'Has regresado a tu celda. Espera el momento oportuno para salir.';
-      this.alertMessageTimer = 3.2;
+      this.finishEscort();
     }
+  }
+
+  private finishEscort(): void {
+    const monk = this.escortMonk;
+    this.cancelActiveEscort();
+    monk?.setSlot(this.lightingData.slots[this.slotIndex].id, false);
+    this.escortCooldown = this.stealth.detection.escortCooldownSeconds;
+    this.walkFrame = 0;
+    const { floor, gx, gy } = this.mapData.spawn;
+    this.switchFloor(floor, gx, gy, false);
+    this.stairAutoRearmNeeded = true;
+    this.alertMessage = 'Has regresado a tu celda. Espera el momento oportuno para salir.';
+    this.alertMessageTimer = 3.2;
+    this.emitHudSnapshot();
   }
 
   private isNightSlot(slotId: string): boolean {
@@ -3861,23 +3890,24 @@ export class AbbeyScene extends Phaser.Scene {
     index: number,
     playBell = true,
     instantPlaceMonks = true,
-    fromBedRest = false
+    preservePlayerState = false,
+    elapsed = 0
   ): void {
     const safeIndex =
       ((index % this.lightingData.slots.length) + this.lightingData.slots.length) %
       this.lightingData.slots.length;
     this.slotIndex = safeIndex;
-    this.slotElapsed = 0;
-    this.cancelActiveEscort();
+    this.slotElapsed = Phaser.Math.Clamp(elapsed, 0, this.getCurrentSlotDurationSeconds());
     const slotId = this.lightingData.slots[safeIndex].id;
-    if (!fromBedRest) {
-      if (this.globalSuspicion > 0) {
+    if (!preservePlayerState) {
+      if (this.globalSuspicion > 0 && !this.escortMonk) {
         this.globalSuspicion = Math.max(0, this.globalSuspicion - 20);
       }
       this.playerRest = Math.max(0, this.playerRest - (this.isNightSlot(slotId) ? 20 : 12));
     }
     const currentHour = this.getCurrentGameHour();
     for (const monk of this.monks) {
+      if (monk === this.escortMonk) continue;
       monk.setSlot(slotId, instantPlaceMonks, currentHour);
     }
     this.syncNightOnlyDoors(slotId);
@@ -3888,10 +3918,12 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public advanceLiturgicalSlot(): void {
+    if (this.escortMonk || this.modalOpen || this.stairTransitionActive) return;
     this.setLiturgicalSlot(this.slotIndex + 1, true, true);
   }
 
   public toggleAutoAdvance(): boolean {
+    if (this.escortMonk) return this.autoAdvance;
     this.autoAdvance = !this.autoAdvance;
     this.emitHudSnapshot();
     return this.autoAdvance;
@@ -3947,6 +3979,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public toggleLantern(): boolean {
+    if (this.escortMonk) return this.lanternOn;
     this.lanternOn = !this.lanternOn;
     this.audio.play('interaccion');
     this.emitHudSnapshot();
@@ -3967,6 +4000,7 @@ export class AbbeyScene extends Phaser.Scene {
       this.escortMonk = null;
     }
     this.escortPlayerPath = [];
+    this.escortElapsed = 0;
     this.escortPhase = 'to_cell';
     this.pendingNightEscortMonkId = null;
   }
@@ -4068,6 +4102,7 @@ export class AbbeyScene extends Phaser.Scene {
     if (res.ok && !res.alreadyUnlocked) {
       this.audio.play('deduccion_ok');
       this.syncLibraryDoorState(true);
+      this.saveToSlot('auto');
     } else {
       this.audio.play('interaccion');
     }
@@ -4076,12 +4111,14 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public triggerNearbyInteraction(): void {
-    if (!this.nearbyInteraction || this.escortMonk) return;
+    if (this.escortMonk || this.modalOpen || this.stairTransitionActive) return;
+    this.updateNearbyInteraction();
+    if (!this.nearbyInteraction) return;
 
     if (this.nearbyInteraction.kind === 'stairs') {
       const stair = this.mapData.stairs.find((s) => s.id === this.nearbyInteraction?.id);
       if (stair) {
-        this.startStairTransition(stair);
+        this.interactWithStair(stair);
       }
       return;
     }
@@ -4093,34 +4130,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     if (this.nearbyInteraction.kind === 'door_lock') {
       const grp = this.doorLockGroups.find((g) => g.id === this.nearbyInteraction?.id);
-      if (grp) {
-        const hasKey =
-          this.playerKeys.has('llave_maestra') ||
-          this.playerKeys.has(grp.requiredKeyId) ||
-          (grp.id === 'biblioteca' && this.isLibraryUnlocked());
-        if (!grp.isOpen) {
-          if (hasKey) {
-            this.setDoorGroupOpen(grp, true, true);
-            grp.autoCloseTimer = 0;
-            if (grp.nightOnlyLock) grp.unlockedByPlayerNight = true;
-            this.alertMessage = `Has abierto: ${grp.label}.`;
-            this.alertMessageTimer = 3.0;
-          } else {
-            const keyName = this.keyLabels[grp.requiredKeyId] ?? grp.requiredKeyId;
-            this.audio.play('interaccion');
-            this.alertMessage = grp.nightOnlyLock
-              ? `${grp.label} permanece cerrada durante la noche. Vuelve de día o usa una llave.`
-              : `Cerrada. Necesitas la ${keyName} o la Llave Maestra (o seguir a un monje autorizado).`;
-            this.alertMessageTimer = 3.6;
-          }
-        } else {
-          this.setDoorGroupOpen(grp, false, true);
-          grp.autoCloseTimer = 0;
-          if (grp.nightOnlyLock) grp.unlockedByPlayerNight = false;
-          this.alertMessage = `Has cerrado: ${grp.label}.`;
-          this.alertMessageTimer = 2.6;
-        }
-      }
+      if (grp) this.interactWithDoor(grp);
       return;
     }
 
@@ -4141,18 +4151,64 @@ export class AbbeyScene extends Phaser.Scene {
         this.inspectClue(clue);
       }
     } else if (this.nearbyInteraction.kind === 'monk') {
-      const monk = this.monks.find((m) => m.def.id === this.nearbyInteraction?.id);
-      if (monk && monk.isSleeping) {
-        const carryKeys = (this.monkSleepKeys[monk.def.id] ?? []).filter((k) => !this.playerKeys.has(k));
-        if (carryKeys.length > 0) {
-          for (const k of carryKeys) this.playerKeys.add(k);
-          const names = carryKeys.map((k) => this.keyLabels[k] ?? k).join(' y ');
-          this.audio.play('interaccion');
-          this.alertMessage = `En sigilo has tomado de ${monk.def.name}: ${names}.`;
-          return;
-        }
+      this.interactWithMonk(this.nearbyInteraction.id);
+    }
+  }
+
+  private interactWithDoor(grp: DoorLockGroup): boolean {
+    if (!grp.tiles.some((tile) => this.canReach(
+      { floor: grp.floor, gx: tile.gx + 0.5, gy: tile.gy + 0.5 }, 1.85, 'door'
+    ))) return false;
+    const hasKey =
+      this.playerKeys.has('llave_maestra') ||
+      this.playerKeys.has(grp.requiredKeyId) ||
+      (grp.id === 'biblioteca' && this.isLibraryUnlocked());
+    if (!grp.isOpen) {
+      if (hasKey) {
+        this.setDoorGroupOpen(grp, true, true);
+        grp.autoCloseTimer = 0;
+        if (grp.nightOnlyLock) grp.unlockedByPlayerNight = true;
+        this.alertMessage = `Has abierto: ${grp.label}.`;
+        this.alertMessageTimer = 3.0;
+      } else {
+        const keyName = this.keyLabels[grp.requiredKeyId] ?? grp.requiredKeyId;
+        this.audio.play('interaccion');
+        this.alertMessage = grp.nightOnlyLock
+          ? `${grp.label} permanece cerrada durante la noche. Vuelve de día o usa una llave.`
+          : `Cerrada. Necesitas la ${keyName} o la Llave Maestra (o seguir a un monje autorizado).`;
+        this.alertMessageTimer = 3.6;
       }
-      this.openMonkDialogue(this.nearbyInteraction.id);
+    } else {
+      this.setDoorGroupOpen(grp, false, true);
+      grp.autoCloseTimer = 0;
+      if (grp.nightOnlyLock) grp.unlockedByPlayerNight = false;
+      this.alertMessage = `Has cerrado: ${grp.label}.`;
+      this.alertMessageTimer = 2.6;
+    }
+    return true;
+  }
+
+  private interactWithMonk(id: string): void {
+    const monk = this.monks.find((m) => m.def.id === id);
+    if (!monk || !this.canReach(monk, 1.9, 'furniture')) return;
+    if (monk.isSleeping) {
+      const keys = (this.monkSleepKeys[id] ?? []).filter((key) => !this.playerKeys.has(key));
+      if (keys.length > 0) {
+        for (const key of keys) this.playerKeys.add(key);
+        const names = keys.map((key) => this.keyLabels[key] ?? key).join(' y ');
+        this.audio.play('interaccion');
+        this.alertMessage = 'En sigilo has tomado de ' + monk.def.name + ': ' + names + '.';
+        this.alertMessageTimer = 3.5;
+        this.saveToSlot('auto');
+        return;
+      }
+    }
+    this.openMonkDialogue(id);
+  }
+
+  private interactWithStair(stair: StairLink): void {
+    if (this.canReach({ floor: stair.fromFloor, gx: stair.fromGx, gy: stair.fromGy })) {
+      this.startStairTransition(stair);
     }
   }
 
@@ -4171,151 +4227,85 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private tryDirectClickInteraction(clickGrid: GridPoint): boolean {
-    const fs = this.getFloorState(this.currentFloor);
-
-    const clickedStair = this.getNearbyStair(clickGrid, 1.45);
-    if (clickedStair) {
-      const playerDist = Math.hypot(
-        this.playerGx - clickedStair.fromGx,
-        this.playerGy - clickedStair.fromGy
+    const stair = this.getNearbyStair(clickGrid, 1.05);
+    if (stair) {
+      return this.clickInteraction(
+        { floor: stair.fromFloor, gx: stair.fromGx, gy: stair.fromGy },
+        { kind: 'stairs', id: stair.id }, 'floor', () => this.interactWithStair(stair)
       );
-      if (playerDist < 1.9) {
-        this.startStairTransition(clickedStair);
-        return true;
-      }
-      if (this.autoApproachClick) {
-        const target = this.findNearestWalkablePoint({
-          gx: clickedStair.fromGx,
-          gy: clickedStair.fromGy
-        });
-        if (target) {
-          const path = findGridPath(
-            { gx: this.playerGx, gy: this.playerGy },
-            target,
-            fs.data.width,
-            fs.data.height,
-            (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
-          );
-          if (path.length > 0) {
-            this.activePath = path;
-            this.targetMarkerPos = target;
-            this.targetMarkerAlpha = 1;
-            this.pendingClickInteraction = { kind: 'stairs', id: clickedStair.id };
-            this.audio.play('interaccion');
-            return true;
-          }
-        }
-      }
     }
-
-    if (this.currentFloor === this.playerBed.floor) {
-      const clickBedDist = Math.hypot(
-        clickGrid.gx - this.playerBed.gx,
-        clickGrid.gy - this.playerBed.gy
+    if (this.currentFloor === this.playerBed.floor &&
+        Math.hypot(clickGrid.gx - this.playerBed.gx, clickGrid.gy - this.playerBed.gy) < 0.95) {
+      return this.clickInteraction(
+        this.playerBed, { kind: 'bed', id: 'cama_novicio' }, 'furniture', () => this.restInBed()
       );
-      if (clickBedDist < 0.95) {
-        const playerDist = Math.hypot(
-          this.playerGx - this.playerBed.gx,
-          this.playerGy - this.playerBed.gy
-        );
-        if (playerDist < 1.95) {
-          this.restInBed();
-          return true;
-        }
-        if (this.autoApproachClick) {
-          const target = this.findNearestWalkablePoint({
-            gx: this.playerBed.gx,
-            gy: this.playerBed.gy
-          });
-          if (target) {
-            const path = findGridPath(
-              { gx: this.playerGx, gy: this.playerGy },
-              target,
-              fs.data.width,
-              fs.data.height,
-              (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
-            );
-            if (path.length > 0) {
-              this.activePath = path;
-              this.targetMarkerPos = target;
-              this.targetMarkerAlpha = 1;
-              this.pendingClickInteraction = { kind: 'bed', id: 'cama_novicio' };
-              this.audio.play('interaccion');
-              return true;
-            }
-          }
-        }
-      }
     }
-
     for (const marker of this.clueMarkers) {
-      if (marker.floor !== this.currentFloor) continue;
-      const clickDist = Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy);
-      if (clickDist < 0.85) {
-        const playerDist = Math.hypot(this.playerGx - marker.data.gx, this.playerGy - marker.data.gy);
-        if (playerDist < 1.85) {
-          this.inspectClue(marker.data);
-          return true;
-        }
-        if (this.autoApproachClick) {
-          const target = this.findNearestWalkablePoint({ gx: marker.data.gx, gy: marker.data.gy });
-          if (target) {
-            const path = findGridPath(
-              { gx: this.playerGx, gy: this.playerGy },
-              target,
-              fs.data.width,
-              fs.data.height,
-              (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
-            );
-            if (path.length > 0) {
-              this.activePath = path;
-              this.targetMarkerPos = target;
-              this.targetMarkerAlpha = 1;
-              this.pendingClickInteraction = { kind: 'clue', id: marker.data.id };
-              this.audio.play('interaccion');
-              return true;
-            }
-          }
-        }
+      if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
+      if (Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy) < 0.85) {
+        return this.clickInteraction(
+          marker.data, { kind: 'clue', id: marker.data.id }, marker.data.surface ?? 'furniture',
+          () => this.inspectClue(marker.data)
+        );
       }
     }
-
     for (const monk of this.monks) {
       if (monk.floor !== this.currentFloor) continue;
-      const clickDist = Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy);
-      if (clickDist < 0.85) {
-        const playerDist = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
-        if (playerDist < 1.95) {
-          this.openMonkDialogue(monk.def.id);
-          return true;
-        }
-        if (this.autoApproachClick) {
-          const target = this.findNearestWalkablePoint({ gx: monk.gx, gy: monk.gy });
-          if (target) {
-            const path = findGridPath(
-              { gx: this.playerGx, gy: this.playerGy },
-              target,
-              fs.data.width,
-              fs.data.height,
-              (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
-            );
-            if (path.length > 0) {
-              this.activePath = path;
-              this.targetMarkerPos = target;
-              this.targetMarkerAlpha = 1;
-              this.pendingClickInteraction = { kind: 'monk', id: monk.def.id };
-              this.audio.play('interaccion');
-              return true;
-            }
-          }
-        }
+      if (Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy) < 0.85) {
+        return this.clickInteraction(
+          monk, { kind: 'monk', id: monk.def.id }, 'furniture', () => this.interactWithMonk(monk.def.id)
+        );
       }
     }
-
+    for (const group of this.doorLockGroups) {
+      if (group.floor !== this.currentFloor || group.isOpen ||
+          (group.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id))) continue;
+      if (group.tiles.some((tile) => tile.gx === Math.floor(clickGrid.gx) && tile.gy === Math.floor(clickGrid.gy))) {
+        return this.interactWithDoor(group);
+      }
+    }
     return false;
   }
 
+  private clickInteraction(
+    target: GridPoint & { floor?: FloorId },
+    pending: NonNullable<AbbeyScene['pendingClickInteraction']>,
+    surface: 'floor' | 'furniture' | 'door',
+    perform: () => void
+  ): boolean {
+    if (this.canReach(target, 1.9, surface)) {
+      perform();
+      return true;
+    }
+    if (!this.autoApproachClick) return false;
+
+    const floor = this.currentFloor;
+    const { width, height } = this.getFloorState(floor).data;
+    const start = { gx: this.playerGx, gy: this.playerGy };
+    let bestPath: GridPoint[] = [];
+    let bestLength = Infinity;
+    for (let y = Math.floor(target.gy) - 2; y <= Math.floor(target.gy) + 2; y++) {
+      for (let x = Math.floor(target.gx) - 2; x <= Math.floor(target.gx) + 2; x++) {
+        const point = { gx: x + 0.5, gy: y + 0.5 };
+        if (!this.isTileWalkable(floor, x, y) || !this.canReach(target, 1.9, surface, point)) continue;
+        const path = findGridPath(start, point, width, height, (tx, ty) => this.isTileWalkable(floor, tx, ty));
+        if (path.length > 0 && path.length < bestLength) {
+          bestPath = path;
+          bestLength = path.length;
+        }
+      }
+    }
+    if (!bestPath.length) return false;
+    this.activePath = bestPath;
+    this.targetMarkerPos = bestPath[bestPath.length - 1];
+    this.targetMarkerAlpha = 1;
+    this.pendingClickInteraction = pending;
+    this.audio.play('interaccion');
+    return true;
+  }
+
   private restInBed(): void {
+    if (this.escortMonk || !this.canReach(this.playerBed, 1.9, 'furniture')) return;
     const slotId = this.lightingData.slots[this.slotIndex].id;
     const isEveningOrNight =
       slotId === 'visperas' || slotId === 'completas' || slotId === 'maitines';
@@ -4340,9 +4330,12 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private inspectClue(clue: InspectableClueData): void {
+    if (!this.canReach(clue, 1.9, clue.surface ?? 'furniture')) return;
     const isNew = this.mystery.discoverClue(clue.id);
     if (!isNew) return;
     this.audio.play('pagina_pergamino');
+    this.syncLibraryDoorState(true);
+    this.saveToSlot('auto');
     this.setModalOpen(true);
     this.onInspectClue?.(clue, true);
     this.emitHudSnapshot();
@@ -4406,14 +4399,15 @@ export class AbbeyScene extends Phaser.Scene {
       greeting = data.greetings.night;
     }
 
-    this.onOpenDialogue?.({
+    this.activeDialogue = {
       monkId,
       speaker: data.speaker,
       greeting,
       nightRiskTriggered,
       suspicionBlockedCount,
       options
-    });
+    };
+    this.onOpenDialogue?.(this.activeDialogue);
     this.emitHudSnapshot();
   }
 
@@ -4421,11 +4415,16 @@ export class AbbeyScene extends Phaser.Scene {
     monkId: string,
     optionId: string
   ): { response: string; grantedClueTitle?: string; caseResolved?: boolean } | null {
+    if (this.escortMonk || this.activeDialogue?.monkId !== monkId ||
+        !this.activeDialogue.options.some((option) => option.id === optionId)) return null;
     const data = this.mystery.getMonkDialogue(monkId);
     if (!data) return null;
-    const opt = data.options.find((o) => o.id === optionId);
+    const slot = this.lightingData.slots[this.slotIndex];
+    const opt = this.mystery.getAvailableDialogueOptions(monkId, slot.id, this.globalSuspicion)
+      .find((o) => o.id === optionId);
     if (!opt) return null;
 
+    const firstAnswer = !this.mystery.isOptionAsked(opt.id);
     this.mystery.markOptionAsked(opt.id);
 
     let grantedClueTitle: string | undefined;
@@ -4446,18 +4445,23 @@ export class AbbeyScene extends Phaser.Scene {
       this.alertMessage =
         opt.id === 'pri_resolver_final'
           ? 'El Prior guarda el folio bajo llave. El Iluminador será juzgado, pero la deuda que ocultaba el folio apunta a algo mucho mayor. Esto es solo el principio.'
-          : `Has probado ante el ${data.speaker} que el Copista entró en el Scriptorium, pero él solo quería leer. El folio sigue desaparecido: el caso NO está cerrado.`;
+          : `Has probado ante el ${data.speaker} que el Copista entró en el Scriptorium. Aún falta averiguar qué buscaba.`;
       this.alertMessageTimer = 7.0;
       caseResolved = true;
     } else {
       this.audio.play('voz_murmullo');
     }
 
+    if (firstAnswer || grantedClueTitle || caseResolved) {
+      this.syncLibraryDoorState(true);
+      this.saveToSlot('auto');
+    }
     this.emitHudSnapshot();
     return { response: opt.response, grantedClueTitle, caseResolved };
   }
 
   public closeDialogue(): void {
+    this.activeDialogue = null;
     this.setModalOpen(false);
     if (this.pendingNightEscortMonkId) {
       const monk = this.monks.find((m) => m.def.id === this.pendingNightEscortMonkId);
@@ -4489,7 +4493,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private updateNearbyInteraction(): void {
-    if (this.escortMonk) {
+    if (this.escortMonk || this.stairTransitionActive) {
       this.nearbyInteraction = null;
       return;
     }
@@ -4499,7 +4503,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     if (this.currentFloor === this.playerBed.floor) {
       const d = Math.hypot(this.playerGx - this.playerBed.gx, this.playerGy - this.playerBed.gy);
-      if (d < 1.85 && d < bestDist) {
+      if (d < bestDist && this.canReach(this.playerBed, 1.9, 'furniture')) {
         const slotId = this.lightingData.slots[this.slotIndex].id;
         const isEveningOrNight =
           slotId === 'visperas' || slotId === 'completas' || slotId === 'maitines';
@@ -4513,9 +4517,9 @@ export class AbbeyScene extends Phaser.Scene {
     }
 
     for (const marker of this.clueMarkers) {
-      if (marker.floor !== this.currentFloor) continue;
+      if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
       const d = Math.hypot(this.playerGx - marker.data.gx, this.playerGy - marker.data.gy);
-      if (d < bestDist) {
+      if (d < bestDist && this.canReach(marker.data, 1.9, marker.data.surface ?? 'furniture')) {
         bestDist = d;
         best = {
           kind: 'clue',
@@ -4528,7 +4532,7 @@ export class AbbeyScene extends Phaser.Scene {
     for (const monk of this.monks) {
       if (monk.floor !== this.currentFloor) continue;
       const d = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
-      if (d < bestDist) {
+      if (d < bestDist && this.canReach(monk, 1.9, 'furniture')) {
         const stealableKeys = monk.isSleeping
           ? (this.monkSleepKeys[monk.def.id] ?? []).filter((k) => !this.playerKeys.has(k))
           : [];
@@ -4553,7 +4557,8 @@ export class AbbeyScene extends Phaser.Scene {
       }
       for (const t of grp.tiles) {
         const d = Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5));
-        if (d < 1.85 && d < bestDist + 0.25) {
+        const doorPriority = best?.kind === 'clue' ? -0.15 : 0.25;
+        if (d < bestDist + doorPriority && this.canReach({ floor: grp.floor, gx: t.gx + 0.5, gy: t.gy + 0.5 }, 1.85, 'door')) {
           bestDist = Math.min(bestDist, d);
           const hasKey =
             this.playerKeys.has('llave_maestra') ||
@@ -4576,7 +4581,7 @@ export class AbbeyScene extends Phaser.Scene {
     if (locked && !this.isLibraryUnlocked()) {
       for (const t of locked.tiles) {
         const d = Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5));
-        if (d < 1.85 && d < bestDist + 0.25) {
+        if (d < bestDist + 0.25 && this.canReach({ floor: this.currentFloor, gx: t.gx + 0.5, gy: t.gy + 0.5 }, 1.85, 'door')) {
           best = {
             kind: 'locked_door',
             id: locked.id,
@@ -4671,15 +4676,18 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public toggleMasterKey(): boolean {
-    if (this.playerKeys.has('llave_maestra')) {
+    const added = !this.playerKeys.has('llave_maestra');
+    if (added) {
+      this.playerKeys.add('llave_maestra');
+      this.alertMessage = 'Llave Maestra añadida: puedes abrir todas las puertas restringidas.';
+    } else {
       this.playerKeys.delete('llave_maestra');
       this.alertMessage = 'Llave Maestra retirada (modo pruebas).';
-      return false;
     }
-    this.playerKeys.add('llave_maestra');
+    this.alertMessageTimer = 3.5;
     this.audio.play('interaccion');
-    this.alertMessage = 'Llave Maestra añadida: puedes abrir todas las puertas restringidas.';
-    return true;
+    this.saveToSlot('auto');
+    return added;
   }
 
   public hasMasterKey(): boolean {
@@ -4714,7 +4722,8 @@ export class AbbeyScene extends Phaser.Scene {
         gy: this.playerGy,
         dir: this.playerDir,
         lanternOn: this.lanternOn,
-        rest: this.playerRest
+        rest: this.playerRest,
+        keys: [...this.playerKeys]
       },
       world: {
         slotIndex: this.slotIndex,
@@ -4729,11 +4738,21 @@ export class AbbeyScene extends Phaser.Scene {
 
   public saveToSlot(slotKey: SaveSlotKey, showToast = true): boolean {
     const data = this.exportSaveData(slotKey);
+    if (this.escortMonk) {
+      const { floor, gx, gy } = this.mapData.spawn;
+      Object.assign(data.player, { floor, gx, gy });
+      data.meta.floorName = this.getFloorState(floor).data.name;
+      data.meta.zoneLabel = 'Celda del novicio';
+    }
     const ok = writeSaveSlot(slotKey, data);
-    if (ok && showToast) {
-      this.alertMessage = `Partida guardada en ${data.slotLabel}.`;
-      this.alertMessageTimer = 2.4;
-      this.audio.play('pagina_pergamino');
+    if (showToast || !ok) {
+      this.saveStatus = {
+        ok,
+        message: !ok ? 'No se pudo guardar la partida.' :
+          slotKey === 'auto' ? 'Partida guardada automáticamente.' : `Partida guardada en ${data.slotLabel}.`
+      };
+      this.saveStatusTimer = ok ? 2.7 : 6;
+      this.emitHudSnapshot();
     }
     return ok;
   }
@@ -4742,28 +4761,30 @@ export class AbbeyScene extends Phaser.Scene {
     const data = readSaveSlot(slotKey);
     if (!data) return false;
 
-    this.cancelActiveEscort();
+    this.resetRunTransientState();
+    this.playerKeys = new Set(data.player.keys);
     this.mystery.importState(data.mystery);
     this.libraryDebugUnlocked = Boolean(data.world.debugLibraryUnlocked);
     this.syncLibraryDoorState(false);
-    this.globalSuspicion = data.world.globalSuspicion ?? 0;
-    this.autoAdvance = data.world.autoAdvance ?? true;
-    this.playerRest = data.player.rest ?? 100;
+    this.globalSuspicion = Phaser.Math.Clamp(data.world.globalSuspicion, 0, this.stealth.detection.globalSuspicionMax);
+    this.autoAdvance = data.world.autoAdvance;
+    this.playerRest = Phaser.Math.Clamp(data.player.rest, 0, 100);
     this.lanternOn = Boolean(data.player.lanternOn);
     this.lanternBlend = this.lanternOn ? 1 : 0;
-    this.playerDir = data.player.dir ?? 2;
+    this.playerDir = Phaser.Math.Clamp(data.player.dir, 0, 7);
 
-    const targetSlot = Phaser.Math.Clamp(
-      data.world.slotIndex ?? 0,
-      0,
-      this.lightingData.slots.length - 1
-    );
-    this.slotElapsed = data.world.slotElapsed ?? 0;
-    this.setLiturgicalSlot(targetSlot, false, true, true);
+    const targetSlot = Phaser.Math.Clamp(data.world.slotIndex, 0, this.lightingData.slots.length - 1);
+    this.setLiturgicalSlot(targetSlot, false, true, true, data.world.slotElapsed);
     this.applyLightingImmediate(targetSlot);
-    this.slotElapsed = data.world.slotElapsed ?? 0;
 
-    this.switchFloor(data.player.floor ?? this.mapData.spawn.floor, data.player.gx, data.player.gy, false);
+    const { floor, gx, gy } = data.player;
+    const fs = this.getFloorState(floor);
+    const inBounds = gx >= 0 && gy >= 0 && gx < fs.data.width && gy < fs.data.height;
+    const destination = inBounds && this.isTileWalkable(floor, Math.floor(gx), Math.floor(gy))
+      ? { floor, gx, gy }
+      : (inBounds && this.findNearestWalkablePoint({ gx, gy }, floor)) || this.mapData.spawn;
+    this.switchFloor('floor' in destination ? destination.floor : floor, destination.gx, destination.gy, false);
+    this.stairAutoRearmNeeded = true;
     this.applyFloorVisibility();
     this.alertMessage = `Partida cargada (${data.slotLabel}).`;
     this.alertMessageTimer = 2.6;
@@ -4773,12 +4794,14 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public startNewGame(): void {
-    this.cancelActiveEscort();
+    this.resetRunTransientState();
+    this.playerKeys.clear();
     this.mystery.resetCase();
     this.libraryDebugUnlocked = false;
     this.syncLibraryDoorState(false);
     this.globalSuspicion = 0;
     this.playerRest = 100;
+    this.playerDir = 2;
     this.lanternOn = this.gameplay.lantern?.defaultOn ?? false;
     this.lanternBlend = this.lanternOn ? 1 : 0;
     this.autoAdvance = true;
@@ -4792,25 +4815,53 @@ export class AbbeyScene extends Phaser.Scene {
       false
     );
     this.applyFloorVisibility();
+    this.stairAutoRearmNeeded = true;
     this.saveToSlot('auto', false);
     this.emitHudSnapshot();
+  }
+
+  private resetRunTransientState(): void {
+    this.cancelActiveEscort();
+    this.escortCooldown = 0;
+    this.activeDialogue = null;
+    this.nearbyInteraction = null;
+    this.alertMessage = '';
+    this.alertMessageTimer = 0;
+    this.saveStatus = null;
+    this.saveStatusTimer = 0;
+    this.stairStepTimer?.remove(false);
+    this.stairStepTimer = undefined;
+    if (this.stairTransitionActive) this.tweens.killTweensOf(this.playerSprite);
+    this.stairTransitionActive = false;
+    this.playerSprite.setAlpha(1);
+    this.walkFrame = 0;
+    this.walkAnimTimer = 0;
+    this.peerGreetCheckTimer = 0;
+    for (const monk of this.monks) monk.resetForRun();
+    for (const group of this.doorLockGroups) {
+      group.autoCloseTimer = 0;
+      group.unlockedByPlayerNight = false;
+      this.setDoorGroupOpen(group, false, false);
+    }
   }
 
   private getObjectiveHint(): string {
     if (this.mystery.isGrandMysterySolved()) {
       return 'Primer caso cerrado: el Iluminador robó el folio. Su deuda oculta apunta a algo más grande en la abadía.';
     }
-    if (this.mystery.isDiscovered('ded_culpable_iluminador')) {
+    if (this.mystery.isFirstPartSolved() && this.mystery.isDiscovered('ded_culpable_iluminador')) {
       return 'Presenta la prueba final del folio arrancado al Prior.';
     }
-    if (this.mystery.isCaseSolved()) {
-      return 'Investiga la Biblioteca, la Botica y el altar de la Iglesia para hallar al ladrón del folio.';
+    if (this.mystery.isFirstPartSolved()) {
+      return this.mystery.isDiscovered('folio_iglesia')
+        ? 'Identifica el folio con el plano y el tratado de la Biblioteca. Relaciona el hallazgo con lo que sabes del Iluminador.'
+        : 'Averigua qué buscaba el Copista. Explora la Biblioteca, la Botica y el altar de la Iglesia para dar con el folio.';
     }
     if (this.mystery.isDiscovered('ded_culpable_copista')) {
       return 'Presenta tus pruebas al Bibliotecario o al Celador (o investiga la Biblioteca).';
     }
     if (this.mystery.getDiscoveredCount() === 0) {
-      return 'Examina la nota sobre el pupitre de tu celda (E).';
+      return 'Acércate al pupitre de tu celda y examina la nota (E).';
     }
     return 'Reúne pistas y testimonios, y combínalos en el Cuaderno (Tab).';
   }
@@ -4834,6 +4885,7 @@ export class AbbeyScene extends Phaser.Scene {
       globalSuspicion: this.globalSuspicion,
       playerRest: this.playerRest,
       alertMessage: this.alertMessage,
+      saveStatus: this.saveStatus,
       nearbyInteraction: this.nearbyInteraction,
       notebookCount: this.mystery.getDiscoveredCount(),
       caseSolved: this.mystery.isCaseSolved(),
