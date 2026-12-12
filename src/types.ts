@@ -99,7 +99,6 @@ export interface FloorMapData {
   lights: LightSourceData[];
   zones: ZoneData[];
   doors: DoorTransition[];
-  lockedAccess?: LockedAccessData;
 }
 
 export interface DoorTransition {
@@ -115,11 +114,10 @@ export interface DoorTransition {
   nightOnlyLock?: boolean;
   doorStyle?: 'wood' | 'iron' | 'gate';
   label?: string;
+  deductionAccess?: DeductionAccessData;
 }
 
-export interface LockedAccessData {
-  id: string;
-  tiles: { gx: number; gy: number }[];
+export interface DeductionAccessData {
   requiredAnyClueIds: string[];
   lockedLabel: string;
   lockedMessage: string;

@@ -253,3 +253,260 @@ test('una escritura fallida se avisa y una ranura dañada se puede evitar', { ti
   assert(await damaged.getByRole('button', { name: 'Cargar', exact: true }).isDisabled());
   assert.deepEqual(errors, []);
 });
+
+test('la Biblioteca comparte estado visual, paso y visión para llave, monje y deducción', { timeout: 45_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  await page.evaluate(() => {
+    abbey.setLiturgicalSlot(1, false);
+    for (const monk of abbey.monks) monk.floor = 1;
+    abbey.playerKeys.add('llave_biblioteca');
+    abbey.switchFloor(0, 66.5, 7.5, false);
+  });
+  const doorState = () => page.evaluate(() => {
+    const door = abbey.doorLockGroups.find(({ id }) => id === 'biblioteca');
+    const [tile] = door.tiles;
+    return [door.isOpen, door.sprites[0].visible, abbey.isTileWalkable(0, tile.gx, tile.gy),
+      abbey.isTileSolid(0, tile.gx, tile.gy), abbey.blocksSight(0, tile.gx, tile.gy)];
+  });
+  const closed = [false, true, false, true, true];
+  const open = [true, false, true, false, false];
+  assert.deepEqual(await doorState(), closed);
+  await page.locator('#interact-prompt').getByText(/Abrir con llave: Puerta de la Biblioteca/).waitFor();
+  await page.keyboard.press('e');
+  assert.deepEqual(await doorState(), open);
+  await page.locator('#interact-prompt').getByText(/Cerrar: Puerta de la Biblioteca/).waitFor();
+  await page.keyboard.press('e');
+  assert.deepEqual(await doorState(), closed);
+
+  const threshold = await page.evaluate(() => {
+    const door = abbey.doorLockGroups.find(({ id }) => id === 'biblioteca');
+    const librarian = abbey.monks.find(({ def }) => def.id === 'bibliotecario');
+    const copist = abbey.monks.find(({ def }) => def.id === 'copista');
+    const [tile] = door.tiles;
+    const authorized = abbey.isTileWalkableForMonk(0, tile.gx, tile.gy, librarian);
+    const unauthorized = abbey.isTileWalkableForMonk(0, tile.gx, tile.gy, copist);
+    abbey.playerKeys.clear();
+    Object.assign(librarian, { floor: 0, gx: 66.5, gy: 7.5, isSleeping: false });
+    abbey.updateDoorLocks(0);
+    const followed = door.isOpen;
+    librarian.floor = 1;
+    abbey.switchFloor(0, 67.5, 7.5, false);
+    abbey.updateDoorLocks(4.1);
+    const occupied = door.isOpen && door.autoCloseTimer === 0;
+    abbey.switchFloor(0, 68.5, 7.5, false);
+    abbey.updateDoorLocks(0.05);
+    return { authorized, unauthorized, followed, occupied };
+  });
+  assert.deepEqual(threshold, { authorized: true, unauthorized: false, followed: true, occupied: true });
+  assert.deepEqual(await doorState(), closed);
+
+  await page.evaluate(() => {
+    abbey.mystery.discoverClue('cerradura_scriptorium');
+    abbey.mystery.discoverClue('nota_claustro');
+    abbey.combineClues('cerradura_scriptorium', 'nota_claustro');
+    abbey.setLiturgicalSlot(2, false, false);
+    abbey.updateDoorLocks(10);
+  });
+  assert.deepEqual(await doorState(), open);
+  const gateStates = await page.evaluate(() => {
+    const gate = abbey.doorLockGroups.find(({ id }) => id === 'cementerio');
+    const state = () => [gate.isOpen, gate.sprites[0].visible, gate.openSprites[0].visible,
+      abbey.isTileSolid(0, 8, 17), abbey.blocksSight(0, 8, 17)];
+    abbey.switchFloor(0, 8.5, 17.5, false);
+    const day = state();
+    abbey.setLiturgicalSlot(4, false, false);
+    const occupiedAtNight = state();
+    abbey.switchFloor(0, 10.5, 17.5, false);
+    abbey.updateDoorLocks(0.05);
+    return [day, occupiedAtNight, state()];
+  });
+  assert.deepEqual(gateStates, [
+    [true, false, true, false, false],
+    [true, false, true, false, false],
+    [false, true, false, true, false]
+  ]);
+  assert.deepEqual(errors, []);
+});
+
+test('el cono, el candil y la alerta respetan la puerta opaca', { timeout: 45_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  const observed = await page.evaluate(() => {
+    const scene = abbey;
+    const guard = scene.monks.find(({ def }) => def.id === 'celador');
+    const door = scene.doorLockGroups.find(({ id }) => id === 'botica_norte');
+    scene.setLiturgicalSlot(4, false);
+    Object.assign(guard, { floor: 0, gx: 40.5, gy: 14.5, facingAngle: Math.PI / 2, isSleeping: false });
+    scene.switchFloor(0, 40.5, 16.5, false);
+    const ctx = scene.buildMonkContext(0);
+    ctx.playerRestricted = true;
+    ctx.playerInLight = true;
+    let captures = 0;
+    ctx.onSuspicionTriggered = () => {};
+    ctx.onTriggerEscort = () => captures++;
+    const sees = () => guard.canSeePoint(ctx.playerGx, ctx.playerGy, guard.getDetectionRange(ctx), ctx);
+    const coneEdge = () => Math.max(...guard.computeVisionPolygon(ctx).map(({ gy }) => gy));
+    const lightFloor = scene.getFloorState(0);
+    const torches = lightFloor.torches;
+    lightFloor.torches = [{ gx: 40.5, gy: 14.5, worldX: 832, worldY: 866, radius: 220 }];
+    for (const monk of scene.monks) monk.carriesActiveLantern = false;
+    scene.lanternOn = false;
+    scene.setDoorGroupOpen(door, false, false);
+    scene.updatePlayerIlluminationState();
+    const closed = { sees: sees(), cone: coneEdge(), lit: scene.playerInLight };
+    scene.setDoorGroupOpen(door, true, false);
+    scene.updatePlayerIlluminationState();
+    const opened = { sees: sees(), cone: coneEdge(), lit: scene.playerInLight };
+    lightFloor.torches = torches;
+    const shadow = guard.getDetectionRange({ ...ctx, playerInLight: false, playerLanternOn: false });
+    scene.toggleLantern();
+    scene.updatePlayerIlluminationState();
+    const lantern = guard.getDetectionRange({ ...ctx, playerInLight: scene.playerInLight, playerLanternOn: true });
+    guard.resetAlert();
+    for (let i = 0; i < 10; i++) guard.update(0.05, 50, ctx);
+    const warning = guard.state;
+    for (let i = 0; i < 21; i++) guard.update(0.05, 50, ctx);
+    const alert = guard.state;
+    scene.setDoorGroupOpen(door, false, false);
+    guard.update(0.05, 50, ctx);
+    const lostContact = guard.state;
+    Object.assign(guard, { floor: 1, gx: 4.5, gy: 1.5, facingAngle: 0 });
+    const wallBlocked = !guard.canSeePoint(6.5, 1.5, 4.8, { ...ctx, playerFloor: 1 });
+    const prior = scene.monks.find(({ def }) => def.id === 'prior');
+    Object.assign(prior, { floor: 1, gx: 6.5, gy: 1.5, isSleeping: true });
+    prior.resetAlert();
+    const nightView = { ...ctx, playerFloor: 1, currentGameHour: 2, playerLanternOn: true };
+    prior.update(0.05, 50, { ...nightView, playerGx: 4.75, playerGy: 1.5 });
+    const sleptBehindWall = prior.isSleeping;
+    prior.update(0.05, 50, { ...nightView, playerGx: 6.5, playerGy: 2.5 });
+    const lanternWokePrior = !prior.isSleeping && prior.state === 'SOSPECHA';
+    return { closed, opened, shadow, lantern, warning, alert, lostContact, captures,
+      wallBlocked, sleptBehindWall, lanternWokePrior };
+  });
+  assert.equal(observed.closed.sees, false);
+  assert.equal(observed.closed.lit, false);
+  assert(observed.closed.cone < 15.01);
+  assert.equal(observed.opened.sees, true);
+  assert.equal(observed.opened.lit, true);
+  assert(observed.opened.cone > 16.5);
+  assert(observed.lantern > observed.shadow);
+  assert.equal(observed.warning, 'SOSPECHA');
+  assert.equal(observed.alert, 'ALERTA');
+  assert.equal(observed.lostContact, 'SOSPECHA');
+  assert.equal(observed.captures, 0);
+  assert(observed.wallBlocked);
+  assert(observed.sleptBehindWall);
+  assert(observed.lanternWokePrior);
+  assert.deepEqual(errors, []);
+});
+
+test('el jugador puede usar los dos tramos de escalera y la campana no recoloca monjes', { timeout: 45_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  await page.evaluate(() => abbey.switchFloor(0, 33.5, 2.5, false));
+  await page.waitForTimeout(100);
+  await clickTile(page, 32.5, 2.5);
+  await page.waitForFunction(() => abbey.currentFloor === 1 && !abbey.stairTransitionActive);
+  await clickTile(page, 3, 11.5);
+  await page.waitForFunction(() => abbey.currentFloor === 0 && !abbey.stairTransitionActive);
+  const changedWithoutJump = await page.evaluate(() => {
+    const placement = () => abbey.monks.map(({ floor, gx, gy }) => [floor, gx, gy]);
+    const before = JSON.stringify(placement());
+    document.getElementById('btn-next-hour').click();
+    return abbey.slotIndex === 1 && JSON.stringify(placement()) === before;
+  });
+  assert(changedWithoutJump);
+  assert.deepEqual(errors, []);
+});
+
+test('el ciclo natural recorre las agendas de los 14 monjes y todos salen de la cama', { timeout: 90_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  const report = await page.evaluate(async () => {
+    const { findGridPath } = await import('/src/game/pathfinding.ts');
+    const scene = abbey;
+    scene.sys.pause();
+    scene.audio.setMuted(true);
+    const slots = scene.getLightingSlots();
+    const monks = scene.monks;
+    const inaccessible = [];
+    for (const door of scene.doorLockGroups) scene.setDoorGroupOpen(door, false, false);
+    const anchors = [{ gx: 33.5, gy: 2.5 }, { gx: 3, gy: 11.5 }];
+    let pairs = 0;
+    let destinations = 0;
+    for (const monk of monks) {
+      const checkRoute = (point, tag) => {
+        const floor = point.floor ?? 0;
+        const { width, height } = scene.getFloorState(floor).data;
+        const walkable = (x, y) => scene.isTileWalkableForMonk(floor, x, y, monk);
+        if (!walkable(Math.floor(point.gx), Math.floor(point.gy)) ||
+            !findGridPath(anchors[floor], point, width, height, walkable).length) {
+          inaccessible.push([monk.def.id, tag, floor, point.gx, point.gy]);
+        }
+        destinations++;
+      };
+      for (const slot of slots) {
+        const routine = monk.def.schedule[slot.id];
+        if (!routine?.waypoints.length) inaccessible.push([monk.def.id, slot.id, 'sin agenda']);
+        else routine.waypoints.forEach((point, index) => checkRoute(point, `${slot.id} ${index}`));
+        pairs++;
+      }
+      if (monk.def.sleepWindow) checkRoute(monk.def.sleepWindow, 'cama');
+    }
+
+    const arrivals = new Set();
+    const blocked = new Set();
+    const slept = new Set();
+    const leftBed = new Set();
+    const floorChanges = new Map(monks.map((monk) => [monk.def.id, 0]));
+    for (const monk of monks) {
+      const moveToward = monk.moveToward;
+      monk.moveToward = function (...args) {
+        const result = moveToward.apply(this, args);
+        const goal = this.shouldSleepAt(scene.getCurrentGameHour()) ? 'cama' : this.waypointIndex;
+        const id = `${this.def.id} ${slots[scene.slotIndex].id} ${goal}`;
+        if (result === 'arrived') arrivals.add(id);
+        if (result === 'blocked') blocked.add(id);
+        return result;
+      };
+    }
+    let cycles = 0;
+    const dt = 0.05;
+    for (let tick = 0; cycles < 2 && tick < 35_000; tick++) {
+      const floors = monks.map((monk) => monk.floor);
+      scene.updateDoorLocks(dt);
+      scene.updateMonks(dt, 50, tick * 50);
+      monks.forEach((monk, index) => {
+        const id = monk.def.id;
+        if (monk.floor !== floors[index]) floorChanges.set(id, floorChanges.get(id) + 1);
+        if (monk.isSleeping) slept.add(id);
+        const bed = monk.def.sleepWindow;
+        if (slept.has(id) && !monk.isSleeping && !monk.shouldSleepAt(scene.getCurrentGameHour()) &&
+            (monk.floor !== (bed.floor ?? 0) || Math.hypot(monk.gx - bed.gx, monk.gy - bed.gy) > 0.5)) {
+          leftBed.add(id);
+        }
+      });
+      const previousSlot = scene.slotIndex;
+      scene.advanceLiturgicalClock(dt);
+      if (scene.slotIndex < previousSlot) cycles++;
+    }
+    const missedDuringDay = [];
+    for (const monk of monks) {
+      for (const slot of slots.slice(0, 4)) {
+        monk.def.schedule[slot.id].waypoints.forEach((_, index) => {
+          const id = `${monk.def.id} ${slot.id} ${index}`;
+          if (!arrivals.has(id)) missedDuringDay.push(id);
+        });
+      }
+    }
+    return { cycles, pairs, destinations, inaccessible, blocked: [...blocked], missedDuringDay,
+      slept: slept.size, leftBed: leftBed.size, floorChanges: Object.fromEntries(floorChanges) };
+  });
+  t.diagnostic(JSON.stringify(report));
+  assert.equal(report.pairs, 84);
+  assert.equal(report.cycles, 2);
+  assert.deepEqual(report.inaccessible, []);
+  assert.deepEqual(report.blocked, []);
+  assert.deepEqual(report.missedDuringDay, []);
+  assert.equal(report.slept, 14);
+  assert.equal(report.leftBed, 14);
+  assert.equal(Object.values(report.floorChanges).filter((changes) => changes > 0).length, 13);
+  assert.deepEqual(errors, []);
+});

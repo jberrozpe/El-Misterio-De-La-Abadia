@@ -172,22 +172,6 @@
       "name": "Planta Baja y Exterior",
       "width": 87,
       "height": 28,
-      "lockedAccess": {
-        "id": "acceso_biblioteca",
-        "tiles": [
-          {
-            "gx": 67,
-            "gy": 7
-          }
-        ],
-        "requiredAnyClueIds": [
-          "ded_acceso_saboteado",
-          "ded_culpable_copista"
-        ],
-        "lockedLabel": "Puerta sellada de la Biblioteca",
-        "lockedMessage": "La puerta de la Biblioteca está sellada. Formula antes la deducción «Acceso saboteado en Vísperas» o «Prueba concluyente: fue el Copista» en el cuaderno (Tab).",
-        "unlockedMessage": "Has descubierto el mecanismo oculto: la puerta de la Biblioteca laberíntica está ahora abierta."
-      },
       "doors": [
         {
           "id": "puerta_exterior_claustro_a",
@@ -304,7 +288,8 @@
           "requiredKeyId": "llave_botica",
           "allowedMonkIds": [
             "boticario",
-            "prior"
+            "prior",
+            "celador"
           ],
           "startsLocked": true,
           "label": "Puerta de la Botica"
@@ -319,7 +304,8 @@
           "requiredKeyId": "llave_botica",
           "allowedMonkIds": [
             "boticario",
-            "prior"
+            "prior",
+            "celador"
           ],
           "startsLocked": true,
           "label": "Puerta de la Botica"
@@ -359,6 +345,12 @@
           "zoneA": "scriptorium",
           "zoneB": "biblioteca",
           "lockGroupId": "biblioteca",
+          "deductionAccess": {
+            "requiredAnyClueIds": ["ded_acceso_saboteado", "ded_culpable_copista"],
+            "lockedLabel": "Puerta sellada de la Biblioteca",
+            "lockedMessage": "Puedes descubrir el mecanismo con «Acceso saboteado en Vísperas» o «Prueba concluyente: fue el Copista», usar una llave o seguir a un monje autorizado.",
+            "unlockedMessage": "Has descubierto el mecanismo oculto: la puerta de la Biblioteca está abierta."
+          },
           "requiredKeyId": "llave_biblioteca",
           "allowedMonkIds": [
             "bibliotecario",

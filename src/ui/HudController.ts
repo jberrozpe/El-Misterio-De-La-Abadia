@@ -1209,8 +1209,8 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       }
     }
 
-    if (chkUnlockLibrary && chkUnlockLibrary.checked !== snap.libraryUnlocked) {
-      chkUnlockLibrary.checked = snap.libraryUnlocked;
+    if (chkUnlockLibrary && chkUnlockLibrary.checked !== snap.libraryDebugUnlocked) {
+      chkUnlockLibrary.checked = snap.libraryDebugUnlocked;
     }
 
     const interactKey = snap.nearbyInteraction

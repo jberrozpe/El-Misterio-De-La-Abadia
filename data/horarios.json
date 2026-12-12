@@ -288,7 +288,7 @@
           ]
         },
         "sexta": {
-          "room": "botica",
+          "room": "biblioteca",
           "activity": "Revisando anaqueles en la Biblioteca",
           "waypoints": [
             {
@@ -428,7 +428,7 @@
           ]
         },
         "tercia": {
-          "room": "botica",
+          "room": "scriptorium",
           "activity": "Copiando manuscritos sentado en su pupitre",
           "waypoints": [
             {
@@ -620,7 +620,7 @@
             {
               "floor": 0,
               "gx": 40.5,
-              "gy": 15.5,
+              "gy": 14.5,
               "waitSeconds": 4,
               "facing": 2
             },
@@ -668,7 +668,7 @@
             {
               "floor": 0,
               "gx": 40.5,
-              "gy": 15.5,
+              "gy": 14.5,
               "waitSeconds": 4.5,
               "facing": 4
             },
@@ -1412,13 +1412,6 @@
           "activity": "patrullar",
           "waypoints": [
             {
-              "floor": 0,
-              "gx": 24.5,
-              "gy": 25.4,
-              "waitSeconds": 5,
-              "facing": 2
-            },
-            {
               "floor": 1,
               "gx": 34.5,
               "gy": 13,
@@ -1430,6 +1423,13 @@
               "gx": 33,
               "gy": 19.4,
               "waitSeconds": 4.5,
+              "facing": 2
+            },
+            {
+              "floor": 0,
+              "gx": 24.5,
+              "gy": 25.4,
+              "waitSeconds": 5,
               "facing": 2
             }
           ]

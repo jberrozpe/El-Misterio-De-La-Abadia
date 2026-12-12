@@ -8,14 +8,25 @@ export function hasInteractionReach(
   isSolid: (x: number, y: number) => boolean,
   allowSolidTarget = false
 ): boolean {
+  return Math.hypot(to.gx - from.gx, to.gy - from.gy) < radius &&
+    firstBlockingFraction(from, to, isSolid, allowSolidTarget) === null;
+}
+
+/** Fracción del segmento donde empieza el primer obstáculo, si lo hay. */
+export function firstBlockingFraction(
+  from: GridPoint,
+  to: GridPoint,
+  isSolid: (x: number, y: number) => boolean,
+  allowSolidTarget = false
+): number | null {
   const dx = to.gx - from.gx;
   const dy = to.gy - from.gy;
-  if (Math.hypot(dx, dy) >= radius) return false;
 
   let x = Math.floor(from.gx);
   let y = Math.floor(from.gy);
   const endX = Math.floor(to.gx);
   const endY = Math.floor(to.gy);
+  if (x === endX && y === endY) return !allowSolidTarget && isSolid(x, y) ? 0 : null;
   const stepX = Math.sign(dx);
   const stepY = Math.sign(dy);
   const intervalX = stepX ? 1 / Math.abs(dx) : Infinity;
@@ -27,7 +38,7 @@ export function hasInteractionReach(
     const nextX = x === endX ? Infinity : crossX;
     const nextY = y === endY ? Infinity : crossY;
     if (Math.abs(nextX - nextY) < 1e-8) {
-      if (isSolid(x + stepX, y) || isSolid(x, y + stepY)) return false;
+      if (isSolid(x + stepX, y) || isSolid(x, y + stepY)) return nextX;
       x += stepX;
       y += stepY;
       crossX += intervalX;
@@ -39,7 +50,9 @@ export function hasInteractionReach(
       y += stepY;
       crossY += intervalY;
     }
-    if (isSolid(x, y) && !(allowSolidTarget && x === endX && y === endY)) return false;
+    if (isSolid(x, y) && !(allowSolidTarget && x === endX && y === endY)) {
+      return Math.min(nextX, nextY);
+    }
   }
-  return allowSolidTarget || !isSolid(endX, endY);
+  return null;
 }

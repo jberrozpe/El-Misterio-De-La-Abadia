@@ -10,12 +10,13 @@ import type {
 } from '../types';
 import { gridToIso, isoDepth } from './iso';
 import { findGridPath } from './pathfinding';
+import { firstBlockingFraction } from './interactionReach';
 
 export interface MonkWorldContext {
   playerFloor: FloorId;
   stairs: StairLink[];
   getFloorBounds: (floor: FloorId) => { width: number; height: number };
-  isWalkableOnFloor: (floor: FloorId, tx: number, ty: number) => boolean;
+  isWalkableOnFloor: (floor: FloorId, tx: number, ty: number, planningFor?: MonkAgent) => boolean;
   blocksSightOnFloor: (floor: FloorId, tx: number, ty: number) => boolean;
   playerGx: number;
   playerGy: number;
@@ -129,6 +130,7 @@ export class MonkAgent {
   private waypointIndex = 0;
   private waitTimer = 0;
   private blockedRetryTimer = 0;
+  private headingToBed = false;
   private alertHoldTimer = 0;
   private walkAnimTimer = 0;
   private walkFrame = 0;
@@ -142,7 +144,6 @@ export class MonkAgent {
   private idleGlanceTimer = 2.5 + Math.random() * 3.5;
   private idleGlanceOffset = 0;
   public activeWork: MonkWorkActivity = 'idle';
-  private currentVisionRange = 4.5;
   private lastSeenPos: GridPoint | null = null;
   private investigateTimer = 0;
   private investigatingPos: GridPoint | null = null;
@@ -251,9 +252,8 @@ export class MonkAgent {
     this.currentRoutine = routine;
     this.waypointIndex = 0;
     this.waitTimer = 0;
-    this.path = [];
-    this.investigateTimer = 0;
-    this.investigatingPos = null;
+    this.blockedRetryTimer = 0;
+    if (instantPlace || this.state === 'RUTINA') this.path = [];
 
     if (instantPlace) {
       if (
@@ -279,11 +279,8 @@ export class MonkAgent {
           this.facingAngle = screenOctantToGridAngle(wp.facing);
         }
       }
-      this.state = 'RUTINA';
-      this.alertMeter = 0;
-    } else if (this.state !== 'ESCOLTA') {
-      this.state = 'RUTINA';
-      this.alertMeter = Math.min(this.alertMeter, 0.25);
+      this.headingToBed = this.isSleeping;
+      this.resetAlert();
     }
   }
 
@@ -316,10 +313,6 @@ export class MonkAgent {
     return { x: this.lanternSprite.x, y: this.lanternSprite.y };
   }
 
-  public getCurrentVisionRange(): number {
-    return this.currentVisionRange;
-  }
-
   public update(dt: number, deltaMs: number, ctx: MonkWorldContext): void {
     // Temporizadores de vida cotidiana (murmullos, saludos y pausa al cruzarse)
     if (this.speechTimer > 0) {
@@ -340,18 +333,16 @@ export class MonkAgent {
     }
 
     // 1. Determina alcance visual actual (día vs noche luz/sombra)
-    const v = ctx.stealth.vision;
-    let range = v.dayRangeTiles;
-    if (ctx.isNight) {
-      range = ctx.playerInLight ? v.nightLitRangeTiles : v.nightShadowRangeTiles;
-      if (ctx.playerLanternOn) {
-        range += v.lanternBonusTiles;
-      }
-    }
-    this.currentVisionRange = range;
+    const range = this.getDetectionRange(ctx);
 
     // 2. Farol nocturno del monje (apagado mientras duerme)
     const wantsToSleep = this.shouldSleepAt(ctx.currentGameHour);
+    if (wantsToSleep !== this.headingToBed && this.state === 'RUTINA') {
+      this.headingToBed = wantsToSleep;
+      this.path = [];
+      this.waitTimer = 0;
+      this.blockedRetryTimer = 0;
+    }
     if (this.isSleeping && (!wantsToSleep || this.state !== 'RUTINA')) {
       this.isSleeping = false;
       this.path = [];
@@ -403,13 +394,16 @@ export class MonkAgent {
 
     if (this.state === 'ESCOLTA') {
       // Durante la escolta, la escena coordina al monje y al jugador hacia la celda
-      this.updateEscortWalk(dt, deltaMs);
+      this.updateEscortWalk(dt, deltaMs, ctx);
     } else if (this.state === 'ALERTA') {
-      this.alertHoldTimer -= dt;
-      this.lookAt(ctx.playerGx, ctx.playerGy, dt * 8);
-      if (this.alertHoldTimer <= 0) {
-        if (ctx.escortInProgress || ctx.escortCooldown > 0) this.resetAlert();
-        else ctx.onTriggerEscort(this);
+      if (!seesPlayer) {
+        this.state = 'SOSPECHA';
+        this.alertMeter = Math.min(this.alertMeter, 0.7);
+      } else {
+        this.lastSeenPos = { gx: ctx.playerGx, gy: ctx.playerGy };
+        this.alertHoldTimer -= dt;
+        this.lookAt(ctx.playerGx, ctx.playerGy, dt * 8);
+        if (this.alertHoldTimer <= 0) ctx.onTriggerEscort(this);
       }
     } else {
       if (seesPlayer) {
@@ -441,12 +435,12 @@ export class MonkAgent {
               this.lastSeenPos,
               bounds.width,
               bounds.height,
-              (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty)
+              (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty, this)
             );
             this.investigatingPos = { ...this.lastSeenPos };
           }
 
-          if (this.path.length > 0) {
+          if (this.canFollowPath(ctx)) {
             this.followPathStep(dt, deltaMs, this.def.speed * 0.92, 0.12);
             this.alertMeter = Math.max(
               0,
@@ -514,10 +508,18 @@ export class MonkAgent {
     return this.state === 'ESCOLTA' && this.path.length === 0;
   }
 
-  private updateEscortWalk(dt: number, deltaMs: number): void {
-    if (this.path.length === 0) {
-      this.walkFrame = 0;
-      return;
+  private updateEscortWalk(dt: number, deltaMs: number, ctx: MonkWorldContext): void {
+    const target = this.path[this.path.length - 1];
+    if (!this.canFollowPath(ctx)) {
+      if (target) {
+        const { width, height } = ctx.getFloorBounds(this.floor);
+        this.path = findGridPath(this, target, width, height,
+          (x, y) => ctx.isWalkableOnFloor(this.floor, x, y));
+      }
+      if (!this.canFollowPath(ctx)) {
+        this.walkFrame = 0;
+        return;
+      }
     }
     const next = this.path[0];
     const dx = next.gx - this.gx;
@@ -568,14 +570,14 @@ export class MonkAgent {
           { gx: stair.fromGx, gy: stair.fromGy },
           bounds.width,
           bounds.height,
-          (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty)
+          (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty, this)
         );
         if (this.path.length === 0) {
           return 'blocked';
         }
       }
 
-      this.followPathStep(dt, deltaMs, speed, 0.1);
+      if (this.canFollowPath(ctx)) this.followPathStep(dt, deltaMs, speed, 0.1);
       return 'moving';
     }
 
@@ -585,21 +587,37 @@ export class MonkAgent {
     }
 
     if (this.path.length === 0) {
+      if (!ctx.isWalkableOnFloor(this.floor, Math.floor(targetGx), Math.floor(targetGy), this)) {
+        return 'blocked';
+      }
       const bounds = ctx.getFloorBounds(this.floor);
       this.path = findGridPath(
         { gx: this.gx, gy: this.gy },
         { gx: targetGx, gy: targetGy },
         bounds.width,
         bounds.height,
-        (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty)
+        (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty, this)
       );
       if (this.path.length === 0) {
         return 'blocked';
       }
     }
 
-    this.followPathStep(dt, deltaMs, speed, 0.1);
+    if (this.canFollowPath(ctx)) this.followPathStep(dt, deltaMs, speed, 0.1);
     return 'moving';
+  }
+
+  private canFollowPath(ctx: MonkWorldContext): boolean {
+    const next = this.path[0];
+    if (!next) return false;
+    const x = Math.floor(this.gx);
+    const y = Math.floor(this.gy);
+    const nx = Math.floor(next.gx);
+    const ny = Math.floor(next.gy);
+    const walkable = (tx: number, ty: number) => ctx.isWalkableOnFloor(this.floor, tx, ty);
+    if (walkable(nx, ny) && (x === nx || y === ny || (walkable(nx, y) && walkable(x, ny)))) return true;
+    this.path = [];
+    return false;
   }
 
   private updateSleepWalk(dt: number, deltaMs: number, ctx: MonkWorldContext): void {
@@ -818,52 +836,35 @@ export class MonkAgent {
     return this.hasLineOfSight(px, py, ctx);
   }
 
-  public hasLineOfSight(tx: number, ty: number, ctx: MonkWorldContext): boolean {
-    const dx = tx - this.gx;
-    const dy = ty - this.gy;
-    const dist = Math.hypot(dx, dy);
-    const steps = Math.max(2, Math.ceil(dist * 6));
-    for (let i = 1; i < steps; i++) {
-      const t = i / steps;
-      const sx = Math.floor(this.gx + dx * t);
-      const sy = Math.floor(this.gy + dy * t);
-      if (ctx.blocksSightOnFloor(this.floor, sx, sy)) return false;
-    }
-    return true;
+  private getDetectionRange(ctx: MonkWorldContext): number {
+    const vision = ctx.stealth.vision;
+    if (!ctx.isNight) return vision.dayRangeTiles;
+    const range = ctx.playerInLight ? vision.nightLitRangeTiles : vision.nightShadowRangeTiles;
+    return range + (ctx.playerLanternOn ? vision.lanternBonusTiles : 0);
   }
 
-  /**
-   * Genera el polígono del cono de visión en espacio de rejilla usando raycasting contra muros y estanterías.
-   */
-  public computeVisionPolygon(ctx: MonkWorldContext, rays = 15): GridPoint[] {
+  public hasLineOfSight(tx: number, ty: number, ctx: MonkWorldContext): boolean {
+    return firstBlockingFraction(this, { gx: tx, gy: ty },
+      (x, y) => ctx.blocksSightOnFloor(this.floor, x, y)) === null;
+  }
+
+  public computeVisionPolygon(ctx: MonkWorldContext, rays = 16): GridPoint[] {
     if (this.isSleeping || this.floor !== ctx.playerFloor) return [];
     const halfFov = Phaser.Math.DegToRad(ctx.stealth.vision.fovDegrees * 0.5);
-    const range = this.currentVisionRange;
-    const pts: GridPoint[] = [{ gx: this.gx, gy: this.gy }];
-
-    for (let i = 0; i <= rays; i++) {
-      const ratio = i / rays;
-      const angle = this.facingAngle - halfFov + ratio * halfFov * 2;
-      const dirX = Math.cos(angle);
-      const dirY = Math.sin(angle);
-
-      let hitDist = range;
-      const stepSize = 0.14;
-      for (let d = stepSize; d <= range; d += stepSize) {
-        const rx = this.gx + dirX * d;
-        const ry = this.gy + dirY * d;
-        if (ctx.blocksSightOnFloor(this.floor, Math.floor(rx), Math.floor(ry))) {
-          hitDist = Math.max(0.15, d - stepSize * 0.4);
-          break;
-        }
-      }
-      pts.push({
-        gx: this.gx + dirX * hitDist,
-        gy: this.gy + dirY * hitDist
-      });
-    }
-
-    return pts;
+    const range = this.getDetectionRange(ctx);
+    const peripheral = Math.min(range, ctx.stealth.vision.peripheralRadiusTiles);
+    const points: GridPoint[] = [];
+    const ray = (angle: number, distance: number) => {
+      const dx = Math.cos(this.facingAngle + angle) * distance;
+      const dy = Math.sin(this.facingAngle + angle) * distance;
+      const fraction = firstBlockingFraction(this, { gx: this.gx + dx, gy: this.gy + dy },
+        (x, y) => ctx.blocksSightOnFloor(this.floor, x, y));
+      const limit = fraction === null ? 1 : Math.max(0, fraction - 0.001);
+      points.push({ gx: this.gx + dx * limit, gy: this.gy + dy * limit });
+    };
+    for (let i = 0; i <= rays; i++) ray(-halfFov + 2 * halfFov * i / rays, range);
+    for (let i = 0; i <= rays; i++) ray(halfFov + (2 * Math.PI - 2 * halfFov) * i / rays, peripheral);
+    return points;
   }
 
   private syncVisuals(ctx: MonkWorldContext): void {

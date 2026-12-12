@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { hasInteractionReach } from '../src/game/interactionReach.ts';
+import { firstBlockingFraction, hasInteractionReach } from '../src/game/interactionReach.ts';
 import { findGridPath } from '../src/game/pathfinding.ts';
 import { MysteryManager } from '../src/game/MysteryManager.ts';
 import { readSaveSlot, writeSaveSlot } from '../src/game/SaveManager.ts';
@@ -30,6 +30,13 @@ test('una ruta a un mueble termina en el suelo transitable', () => {
   const path = findGridPath(point(0.5, 0.5), point(3.5, 2.5), 5, 5, walkable);
   assert(path.length > 0);
   assert(path.every(({ gx, gy }) => walkable(Math.floor(gx), Math.floor(gy))));
+});
+
+test('el rayo compartido encuentra la cara del muro y bloquea un roce de esquina', () => {
+  const wall = (x, y) => x === 1 && y === 0;
+  assert.equal(firstBlockingFraction(point(0.5, 0.5), point(2.5, 0.5), wall), 0.25);
+  assert.equal(firstBlockingFraction(point(0.5, 0.5), point(1.5, 1.5), wall), 0.5);
+  assert.equal(firstBlockingFraction(point(0.5, 0.5), point(1.5, 0.5), wall, true), null);
 });
 
 test('las ranuras conservan sus llaves y las partidas antiguas parten de un inventario vacío', () => {
