@@ -98,11 +98,20 @@ function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
-export function deleteSaveSlot(key: SaveSlotKey): void {
+export function hasStoredSave(key: SaveSlotKey): boolean {
+  try {
+    return localStorage.getItem(STORAGE_PREFIX + key) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteSaveSlot(key: SaveSlotKey): boolean {
   try {
     localStorage.removeItem(STORAGE_PREFIX + key);
+    return true;
   } catch {
-    // ignore storage errors
+    return false;
   }
 }
 

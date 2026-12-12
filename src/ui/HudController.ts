@@ -1,7 +1,7 @@
 ﻿import type { ActiveDialogueView, AbbeyScene, HudSnapshot } from '../game/AbbeyScene';
 import { ALL_MUSIC_TRACKS, ALL_SOUND_EVENTS, type MusicTrackId } from '../game/AudioManager';
-import rulesRaw from '../../data/reglas.json';
-import type { InspectableClueData, MonasteryRulesConfig } from '../types';
+import type { InspectableClueData } from '../types';
+import { bindNotebook } from './NotebookController';
 import { renderLiturgicalHourIcon, renderMonkPortrait } from './PortraitRenderer';
 import {
   ALL_SAVE_SLOTS,
@@ -9,8 +9,8 @@ import {
   deleteSaveSlot,
   formatSaveTimestamp,
   getLatestSave,
-  readSaveSlot,
-  type SaveSlotKey
+  hasStoredSave,
+  readSaveSlot
 } from '../game/SaveManager';
 
 export function bindHudAndDebugPanel(scene: AbbeyScene): void {
@@ -28,6 +28,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const pillLightEl = document.getElementById('pill-light');
   const pillRestEl = document.getElementById('pill-rest');
   const objectiveTextEl = document.getElementById('hud-objective-text');
+  const btnOpenObjectives = document.getElementById('btn-open-objectives');
   const alertToastEl = document.getElementById('alert-toast');
   const saveStatusEl = document.getElementById('save-status');
 
@@ -59,6 +60,10 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const saveLoadFeedback = document.getElementById('saveload-feedback');
   const saveLoadSlotsList = document.getElementById('saveload-slots-list');
   const btnCloseSaveLoad = document.getElementById('btn-close-saveload');
+  const saveConfirmation = document.querySelector<HTMLDialogElement>('#save-confirm-dialog')!;
+  const confirmTitle = document.getElementById('save-confirm-title')!;
+  const confirmDescription = document.getElementById('save-confirm-description')!;
+  const confirmAction = document.getElementById('save-confirm-action')!;
 
   const interactPromptBtn = document.getElementById('interact-prompt');
   const interactLabelEl = document.getElementById('interact-label');
@@ -82,24 +87,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const btnCloseDialogue = document.getElementById('btn-close-dialogue');
 
   const notebookModal = document.getElementById('notebook-modal');
-  const notebookCaseTitle = document.getElementById('notebook-case-title');
-  const notebookCaseGoal = document.getElementById('notebook-case-goal');
-  const notebookCaseStatus = document.getElementById('notebook-case-status');
-  const btnCloseNotebook = document.getElementById('btn-close-notebook');
-  const tabClues = document.getElementById('tab-clues');
-  const tabDeductions = document.getElementById('tab-deductions');
-  const tabRules = document.getElementById('tab-rules');
-  const paneClues = document.getElementById('pane-clues');
-  const paneDeductions = document.getElementById('pane-deductions');
-  const paneRules = document.getElementById('pane-rules');
-  const entriesListEl = document.getElementById('notebook-entries-list');
-  const pickListEl = document.getElementById('deduction-pick-list');
-  const rulesListEl = document.getElementById('monastery-rules-list');
-  const slotAEl = document.getElementById('slot-a');
-  const slotBEl = document.getElementById('slot-b');
-  const deductionProgressEl = document.getElementById('deduction-progress');
-  const btnCombine = document.getElementById('btn-combine');
-  const combineFeedbackEl = document.getElementById('combine-feedback');
+  const notebook = bindNotebook(scene, closeNotebook);
 
   // Panel de pruebas
   const btnToggleDebug = document.getElementById('btn-toggle-debug');
@@ -146,15 +134,20 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const chkUnlockLibrary = document.getElementById('chk-unlock-library') as HTMLInputElement | null;
 
   // Estado UI del cuaderno, pantalla de título y pausa
-  let notebookOpen = false;
   let titleOpen = true;
   let pauseOpen = false;
   let saveLoadMode: 'save' | 'load' | null = null;
   let saveLoadReturnTo: 'title' | 'pause' = 'pause';
-  let selectedIds: string[] = [];
-
-  if (notebookCaseTitle) notebookCaseTitle.textContent = scene.mystery.cluesConfig.caseTitle;
-  if (notebookCaseGoal) notebookCaseGoal.textContent = scene.mystery.cluesConfig.caseGoal;
+  const confirmSaveChange = (title: string, message: string, label: string, execute: () => void) => {
+    confirmTitle.textContent = title;
+    confirmDescription.textContent = message;
+    confirmAction.textContent = label;
+    saveConfirmation.returnValue = 'cancel';
+    saveConfirmation.addEventListener('close', () => {
+      if (saveConfirmation.returnValue === 'confirm') execute();
+    }, { once: true });
+    saveConfirmation.showModal();
+  };
 
   const refreshTitleScreen = () => {
     const latest = getLatestSave();
@@ -188,7 +181,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   };
 
   const enterGameplayFromTitle = () => {
-    selectedIds = [];
+    notebook.reset();
     titleOpen = false;
     titleScreen?.classList.add('hidden');
     saveLoadModal?.classList.add('hidden');
@@ -207,10 +200,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       scene.closeDialogue();
     }
     if (scene.isEscortInProgress()) return;
-    if (notebookOpen) {
-      notebookOpen = false;
-      notebookModal?.classList.add('hidden');
-    }
+    if (notebook.isOpen()) notebook.close(false);
     saveLoadModal?.classList.add('hidden');
     saveLoadMode = null;
     pauseOpen = true;
@@ -237,8 +227,10 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
 
     for (const s of slots) {
       const saved = readSaveSlot(s.key);
+      const occupied = !!saved || hasStoredSave(s.key);
       const card = document.createElement('div');
-      card.className = `save-slot-card${saved ? '' : ' empty'}`;
+      card.dataset.slot = s.key;
+      card.className = `save-slot-card${occupied ? '' : ' empty'}`;
 
       const info = document.createElement('div');
       info.className = 'save-slot-info';
@@ -260,7 +252,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       } else {
         const sub = document.createElement('div');
         sub.className = 'save-slot-sub';
-        sub.textContent = 'Ranura vacía';
+        sub.textContent = occupied ? 'Guardado ilegible' : 'Ranura vacía';
         info.appendChild(sub);
       }
 
@@ -271,8 +263,8 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
         const btnSave = document.createElement('button');
         btnSave.type = 'button';
         btnSave.className = 'ui-btn ui-btn-primary';
-        btnSave.textContent = saved ? 'Sobrescribir' : 'Guardar aquí';
-        btnSave.addEventListener('click', () => {
+        btnSave.textContent = occupied ? 'Sobrescribir' : 'Guardar aquí';
+        const save = () => {
           const ok = scene.saveToSlot(s.key, true);
           if (saveLoadFeedback) {
             saveLoadFeedback.textContent = ok
@@ -282,6 +274,15 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
           }
           renderSaveLoadSlots();
           refreshTitleScreen();
+          saveLoadSlotsList?.querySelector<HTMLButtonElement>(`[data-slot="${s.key}"] button`)?.focus();
+        };
+        btnSave.addEventListener('click', () => {
+          if (hasStoredSave(s.key)) {
+            confirmSaveChange('¿Sobrescribir partida?', 'El guardado de ' + s.label + ' será sustituido.',
+              'Sobrescribir', save);
+          } else {
+            save();
+          }
         });
         actions.appendChild(btnSave);
       } else {
@@ -300,15 +301,23 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
         });
         actions.appendChild(btnLoad);
 
-        if (saved) {
+        if (occupied) {
           const btnDel = document.createElement('button');
           btnDel.type = 'button';
           btnDel.className = 'ui-btn save-slot-delete';
           btnDel.textContent = 'Borrar';
           btnDel.addEventListener('click', () => {
-            deleteSaveSlot(s.key as SaveSlotKey);
-            renderSaveLoadSlots();
-            refreshTitleScreen();
+            confirmSaveChange('¿Borrar partida?', 'Se borrará el guardado de ' + s.label + '.',
+              'Borrar partida', () => {
+                const ok = deleteSaveSlot(s.key);
+                if (saveLoadFeedback) {
+                  saveLoadFeedback.textContent = ok ? 'Guardado borrado.' : 'No se pudo borrar el guardado.';
+                  saveLoadFeedback.className = `dialogue-note${ok ? '' : ' danger'}`;
+                }
+                renderSaveLoadSlots();
+                refreshTitleScreen();
+                btnCloseSaveLoad?.focus();
+              });
           });
           actions.appendChild(btnDel);
         }
@@ -334,6 +343,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     titleScreen?.classList.add('hidden');
     renderSaveLoadSlots();
     saveLoadModal?.classList.remove('hidden');
+    btnCloseSaveLoad?.focus();
     scene.setModalOpen(true);
   };
 
@@ -356,10 +366,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       dialogueModal.classList.add('hidden');
       scene.closeDialogue();
     }
-    if (notebookOpen) {
-      notebookOpen = false;
-      notebookModal?.classList.add('hidden');
-    }
+    if (notebook.isOpen()) notebook.close(false);
     if (saveLoadMode) {
       saveLoadMode = null;
       saveLoadModal?.classList.add('hidden');
@@ -379,13 +386,20 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     if (latest && scene.loadFromSlot(latest.key)) {
       enterGameplayFromTitle();
     } else {
-      scene.startNewGame();
-      enterGameplayFromTitle();
+      refreshTitleScreen();
     }
   });
   btnTitleNew?.addEventListener('click', () => {
-    scene.startNewGame();
-    enterGameplayFromTitle();
+    const start = () => {
+      scene.startNewGame();
+      enterGameplayFromTitle();
+    };
+    if (hasStoredSave('auto')) {
+      confirmSaveChange('¿Empezar una partida nueva?', 'La nueva partida sustituirá el autoguardado actual.',
+        'Empezar partida nueva', start);
+    } else {
+      start();
+    }
   });
   btnTitleLoad?.addEventListener('click', () => {
     openSaveLoadModal('load', 'title');
@@ -433,236 +447,29 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   scene.setModalOpen(true);
   syncContextualMusic();
 
-  const renderNotebook = () => {
-    const entries = scene.mystery.getEntries();
-    if (notebookCaseStatus) {
-      const grandSolved = scene.mystery.isGrandMysterySolved();
-      const firstPartSolved = scene.mystery.isFirstPartSolved();
-      if (grandSolved) {
-        notebookCaseStatus.textContent = 'Resuelto ✓';
-        notebookCaseStatus.classList.toggle('paused', false);
-      } else if (firstPartSolved) {
-        notebookCaseStatus.textContent = 'Fase 2 / 2';
-        notebookCaseStatus.classList.toggle('paused', true);
-      } else {
-        notebookCaseStatus.textContent = 'En curso';
-        notebookCaseStatus.classList.toggle('paused', true);
-      }
-    }
-
-    if (deductionProgressEl) {
-      const prog = scene.mystery.getDeductionProgress();
-      deductionProgressEl.textContent = `${prog.found}/${prog.total} deducciones`;
-    }
-
-    if (entriesListEl) {
-      entriesListEl.innerHTML = '';
-      if (entries.length === 0) {
-        entriesListEl.innerHTML =
-          '<div class="empty-notebook">Todavía no has anotado pistas. Examina objetos brillantes (E) o habla con los monjes de día.</div>';
-      } else {
-        const deductionEntries = entries.filter((e) => e.kind === 'deduccion');
-        const evidenceEntries = entries.filter((e) => e.kind !== 'deduccion');
-
-        const appendSection = (title: string, sectionEntries: typeof entries) => {
-          if (sectionEntries.length === 0) return;
-          const heading = document.createElement('div');
-          heading.className = 'notebook-section-title';
-          heading.textContent = title;
-          entriesListEl.appendChild(heading);
-
-          for (const entry of sectionEntries) {
-            const card = document.createElement('div');
-            card.className = 'notebook-entry';
-            const tagClass =
-              entry.kind === 'pista'
-                ? 'tag-pista'
-                : entry.kind === 'testimonio'
-                  ? 'tag-testimonio'
-                  : 'tag-deduccion';
-            const kindLabel =
-              entry.kind === 'pista'
-                ? 'Pista'
-                : entry.kind === 'testimonio'
-                  ? 'Testimonio'
-                  : 'Deducción';
-            card.innerHTML = `
-              <div class="notebook-entry-top">
-                <span class="notebook-entry-title">${entry.title}</span>
-                <span class="entry-kind-tag ${tagClass}">${kindLabel}</span>
-              </div>
-              <div class="notebook-entry-summary">${entry.summary}</div>
-            `;
-            entriesListEl.appendChild(card);
-          }
-        };
-
-        appendSection('Deducciones confirmadas', deductionEntries);
-        appendSection('Pistas y Testimonios', evidenceEntries);
-      }
-    }
-
-    // Actualiza slots seleccionados
-    selectedIds = selectedIds.filter((id) => entries.some((e) => e.id === id));
-    const entryA = entries.find((e) => e.id === selectedIds[0]);
-    const entryB = entries.find((e) => e.id === selectedIds[1]);
-    if (slotAEl) slotAEl.textContent = entryA ? entryA.title : '1. Selecciona una entrada';
-    if (slotBEl) slotBEl.textContent = entryB ? entryB.title : '2. Selecciona otra entrada';
-
-    if (pickListEl) {
-      pickListEl.innerHTML = '';
-      if (entries.length < 2) {
-        pickListEl.innerHTML =
-          '<div class="empty-notebook">Necesitas al menos 2 pistas o testimonios para formular una deducción.</div>';
-      } else {
-        for (const entry of entries) {
-          const card = document.createElement('div');
-          const isSel = selectedIds.includes(entry.id);
-          card.className = `notebook-entry selectable${isSel ? ' selected' : ''}`;
-          const tagClass =
-            entry.kind === 'pista'
-              ? 'tag-pista'
-              : entry.kind === 'testimonio'
-                ? 'tag-testimonio'
-                : 'tag-deduccion';
-          const kindLabel =
-            entry.kind === 'pista'
-              ? 'Pista'
-              : entry.kind === 'testimonio'
-                ? 'Testimonio'
-                : 'Deducción';
-          card.innerHTML = `
-            <div class="notebook-entry-top">
-              <span class="notebook-entry-title">${entry.title}</span>
-              <span class="entry-kind-tag ${tagClass}">${kindLabel}</span>
-            </div>
-            <div class="notebook-entry-summary">${entry.summary}</div>
-          `;
-          card.addEventListener('click', () => {
-            if (selectedIds.includes(entry.id)) {
-              selectedIds = selectedIds.filter((id) => id !== entry.id);
-            } else if (selectedIds.length < 2) {
-              selectedIds.push(entry.id);
-            } else {
-              selectedIds = [selectedIds[1], entry.id];
-            }
-            renderNotebook();
-          });
-          pickListEl.appendChild(card);
-        }
-      }
-    }
-  };
-
-  const rulesConfig = rulesRaw as MonasteryRulesConfig;
-  const renderMonasteryRules = () => {
-    if (!rulesListEl) return;
-    rulesListEl.innerHTML = '';
-
-    const subtitleEl = document.createElement('div');
-    subtitleEl.className = 'rules-subtitle';
-    subtitleEl.textContent = rulesConfig.subtitle;
-    rulesListEl.appendChild(subtitleEl);
-
-    const artHeading = document.createElement('div');
-    artHeading.className = 'notebook-section-title';
-    artHeading.textContent = 'Estatutos de la Abadía';
-    rulesListEl.appendChild(artHeading);
-
-    for (const art of rulesConfig.articles) {
-      const card = document.createElement('div');
-      card.className = 'notebook-entry';
-      card.innerHTML = `
-        <div class="notebook-entry-top">
-          <span class="notebook-entry-title">${art.title}</span>
-          <span class="entry-kind-tag tag-regla">Regla</span>
-        </div>
-        <div class="notebook-entry-summary">${art.summary}</div>
-      `;
-      rulesListEl.appendChild(card);
-    }
-
-    const shiftHeading = document.createElement('div');
-    shiftHeading.className = 'notebook-section-title';
-    shiftHeading.textContent = 'Turnos de descanso nocturno';
-    rulesListEl.appendChild(shiftHeading);
-
-    for (const shift of rulesConfig.shifts) {
-      const card = document.createElement('div');
-      card.className = 'notebook-entry';
-      card.innerHTML = `
-        <div class="notebook-entry-top">
-          <span class="notebook-entry-title">${shift.monkName} · ${shift.roomLabel}</span>
-          <span class="entry-kind-tag tag-turno">${shift.windowLabel}</span>
-        </div>
-        <div class="notebook-entry-summary">${shift.note}</div>
-      `;
-      rulesListEl.appendChild(card);
-    }
-  };
-  renderMonasteryRules();
-
-  const setNotebookTab = (tab: 'clues' | 'deductions' | 'rules') => {
-    tabClues?.classList.toggle('active', tab === 'clues');
-    tabDeductions?.classList.toggle('active', tab === 'deductions');
-    tabRules?.classList.toggle('active', tab === 'rules');
-    paneClues?.classList.toggle('hidden', tab !== 'clues');
-    paneDeductions?.classList.toggle('hidden', tab !== 'deductions');
-    paneRules?.classList.toggle('hidden', tab !== 'rules');
-  };
-
-  const openNotebook = (tab: 'clues' | 'deductions' | 'rules' = 'clues') => {
-    if (scene.isEscortInProgress()) return;
+  const openNotebook = (tab: 'clues' | 'deductions' | 'objectives' = 'clues') => {
+    if (titleOpen || pauseOpen || saveLoadMode || scene.isEscortInProgress()) return;
     clueModal?.classList.add('hidden');
     if (dialogueModal && !dialogueModal.classList.contains('hidden')) {
       dialogueModal.classList.add('hidden');
       scene.closeDialogue();
     }
     if (scene.isEscortInProgress()) return;
-    notebookOpen = true;
-    combineFeedbackEl?.classList.add('hidden');
-    setNotebookTab(tab);
-    renderNotebook();
-    notebookModal?.classList.remove('hidden');
     scene.setModalOpen(true);
+    notebook.open(tab);
     scene.audio.play('pagina_pergamino');
   };
 
-  const closeNotebook = () => {
-    notebookOpen = false;
-    notebookModal?.classList.add('hidden');
+  function closeNotebook() {
+    notebook.close();
     scene.setModalOpen(false);
-  };
+  }
 
-  const toggleNotebook = () => {
-    if (scene.isEscortInProgress()) return;
-    if (notebookOpen) {
-      closeNotebook();
-    } else {
-      openNotebook('clues');
-    }
-  };
-
-  tabClues?.addEventListener('click', () => setNotebookTab('clues'));
-  tabDeductions?.addEventListener('click', () => setNotebookTab('deductions'));
-  tabRules?.addEventListener('click', () => setNotebookTab('rules'));
-  btnOpenNotebook?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleNotebook();
+  btnOpenNotebook?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    openNotebook();
   });
-  btnCloseNotebook?.addEventListener('click', () => closeNotebook());
-
-  btnCombine?.addEventListener('click', () => {
-    const res = scene.combineClues(selectedIds[0] ?? '', selectedIds[1] ?? '');
-    if (combineFeedbackEl) {
-      combineFeedbackEl.textContent = res.message;
-      combineFeedbackEl.className = `combine-feedback ${res.ok ? 'ok' : 'fail'}`;
-    }
-    if (res.ok) {
-      selectedIds = [];
-    }
-    renderNotebook();
-  });
+  btnOpenObjectives?.addEventListener('click', () => openNotebook('objectives'));
 
   // Listeners de inspección de pistas y diálogos desde la escena
   const showClueModal = (clue: InspectableClueData, isNew: boolean) => {
@@ -914,21 +721,25 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (saveConfirmation.open) return;
     if (e.key === 'F1') {
       e.preventDefault();
       toggleDebugPanel();
     } else if (e.key === 'Tab') {
-      if (titleOpen || pauseOpen || saveLoadMode) return;
+      if (titleOpen || pauseOpen || saveLoadMode || notebook.isOpen() || scene.isEscortInProgress()) return;
       e.preventDefault();
-      toggleNotebook();
+      openNotebook();
     } else if (e.key === 'Escape') {
-      if (titleOpen) return;
       if (saveLoadMode) {
         closeSaveLoadModal();
+      } else if (titleOpen) {
+        return;
+      } else if (notebook.isOpen()) {
+        e.preventDefault();
+        closeNotebook();
       } else if (pauseOpen) {
         closePauseMenu();
       } else if (
-        notebookOpen ||
         (clueModal && !clueModal.classList.contains('hidden')) ||
         (dialogueModal && !dialogueModal.classList.contains('hidden'))
       ) {
@@ -1026,14 +837,14 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   btnUnlockClues?.addEventListener('click', (e) => {
     e.stopPropagation();
     scene.unlockAllClues();
-    if (notebookOpen) renderNotebook();
+    if (notebook.isOpen()) notebook.render();
   });
 
   btnResetCase?.addEventListener('click', (e) => {
     e.stopPropagation();
-    selectedIds = [];
+    notebook.reset();
     scene.resetCase();
-    if (notebookOpen) renderNotebook();
+    if (notebook.isOpen()) notebook.render();
   });
 
   const stopCanvasClick = (el: HTMLElement | null) => {
@@ -1073,7 +884,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
     if (snap.escortInProgress !== lastEscort) {
       lastEscort = snap.escortInProgress;
-      for (const button of [btnNextHour, btnToggleClock, btnToggleLantern, btnOpenNotebook, btnOpenPause]) {
+      for (const button of [btnNextHour, btnToggleClock, btnToggleLantern, btnOpenNotebook, btnOpenObjectives, btnOpenPause]) {
         if (button instanceof HTMLButtonElement) button.disabled = lastEscort;
       }
     }
@@ -1187,7 +998,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       if (objectiveTextEl) {
         objectiveTextEl.textContent = snap.objectiveHint;
       }
-      if (notebookCaseGoal) notebookCaseGoal.textContent = snap.objectiveHint;
     }
 
     if (saveStatusEl && snap.saveStatus !== lastSaveStatus) {

@@ -278,8 +278,6 @@ export interface DeductionData extends NarrativeRequirements {
 }
 
 export interface CluesConfig {
-  caseTitle: string;
-  caseGoal: string;
   inspectables: InspectableClueData[];
   testimonies: TestimonyData[];
   deductions: DeductionData[];
@@ -319,25 +317,4 @@ export interface NotebookEntry {
   detail?: string;
   kind: ClueKind;
   isFinalProof?: boolean;
-}
-
-export interface MonasteryRuleArticle {
-  id: string;
-  title: string;
-  summary: string;
-}
-
-export interface MonasteryRestShift {
-  monkId: string;
-  monkName: string;
-  windowLabel: string;
-  roomLabel: string;
-  note: string;
-}
-
-export interface MonasteryRulesConfig {
-  title: string;
-  subtitle: string;
-  articles: MonasteryRuleArticle[];
-  shifts: MonasteryRestShift[];
 }

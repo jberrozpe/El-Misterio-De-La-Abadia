@@ -4,12 +4,34 @@ import test from 'node:test';
 import { firstBlockingFraction, hasInteractionReach } from '../src/game/interactionReach.ts';
 import { findGridPath } from '../src/game/pathfinding.ts';
 import { MysteryManager } from '../src/game/MysteryManager.ts';
+import { getJournalHistory, getJournalObjective } from '../src/game/InvestigationJournal.ts';
 import { readSaveSlot, writeSaveSlot } from '../src/game/SaveManager.ts';
 
 const readData = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8').trim());
 const clues = readData('pistas');
 const dialogues = readData('dialogos');
+const objectives = readData('objetivos');
 const point = (gx, gy) => ({ gx, gy });
+
+test('el historial parte del progreso guardado y la orientación aprovecha hallazgos anticipados', () => {
+  const first = new MysteryManager(clues, dialogues);
+  const objective = (mystery) => getJournalObjective(objectives, mystery);
+  assert.equal(objective(first).id, 'leer_encargo');
+  for (const id of ['folio_iglesia', 'mapa_biblioteca', 'tratado_prohibido']) first.discoverClue(id);
+  assert.equal(objective(first).phase, 'intruso');
+  assert.deepEqual(getJournalHistory(objectives, first), []);
+  first.discoverClue('nota_celda');
+  assert.equal(objective(first).id, 'investigar_intrusion');
+  first.discoverClue('ded_culpable_copista');
+  assert.equal(objective(first).id, 'presentar_intrusion');
+  first.resolveCase('Celador', 'cel_acusar');
+  const restored = new MysteryManager(clues, dialogues);
+  restored.importState(first.exportState());
+  assert.equal(objective(restored).id, 'contrastar_folio');
+  const history = getJournalHistory(objectives, restored);
+  assert.match(history.join(' '), /Recuperaste la hoja/);
+  assert.match(history.join(' '), /Aclaraste quién entró/);
+});
 
 test('el alcance respeta muros, puertas, muebles y esquinas', () => {
   const at = point(0.5, 0.5);

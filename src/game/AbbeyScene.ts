@@ -13,6 +13,7 @@ import schedulesRaw from '../../data/horarios.json';
 import stealthRaw from '../../data/sigilo.json';
 import cluesRaw from '../../data/pistas.json';
 import dialoguesRaw from '../../data/dialogos.json';
+import objectivesRaw from '../../data/objetivos.json';
 import type {
   AbbeyMapData,
   CluesConfig,
@@ -39,6 +40,9 @@ import { firstBlockingFraction, hasInteractionReach } from './interactionReach';
 import { AudioManager } from './AudioManager';
 import { MonkAgent, type MonkWorldContext } from './MonkAgent';
 import { MysteryManager, type CombineResult } from './MysteryManager';
+import { getJournalHistory, getJournalObjective, type JournalConfig } from './InvestigationJournal';
+
+const journalConfig: JournalConfig = objectivesRaw as JournalConfig;
 
 interface OccludableProp {
   sprite: Phaser.GameObjects.Image;
@@ -4591,6 +4595,48 @@ export class AbbeyScene extends Phaser.Scene {
     return this.playerKeys.has('llave_maestra');
   }
 
+  public getInventory() {
+    const keys = [...this.playerKeys].map((id) => ({
+      name: this.keyLabels[id] ?? id,
+      accesses: id === 'llave_maestra' ? ['Todas las cerraduras que admiten llave.'] :
+        [...new Set(this.doorLockGroups.filter((group) => group.requiredKeyId === id).map((group) => group.label))]
+    }));
+    const objects = [];
+    if (this.mystery.isDiscovered('mapa_biblioteca')) {
+      objects.push({ name: 'Plano de la Biblioteca', detail: 'Consultado en el cruce de anaqueles.' });
+    }
+    if (this.mystery.isDiscovered('folio_iglesia')) {
+      objects.push({
+        name: 'Hoja recogida junto al altar',
+        detail: this.mystery.isGrandMysterySolved() ? 'Entregada al Prior.' : 'Guardada como prueba.'
+      });
+    }
+    return { keys, objects };
+  }
+
+  public getRestSchedule() {
+    const formatHour = (hour: number) => {
+      const minutes = Math.round(hour * 60) % (24 * 60);
+      return [Math.floor(minutes / 60), minutes % 60].map((value) => String(value).padStart(2, '0')).join(':');
+    };
+    const knowsChamber = ['nota_refectorio', 'mapa_biblioteca', 'tratado_prohibido'].some((id) =>
+      this.mystery.isDiscovered(id));
+    return this.schedules.monks.flatMap((monk) => {
+      const bed = monk.sleepWindow;
+      if (!bed) return [];
+      const room = this.getFloorState(bed.floor ?? 0).data.zones.find((zone) => zone.id === bed.room);
+      const place = bed.room === 'biblioteca_prohibida' && !knowsChamber
+        ? 'Lugar de descanso sin anotar.'
+        : room?.label ?? 'Lugar de descanso';
+      return [{
+        name: monk.name,
+        window: `${formatHour(bed.startHour)} – ${formatHour(bed.endHour)}`,
+        place,
+        sortHour: (bed.startHour + 2) % 24
+      }];
+    }).sort((a, b) => a.sortHour - b.sortHour);
+  }
+
   public resetPlayerPosition(): void {
     this.teleportTo('celda');
   }
@@ -4741,25 +4787,13 @@ export class AbbeyScene extends Phaser.Scene {
     }
   }
 
-  private getObjectiveHint(): string {
-    if (this.mystery.isGrandMysterySolved()) {
-      return 'Primer caso cerrado: el Iluminador robó el folio. Su deuda oculta apunta a algo más grande en la abadía.';
-    }
-    if (this.mystery.isFirstPartSolved() && this.mystery.isDiscovered('ded_culpable_iluminador')) {
-      return 'Presenta la prueba final del folio arrancado al Prior.';
-    }
-    if (this.mystery.isFirstPartSolved()) {
-      return this.mystery.isDiscovered('folio_iglesia')
-        ? 'Identifica el folio con el plano y el tratado de la Biblioteca. Relaciona el hallazgo con lo que sabes del Iluminador.'
-        : 'Averigua qué buscaba el Copista. Explora la Biblioteca, la Botica y el altar de la Iglesia para dar con el folio.';
-    }
-    if (this.mystery.isDiscovered('ded_culpable_copista')) {
-      return 'Presenta tus pruebas al Bibliotecario o al Celador (o investiga la Biblioteca).';
-    }
-    if (this.mystery.getDiscoveredCount() === 0) {
-      return 'Acércate al pupitre de tu celda y examina la nota (E).';
-    }
-    return 'Reúne pistas y testimonios, y combínalos en el Cuaderno (Tab).';
+  public getInvestigationJournal() {
+    const objective = getJournalObjective(journalConfig, this.mystery);
+    return {
+      title: journalConfig.titles[objective?.phase ?? 'intruso'],
+      objective,
+      history: getJournalHistory(journalConfig, this.mystery)
+    };
   }
 
   private emitHudSnapshot(): void {
@@ -4785,7 +4819,7 @@ export class AbbeyScene extends Phaser.Scene {
       nearbyInteraction: this.nearbyInteraction,
       notebookCount: this.mystery.getDiscoveredCount(),
       caseSolved: this.mystery.isCaseSolved(),
-      objectiveHint: this.getObjectiveHint(),
+      objectiveHint: getJournalObjective(journalConfig, this.mystery)?.title ?? '',
       libraryDebugUnlocked: this.libraryDebugUnlocked,
       escortInProgress: this.escortMonk !== null
     });

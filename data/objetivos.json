@@ -1,0 +1,107 @@
+{
+  "titles": {
+    "intruso": "El intruso de Completas",
+    "folio": "El folio arrancado",
+    "closed": "Investigaciones resueltas"
+  },
+  "steps": [
+    {
+      "id": "cerrado",
+      "phase": "closed",
+      "title": "Las dos investigaciones están resueltas.",
+      "guidance": "El Prior guarda el folio bajo llave. Puedes repasar tus conclusiones en el historial."
+    },
+    {
+      "id": "entregar_folio",
+      "phase": "folio",
+      "all": ["ded_culpable_iluminador"],
+      "title": "Presenta el folio y tus pruebas al Prior.",
+      "guidance": "En Laudes y Vísperas suele oficiar en la Iglesia. Háblale cuando esté despierto."
+    },
+    {
+      "id": "contrastar_folio",
+      "phase": "folio",
+      "all": ["folio_iglesia", "mapa_biblioteca", "tratado_prohibido"],
+      "title": "Relaciona el folio con lo que has averiguado.",
+      "guidance": "Compara sus marcas con los registros, declaraciones y notas del cuaderno. Si precisas otro testigo, pregunta en la Botica o a quienes atienden el altar."
+    },
+    {
+      "id": "revisar_altar",
+      "phase": "folio",
+      "all": ["mapa_biblioteca", "tratado_prohibido", "testimonio_monaguillo"],
+      "title": "Sigue el rastro de la hoja que falta.",
+      "guidance": "Recuerda lo que vio el Monaguillo. Examina el altar desde el lado por el que se puede llegar a pie."
+    },
+    {
+      "id": "buscar_folio",
+      "phase": "folio",
+      "all": ["mapa_biblioteca", "tratado_prohibido"],
+      "title": "Averigua dónde está la hoja que falta.",
+      "guidance": "Pregunta de día a quienes atienden los oficios y consulta los registros de la Botica. Tal vez alguien recuerde algo fuera de la rutina."
+    },
+    {
+      "id": "examinar_tratado",
+      "phase": "folio",
+      "all": ["mapa_biblioteca"],
+      "title": "Sigue el plano por la Biblioteca.",
+      "guidance": "Sigue la alfombra carmesí hasta la Sala Secreta. Si la puerta está cerrada, observa al Bibliotecario y al Prior. También puedes buscar una llave en sus lugares de descanso, con el candil apagado."
+    },
+    {
+      "id": "buscar_plano",
+      "phase": "folio",
+      "title": "Busca el plano de la Biblioteca.",
+      "guidance": "Puedes preguntar al Copista qué buscaba. La entrada a la Biblioteca está al fondo del Scriptorium, que también comunica con la Iglesia. Una deducción, una llave o el paso de un monje autorizado pueden abrirte camino."
+    },
+    {
+      "id": "presentar_intrusion",
+      "phase": "intruso",
+      "all": ["ded_culpable_copista"],
+      "title": "Presenta tu conclusión al Bibliotecario o al Celador.",
+      "guidance": "De día suelen pasar por el Scriptorium o el Claustro. También puedes buscarlos en la Iglesia durante Laudes."
+    },
+    {
+      "id": "seguir_rastro_de_cera",
+      "phase": "intruso",
+      "all": ["ded_acceso_saboteado"],
+      "title": "Averigua quién pudo preparar el acceso.",
+      "guidance": "La cera del pestillo te da una línea de investigación. Busca otras muestras en la Botica o en el coro y averigua quién las usaba."
+    },
+    {
+      "id": "comprobar_coartadas",
+      "phase": "intruso",
+      "any": ["ded_coartada_rota", "pigmento_atril"],
+      "title": "Comprueba qué vincula a los hermanos con el Scriptorium.",
+      "guidance": "Contrasta las declaraciones con las marcas de trabajo del atril y los registros. En Tercia y Sexta suele haber hermanos autorizados cerca de la sala."
+    },
+    {
+      "id": "contrastar_intrusion",
+      "phase": "intruso",
+      "any": ["cerradura_scriptorium", "pigmento_atril", "cirio_iglesia", "frasco_botica", "nota_claustro", "testimonio_celador", "testimonio_bibliotecario", "testimonio_copista"],
+      "title": "Contrasta los indicios de la intrusión.",
+      "guidance": "Prueba en la Mesa de Deducciones con dos notas que hablen del mismo rastro. Si te falta contexto, revisa el Claustro y el acceso al Scriptorium, o pregunta al Celador por su ronda."
+    },
+    {
+      "id": "investigar_intrusion",
+      "phase": "intruso",
+      "all": ["nota_celda"],
+      "title": "Averigua quién entró al Scriptorium en Completas.",
+      "guidance": "La escalera del ala de celdas baja al Claustro. Busca rastros allí y alrededor de la puerta del Scriptorium. El Celador y el Bibliotecario conocen los movimientos de los hermanos."
+    },
+    {
+      "id": "leer_encargo",
+      "phase": "intruso",
+      "title": "Lee el encargo en el pupitre de tu celda.",
+      "guidance": "Acércate al pupitre y pulsa E, o haz clic en la nota."
+    }
+  ],
+  "history": [
+    { "id": "encargo", "title": "Leíste el encargo del Prior.", "all": ["nota_celda"] },
+    { "id": "prueba_intrusion", "title": "Reuniste una prueba sobre la intrusión.", "all": ["ded_culpable_copista"] },
+    { "id": "intrusion_resuelta", "title": "Aclaraste quién entró en el Scriptorium.", "afterIntrusion": true },
+    { "id": "plano", "title": "Encontraste el plano de la Biblioteca.", "afterIntrusion": true, "all": ["mapa_biblioteca"] },
+    { "id": "tratado", "title": "Examinaste el tratado y su sello roto.", "afterIntrusion": true, "all": ["tratado_prohibido"] },
+    { "id": "hoja", "title": "Recuperaste la hoja oculta junto al altar.", "afterIntrusion": true, "all": ["folio_iglesia"] },
+    { "id": "prueba_folio", "title": "Reuniste una prueba sobre la desaparición del folio.", "afterIntrusion": true, "all": ["ded_culpable_iluminador"] },
+    { "id": "folio_entregado", "title": "Entregaste el folio y tus pruebas al Prior.", "closed": true }
+  ]
+}

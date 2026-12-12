@@ -510,3 +510,115 @@ test('el ciclo natural recorre las agendas de los 14 monjes y todos salen de la 
   assert.equal(Object.values(report.floorChanges).filter((changes) => changes > 0).length, 13);
   assert.deepEqual(errors, []);
 });
+
+test('el cuaderno permite leer, seleccionar, combinar y salir solo con teclado', { timeout: 45_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  await besideClue(page, 'nota_celda');
+  await besideClue(page, 'nota_claustro');
+  await besideClue(page, 'cerradura_scriptorium');
+
+  const active = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.dataset.entry);
+  await page.keyboard.press('Tab');
+  assert.equal(await active(), 'tab-clues');
+  assert.equal(await page.locator('#notebook-case-title').textContent(), 'El intruso de Completas');
+  await page.keyboard.press('Tab');
+  assert.equal(await active(), 'nota_celda');
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('#notebook-entry-detail').textContent(), /Una nota breve escrita/);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await active(), 'nota_claustro');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await active(), 'tab-clues');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await active(), 'tab-deductions');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  assert.equal(await active(), 'nota_claustro');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  assert.equal(await active(), 'cerradura_scriptorium');
+  assert.equal(await page.locator('#deduction-pick-list [aria-pressed="true"]').count(), 2);
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await active(), 'btn-combine');
+  await page.keyboard.press('Enter');
+  await page.locator('#combine-feedback.ok').getByText(/Acceso saboteado/).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#notebook-modal').isVisible(), false);
+  assert.equal(await active(), 'btn-open-notebook');
+  assert.deepEqual(errors, []);
+});
+
+test('el inventario y los objetivos muestran solo el progreso de la partida cargada', { timeout: 45_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  await besideClue(page, 'folio_iglesia');
+  await page.evaluate(() => {
+    abbey.playerKeys.add('llave_botica');
+    abbey.saveToSlot('auto', false);
+  });
+  await continueGame(page);
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.keyboard.press('Tab');
+  await page.locator('#tab-inventory').click();
+  assert.match(await page.locator('#notebook-key-list').textContent(), /Llave de la Botica.*Puerta exterior de la Botica.*Puerta de la Botica/);
+  assert.match(await page.locator('#notebook-object-list').textContent(), /Hoja recogida junto al altar.*Guardada/);
+  await page.locator('#tab-objectives').click();
+  assert.equal(await page.locator('#notebook-case-title').textContent(), 'El intruso de Completas');
+  assert.equal(await page.locator('#notebook-history-list li').count(), 0);
+  assert.equal(await page.evaluate(() => {
+    const book = document.querySelector('.modal-notebook');
+    return book.scrollWidth <= book.clientWidth + 1;
+  }), true);
+  await page.keyboard.press('Escape');
+  assert.deepEqual(errors, []);
+});
+
+test('borrar, sobrescribir y sustituir el autoguardado requieren confirmación', { timeout: 45_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  await page.evaluate(() => abbey.saveToSlot('slot1', false));
+  const original = await saved(page, 'slot1');
+  await besideClue(page, 'nota_celda');
+  await page.keyboard.press('Escape');
+  await page.locator('#btn-pause-save').click();
+  const slot = page.locator('[data-slot="slot1"]');
+  const dialog = page.locator('#save-confirm-dialog');
+  const confirmation = page.locator('#save-confirm-action');
+  await slot.getByRole('button', { name: 'Sobrescribir' }).click();
+  await dialog.waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Cancelar');
+  assert.deepEqual(await saved(page, 'slot1'), original);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.deepEqual(await saved(page, 'slot1'), original);
+  await slot.getByRole('button', { name: 'Sobrescribir' }).click();
+  await confirmation.click();
+  await page.locator('#saveload-feedback').getByText(/Partida guardada correctamente/).waitFor();
+  assert((await saved(page, 'slot1')).mystery.discoveredIds.includes('nota_celda'));
+
+  await page.keyboard.press('Escape');
+  await page.locator('#btn-pause-load').click();
+  await slot.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await page.keyboard.press('Enter');
+  await dialog.waitFor({ state: 'hidden' });
+  assert(await saved(page, 'slot1'));
+  await slot.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await confirmation.click();
+  await slot.getByText('Ranura vacía').waitFor();
+  assert.equal(await saved(page, 'slot1'), null);
+
+  await page.keyboard.press('Escape');
+  await page.locator('#btn-pause-title').click();
+  const auto = await saved(page);
+  await page.getByRole('button', { name: 'Nueva partida' }).click();
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.deepEqual(await saved(page), auto);
+  await page.getByRole('button', { name: 'Nueva partida' }).click();
+  await confirmation.click();
+  await page.locator('#title-screen').waitFor({ state: 'hidden' });
+  assert.deepEqual((await saved(page)).mystery.discoveredIds, []);
+  assert.deepEqual(errors, []);
+});

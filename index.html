@@ -65,6 +65,7 @@
         <div id="objective-hud" class="hud-card" aria-label="Objetivo actual">
           <div class="hud-header">
             <span class="hud-kicker">OBJETIVO</span>
+            <button id="btn-open-objectives" class="ui-btn hud-objectives-link" type="button">Ver en el cuaderno</button>
           </div>
           <div id="hud-objective-text" class="hud-objective-text">
             Examina la nota sobre el pupitre de tu celda (E).
@@ -156,6 +157,18 @@
         </div>
       </div>
 
+      <dialog id="save-confirm-dialog" class="hud-card modal-card save-confirm-dialog"
+        aria-labelledby="save-confirm-title" aria-describedby="save-confirm-description">
+        <form method="dialog">
+          <h2 id="save-confirm-title" class="modal-title"></h2>
+          <p id="save-confirm-description" class="modal-body-text"></p>
+          <div class="modal-footer-actions">
+            <button type="submit" class="ui-btn" value="cancel" autofocus>Cancelar</button>
+            <button type="submit" id="save-confirm-action" class="ui-btn save-slot-delete" value="confirm">Confirmar</button>
+          </div>
+        </form>
+      </dialog>
+
       <!-- Modal de inspección rápida de pista -->
       <div id="clue-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
         <div class="hud-card modal-card modal-small">
@@ -196,7 +209,7 @@
       </div>
 
       <!-- Cuaderno de deducción (Tab) -->
-      <div id="notebook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div id="notebook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notebook-case-title">
         <div class="hud-card modal-card modal-notebook">
           <div class="modal-header">
             <div>
@@ -205,42 +218,53 @@
             </div>
             <div class="notebook-header-right">
               <span id="notebook-case-status" class="hud-badge">En curso</span>
-              <button id="btn-close-notebook" class="ui-btn" type="button">Cerrar (Tab)</button>
+              <button id="btn-close-notebook" class="ui-btn" type="button">Cerrar (Esc)</button>
             </div>
           </div>
 
-          <p id="notebook-case-goal" class="notebook-goal"></p>
-
-          <div class="notebook-tabs">
-            <button id="tab-clues" class="ui-btn notebook-tab active" type="button">Pistas y Testimonios</button>
-            <button id="tab-deductions" class="ui-btn notebook-tab" type="button">Mesa de Deducciones</button>
-            <button id="tab-rules" class="ui-btn notebook-tab" type="button">Regla del Monasterio</button>
+          <div class="notebook-tabs" role="tablist" aria-label="Secciones del cuaderno">
+            <button id="tab-clues" class="ui-btn notebook-tab active" type="button" role="tab" aria-selected="true" aria-controls="pane-clues">Pistas y testimonios</button>
+            <button id="tab-deductions" class="ui-btn notebook-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-deductions" tabindex="-1">Mesa de deducciones</button>
+            <button id="tab-objectives" class="ui-btn notebook-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-objectives" tabindex="-1">Objetivos</button>
+            <button id="tab-inventory" class="ui-btn notebook-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-inventory" tabindex="-1">Inventario</button>
+            <button id="tab-rules" class="ui-btn notebook-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-rules" tabindex="-1">Regla</button>
           </div>
 
-          <!-- Pestaña 1: Pistas y Testimonios -->
-          <div id="pane-clues" class="notebook-pane">
+          <div id="pane-clues" class="notebook-pane" role="tabpanel" aria-labelledby="tab-clues">
+            <p class="notebook-instructions">Usa ↑ ↓ para recorrer las notas y Enter para leerlas.</p>
             <div id="notebook-entries-list" class="notebook-list"></div>
+            <div id="notebook-entry-detail" class="notebook-entry notebook-detail" aria-live="polite" hidden></div>
           </div>
 
-          <!-- Pestaña 2: Mesa de combinación -->
-          <div id="pane-deductions" class="notebook-pane hidden">
-            <div class="deduction-hint">
-              Elige <strong>2 entradas compatibles</strong> (pistas, testimonios o deducciones previas) para formular una hipótesis:
-              <span id="deduction-progress" class="deduction-progress">0/4 deducciones</span>
-            </div>
+          <div id="pane-deductions" class="notebook-pane" role="tabpanel" aria-labelledby="tab-deductions" hidden>
+            <p class="notebook-instructions">Elige dos entradas con Enter o con un clic. Selecciona una casilla de la mesa para retirar su entrada.</p>
             <div class="combine-slots">
-              <div id="slot-a" class="combine-slot">1. Selecciona una entrada</div>
-              <div class="combine-plus">+</div>
-              <div id="slot-b" class="combine-slot">2. Selecciona otra entrada</div>
-              <button id="btn-combine" class="ui-btn ui-btn-primary" type="button">Combinar</button>
+              <button id="slot-a" class="combine-slot" type="button" disabled>Entrada 1 vacía</button>
+              <button id="slot-b" class="combine-slot" type="button" disabled>Entrada 2 vacía</button>
+              <button id="btn-combine" class="ui-btn ui-btn-primary" type="button" disabled>Combinar</button>
             </div>
-            <div id="combine-feedback" class="combine-feedback hidden"></div>
+            <div id="combine-feedback" class="combine-feedback hidden" role="status" tabindex="-1"></div>
             <div id="deduction-pick-list" class="notebook-list compact"></div>
           </div>
 
-          <!-- Pestaña 3: Regla del Monasterio -->
-          <div id="pane-rules" class="notebook-pane hidden">
-            <div id="monastery-rules-list" class="notebook-list"></div>
+          <div id="pane-objectives" class="notebook-pane notebook-reading" role="tabpanel" aria-labelledby="tab-objectives" tabindex="0" hidden>
+            <h3 class="notebook-section-title">Objetivo actual</h3>
+            <p id="notebook-case-goal" class="notebook-goal"></p>
+            <p id="notebook-guidance" class="notebook-entry-summary"></p>
+            <h3 class="notebook-section-title">Objetivos completados</h3>
+            <p id="notebook-history-empty" class="notebook-entry-summary">Tu investigación acaba de empezar.</p>
+            <ul id="notebook-history-list" class="notebook-history-list"></ul>
+          </div>
+
+          <div id="pane-inventory" class="notebook-pane notebook-reading" role="tabpanel" aria-labelledby="tab-inventory" tabindex="0" hidden>
+            <h3 class="notebook-section-title">Llaves</h3>
+            <div id="notebook-key-list" class="notebook-inventory-list"></div>
+            <h3 class="notebook-section-title">Documentos</h3>
+            <div id="notebook-object-list" class="notebook-inventory-list"></div>
+          </div>
+
+          <div id="pane-rules" class="notebook-pane" role="tabpanel" aria-labelledby="tab-rules" hidden>
+            <div id="monastery-rules-list" class="notebook-list" tabindex="0" aria-label="Regla y turnos de descanso"></div>
           </div>
         </div>
       </div>

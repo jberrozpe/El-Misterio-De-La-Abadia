@@ -1,6 +1,4 @@
 {
-  "caseTitle": "El intruso de Completas y el folio arrancado",
-  "caseGoal": "Averigua quién entró al Scriptorium en Completas.",
   "inspectables": [
     {
       "id": "nota_celda",
@@ -132,8 +130,8 @@
       "gx": 55,
       "gy": 22.8,
       "kind": "pista",
-      "summary": "Escondido bajo el mantel del altar sur aparece el folio arrancado del tratado prohibido, con olor a aceite de lacre y pigmento azul índigo.",
-      "detail": "Doblado entre los pliegues traseros del altar encuentras el folio final del tratado prohibido. Desprende un suave olor a aceite de lacre y tiene una mancha fresca de pigmento azul índigo, el color exclusivo del Iluminador."
+      "summary": "Bajo el mantel del altar sur hay una hoja arrancada, con olor a aceite y una mancha de pigmento azul índigo.",
+      "detail": "La hoja está doblada entre los pliegues del mantel. Un borde irregular indica que fue arrancada de un volumen. Desprende un suave olor a aceite de lacre y tiene una mancha fresca de pigmento azul índigo."
     },
     {
       "id": "borrador_iluminador",
@@ -348,7 +346,7 @@
       "summary": "La hoja hallada bajo el altar es la que falta en el tratado. El aceite y el azul índigo del folio, unidos a lo que has averiguado del Iluminador, lo vinculan al robo. Puedes entregar el folio y presentar tus pruebas al Prior.",
       "requiresClues": ["folio_iglesia", "mapa_biblioteca", "tratado_prohibido"],
       "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
-      "requirementsHint": "Aclara primero quién entró en el Scriptorium y examina el plano y el tratado de la Biblioteca para identificar el folio.",
+      "requirementsHint": "Aún falta contexto para sostener esta relación. Conserva los hallazgos y consulta el objetivo actual.",
       "pairs": [
         [
           "folio_iglesia",
