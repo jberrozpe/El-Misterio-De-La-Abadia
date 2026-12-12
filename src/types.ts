@@ -273,6 +273,8 @@ export interface DeductionData extends NarrativeRequirements {
   title: string;
   summary: string;
   isFinalProof?: boolean;
+  revisedBy?: string;
+  revision?: string;
   requirementsHint?: string;
   pairs: [string, string][];
 }

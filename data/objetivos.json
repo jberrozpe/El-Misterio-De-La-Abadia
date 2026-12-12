@@ -23,7 +23,7 @@
       "phase": "folio",
       "all": ["folio_iglesia", "mapa_biblioteca", "tratado_prohibido"],
       "title": "Relaciona el folio con lo que has averiguado.",
-      "guidance": "Compara sus marcas con los registros, declaraciones y notas del cuaderno. Si precisas otro testigo, pregunta en la Botica o a quienes atienden el altar."
+      "guidance": "Comprueba el desgarro y la inicial del tratado. Cruza el recibo o las entregas de la Botica con el borrador de las celdas o con lo que recuerden al mostrar la hoja en la Iglesia."
     },
     {
       "id": "revisar_altar",
@@ -60,18 +60,18 @@
       "guidance": "De día suelen pasar por el Scriptorium o el Claustro. También puedes buscarlos en la Iglesia durante Laudes."
     },
     {
+      "id": "revisar_intrusion",
+      "phase": "intruso",
+      "any": ["ded_indicio_intrusion", "testimonio_copista", "testimonio_cop_ronda", "registro_prestamos", "ded_coartada_rota", "pigmento_atril"],
+      "title": "Sitúa al intruso en la sala durante Completas.",
+      "guidance": "Coteja la línea raspada del registro con el calco del atril. También puedes volver a preguntar por una coartada y comparar la nueva versión con la ronda del Celador."
+    },
+    {
       "id": "seguir_rastro_de_cera",
       "phase": "intruso",
       "all": ["ded_acceso_saboteado"],
       "title": "Averigua quién pudo preparar el acceso.",
-      "guidance": "La cera del pestillo te da una línea de investigación. Busca otras muestras en la Botica o en el coro y averigua quién las usaba."
-    },
-    {
-      "id": "comprobar_coartadas",
-      "phase": "intruso",
-      "any": ["ded_coartada_rota", "pigmento_atril"],
-      "title": "Comprueba qué vincula a los hermanos con el Scriptorium.",
-      "guidance": "Contrasta las declaraciones con las marcas de trabajo del atril y los registros. En Tercia y Sexta suele haber hermanos autorizados cerca de la sala."
+      "guidance": "La cera del pestillo te da una línea de investigación. Busca marcas en el registro y el atril o contrasta las coartadas con la ronda del Celador."
     },
     {
       "id": "contrastar_intrusion",

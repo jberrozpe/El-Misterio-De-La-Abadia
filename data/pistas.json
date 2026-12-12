@@ -46,8 +46,8 @@
       "gx": 60.5,
       "gy": 2,
       "kind": "pista",
-      "summary": "Gotas aún húmedas de tinta negra de agallas y polvo de plomo sobre el atril norte; el Bibliotecario solo usa tinta bermellón.",
-      "detail": "El gran códice abierto en el atril tiene manchas recientes de tinta negra espesa, idéntica a la que prepara el Copista para los manuscritos largos, con motas de lápiz de plomo."
+      "summary": "Entre gotas de tinta de agallas y polvo de plomo se distingue el calco de media firma.",
+      "detail": "El gran códice abierto en el atril tiene manchas recientes de tinta negra espesa, idéntica a la que prepara el Copista para los manuscritos largos, con motas de lápiz de plomo. En la madera quedó calcada al revés la primera mitad de una firma, «Co…», con el arranque de una rúbrica y un borrón negro."
     },
     {
       "id": "registro_prestamos",
@@ -58,8 +58,8 @@
       "gx": 63.5,
       "gy": 11.2,
       "kind": "pista",
-      "summary": "El nombre del último lector del códice fue raspado con cuchilla de copista en la última página del registro.",
-      "detail": "Sobre la mesa de copia sur reposa el libro de préstamos. La línea correspondiente a la noche anterior fue raspada con gran pericia usando una cuchilla fina de escribir, dejando el pergamino áspero."
+      "summary": "En la línea de Completas, la cuchilla dejó el final de un nombre y media rúbrica.",
+      "detail": "Sobre la mesa de copia sur reposa el libro de préstamos. La línea correspondiente a la noche anterior fue raspada con gran pericia usando una cuchilla fina de escribir, dejando el pergamino áspero. Bajo la raspadura de la línea «Scriptorium, Completas» aún se lee «…pista». El margen conserva media rúbrica atravesada por un borrón."
     },
     {
       "id": "frasco_botica",
@@ -107,7 +107,7 @@
       "gy": 21,
       "kind": "pista",
       "summary": "Un volumen sellado fue abierto a la fuerza y le arrancaron el folio final sobre el origen secreto de las reliquias de la abadía.",
-      "detail": "En el atril iluminado de la Cámara Prohibida yace un códice de cuero negro con el sello abacial partido recientemente. Falta el último folio y en el margen queda una huella fresca de tinta negra de agallas."
+      "detail": "En el atril iluminado de la Cámara Prohibida yace un códice de cuero negro con el sello abacial partido recientemente. Falta el último folio y en el margen queda una huella fresca de tinta negra de agallas. En el cosido queda un jirón en forma de cruz con media inicial dorada y lacre reblandecido."
     },
     {
       "id": "lacre_botica",
@@ -131,7 +131,7 @@
       "gy": 22.8,
       "kind": "pista",
       "summary": "Bajo el mantel del altar sur hay una hoja arrancada, con olor a aceite y una mancha de pigmento azul índigo.",
-      "detail": "La hoja está doblada entre los pliegues del mantel. Un borde irregular indica que fue arrancada de un volumen. Desprende un suave olor a aceite de lacre y tiene una mancha fresca de pigmento azul índigo."
+      "detail": "La hoja está doblada entre los pliegues del mantel. Un borde irregular indica que fue arrancada de un volumen. Desprende un suave olor a aceite de lacre y tiene una mancha fresca de pigmento azul índigo. El desgarro tiene forma de cruz y corta en dos una inicial dorada."
     },
     {
       "id": "borrador_iluminador",
@@ -142,8 +142,8 @@
       "gx": 31.2,
       "gy": 1.8,
       "kind": "pista",
-      "summary": "En la celda del Iluminador hay un borrador sobre el tratado prohibido con motas de azul índigo y olor a aceite de lacre.",
-      "detail": "Sobre el pupitre privado del Iluminador descansa una hoja con notas nerviosas sobre la crónica fundacional de la abadía, motas de pigmento azul índigo y un leve olor a aceite disolvente de lacre."
+      "summary": "Un borrador de la celda del Iluminador describe el escondite y el desgarro de la hoja.",
+      "detail": "Sobre el pupitre privado del Iluminador descansa una hoja con notas nerviosas sobre la crónica fundacional de la abadía, motas de pigmento azul índigo y un leve olor a aceite disolvente de lacre. Al pie, de su mano, se lee «He escondido la última hoja bajo el mantel del altar. La cruz del desgarro parte en dos la inicial dorada»."
     },
     {
       "id": "cera_almacen",
@@ -172,46 +172,148 @@
   ],
   "testimonies": [
     {
+      "id": "testimonio_bibliotecario",
+      "title": "La llave y el bermellón",
+      "kind": "testimonio",
+      "summary": "Bibliotecario — «Solo yo custodio la llave y echo el cerrojo al sonar Vísperas. Además, jamás toco la tinta negra de agallas: solo rubrico índices con bermellón.»"
+    },
+    {
+      "id": "testimonio_bib_cerradura",
+      "title": "El Bibliotecario ante la cera",
+      "kind": "testimonio",
+      "summary": "Bibliotecario — «¿Cera dentro del pestillo? ¡Por todos los santos! Entonces el cerrojo nunca llegó a cerrar cuando pasé la llave en Vísperas...»"
+    },
+    {
+      "id": "testimonio_bib_botica",
+      "title": "Los encargos según el Bibliotecario",
+      "kind": "testimonio",
+      "summary": "Bibliotecario — «En Sexta bajo a la Botica solo a por goma arábiga y bermellón. La tinta negra de agallas y la cera blanda las pide el Copista para sus cuadernos.»"
+    },
+    {
+      "id": "testimonio_bib_pigmento",
+      "title": "El Bibliotecario reconoce la mezcla",
+      "kind": "testimonio",
+      "summary": "Bibliotecario — «Esa tinta espesa de agallas y plomo es la que mezcla el Copista cada mañana en Tercia. Si estaba fresca tras Completas, alguien trabajó allí a escondidas.»"
+    },
+    {
+      "id": "testimonio_bib_tratado",
+      "title": "El Bibliotecario y la crónica",
+      "kind": "testimonio",
+      "summary": "Bibliotecario — «¿Has llegado hasta la Cámara Prohibida? Ese tratado guarda una crónica incómoda sobre la fundación de la abadía. Si falta el folio final, el misterio es mucho más hondo de lo que temíamos.»"
+    },
+    {
       "id": "testimonio_copista",
       "title": "Coartada del Copista",
       "kind": "testimonio",
-      "summary": "El Copista asegura que en Completas no se movió del claustro sur rezando y que jamás usa tinta negra fuera de las horas de sol."
+      "summary": "Copista — «En Completas jamás subo al Scriptorium. Me quedo rezando en el claustro sur hasta el alba, y nunca uso mi tinta negra sin luz del sol.»"
+    },
+    {
+      "id": "testimonio_cop_botica",
+      "title": "El Copista y el hilo de encuadernar",
+      "kind": "testimonio",
+      "summary": "Copista — «La cera era... para encerar el hilo de encuadernar, nada más. Y la tinta de agallas la recojo en Tercia como todos los días.»"
+    },
+    {
+      "id": "testimonio_cop_iglesia",
+      "title": "El Copista reconoce el cirio",
+      "kind": "testimonio",
+      "summary": "Copista — «¿Rebuscando bajo los bancos del coro? Ese cirio se me cayó en Vísperas... No demuestra que yo entrara por la puerta de la Iglesia al Scriptorium.»"
+    },
+    {
+      "id": "testimonio_cop_tinta",
+      "title": "El Copista explica las manchas",
+      "kind": "testimonio",
+      "summary": "Copista — «Es... tinta de agallas de esta mañana, claro. Todos los copistas nos manchamos los dedos. No tiene nada que ver con lo que haya en ese atril.»"
+    },
+    {
+      "id": "testimonio_cop_registro",
+      "title": "El Copista sobre la raspadura",
+      "kind": "testimonio",
+      "summary": "Copista — «Cualquiera puede cometer un error al copiar un nombre y rasparlo con cuchilla... Deberías preguntar al Bibliotecario, no a mí.»"
+    },
+    {
+      "id": "testimonio_cop_biblioteca",
+      "title": "El Copista encontró el sello roto",
+      "kind": "testimonio",
+      "summary": "Copista — «Yo solo quería leer el tratado. Si sigues la alfombra carmesí desde la Biblioteca, podrás encontrar la Cámara Prohibida. Cuando llegué, el sello ya estaba roto.»"
+    },
+    {
+      "id": "testimonio_cop_ronda",
+      "title": "Admisión del Copista",
+      "kind": "testimonio",
+      "summary": "Copista — «Está bien. Cuando el Celador bajó al sur subí sin luz. Entré en el Scriptorium al sonar Completas. La puerta cedió con solo empujarla.»"
     },
     {
       "id": "testimonio_celador",
       "title": "Ronda nocturna del Celador",
       "kind": "testimonio",
-      "summary": "El Celador vio en Completas una silueta sin farol subir desde el claustro sur hacia el Scriptorium, mientras el Bibliotecario llevaba su farol encendido."
+      "summary": "Celador — «Cuando bajé hacia el claustro sur y la Botica, distinguí una silueta sin farol subiendo desde allí mismo rumbo al Scriptorium. El Bibliotecario llevaba farol, así que no era él.»"
     },
     {
-      "id": "testimonio_bibliotecario",
-      "title": "Declaración del Bibliotecario",
+      "id": "testimonio_cel_iglesia",
+      "title": "El Celador y el cierre de la nave",
       "kind": "testimonio",
-      "summary": "El Bibliotecario afirma que cerró la puerta en Vísperas, que nadie tiene copia de su llave y que él únicamente emplea tinta bermellón."
+      "summary": "Celador — «En Laudes y Vísperas todos rezan en la Iglesia, pero en Completas cierro tanto la Botica como la nave. Si alguien conocía mis rondas, pudo deslizarse desde el claustro sur.»"
+    },
+    {
+      "id": "testimonio_cel_nota",
+      "title": "El Celador reconoce su itinerario",
+      "kind": "testimonio",
+      "summary": "Celador — «¿Así que alguien anotó el instante exacto en que bajo al claustro sur? Eso confirma que el intruso conocía bien mis pasos y esperaba sin farol.»"
     },
     {
       "id": "testimonio_boticario",
-      "title": "Registro verbal del Boticario",
+      "title": "Entregas del Boticario",
       "kind": "testimonio",
-      "summary": "El Boticario confirma que el Copista solo llevó tinta negra y cera, pero que el Iluminador pidió aceite disolvente de lacre y pigmento azul índigo."
+      "summary": "Boticario — «El Copista vino en Tercia a por tinta negra de agallas y cera blanda. Más tarde, antes de Vísperas, el Iluminador me pidió un frasquito de aceite disolvente de lacre y pigmento azul índigo.»"
+    },
+    {
+      "id": "testimonio_bot_lacre",
+      "title": "El Boticario explica el disolvente",
+      "kind": "testimonio",
+      "summary": "Boticario — «Ablanda sellos abaciales antiguos para despegarlos sin partir la cera de golpe. Jamás se entrega sin orden del Bibliotecario, pero el Iluminador insistió en que era urgente.»"
     },
     {
       "id": "testimonio_iluminador",
       "title": "Negativa del Iluminador",
       "kind": "testimonio",
-      "summary": "El Iluminador jura no haber pisado nunca la Cámara Prohibida ni tocado disolvente de lacre, alegando que en Vísperas solo rezó junto al altar."
+      "summary": "Iluminador — «En Vísperas estuve rezando junto al altar de la Iglesia, como siempre. Jamás he entrado en la Cámara Prohibida ni he usado aceite de lacre.»"
+    },
+    {
+      "id": "testimonio_ilu_lacre",
+      "title": "El Iluminador admite un encargo",
+      "kind": "testimonio",
+      "summary": "Iluminador — «El Boticario confunde las fechas... Pedí aceite hace semanas para limpiar un pincel, no para abrir ningún tratado sellado.»"
+    },
+    {
+      "id": "testimonio_ilu_folio",
+      "title": "Reacción del Iluminador a la hoja",
+      "kind": "testimonio",
+      "summary": "Iluminador — «¿Has... has revisado detrás del altar? ¡Cállate, novicio! No entiendes lo que contiene esa hoja...»"
     },
     {
       "id": "testimonio_prior",
       "title": "Mandato del Prior",
       "kind": "testimonio",
-      "summary": "El Prior advierte que el folio desaparecido compromete la crónica fundacional de la abadía y te pide pruebas firmes para desenmascarar a quien lo robó."
+      "summary": "Prior — «No se trata solo de un acceso indebido: si alguien llegó hasta la Cámara Prohibida y sustrajo un folio sellado, toda la crónica fundacional peligra. Tráeme pruebas firmes.»"
+    },
+    {
+      "id": "testimonio_pri_tratado",
+      "title": "El Prior pide recuperar la hoja",
+      "kind": "testimonio",
+      "summary": "Prior — «Mis temores eran ciertos... Encuentra el folio arrancado y demuestra quién disolvió el sello abacial. Cuando tengas la prueba concluyente, preséntamela aquí mismo.»"
     },
     {
       "id": "testimonio_monaguillo",
       "title": "Aviso del Monaguillo sobre el altar",
       "kind": "testimonio",
-      "summary": "El Monaguillo vio al Iluminador rondar con nerviosismo la parte trasera del altar de la Iglesia fuera de los oficios."
+      "summary": "Monaguillo — «En Laudes y Vísperas ayudo al Prior en el altar, y el resto del día ordeno los bancos del coro y los cirios. Por cierto... vi al Iluminador rondar cerca del altar más de la cuenta.»"
+    },
+    {
+      "id": "testimonio_mon_hoja",
+      "title": "El Monaguillo reconoce la hoja",
+      "kind": "testimonio",
+      "summary": "Monaguillo — «Reconozco ese desgarrón en forma de cruz. Vi al Iluminador sacar la hoja de la manga y meterla bajo el mantel. Al arrodillarme olí el aceite.»"
     }
   ],
   "deductions": [
@@ -244,7 +346,7 @@
     },
     {
       "id": "ded_coartada_rota",
-      "title": "Contradicción en los horarios",
+      "title": "Dudas sobre la ronda",
       "summary": "Lo ocurrido en el claustro durante Completas merece una segunda mirada. Contrasta los movimientos del Copista con cualquier rastro que lo sitúe en el Scriptorium.",
       "pairs": [
         [
@@ -262,10 +364,9 @@
       ]
     },
     {
-      "id": "ded_culpable_copista",
-      "title": "Prueba concluyente: fue el Copista",
-      "isFinalProof": true,
-      "summary": "Las pruebas que has relacionado apuntan al Copista como el monje que entró en el Scriptorium. Presenta lo que has averiguado al Bibliotecario o al Celador.",
+      "id": "ded_indicio_intrusion",
+      "title": "¿Restos del trabajo diurno?",
+      "summary": "Tal vez sean restos de una jornada normal. Ni la tinta ni la cera bastan para identificar al intruso. Compara el registro con el atril o contrasta la ronda con la coartada.",
       "pairs": [
         [
           "pigmento_atril",
@@ -291,6 +392,24 @@
           "cirio_iglesia",
           "ded_acceso_saboteado"
         ]
+      ],
+      "revisedBy": "ded_culpable_copista",
+      "revision": "Hipótesis descartada. La entrada ocurrió durante Completas, aunque los útiles también se usaran de día."
+    },
+    {
+      "id": "ded_culpable_copista",
+      "title": "El Copista entró en Completas",
+      "isFinalProof": true,
+      "summary": "La hora, el lugar y la identidad coinciden. El Copista entró en el Scriptorium durante Completas. Presenta la prueba al Bibliotecario o al Celador.",
+      "pairs": [
+        [
+          "registro_prestamos",
+          "pigmento_atril"
+        ],
+        [
+          "testimonio_celador",
+          "testimonio_cop_ronda"
+        ]
       ]
     },
     {
@@ -315,7 +434,7 @@
     {
       "id": "ded_sello_disuelto",
       "title": "Un indicio sobre el aceite y el sello abacial",
-      "summary": "El aceite disolvente relaciona al Iluminador con el sello abacial. Vale la pena seguir esa pista, aunque por sí sola no demuestra quién se llevó el folio.",
+      "summary": "El aceite podría explicar el estado del lacre. Averigua quién tuvo acceso al disolvente y qué hizo con la hoja.",
       "pairs": [
         [
           "tratado_prohibido",
@@ -327,25 +446,31 @@
         ],
         [
           "borrador_iluminador",
-          "lacre_botica"
-        ],
-        [
-          "borrador_iluminador",
           "tratado_prohibido"
         ],
         [
           "ded_secreto_biblioteca",
           "lacre_botica"
+        ],
+        [
+          "tratado_prohibido",
+          "testimonio_bot_lacre"
         ]
       ]
     },
     {
-      "id": "ded_culpable_iluminador",
-      "title": "Prueba final: el Iluminador robó el folio",
-      "isFinalProof": true,
-      "summary": "La hoja hallada bajo el altar es la que falta en el tratado. El aceite y el azul índigo del folio, unidos a lo que has averiguado del Iluminador, lo vinculan al robo. Puedes entregar el folio y presentar tus pruebas al Prior.",
-      "requiresClues": ["folio_iglesia", "mapa_biblioteca", "tratado_prohibido"],
-      "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
+      "id": "ded_indicio_folio",
+      "title": "¿Una hoja olvidada tras el oficio?",
+      "summary": "El desgarro encaja en el tratado. ¿Y si alguien olvidó la hoja tras el oficio? El índigo es habitual en el taller y rondar el altar no demuestra un robo. Busca quién manejó el aceite y quién dejó allí el folio.",
+      "requiresClues": [
+        "folio_iglesia",
+        "mapa_biblioteca",
+        "tratado_prohibido"
+      ],
+      "requiresAnyResolution": [
+        "bib_acusar",
+        "cel_acusar"
+      ],
       "requirementsHint": "Aún falta contexto para sostener esta relación. Conserva los hallazgos y consulta el objetivo actual.",
       "pairs": [
         [
@@ -366,6 +491,50 @@
         ],
         [
           "folio_iglesia",
+          "borrador_iluminador"
+        ],
+        [
+          "folio_iglesia",
+          "testimonio_ilu_lacre"
+        ],
+        [
+          "folio_iglesia",
+          "testimonio_ilu_folio"
+        ]
+      ],
+      "revisedBy": "ded_culpable_iluminador",
+      "revision": "Hipótesis descartada. Alguien escondió la hoja deliberadamente bajo el mantel. El índigo por sí solo no identificaba al responsable."
+    },
+    {
+      "id": "ded_culpable_iluminador",
+      "title": "El Iluminador sustrajo el folio",
+      "isFinalProof": true,
+      "summary": "La cruz y la inicial partida encajan en el tratado del plano. Quien obtuvo el disolvente ocultó la hoja bajo el mantel. Ambas pistas señalan al Iluminador. Entrega el folio al Prior.",
+      "requiresClues": [
+        "folio_iglesia",
+        "mapa_biblioteca",
+        "tratado_prohibido"
+      ],
+      "requiresAnyResolution": [
+        "bib_acusar",
+        "cel_acusar"
+      ],
+      "requirementsHint": "Aún falta contexto para sostener esta relación. Conserva los hallazgos y consulta el objetivo actual.",
+      "pairs": [
+        [
+          "lacre_botica",
+          "borrador_iluminador"
+        ],
+        [
+          "testimonio_boticario",
+          "testimonio_mon_hoja"
+        ],
+        [
+          "testimonio_mon_hoja",
+          "lacre_botica"
+        ],
+        [
+          "testimonio_boticario",
           "borrador_iluminador"
         ]
       ]

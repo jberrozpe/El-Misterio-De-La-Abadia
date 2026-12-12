@@ -90,6 +90,12 @@ async function talk(page, id) {
   const position = await page.evaluate((id) => {
     const monk = abbey.monks.find((monk) => monk.def.id === id);
     // Aparta al interlocutor de las pistas y los cruces transitados de su rutina.
+    // Evita que dos testigos consecutivos compartan la casilla de prueba.
+    for (const other of abbey.monks) {
+      if (other !== monk && other.floor === 0 && Math.hypot(other.gx - 40.5, other.gy - 2.5) < 2) {
+        other.gx = 35.5;
+      }
+    }
     monk.floor = 0;
     monk.gx = 40.5;
     monk.gy = 2.5;
@@ -155,8 +161,9 @@ test('el muro protege al Prior y un robo legítimo sobrevive a la recarga y al c
 
 test('el cuaderno conserva testimonios, hallazgos anticipados y las dos resoluciones', { timeout: 90_000 }, async (t) => {
   const { page, errors } = await openGame(t);
-  await besideClue(page, 'lacre_botica');
   await besideClue(page, 'folio_iglesia');
+  await continueGame(page);
+  await besideClue(page, 'lacre_botica');
   await talk(page, 'prior');
   assert.equal(await page.getByRole('button', { name: /Entregar el folio/ }).count(), 0);
   await page.locator('#btn-close-dialogue').click();
@@ -172,12 +179,19 @@ test('el cuaderno conserva testimonios, hallazgos anticipados y las dos resoluci
   await besideClue(page, 'pigmento_atril');
   await combine(page, [/Frasco de agallas/, /Atril con pigmento/], 'ok');
   await talk(page, 'celador');
+  assert.equal(await page.getByRole('button', { name: /Presentar pruebas/ }).count(), 0);
+  await page.locator('#btn-close-dialogue').click();
+  await besideClue(page, 'registro_prestamos');
+  await combine(page, [/Registro de préstamos/, /Atril con pigmento/], 'ok');
+  await talk(page, 'celador');
   await page.getByRole('button', { name: /Presentar pruebas: el Copista/ }).click();
   await continueGame(page);
   assert(await page.evaluate(() => abbey.mystery.isFirstPartSolved()));
   await besideClue(page, 'mapa_biblioteca');
   await besideClue(page, 'tratado_prohibido');
   await combine(page, [/Recibo de aceite/, /Folio arrancado oculto/], 'ok');
+  await besideClue(page, 'borrador_iluminador');
+  await combine(page, [/Recibo de aceite/, /Borrador con trazos/], 'ok');
   await talk(page, 'prior');
   await page.getByRole('button', { name: /Entregar el folio/ }).click();
   await page.locator('#save-status').getByText('Partida guardada automáticamente.').waitFor();
@@ -620,5 +634,75 @@ test('borrar, sobrescribir y sustituir el autoguardado requieren confirmación',
   await confirmation.click();
   await page.locator('#title-screen').waitFor({ state: 'hidden' });
   assert.deepEqual((await saved(page)).mystery.discoveredIds, []);
+  assert.deepEqual(errors, []);
+});
+
+test('las declaraciones se contrastan por separado y la visita al altar no basta', { timeout: 100_000 }, async (t) => {
+  const { page, errors } = await openGame(t);
+  const ask = async (monk, name) => {
+    await talk(page, monk);
+    await page.getByRole('button', { name }).click();
+    await page.locator('#btn-close-dialogue').click();
+  };
+  await besideClue(page, 'folio_iglesia');
+  await continueGame(page);
+  await besideClue(page, 'cirio_iglesia');
+  await ask('copista', /Mostrar el cirio/);
+  await continueGame(page);
+  assert.deepEqual(await page.evaluate(() => abbey.mystery.getEntries().filter(e => e.kind === 'testimonio').map(e => e.id)), ['testimonio_cop_iglesia']);
+  await besideClue(page, 'cerradura_scriptorium');
+  await combine(page, [/Cerradura del Scriptorium/, /Cirio manchado/], 'ok');
+  await combine(page, [/Acceso saboteado/, /Cirio manchado/], 'ok');
+  await ask('copista', /Preguntar dónde estuvo/);
+  await ask('celador', /Preguntar qué vio en su ronda/);
+  await ask('copista', /Contrastar la ronda/);
+  await combine(page, [/Admisión del Copista/, /Ronda nocturna/], 'ok');
+  await talk(page, 'bibliotecario');
+  await page.getByRole('button', { name: /Demostrar quién entró/ }).click();
+  await continueGame(page);
+  await besideClue(page, 'mapa_biblioteca');
+  await besideClue(page, 'tratado_prohibido');
+  await ask('monaguillo', /Preguntar por los oficios/);
+  await combine(page, [/Aviso del Monaguillo/, /Folio arrancado oculto/], 'ok');
+  await continueGame(page);
+  await talk(page, 'prior');
+  assert.equal(await page.getByRole('button', { name: /Entregar el folio/ }).count(), 0);
+  await page.locator('#btn-close-dialogue').click();
+  await ask('monaguillo', /Mostrar la hoja/);
+  await ask('boticario', /Preguntar quién pidió/);
+  await combine(page, [/Entregas del Boticario/, /El Monaguillo reconoce/], 'ok');
+  await talk(page, 'prior');
+  await page.getByRole('button', { name: /Entregar el folio/ }).click();
+  await continueGame(page);
+  assert(await page.evaluate(() => abbey.mystery.isGrandMysterySolved()));
+  assert.deepEqual(errors, []);
+});
+
+test('un guardado antiguo reabre las acusaciones circulares sin inventar una coartada', async (t) => {
+  const { page, errors } = await openGame(t);
+  await besideClue(page, 'folio_iglesia');
+  await page.evaluate(() => {
+    const key = 'misterio_abadia_save_v1_auto';
+    const old = JSON.parse(localStorage.getItem(key));
+    old.mystery = {
+      discoveredIds: ['folio_iglesia', 'mapa_biblioteca', 'tratado_prohibido', 'cirio_iglesia',
+        'cerradura_scriptorium', 'ded_acceso_saboteado', 'testimonio_copista',
+        'ded_culpable_copista', 'testimonio_monaguillo', 'ded_culpable_iluminador'],
+      askedOptionIds: ['cop_iglesia', 'mon_misas', 'bib_acusar', 'pri_resolver_final'],
+      resolvedOptionIds: ['bib_acusar', 'pri_resolver_final'], caseSolved: true, solvedBySpeaker: 'Prior'
+    };
+    localStorage.setItem(key, JSON.stringify(old));
+  });
+  await continueGame(page);
+  await page.keyboard.press('Tab');
+  const book = page.locator('#notebook-modal');
+  await book.getByText('El Copista reconoce el cirio', { exact: true }).filter({ visible: true }).click();
+  assert.match(await page.locator('#notebook-entry-detail').textContent(), /se me cayó en Vísperas/);
+  assert.equal(await book.getByText('Coartada del Copista', { exact: true }).count(), 0);
+  assert.equal(await page.locator('#notebook-case-title').textContent(), 'El intruso de Completas');
+  const state = await page.evaluate(() => abbey.mystery.exportState());
+  assert.deepEqual(state.resolvedOptionIds, []);
+  assert(state.discoveredIds.includes('ded_indicio_intrusion'));
+  assert(state.discoveredIds.includes('folio_iglesia'));
   assert.deepEqual(errors, []);
 });

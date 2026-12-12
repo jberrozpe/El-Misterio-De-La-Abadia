@@ -22,7 +22,7 @@ test('el historial parte del progreso guardado y la orientación aprovecha halla
   assert.deepEqual(getJournalHistory(objectives, first), []);
   first.discoverClue('nota_celda');
   assert.equal(objective(first).id, 'investigar_intrusion');
-  first.discoverClue('ded_culpable_copista');
+  proveIntrusion(first);
   assert.equal(objective(first).id, 'presentar_intrusion');
   first.resolveCase('Celador', 'cel_acusar');
   const restored = new MysteryManager(clues, dialogues);
@@ -93,6 +93,12 @@ test('las ranuras conservan sus llaves y las partidas antiguas parten de un inve
   assert.equal(writeSaveSlot('auto', data), false);
 });
 
+function proveIntrusion(mystery) {
+  mystery.discoverClue('registro_prestamos');
+  mystery.discoverClue('pigmento_atril');
+  assert(mystery.combineEntries('registro_prestamos', 'pigmento_atril').deduction.isFinalProof);
+}
+
 test('el lacre genera una hipótesis y las pruebas anticipadas sirven después de M1', () => {
   const mystery = new MysteryManager(clues, dialogues);
   const add = (...ids) => ids.forEach((id) => mystery.discoverClue(id));
@@ -106,8 +112,13 @@ test('el lacre genera una hipótesis y las pruebas anticipadas sirven después d
   assert(!priorOptions().includes('pri_resolver_final'));
   add('pigmento_atril', 'frasco_botica');
   assert(mystery.combineEntries('pigmento_atril', 'frasco_botica').ok);
-  mystery.resolveCase('Celador', 'cel_acusar');
+  assert(!mystery.resolveCase('Celador', 'cel_acusar'));
+  proveIntrusion(mystery);
+  assert(mystery.resolveCase('Celador', 'cel_acusar'));
   assert(mystery.combineEntries('folio_iglesia', 'lacre_botica').ok);
+  assert(!priorOptions().includes('pri_resolver_final'));
+  add('borrador_iluminador');
+  assert(mystery.combineEntries('lacre_botica', 'borrador_iluminador').ok);
   assert(priorOptions().includes('pri_resolver_final'));
   mystery.resolveCase('Prior', 'pri_resolver_final');
   const restored = new MysteryManager(clues, dialogues);
@@ -120,16 +131,20 @@ test('se conservan todas las rutas de prueba que incluyen el folio', () => {
   const final = clues.deductions.find((entry) => entry.id === 'ded_culpable_iluminador');
   for (const [a, b] of final.pairs) {
     const mystery = new MysteryManager(clues, dialogues);
-    for (const id of ['mapa_biblioteca', 'tratado_prohibido', a, b]) mystery.discoverClue(id);
+    for (const id of ['mapa_biblioteca', 'tratado_prohibido', 'folio_iglesia', a, b]) mystery.discoverClue(id);
+    proveIntrusion(mystery);
     mystery.resolveCase('Bibliotecario', 'bib_acusar');
-    assert([a, b].includes('folio_iglesia'));
-    assert(mystery.combineEntries(a, b).ok, b);
+    assert(final.requiresClues.includes('folio_iglesia'));
+    assert.equal(mystery.combineEntries(a, b).deduction.id, final.id, b);
+    assert(mystery.getAvailableDialogueOptions('prior', 'sexta', 0).some(o => o.resolvesCase));
   }
 });
 
 test('el Prior exige el folio incluso con M1 resuelta y una deducción antigua anotada', () => {
   const mystery = new MysteryManager(clues, dialogues);
+  proveIntrusion(mystery);
   mystery.resolveCase('Celador', 'cel_acusar');
+  for (const id of ['mapa_biblioteca', 'tratado_prohibido', 'lacre_botica', 'borrador_iluminador']) mystery.discoverClue(id);
   mystery.discoverClue('ded_culpable_iluminador');
   const findAccusation = () => mystery.getAvailableDialogueOptions('prior', 'laudes', 0)
     .find((option) => option.id === 'pri_resolver_final');
@@ -148,4 +163,102 @@ test('un cierre inválido antiguo se reabre y conserva las pistas recogidas', ()
   assert(!mystery.isDiscovered('ded_culpable_iluminador'));
   assert(!mystery.isGrandMysterySolved());
   assert(!mystery.isCaseSolved());
+});
+
+test('cada ficha corresponde a una única respuesta y solo se recupera si consta la pregunta', () => {
+  const options = Object.values(dialogues.monks).flatMap(m => m.options).filter(o => o.grantsClue);
+  for (const entry of clues.testimonies) {
+    const matches = options.filter(o => o.grantsClue === entry.id);
+    assert.equal(matches.length, 1);
+    assert(entry.summary.endsWith('«' + matches[0].response + '»'));
+  }
+  const m = new MysteryManager(clues, dialogues);
+  const old = { ...m.exportState(), discoveredIds: ['cirio_iglesia','testimonio_copista','testimonio_prior'],
+    askedOptionIds: ['cop_iglesia'] };
+  m.importState(old);
+  assert.deepEqual(m.getEntries().map(e => e.id), ['cirio_iglesia','testimonio_cop_iglesia']);
+  m.importState({ ...old, askedOptionIds: ['cop_iglesia','cop_horarios','cop_biblioteca'] });
+  assert.equal(m.getEntries().filter(e => e.kind === 'testimonio').length, 3);
+  assert(m.isDiscovered('testimonio_copista'));
+});
+
+test('ninguna de las seis parejas antiguas identifica al intruso y la hipótesis se rectifica', () => {
+  const pairs = clues.deductions.find(d => d.id === 'ded_indicio_intrusion').pairs;
+  assert.equal(pairs.length, 6);
+  for (const [a,b] of pairs) {
+    const m = new MysteryManager(clues, dialogues);
+    for (const id of ['cerradura_scriptorium','cirio_iglesia','testimonio_copista','testimonio_celador',a,b]) {
+      if (!id.startsWith('ded_')) m.discoverClue(id);
+    }
+    m.combineEntries('cerradura_scriptorium','cirio_iglesia');
+    m.combineEntries('testimonio_copista','testimonio_celador');
+    assert.equal(m.combineEntries(b,a).deduction.id, 'ded_indicio_intrusion');
+    for (const who of ['bibliotecario','celador']) {
+      assert(!m.getAvailableDialogueOptions(who,'sexta',0).some(o => o.resolvesCase));
+    }
+    assert.doesNotMatch(JSON.stringify(getJournalObjective(objectives,m)), /Copista/);
+    proveIntrusion(m);
+    assert.match(m.getEntries().find(e => e.id === 'ded_indicio_intrusion').summary, /descartada/);
+  }
+});
+
+test('el Prior rechaza una prueba sin corroboración incluso si se conserva el identificador antiguo', () => {
+  const m = new MysteryManager(clues, dialogues);
+  proveIntrusion(m);
+  m.resolveCase('Celador','cel_acusar');
+  for (const id of ['folio_iglesia','tratado_prohibido','mapa_biblioteca','testimonio_monaguillo']) m.discoverClue(id);
+  assert.equal(m.combineEntries('folio_iglesia','testimonio_monaguillo').deduction.id, 'ded_indicio_folio');
+  assert.doesNotMatch(JSON.stringify(getJournalObjective(objectives,m)), /Iluminador/);
+  m.discoverClue('ded_culpable_iluminador');
+  assert(!m.getAvailableDialogueOptions('prior','sexta',0).some(o => o.resolvesCase));
+  assert(!m.resolveCase('Prior','pri_resolver_final'));
+  const old = { ...m.exportState(), askedOptionIds: ['mon_misas'], resolvedOptionIds: ['pri_resolver_final','cel_acusar'], solvedBySpeaker: 'Prior' };
+  m.importState(old);
+  assert(m.isFirstPartSolved());
+  assert.equal(m.getSolvedBySpeaker(),'Celador');
+  assert(!m.isGrandMysterySolved());
+  assert(m.isDiscovered('ded_indicio_folio'));
+  m.importState({ ...old, discoveredIds: [...old.discoveredIds.filter(id => id !== 'registro_prestamos'),
+    'cirio_iglesia','cerradura_scriptorium','ded_acceso_saboteado','lacre_botica','borrador_iluminador'] });
+  assert(!m.isCaseSolved());
+  assert(m.isDiscovered('ded_indicio_intrusion'));
+  assert(m.isDiscovered('folio_iglesia'));
+  assert(!m.isDiscovered('ded_culpable_iluminador'));
+});
+
+test('las pistas de autoría del folio siguen siendo revisables y ninguna pareja oculta otra receta', () => {
+  const keys = new Set();
+  for (const deduction of clues.deductions) {
+    for (const pair of deduction.pairs) {
+      const key = [...pair].sort().join('+');
+      assert(!keys.has(key), key);
+      keys.add(key);
+    }
+  }
+  const m = new MysteryManager(clues, dialogues);
+  m.unlockAllClues();
+  proveIntrusion(m);
+  m.resolveCase('Bibliotecario','bib_acusar');
+  m.combineEntries('lacre_botica','tratado_prohibido');
+  for (const [a,b] of clues.deductions.find(d => d.id === 'ded_indicio_folio').pairs) {
+    assert.equal(m.combineEntries(a,b).deduction.id, 'ded_indicio_folio');
+    assert(!m.getAvailableDialogueOptions('prior','sexta',0).some(o => o.resolvesCase));
+  }
+  m.combineEntries('borrador_iluminador','lacre_botica');
+  m.importState(m.exportState());
+  assert.match(m.getEntries().find(e => e.id === 'ded_indicio_folio').summary, /descartada/);
+});
+
+test('la entrega exige cada pieza de contexto incluso si ya consta la conclusión', () => {
+  const context = ['folio_iglesia','mapa_biblioteca','tratado_prohibido'];
+  for (const missing of context) {
+    const m = new MysteryManager(clues, dialogues);
+    proveIntrusion(m);
+    m.resolveCase('Celador','cel_acusar');
+    for (const id of [...context,'borrador_iluminador','lacre_botica','ded_culpable_iluminador']) {
+      if (id !== missing) m.discoverClue(id);
+    }
+    assert(!m.getAvailableDialogueOptions('prior','sexta',0).some(o => o.resolvesCase));
+    assert(!m.resolveCase('Prior','pri_resolver_final'));
+  }
 });

@@ -1,4 +1,4 @@
-﻿{
+{
   "monks": {
     "bibliotecario": {
       "speaker": "Bibliotecario",
@@ -32,14 +32,15 @@
             "tercia",
             "sexta",
             "visperas"
-          ]
+          ],
+          "grantsClue": "testimonio_bib_cerradura"
         },
         {
           "id": "bib_botica",
           "label": "Preguntar por la tinta y cera retiradas de la Botica",
           "requiresClue": "frasco_botica",
           "response": "En Sexta bajo a la Botica solo a por goma arábiga y bermellón. La tinta negra de agallas y la cera blanda las pide el Copista para sus cuadernos.",
-          "grantsClue": "testimonio_bibliotecario",
+          "grantsClue": "testimonio_bib_botica",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -53,7 +54,7 @@
           "label": "Preguntar por la tinta oscura del atril",
           "requiresClue": "pigmento_atril",
           "response": "Esa tinta espesa de agallas y plomo es la que mezcla el Copista cada mañana en Tercia. Si estaba fresca tras Completas, alguien trabajó allí a escondidas.",
-          "grantsClue": "testimonio_bibliotecario",
+          "grantsClue": "testimonio_bib_pigmento",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -87,7 +88,8 @@
             "tercia",
             "sexta",
             "visperas"
-          ]
+          ],
+          "grantsClue": "testimonio_bib_tratado"
         }
       ]
     },
@@ -119,7 +121,7 @@
           "label": "Preguntar por la cera blanda y tinta de la Botica",
           "requiresClue": "frasco_botica",
           "response": "La cera era... para encerar el hilo de encuadernar, nada más. Y la tinta de agallas la recojo en Tercia como todos los días.",
-          "grantsClue": "testimonio_copista",
+          "grantsClue": "testimonio_cop_botica",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -133,7 +135,7 @@
           "label": "Mostrar el cirio manchado de su banco en la Iglesia",
           "requiresClue": "cirio_iglesia",
           "response": "¿Rebuscando bajo los bancos del coro? Ese cirio se me cayó en Vísperas... No demuestra que yo entrara por la puerta de la Iglesia al Scriptorium.",
-          "grantsClue": "testimonio_copista",
+          "grantsClue": "testimonio_cop_iglesia",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -147,7 +149,7 @@
           "label": "Preguntar por las manchas de tinta en su hábito",
           "requiresClue": "pigmento_atril",
           "response": "Es... tinta de agallas de esta mañana, claro. Todos los copistas nos manchamos los dedos. No tiene nada que ver con lo que haya en ese atril.",
-          "grantsClue": "testimonio_copista",
+          "grantsClue": "testimonio_cop_tinta",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -166,19 +168,41 @@
             "sexta",
             "visperas"
           ],
-          "maxSuspicion": 75
+          "maxSuspicion": 75,
+          "grantsClue": "testimonio_cop_registro"
         },
         {
           "id": "cop_biblioteca",
           "label": "Preguntar qué buscaba al entrar en el Scriptorium",
-          "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
+          "requiresAnyResolution": [
+            "bib_acusar",
+            "cel_acusar"
+          ],
           "response": "Yo solo quería leer el tratado. Si sigues la alfombra carmesí desde la Biblioteca, podrás encontrar la Cámara Prohibida. Cuando llegué, el sello ya estaba roto.",
           "allowedSlots": [
             "laudes",
             "tercia",
             "sexta",
             "visperas"
-          ]
+          ],
+          "grantsClue": "testimonio_cop_biblioteca"
+        },
+        {
+          "id": "cop_ronda",
+          "label": "Contrastar la ronda con su coartada",
+          "response": "Está bien. Cuando el Celador bajó al sur subí sin luz. Entré en el Scriptorium al sonar Completas. La puerta cedió con solo empujarla.",
+          "requiresClues": [
+            "testimonio_copista",
+            "testimonio_celador"
+          ],
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75,
+          "grantsClue": "testimonio_cop_ronda"
         }
       ]
     },
@@ -214,14 +238,15 @@
             "tercia",
             "sexta",
             "visperas"
-          ]
+          ],
+          "grantsClue": "testimonio_cel_iglesia"
         },
         {
           "id": "cel_nota",
           "label": "Mostrar la nota sobre su ronda nocturna",
           "requiresClue": "nota_claustro",
           "response": "¿Así que alguien anotó el instante exacto en que bajo al claustro sur? Eso confirma que el intruso conocía bien mis pasos y esperaba sin farol.",
-          "grantsClue": "testimonio_celador",
+          "grantsClue": "testimonio_cel_nota",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -274,7 +299,7 @@
           "label": "Preguntar para qué sirve el aceite disolvente de lacre",
           "requiresClue": "lacre_botica",
           "response": "Ablanda sellos abaciales antiguos para despegarlos sin partir la cera de golpe. Jamás se entrega sin orden del Bibliotecario, pero el Iluminador insistió en que era urgente.",
-          "grantsClue": "testimonio_boticario",
+          "grantsClue": "testimonio_bot_lacre",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -313,7 +338,7 @@
           "label": "Confrontarlo por el recibo de aceite de lacre",
           "requiresClue": "lacre_botica",
           "response": "El Boticario confunde las fechas... Pedí aceite hace semanas para limpiar un pincel, no para abrir ningún tratado sellado.",
-          "grantsClue": "testimonio_iluminador",
+          "grantsClue": "testimonio_ilu_lacre",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -327,7 +352,7 @@
           "label": "Mencionar el folio manchado de azul índigo hallado en el altar",
           "requiresClue": "folio_iglesia",
           "response": "¿Has... has revisado detrás del altar? ¡Cállate, novicio! No entiendes lo que contiene esa hoja...",
-          "grantsClue": "testimonio_iluminador",
+          "grantsClue": "testimonio_ilu_folio",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -350,7 +375,10 @@
       "options": [
         {
           "id": "pri_encargo",
-          "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
+          "requiresAnyResolution": [
+            "bib_acusar",
+            "cel_acusar"
+          ],
           "label": "Preguntar por la gravedad de lo ocurrido en el Scriptorium",
           "response": "No se trata solo de un acceso indebido: si alguien llegó hasta la Cámara Prohibida y sustrajo un folio sellado, toda la crónica fundacional peligra. Tráeme pruebas firmes.",
           "grantsClue": "testimonio_prior",
@@ -366,7 +394,7 @@
           "label": "Informar sobre el tratado con el sello roto",
           "requiresClue": "tratado_prohibido",
           "response": "Mis temores eran ciertos... Encuentra el folio arrancado y demuestra quién disolvió el sello abacial. Cuando tengas la prueba concluyente, preséntamela aquí mismo.",
-          "grantsClue": "testimonio_prior",
+          "grantsClue": "testimonio_pri_tratado",
           "allowedSlots": [
             "laudes",
             "tercia",
@@ -378,9 +406,16 @@
           "id": "pri_resolver_final",
           "label": "Entregar el folio arrancado y demostrar que fue el Iluminador",
           "requiresClue": "ded_culpable_iluminador",
-          "requiresClues": ["folio_iglesia"],
-          "requiresAnyResolution": ["bib_acusar", "cel_acusar"],
-          "response": "Reconozco el folio del tratado. El aceite y el azul índigo que has encontrado lo vinculan al Iluminador. Deberá responder ante el capítulo. Guardaré el folio bajo llave. Habla de una deuda que la orden enterró, y aún queda mucho por aclarar.",
+          "requiresClues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "requiresAnyResolution": [
+            "bib_acusar",
+            "cel_acusar"
+          ],
+          "response": "El desgarro encaja. Tus pruebas vinculan al Iluminador con la apertura del sello y la ocultación de la hoja. Responderá ante el capítulo. Guardaré el folio bajo llave. Habla de una deuda que la orden enterró.",
           "resolvesCase": true,
           "allowedSlots": [
             "laudes",
@@ -517,6 +552,23 @@
             "sexta",
             "visperas"
           ]
+        },
+        {
+          "id": "mon_hoja",
+          "label": "Mostrar la hoja y preguntar qué pasó junto al altar",
+          "response": "Reconozco ese desgarrón en forma de cruz. Vi al Iluminador sacar la hoja de la manga y meterla bajo el mantel. Al arrodillarme olí el aceite.",
+          "requiresClues": [
+            "folio_iglesia",
+            "testimonio_monaguillo"
+          ],
+          "allowedSlots": [
+            "laudes",
+            "tercia",
+            "sexta",
+            "visperas"
+          ],
+          "maxSuspicion": 75,
+          "grantsClue": "testimonio_mon_hoja"
         }
       ]
     },
@@ -594,4 +646,3 @@
     }
   }
 }
-

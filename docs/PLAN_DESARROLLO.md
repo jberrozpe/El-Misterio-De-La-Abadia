@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.4.0 documentado · Siguiente encargo: A.4.1**
+**13 de diciembre de 2026 · A.4.1 verificado en local · Siguiente hito A.4.2**
 
-La última versión jugable revisada es `280a4fe` (A.3). Permite investigar la intrusión y entregar el folio al Prior. A.4.0 incorpora documentación y una referencia artística. Todos los hitos posteriores están pendientes.
+La revisión local A.4.1 parte del prototipo A.3 (`280a4fe`) y de la documentación A.4.0. Quedan pendientes A.4.2 y los hitos posteriores.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -20,7 +20,7 @@ La última versión jugable revisada es `280a4fe` (A.3). Permite investigar la i
 
 | Hito | Trabajo | Prueba de cierre |
 |---|---|---|
-| **A.4.1** | Revisar las parejas de deducción, los testimonios y las acusaciones de M1 y M2. | Cumplir los casos de aceptación de abajo, incluida la recarga. |
+| **A.4.1 · Verificado** | Revisar las parejas de deducción, los testimonios y las acusaciones de M1 y M2. | Cumplir los casos de aceptación de abajo, incluida la recarga. |
 | A.4.2 | Reservar el control libre del reloj a F1. Equilibrar espera, fatiga, sospecha y permisos de las llaves. | Llegar al tratado y volver sin la llave maestra ni F1. Probar también el acceso con llave específica, el descanso y la recuperación tras ser descubierto. |
 | A.4.3 | Guardar posiciones, destinos, actividad, sueño y vigilancia de los monjes. Revisar puertas y transiciones asociadas. | Guardar mientras el Prior camina a su celda. Al cargar debe continuar el trayecto. Probar dos ranuras y un guardado antiguo. |
 | A.4.4 | Aplicar el reparto original y revisar las respuestas según lo que sabe cada personaje y la fase de la historia. | Contrastar conversaciones antes y después de ambas acusaciones. Revisar rótulos, cuaderno, objetivos, reglas y partidas antiguas. |
@@ -36,6 +36,13 @@ Trabajar desde [pistas](../data/pistas.json), [diálogos](../data/dialogos.json)
 5. Cargar una partida anterior con fichas genéricas o pruebas antiguas. Evitar atribuir diálogos nunca oídos. Documentar la migración y cualquier investigación que se reabra.
 
 En A.4.1 se corrige lo que se anota y lo que se puede demostrar. Los cambios generales de nombres y voces quedan para A.4.4.
+
+### Cierre de A.4.1 · 13 de diciembre de 2026
+
+- **M1.** Las seis parejas antiguas permiten plantear una hipótesis. Volver a usar el cirio tras deducir el sabotaje no acredita la entrada. La firma raspada de Completas encaja con su calco en el atril. Por la vía oral, preguntar por la ronda y la coartada permite confrontar al Copista y cotejar su admisión con la ronda. Su versión inicial permanece en el cuaderno.
+- **M2.** El desgarro y la inicial partida vinculan la hoja al tratado. El avistamiento junto al altar deja abierta la hipótesis. Cruzar el recibo o las entregas del Boticario con el borrador o el reconocimiento de la hoja por el Monaguillo acredita la autoría. El Prior vuelve a exigir M1, plano, tratado, folio y corroboración. Al demostrar cada caso, el cuaderno identifica la interpretación descartada. Los objetivos orientan sin nombrar al responsable.
+- **Migración de partidas v1.** Al cargar se conservan los objetos y se reconstruyen las declaraciones según `askedOptionIds`. Una ficha genérica sin pregunta registrada se omite y se puede volver a preguntar. Se validan las deducciones y los cierres por sus requisitos y parejas actuales. Una prueba antigua sin respaldo vuelve a hipótesis si hay indicios suficientes. Si falla M1 se reabren ambas investigaciones. Si solo falla M2 se mantiene M1. La prueba con una partida antigua simulada reabrió ambas y conservó el folio y la declaración del cirio.
+- **Verificación.** 14 pruebas de lógica y regresión y 13 de navegador en Chrome. Ambos recorridos empezaron por el folio y usaron inspecciones, diálogos, combinaciones y recargas desde la interfaz, con posiciones preparadas para acercarse a pistas y testigos. Se probaron ambos interlocutores de M1, la entrega al Prior y F1 con reloj, visión y colisiones. Compilación correcta con aviso de tamaño del paquete. Queda para A.4.2 comprobar el trayecto completo sin ayudas y ajustar el equilibrio.
 
 ## 3. Renovación visual
 

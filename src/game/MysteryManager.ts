@@ -112,7 +112,7 @@ export class MysteryManager {
         list.push({
           id: ded.id,
           title: ded.title,
-          summary: ded.summary,
+          summary: ded.revisedBy && this.isDiscovered(ded.revisedBy) && ded.revision ? ded.revision : ded.summary,
           kind: 'deduccion',
           isFinalProof: ded.isFinalProof
         });
@@ -183,8 +183,19 @@ export class MysteryManager {
     );
   }
 
+  private hasEvidence(deduction: DeductionData): boolean {
+    return this.meetsRequirements(deduction) &&
+      deduction.pairs.some(([a, b]) => this.isDiscovered(a) && this.isDiscovered(b));
+  }
+
+  private canPresent(option: DialogueOptionData): boolean {
+    const proof = this.cluesConfig.deductions.find((ded) => ded.id === option.requiresClue);
+    return !!proof?.isFinalProof && this.isDiscovered(proof.id) &&
+      this.hasEvidence(proof) && this.meetsRequirements(option);
+  }
+
   private isOptionEligible(opt: DialogueOptionData, slotId: string): boolean {
-    return this.meetsRequirements(opt) &&
+    return (!opt.resolvesCase || this.canPresent(opt)) && this.meetsRequirements(opt) &&
       (!opt.allowedSlots || opt.allowedSlots.includes(slotId)) &&
       (!opt.requiresClue || this.discoveredIds.has(opt.requiresClue)) &&
       !this.resolvedOptionIds.has(opt.id) &&
@@ -209,12 +220,14 @@ export class MysteryManager {
     return blocked;
   }
 
-  public resolveCase(speaker: string, optionId?: string): void {
+  public resolveCase(speaker: string, optionId: string): boolean {
+    const dialogue = Object.values(this.dialoguesConfig.monks).find((data) => data.speaker === speaker);
+    const option = dialogue?.options.find((opt) => opt.id === optionId);
+    if (!option?.resolvesCase || !this.canPresent(option) || this.resolvedOptionIds.has(optionId)) return false;
     this.caseSolved = true;
     this.solvedBySpeaker = speaker;
-    if (optionId) {
-      this.resolvedOptionIds.add(optionId);
-    }
+    this.resolvedOptionIds.add(optionId);
+    return true;
   }
 
   public isFirstPartSolved(): boolean {
@@ -265,24 +278,41 @@ export class MysteryManager {
     caseSolved: boolean;
     solvedBySpeaker: string;
   }): void {
-    this.discoveredIds = new Set(state.discoveredIds ?? []);
-    this.askedOptionIds = new Set(state.askedOptionIds ?? []);
-    this.resolvedOptionIds = new Set(state.resolvedOptionIds ?? []);
-    this.caseSolved = Boolean(state.caseSolved);
-    this.solvedBySpeaker = state.solvedBySpeaker ?? '';
-
-    // Las partidas anteriores podían guardar una acusación sin el folio o antes de M1.
-    for (const deduction of this.cluesConfig.deductions) {
-      if (!this.meetsRequirements(deduction)) this.discoveredIds.delete(deduction.id);
+    this.resetCase();
+    const saved = new Set(state.discoveredIds);
+    for (const clue of this.cluesConfig.inspectables) {
+      if (saved.has(clue.id)) this.discoveredIds.add(clue.id);
     }
-    for (const dialogue of Object.values(this.dialoguesConfig.monks)) {
-      for (const option of dialogue.options) {
-        if (!this.meetsRequirements(option) || (option.requiresClue && !this.isDiscovered(option.requiresClue))) {
-          this.resolvedOptionIds.delete(option.id);
-        }
+
+    // Una ficha antigua podía representar varias respuestas. Solo la pregunta identifica cuál se oyó.
+    this.askedOptionIds = new Set(state.askedOptionIds);
+    const dialogues = Object.values(this.dialoguesConfig.monks);
+    for (const { options } of dialogues) {
+      for (const option of options) {
+        if (option.grantsClue && this.isOptionAsked(option.id)) this.discoveredIds.add(option.grantsClue);
       }
     }
-    this.caseSolved = this.resolvedOptionIds.size > 0;
-    if (!this.caseSolved) this.solvedBySpeaker = '';
+
+    // Reconstruir en orden de dependencia, aunque el guardado enumere M2 antes que M1.
+    const resolutions = new Set(state.resolvedOptionIds);
+    let previousSize;
+    do {
+      previousSize = this.discoveredIds.size + this.resolvedOptionIds.size;
+      for (const ded of this.cluesConfig.deductions) {
+        if (saved.has(ded.id) && this.hasEvidence(ded)) this.discoveredIds.add(ded.id);
+      }
+      for (const { speaker, options } of dialogues) {
+        for (const option of options) {
+          if (resolutions.has(option.id)) this.resolveCase(speaker, option.id);
+        }
+      }
+    } while (previousSize !== this.discoveredIds.size + this.resolvedOptionIds.size);
+
+    // Si la antigua prueba no se sostiene, conservar su línea de investigación cuando sea posible.
+    for (const ded of this.cluesConfig.deductions) {
+      if (ded.revisedBy && saved.has(ded.revisedBy) && !this.isDiscovered(ded.revisedBy) && this.hasEvidence(ded)) {
+        this.discoveredIds.add(ded.id);
+      }
+    }
   }
 }
