@@ -101,6 +101,7 @@
             <button id="btn-title-load" class="ui-btn title-btn" type="button">
               Cargar partida
             </button>
+            <a id="switch-map" class="ui-btn title-btn title-btn-subtle" href="?mapa=original">Mapa original · recuperar partidas</a>
             <button id="btn-title-audio" class="ui-btn title-btn title-btn-subtle" type="button">
               🔊 Sonido: Activo
             </button>
@@ -290,12 +291,17 @@
             <div class="debug-title">Planta actual</div>
             <div class="debug-hours-grid">
               <button id="btn-floor-0" class="ui-btn debug-hour-btn" type="button">Planta Baja</button>
-              <button id="btn-floor-1" class="ui-btn debug-hour-btn active" type="button">2ª Planta</button>
+              <button id="btn-floor-1" class="ui-btn debug-hour-btn active" type="button">1ª Planta</button>
+              <button id="btn-floor-2" class="ui-btn debug-hour-btn" type="button">2ª Planta</button>
+
             </div>
           </div>
 
           <div class="debug-section">
             <div class="debug-title">Teletransporte</div>
+            <select id="debug-room" class="ui-btn" aria-label="Todas las estancias">
+              <option value="">Todas las estancias…</option>
+            </select>
             <div class="debug-tp-grid">
               <button id="btn-tp-celda" class="ui-btn debug-hour-btn" type="button">Celda</button>
               <button id="btn-tp-dormitorio" class="ui-btn debug-hour-btn" type="button">Celdas</button>

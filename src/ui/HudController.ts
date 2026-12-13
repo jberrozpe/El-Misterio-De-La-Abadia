@@ -1,3 +1,4 @@
+import { map, useC3 } from '../game/abbeyMap';
 import type { ActiveDialogueView, AbbeyScene, HudSnapshot } from '../game/AbbeyScene';
 import { ALL_MUSIC_TRACKS, ALL_SOUND_EVENTS, type MusicTrackId } from '../game/AudioManager';
 import type { InspectableClueData } from '../types';
@@ -114,6 +115,30 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const btnPaceSlow = document.getElementById('btn-pace-slow');
   const btnPaceFast = document.getElementById('btn-pace-fast');
 
+  const original = !useC3;
+  const rooms = document.querySelector<HTMLSelectElement>('#debug-room')!;
+  for (const floor of map.floors) {
+    const group = document.createElement('optgroup');
+    group.label = floor.name;
+    for (const zone of floor.zones) {
+      if (map.teleports[zone.id]) group.append(new Option(zone.label, zone.id));
+    }
+    rooms.append(group);
+  }
+  rooms.onchange = () => {
+    scene.teleportTo(rooms.value);
+    rooms.value = '';
+    rooms.blur();
+  };
+  const switchMap = document.querySelector<HTMLAnchorElement>('#switch-map')!;
+  if (original) {
+    switchMap.href = '?mapa=c3';
+    switchMap.textContent = 'C3 · otras partidas';
+    document.getElementById('btn-floor-1')!.textContent = '2ª Planta';
+  }
+  const btnFloor2 = document.getElementById('btn-floor-2');
+  if (original) btnFloor2?.remove();
+  btnFloor2?.addEventListener('click', () => scene.setFloorDebug(2));
   const btnFloor0 = document.getElementById('btn-floor-0');
   const btnFloor1 = document.getElementById('btn-floor-1');
 
@@ -936,10 +961,11 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       lastNotebookCount = snap.notebookCount;
       if (notebookCountEl) notebookCountEl.textContent = String(snap.notebookCount);
     }
-    const zoneText = `${snap.currentFloor === 1 ? '2ª Planta' : 'Planta Baja'} · ${snap.zoneLabel}`;
+    const zoneText = `${snap.currentFloorName} · ${snap.zoneLabel}`;
     if (zoneText !== lastZone) {
       lastZone = zoneText;
       if (zoneBannerEl) zoneBannerEl.textContent = zoneText;
+      btnFloor2?.classList.toggle('active', snap.currentFloor === 2);
       btnFloor0?.classList.toggle('active', snap.currentFloor === 0);
       btnFloor1?.classList.toggle('active', snap.currentFloor === 1);
     }

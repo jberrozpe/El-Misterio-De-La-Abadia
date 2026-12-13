@@ -1,0 +1,2307 @@
+{
+  "name": "C3 revisada",
+  "spawn": {
+    "floor": 1,
+    "gx": 27.5,
+    "gy": 4.5
+  },
+  "stairs": [
+    {
+      "id": "tramo_0_0",
+      "label": "Subir por la principal",
+      "fromFloor": 0,
+      "fromGx": 38.5,
+      "fromGy": 14.5,
+      "toFloor": 1,
+      "toGx": 38.5,
+      "toGy": 14.5
+    },
+    {
+      "id": "tramo_0_1",
+      "label": "Bajar por la principal",
+      "fromFloor": 1,
+      "fromGx": 38.5,
+      "fromGy": 14.5,
+      "toFloor": 0,
+      "toGx": 38.5,
+      "toGy": 14.5
+    },
+    {
+      "id": "tramo_1_1",
+      "label": "Subir por la principal",
+      "fromFloor": 1,
+      "fromGx": 40.5,
+      "fromGy": 14.5,
+      "toFloor": 2,
+      "toGx": 40.5,
+      "toGy": 14.5
+    },
+    {
+      "id": "tramo_1_2",
+      "label": "Bajar por la principal",
+      "fromFloor": 2,
+      "fromGx": 40.5,
+      "fromGy": 14.5,
+      "toFloor": 1,
+      "toGx": 40.5,
+      "toGy": 14.5
+    },
+    {
+      "id": "tramo_2_0",
+      "label": "Subir por servicio",
+      "fromFloor": 0,
+      "fromGx": 63.5,
+      "fromGy": 14.5,
+      "toFloor": 1,
+      "toGx": 63.5,
+      "toGy": 14.5
+    },
+    {
+      "id": "tramo_2_1",
+      "label": "Bajar por servicio",
+      "fromFloor": 1,
+      "fromGx": 63.5,
+      "fromGy": 14.5,
+      "toFloor": 0,
+      "toGx": 63.5,
+      "toGy": 14.5
+    }
+  ],
+  "teleports": {
+    "claustro": {
+      "floor": 0,
+      "gx": 45.5,
+      "gy": 21.5,
+      "label": "Claustro"
+    },
+    "cementerio": {
+      "floor": 0,
+      "gx": 6.5,
+      "gy": 36.5,
+      "label": "Cementerio"
+    },
+    "iglesia": {
+      "floor": 0,
+      "gx": 45.5,
+      "gy": 39.5,
+      "label": "Iglesia"
+    },
+    "scriptorium": {
+      "floor": 0,
+      "gx": 60.5,
+      "gy": 25.5,
+      "label": "Scriptorium"
+    },
+    "biblioteca_galeria": {
+      "floor": 0,
+      "gx": 81.5,
+      "gy": 49.5,
+      "label": "Galería de la Biblioteca"
+    },
+    "biblioteca": {
+      "floor": 0,
+      "gx": 81.5,
+      "gy": 40.5,
+      "label": "Biblioteca"
+    },
+    "galeria_baja": {
+      "floor": 0,
+      "gx": 45.5,
+      "gy": 9.5,
+      "label": "Galería baja"
+    },
+    "huerto": {
+      "floor": 0,
+      "gx": 12.5,
+      "gy": 8.5,
+      "label": "Huerto"
+    },
+    "jardin": {
+      "floor": 0,
+      "gx": 12.5,
+      "gy": 3.5,
+      "label": "Jardín"
+    },
+    "sacristia": {
+      "floor": 0,
+      "gx": 60.5,
+      "gy": 39.5,
+      "label": "Sacristía"
+    },
+    "capilla": {
+      "floor": 0,
+      "gx": 30.5,
+      "gy": 39.5,
+      "label": "Capilla"
+    },
+    "biblioteca_prohibida": {
+      "floor": 0,
+      "gx": 83.5,
+      "gy": 58.5,
+      "label": "Sala Secreta"
+    },
+    "comedor": {
+      "floor": 0,
+      "gx": 45.5,
+      "gy": 4.5,
+      "label": "Refectorio"
+    },
+    "enfermeria": {
+      "floor": 0,
+      "gx": 30.5,
+      "gy": 29.5,
+      "label": "Enfermería"
+    },
+    "caballerizas": {
+      "floor": 0,
+      "gx": 7.5,
+      "gy": 18.5,
+      "label": "Cuadras"
+    },
+    "almacenes": {
+      "floor": 0,
+      "gx": 16.5,
+      "gy": 17.5,
+      "label": "Almacén"
+    },
+    "botica": {
+      "floor": 0,
+      "gx": 30.5,
+      "gy": 20.5,
+      "label": "Botica"
+    },
+    "patio": {
+      "floor": 0,
+      "gx": 45.5,
+      "gy": 24.5,
+      "label": "Patio"
+    },
+    "sala_capitular": {
+      "floor": 0,
+      "gx": 48.5,
+      "gy": 13.5,
+      "label": "Sala capitular"
+    },
+    "despensa": {
+      "floor": 0,
+      "gx": 30.5,
+      "gy": 14.5,
+      "label": "Despensa"
+    },
+    "cocina": {
+      "floor": 0,
+      "gx": 30.5,
+      "gy": 3.5,
+      "label": "Cocina"
+    },
+    "pasaje_oriental": {
+      "floor": 0,
+      "gx": 69.5,
+      "gy": 36.5,
+      "label": "Pasaje oriental"
+    },
+    "sala_huespedes": {
+      "floor": 0,
+      "gx": 57.5,
+      "gy": 14.5,
+      "label": "Hospedería"
+    },
+    "escalera_baja": {
+      "floor": 0,
+      "gx": 39.5,
+      "gy": 14.5,
+      "label": "Rellano"
+    },
+    "celda_inquisidor": {
+      "floor": 0,
+      "gx": 63.5,
+      "gy": 4.5,
+      "label": "Inquisidor"
+    },
+    "celda_cardenal": {
+      "floor": 0,
+      "gx": 57.5,
+      "gy": 4.5,
+      "label": "Cardenal"
+    },
+    "paso_de_servicio": {
+      "floor": 0,
+      "gx": 64.5,
+      "gy": 14.5,
+      "label": "Paso de servicio"
+    },
+    "calabozo": {
+      "floor": 0,
+      "gx": 18.5,
+      "gy": 20.5,
+      "label": "Calabozo"
+    },
+    "dormitorio": {
+      "floor": 1,
+      "gx": 45.5,
+      "gy": 9.5,
+      "label": "Galería de celdas"
+    },
+    "roperia": {
+      "floor": 1,
+      "gx": 30.5,
+      "gy": 13.5,
+      "label": "Ropería"
+    },
+    "escalera_alta": {
+      "floor": 1,
+      "gx": 39.5,
+      "gy": 14.5,
+      "label": "Rellano"
+    },
+    "escalera_de_servicio": {
+      "floor": 1,
+      "gx": 63.5,
+      "gy": 13.5,
+      "label": "Escalera de servicio"
+    },
+    "celda_hortelano": {
+      "floor": 1,
+      "gx": 57.5,
+      "gy": 14.5,
+      "label": "Celda · Hortelano"
+    },
+    "celda_jardinero": {
+      "floor": 1,
+      "gx": 51.5,
+      "gy": 14.5,
+      "label": "Celda · Jardinero"
+    },
+    "celda_cocinero": {
+      "floor": 1,
+      "gx": 45.5,
+      "gy": 14.5,
+      "label": "Celda · Cocinero"
+    },
+    "celda_monaguillo": {
+      "floor": 1,
+      "gx": 63.5,
+      "gy": 4.5,
+      "label": "Celda · Monaguillo"
+    },
+    "celda_iluminador": {
+      "floor": 1,
+      "gx": 57.5,
+      "gy": 4.5,
+      "label": "Celda · Iluminador"
+    },
+    "celda_boticario": {
+      "floor": 1,
+      "gx": 51.5,
+      "gy": 4.5,
+      "label": "Celda · Boticario"
+    },
+    "celda_copista": {
+      "floor": 1,
+      "gx": 45.5,
+      "gy": 4.5,
+      "label": "Celda · Copista"
+    },
+    "celda_celador": {
+      "floor": 1,
+      "gx": 39.5,
+      "gy": 4.5,
+      "label": "Celda · Celador"
+    },
+    "celda_prior": {
+      "floor": 1,
+      "gx": 33.5,
+      "gy": 4.5,
+      "label": "Celda · Prior"
+    },
+    "celda": {
+      "floor": 1,
+      "gx": 27.5,
+      "gy": 4.5,
+      "label": "Celda · Novicio"
+    },
+    "mirador_1": {
+      "floor": 1,
+      "gx": 26.5,
+      "gy": 11.5,
+      "label": "Mirador"
+    },
+    "galeria_del_coro": {
+      "floor": 2,
+      "gx": 33.5,
+      "gy": 9.5,
+      "label": "Galería del coro"
+    },
+    "escalera_coro": {
+      "floor": 2,
+      "gx": 39.5,
+      "gy": 14.5,
+      "label": "Rellano"
+    },
+    "despacho": {
+      "floor": 2,
+      "gx": 33.5,
+      "gy": 14.5,
+      "label": "Despacho"
+    },
+    "coro": {
+      "floor": 2,
+      "gx": 27.5,
+      "gy": 14.5,
+      "label": "Coro"
+    },
+    "celda_novicio_2": {
+      "floor": 2,
+      "gx": 39.5,
+      "gy": 4.5,
+      "label": "Celda · Lucas"
+    },
+    "celda_novicio_1": {
+      "floor": 2,
+      "gx": 33.5,
+      "gy": 4.5,
+      "label": "Celda · Mateo"
+    },
+    "celda_organista": {
+      "floor": 2,
+      "gx": 27.5,
+      "gy": 4.5,
+      "label": "Celda · Organista"
+    },
+    "mirador_2": {
+      "floor": 2,
+      "gx": 26.5,
+      "gy": 11.5,
+      "label": "Mirador"
+    },
+    "hospederia": {
+      "floor": 0,
+      "gx": 57.5,
+      "gy": 14.5,
+      "label": "Hospedería"
+    },
+    "exterior": {
+      "floor": 0,
+      "gx": 18.5,
+      "gy": 31.5,
+      "label": "Caminos exteriores"
+    }
+  },
+  "legend": {
+    ".": "void",
+    "C": "floor_cell",
+    "S": "floor_cloister",
+    "G": "floor_garden",
+    "P": "floor_path",
+    "R": "floor_scriptorium",
+    "O": "floor_botica",
+    "I": "floor_church",
+    "F": "floor_library",
+    "Y": "floor_library_carpet",
+    "e": "floor_soil",
+    "h": "floor_straw",
+    "a": "floor_warehouse",
+    "d": "floor_dining",
+    "W": "wall_stone",
+    "A": "arch_cloister",
+    "K": "pillar_corner",
+    "B": "bed",
+    "D": "desk",
+    "H": "bookshelf",
+    "T": "copy_table",
+    "L": "lectern",
+    "Q": "herb_rack",
+    "M": "apothecary_table",
+    "U": "pew",
+    "V": "church_pillar",
+    "X": "altar",
+    "Z": "locked_door",
+    ">": "stairs_up",
+    "<": "stairs_down",
+    "c": "crop_bed",
+    "n": "fountain",
+    "j": "garden_bush",
+    "s": "grain_sacks",
+    "b": "barrel_crate",
+    "m": "stable_manger",
+    "r": "stable_horse",
+    "o": "hearth",
+    "f": "dining_table",
+    "v": "tombstone",
+    "q": "medical_table",
+    "w": "kitchen_table",
+    "p": "garden_bush",
+    "u": "barrel_crate_0",
+    "l": "bed_extension",
+    "t": "desk_extension"
+  },
+  "floors": [
+    {
+      "id": 0,
+      "name": "Planta baja",
+      "width": 93,
+      "height": 64,
+      "doors": [
+        {
+          "lockGroupId": "paso_0_0",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_0",
+          "gx": 7,
+          "gy": 13,
+          "zoneA": "exterior",
+          "zoneB": "caballerizas"
+        },
+        {
+          "lockGroupId": "paso_0_1",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_1",
+          "gx": 12,
+          "gy": 17,
+          "zoneA": "caballerizas",
+          "zoneB": "almacenes"
+        },
+        {
+          "lockGroupId": "paso_0_2",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_2",
+          "gx": 17,
+          "gy": 13,
+          "zoneA": "exterior",
+          "zoneB": "almacenes"
+        },
+        {
+          "lockGroupId": "paso_0_3",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_3",
+          "gx": 21,
+          "gy": 16,
+          "zoneA": "almacenes",
+          "zoneB": "exterior"
+        },
+        {
+          "id": "paso_0_4",
+          "gx": 18,
+          "gy": 18,
+          "zoneA": "almacenes",
+          "zoneB": "calabozo",
+          "lockGroupId": "calabozo",
+          "requiredKeyId": "llave_calabozo",
+          "allowedMonkIds": [
+            "prior",
+            "celador"
+          ],
+          "startsLocked": true,
+          "doorStyle": "iron",
+          "label": "Puerta de hierro del Calabozo"
+        },
+        {
+          "id": "paso_0_5",
+          "gx": 30,
+          "gy": 24,
+          "zoneA": "enfermeria",
+          "zoneB": "botica",
+          "lockGroupId": "botica_norte_enfermeria",
+          "requiredKeyId": "llave_botica",
+          "allowedMonkIds": [
+            "boticario",
+            "prior",
+            "celador"
+          ],
+          "startsLocked": true,
+          "label": "Botica · enfermeria",
+          "masterGroup": "botica_norte"
+        },
+        {
+          "id": "paso_0_6",
+          "gx": 36,
+          "gy": 20,
+          "zoneA": "claustro",
+          "zoneB": "botica",
+          "lockGroupId": "botica_norte_claustro",
+          "requiredKeyId": "llave_botica",
+          "allowedMonkIds": [
+            "boticario",
+            "prior",
+            "celador"
+          ],
+          "startsLocked": true,
+          "label": "Botica · claustro",
+          "masterGroup": "botica_norte"
+        },
+        {
+          "lockGroupId": "paso_0_7",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_7",
+          "gx": 36,
+          "gy": 29,
+          "zoneA": "enfermeria",
+          "zoneB": "claustro"
+        },
+        {
+          "id": "paso_0_8",
+          "gx": 24,
+          "gy": 21,
+          "zoneA": "exterior",
+          "zoneB": "botica",
+          "lockGroupId": "botica_ext",
+          "requiredKeyId": "llave_botica",
+          "allowedMonkIds": [
+            "boticario",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta exterior de la Botica"
+        },
+        {
+          "id": "paso_0_9",
+          "gx": 54,
+          "gy": 20,
+          "zoneA": "claustro",
+          "zoneB": "scriptorium",
+          "lockGroupId": "scriptorium_claustro",
+          "requiredKeyId": "llave_scriptorium",
+          "allowedMonkIds": [
+            "copista",
+            "bibliotecario",
+            "iluminador",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Scriptorium · claustro norte",
+          "masterGroup": "scriptorium"
+        },
+        {
+          "id": "paso_0_10",
+          "gx": 54,
+          "gy": 30,
+          "zoneA": "claustro",
+          "zoneB": "scriptorium",
+          "lockGroupId": "scriptorium_claustro_sur",
+          "requiredKeyId": "llave_scriptorium",
+          "allowedMonkIds": [
+            "copista",
+            "bibliotecario",
+            "iluminador",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Scriptorium · claustro sur",
+          "masterGroup": "scriptorium"
+        },
+        {
+          "id": "paso_0_11",
+          "gx": 60,
+          "gy": 33,
+          "zoneA": "sacristia",
+          "zoneB": "scriptorium",
+          "lockGroupId": "scriptorium_sacristia",
+          "requiredKeyId": "llave_scriptorium",
+          "allowedMonkIds": [
+            "copista",
+            "bibliotecario",
+            "iluminador",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Scriptorium · sacristia",
+          "masterGroup": "scriptorium"
+        },
+        {
+          "lockGroupId": "paso_0_12",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_12",
+          "gx": 36,
+          "gy": 39,
+          "zoneA": "capilla",
+          "zoneB": "iglesia"
+        },
+        {
+          "lockGroupId": "paso_0_13",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_13",
+          "gx": 54,
+          "gy": 39,
+          "zoneA": "iglesia",
+          "zoneB": "sacristia"
+        },
+        {
+          "lockGroupId": "paso_0_14",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_14",
+          "gx": 24,
+          "gy": 39,
+          "zoneA": "exterior",
+          "zoneB": "capilla"
+        },
+        {
+          "lockGroupId": "paso_0_15",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_15",
+          "gx": 40,
+          "gy": 33,
+          "zoneA": "claustro",
+          "zoneB": "iglesia"
+        },
+        {
+          "lockGroupId": "paso_0_16",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_16",
+          "gx": 50,
+          "gy": 33,
+          "zoneA": "claustro",
+          "zoneB": "iglesia"
+        },
+        {
+          "lockGroupId": "paso_0_17",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_17",
+          "gx": 24,
+          "gy": 9,
+          "zoneA": "huerto",
+          "zoneB": "galeria_baja"
+        },
+        {
+          "lockGroupId": "paso_0_18",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_18",
+          "gx": 36,
+          "gy": 4,
+          "zoneA": "cocina",
+          "zoneB": "comedor"
+        },
+        {
+          "lockGroupId": "paso_0_19",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_19",
+          "gx": 30,
+          "gy": 7,
+          "zoneA": "cocina",
+          "zoneB": "galeria_baja"
+        },
+        {
+          "lockGroupId": "paso_0_20",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_20",
+          "gx": 45,
+          "gy": 7,
+          "zoneA": "comedor",
+          "zoneB": "galeria_baja"
+        },
+        {
+          "lockGroupId": "paso_0_21",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_21",
+          "gx": 30,
+          "gy": 11,
+          "zoneA": "galeria_baja",
+          "zoneB": "despensa"
+        },
+        {
+          "lockGroupId": "paso_0_22",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_22",
+          "gx": 39,
+          "gy": 17,
+          "zoneA": "escalera_baja",
+          "zoneB": "claustro"
+        },
+        {
+          "lockGroupId": "paso_0_23",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_23",
+          "gx": 47,
+          "gy": 11,
+          "zoneA": "galeria_baja",
+          "zoneB": "sala_capitular"
+        },
+        {
+          "lockGroupId": "paso_0_24",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_24",
+          "gx": 47,
+          "gy": 17,
+          "zoneA": "sala_capitular",
+          "zoneB": "claustro"
+        },
+        {
+          "id": "paso_0_25",
+          "gx": 59,
+          "gy": 11,
+          "zoneA": "galeria_baja",
+          "zoneB": "sala_huespedes",
+          "lockGroupId": "hospederia",
+          "requiredKeyId": "llave_hospederia",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Hospedería"
+        },
+        {
+          "id": "paso_0_26",
+          "gx": 57,
+          "gy": 7,
+          "zoneA": "galeria_baja",
+          "zoneB": "celda_cardenal",
+          "lockGroupId": "celda_cardenal",
+          "requiredKeyId": "llave_celda_cardenal",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Celda del Cardenal"
+        },
+        {
+          "id": "paso_0_27",
+          "gx": 63,
+          "gy": 7,
+          "zoneA": "galeria_baja",
+          "zoneB": "celda_inquisidor",
+          "lockGroupId": "celda_inquisidor",
+          "requiredKeyId": "llave_celda_inquisidor",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Celda del Inquisidor"
+        },
+        {
+          "lockGroupId": "paso_0_28",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_28",
+          "gx": 24,
+          "gy": 4,
+          "zoneA": "jardin",
+          "zoneB": "cocina"
+        },
+        {
+          "lockGroupId": "paso_0_29",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_29",
+          "gx": 24,
+          "gy": 14,
+          "zoneA": "exterior",
+          "zoneB": "despensa"
+        },
+        {
+          "lockGroupId": "paso_0_30",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_30",
+          "gx": 61,
+          "gy": 14,
+          "zoneA": "sala_huespedes",
+          "zoneB": "paso_de_servicio"
+        },
+        {
+          "lockGroupId": "paso_0_31",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_0_31",
+          "gx": 63,
+          "gy": 11,
+          "zoneA": "galeria_baja",
+          "zoneB": "paso_de_servicio"
+        },
+        {
+          "id": "paso_0_32",
+          "gx": 63,
+          "gy": 17,
+          "zoneA": "paso_de_servicio",
+          "zoneB": "scriptorium",
+          "lockGroupId": "scriptorium_paso_de_servicio",
+          "requiredKeyId": "llave_scriptorium",
+          "allowedMonkIds": [
+            "copista",
+            "bibliotecario",
+            "iluminador",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Scriptorium · paso de servicio",
+          "masterGroup": "scriptorium"
+        },
+        {
+          "id": "paso_0_33",
+          "gx": 66,
+          "gy": 30,
+          "zoneA": "pasaje_oriental",
+          "zoneB": "scriptorium",
+          "lockGroupId": "scriptorium_pasaje_oriental",
+          "requiredKeyId": "llave_scriptorium",
+          "allowedMonkIds": [
+            "copista",
+            "bibliotecario",
+            "iluminador",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Scriptorium · pasaje oriental",
+          "masterGroup": "scriptorium"
+        },
+        {
+          "id": "paso_0_34",
+          "gx": 72,
+          "gy": 42,
+          "zoneA": "pasaje_oriental",
+          "zoneB": "biblioteca",
+          "lockGroupId": "biblioteca",
+          "deductionAccess": {
+            "requiredAnyClueIds": [
+              "ded_acceso_saboteado",
+              "ded_culpable_copista"
+            ],
+            "lockedLabel": "Puerta sellada de la Biblioteca",
+            "lockedMessage": "Puedes descubrir el mecanismo con «Acceso saboteado en Vísperas» o «Prueba concluyente: fue el Copista», usar una llave o seguir a un monje autorizado.",
+            "unlockedMessage": "Has descubierto el mecanismo oculto: la puerta de la Biblioteca está abierta."
+          },
+          "requiredKeyId": "llave_biblioteca",
+          "allowedMonkIds": [
+            "bibliotecario",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Biblioteca"
+        },
+        {
+          "id": "paso_0_35",
+          "gx": 87,
+          "gy": 54,
+          "zoneA": "biblioteca_galeria",
+          "zoneB": "biblioteca_prohibida",
+          "lockGroupId": "sala_secreta",
+          "requiredKeyId": "llave_sala_secreta",
+          "allowedMonkIds": [
+            "bibliotecario",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Sala Secreta"
+        },
+        {
+          "id": "paso_0_36",
+          "gx": 88,
+          "gy": 54,
+          "zoneA": "biblioteca_galeria",
+          "zoneB": "biblioteca_prohibida",
+          "lockGroupId": "sala_secreta",
+          "requiredKeyId": "llave_sala_secreta",
+          "allowedMonkIds": [
+            "bibliotecario",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta de la Sala Secreta"
+        },
+        {
+          "id": "paso_0_37",
+          "gx": 12,
+          "gy": 36,
+          "zoneA": "exterior",
+          "zoneB": "cementerio",
+          "lockGroupId": "cementerio",
+          "requiredKeyId": "llave_cementerio",
+          "allowedMonkIds": [
+            "prior",
+            "celador"
+          ],
+          "startsLocked": false,
+          "nightOnlyLock": true,
+          "doorStyle": "gate",
+          "label": "Verja del Cementerio"
+        }
+      ],
+      "zones": [
+        {
+          "id": "exterior",
+          "label": "Caminos exteriores",
+          "minGx": 1,
+          "maxGx": 23.999,
+          "minGy": 11,
+          "maxGy": 45.999,
+          "labelGx": 18.5,
+          "labelGy": 28.5
+        },
+        {
+          "id": "claustro",
+          "label": "Claustro",
+          "minGx": 37,
+          "maxGx": 53.999,
+          "minGy": 18,
+          "maxGy": 32.999,
+          "labelGx": 45.5,
+          "labelGy": 18.5
+        },
+        {
+          "id": "cementerio",
+          "label": "Cementerio",
+          "minGx": 1,
+          "maxGx": 11.999,
+          "minGy": 28,
+          "maxGy": 45.999,
+          "labelGx": 6.5,
+          "labelGy": 28.5
+        },
+        {
+          "id": "iglesia",
+          "label": "Iglesia",
+          "minGx": 37,
+          "maxGx": 53.999,
+          "minGy": 34,
+          "maxGy": 44.999,
+          "labelGx": 45.5,
+          "labelGy": 34.5
+        },
+        {
+          "id": "scriptorium",
+          "label": "Scriptorium",
+          "minGx": 55,
+          "maxGx": 65.999,
+          "minGy": 18,
+          "maxGy": 32.999,
+          "labelGx": 60.5,
+          "labelGy": 18.5
+        },
+        {
+          "id": "biblioteca_galeria",
+          "label": "Galería de la Biblioteca",
+          "minGx": 73,
+          "maxGx": 90.999,
+          "minGy": 45,
+          "maxGy": 61.999,
+          "labelGx": 82.0,
+          "labelGy": 45.5
+        },
+        {
+          "id": "biblioteca",
+          "label": "Biblioteca",
+          "minGx": 73,
+          "maxGx": 90.999,
+          "minGy": 36,
+          "maxGy": 44.999,
+          "labelGx": 82.0,
+          "labelGy": 36.5
+        },
+        {
+          "id": "galeria_baja",
+          "label": "Galería baja",
+          "minGx": 25,
+          "maxGx": 65.999,
+          "minGy": 8,
+          "maxGy": 10.999,
+          "labelGx": 45.5,
+          "labelGy": 8.5
+        },
+        {
+          "id": "huerto",
+          "label": "Huerto",
+          "minGx": 1,
+          "maxGx": 23.999,
+          "minGy": 6,
+          "maxGy": 10.999,
+          "labelGx": 12.5,
+          "labelGy": 6.5
+        },
+        {
+          "id": "jardin",
+          "label": "Jardín",
+          "minGx": 1,
+          "maxGx": 23.999,
+          "minGy": 1,
+          "maxGy": 5.999,
+          "labelGx": 12.5,
+          "labelGy": 1.5
+        },
+        {
+          "id": "sacristia",
+          "label": "Sacristía",
+          "minGx": 55,
+          "maxGx": 65.999,
+          "minGy": 34,
+          "maxGy": 44.999,
+          "labelGx": 60.5,
+          "labelGy": 34.5
+        },
+        {
+          "id": "capilla",
+          "label": "Capilla",
+          "minGx": 25,
+          "maxGx": 35.999,
+          "minGy": 34,
+          "maxGy": 44.999,
+          "labelGx": 30.5,
+          "labelGy": 34.5
+        },
+        {
+          "id": "biblioteca_prohibida",
+          "label": "Sala Secreta",
+          "minGx": 76,
+          "maxGx": 90.999,
+          "minGy": 55,
+          "maxGy": 61.999,
+          "labelGx": 83.5,
+          "labelGy": 55.5
+        },
+        {
+          "id": "comedor",
+          "label": "Refectorio",
+          "minGx": 37,
+          "maxGx": 53.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 45.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "enfermeria",
+          "label": "Enfermería",
+          "minGx": 25,
+          "maxGx": 35.999,
+          "minGy": 25,
+          "maxGy": 32.999,
+          "labelGx": 30.5,
+          "labelGy": 25.5
+        },
+        {
+          "id": "caballerizas",
+          "label": "Cuadras",
+          "minGx": 3,
+          "maxGx": 11.999,
+          "minGy": 14,
+          "maxGy": 22.999,
+          "labelGx": 7.5,
+          "labelGy": 14.5
+        },
+        {
+          "id": "almacenes",
+          "label": "Almacén",
+          "minGx": 13,
+          "maxGx": 20.999,
+          "minGy": 14,
+          "maxGy": 22.999,
+          "labelGx": 17.0,
+          "labelGy": 14.5
+        },
+        {
+          "id": "botica",
+          "label": "Botica",
+          "minGx": 25,
+          "maxGx": 35.999,
+          "minGy": 18,
+          "maxGy": 23.999,
+          "labelGx": 30.5,
+          "labelGy": 18.5
+        },
+        {
+          "id": "patio",
+          "label": "Patio",
+          "minGx": 41,
+          "maxGx": 49.999,
+          "minGy": 22,
+          "maxGy": 28.999,
+          "labelGx": 45.5,
+          "labelGy": 22.5
+        },
+        {
+          "id": "sala_capitular",
+          "label": "Sala capitular",
+          "minGx": 43,
+          "maxGx": 53.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 48.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "despensa",
+          "label": "Despensa",
+          "minGx": 25,
+          "maxGx": 35.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 30.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "cocina",
+          "label": "Cocina",
+          "minGx": 25,
+          "maxGx": 35.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 30.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "pasaje_oriental",
+          "label": "Pasaje oriental",
+          "minGx": 67,
+          "maxGx": 71.999,
+          "minGy": 29,
+          "maxGy": 43.999,
+          "labelGx": 69.5,
+          "labelGy": 29.5
+        },
+        {
+          "id": "sala_huespedes",
+          "label": "Hospedería",
+          "minGx": 55,
+          "maxGx": 60.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 58.0,
+          "labelGy": 12.5
+        },
+        {
+          "id": "escalera_baja",
+          "label": "Rellano",
+          "minGx": 37,
+          "maxGx": 41.999,
+          "minGy": 11,
+          "maxGy": 16.999,
+          "labelGx": 39.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "celda_inquisidor",
+          "label": "Inquisidor",
+          "minGx": 61,
+          "maxGx": 65.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 63.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_cardenal",
+          "label": "Cardenal",
+          "minGx": 55,
+          "maxGx": 59.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 57.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "paso_de_servicio",
+          "label": "Paso de servicio",
+          "minGx": 62,
+          "maxGx": 65.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 64.0,
+          "labelGy": 12.5
+        },
+        {
+          "id": "calabozo",
+          "label": "Calabozo",
+          "minGx": 16,
+          "maxGx": 20.999,
+          "minGy": 19,
+          "maxGy": 22.999,
+          "labelGx": 18.5,
+          "labelGy": 19.5
+        }
+      ],
+      "lights": [
+        {
+          "id": "luz_claustro",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 17.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_iglesia",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 33.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_scriptorium",
+          "kind": "torch",
+          "gx": 55.5,
+          "gy": 17.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_biblioteca_galeria",
+          "kind": "torch",
+          "gx": 73.5,
+          "gy": 44.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_biblioteca",
+          "kind": "torch",
+          "gx": 73.5,
+          "gy": 35.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_galeria_baja",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 7.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_sacristia",
+          "kind": "torch",
+          "gx": 55.5,
+          "gy": 33.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_capilla",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 33.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_biblioteca_prohibida",
+          "kind": "torch",
+          "gx": 76.5,
+          "gy": 54.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_comedor",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_enfermeria",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 24.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_caballerizas",
+          "kind": "torch",
+          "gx": 3.5,
+          "gy": 13.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_almacenes",
+          "kind": "torch",
+          "gx": 13.5,
+          "gy": 13.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_botica",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 17.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_sala_capitular",
+          "kind": "torch",
+          "gx": 43.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_despensa",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_cocina",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_pasaje_oriental",
+          "kind": "torch",
+          "gx": 68.5,
+          "gy": 28.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_sala_huespedes",
+          "kind": "torch",
+          "gx": 55.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_escalera_baja",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_inquisidor",
+          "kind": "torch",
+          "gx": 61.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_cardenal",
+          "kind": "torch",
+          "gx": 55.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_paso_de_servicio",
+          "kind": "torch",
+          "gx": 62.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_calabozo",
+          "kind": "torch",
+          "gx": 16.5,
+          "gy": 18.5,
+          "radius": 150,
+          "color": "#ff9844"
+        }
+      ],
+      "floorRows": [
+        ".............................................................................................",
+        ".GGGGGGGGGGGGGGGGGGGGGGGSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".GGGGGGGGGGGGGGGGGGGGGGGSaaaaaaaaaaaSaaaaaaaaaaaaaaaaaSGGGGGSGGGGGS..........................",
+        ".GGGGGGGGGGGGGGGGGGGGGGGSaaaaaaaaaaaSaaaaaaaaaaaaaaaaaSGGGGGSGGGGGS..........................",
+        ".GGGGGGGGGGGGGGGGGGGGGGGSaaaaaaaaaaaSaaaaaaaaaaaaaaaaaSGGGGGSGGGGGS..........................",
+        ".GGGGGGGGGGGGGGGGGGGGGGGSaaaaaaaaaaaSaaaaaaaaaaaaaaaaaSGGGGGSGGGGGS..........................",
+        ".eeeeeeeeeeeeeeeeeeeeeeeSaaaaaaaaaaaSaaaaaaaaaaaaaaaaaSGGGGGSGGGGGS..........................",
+        ".eeeeeeeeeeeeeeeeeeeeeeeSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".eeeeeeeeeeeeeeeeeeeeeeeSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".eeeeeeeeeeeeeeeeeeeeeeeSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".eeeeeeeeeeeeeeeeeeeeeeeSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".dddddddddddddddddddddddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".dddddddddddddddddddddddSaaaaaaaaaaaSSSSSRSIIIIIIIIIIISGGGGGGSGGGGS..........................",
+        ".dSSSSSSSSSSSSSSSSSSSSddSaaaaaaaaaaaSRRRRRSIIIIIIIIIIISGGGGGGSGGGGS..........................",
+        ".dSaaaaaaaaaSaaaaaaaaSddSaaaaaaaaaaaSRRRRRSIIIIIIIIIIISGGGGGGSGGGGS..........................",
+        ".dSaaaaaaaaaSaaaaaaaaSddSaaaaaaaaaaaSRRRRRSIIIIIIIIIIISGGGGGGSGGGGS..........................",
+        ".dSaaaaaaaaaSaaaaaaaaSddSaaaaaaaaaaaSRRRRRSIIIIIIIIIIISGGGGGGSGGGGS..........................",
+        ".dSaaaaaaaaaSaaaaaaaaSddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS..........................",
+        ".dSaaaaaaaaaSaaSSSSSSSddSIIIIIIIIIIISSSSSSSSSSSSSSSSSSSIIIIIIIIIIIS..........................",
+        ".dSaaaaaaaaaSaaSSSSSSSddSIIIIIIIIIIISSSSSSSSSSSSSSSSSSSIIIIIIIIIIIS..........................",
+        ".dSaaaaaaaaaSaaSSSSSSSddSIIIIIIIIIIISSSSSSSSSSSSSSSSSSSIIIIIIIIIIIS..........................",
+        ".dSaaaaaaaaaSaaSSSSSSSddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".dSaaaaaaaaaSaaSSSSSSSddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".dSSSSSSSSSSSSSSSSSSSSddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".dddddddddddddddddddddddSSSSSSSSSSSSSSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".dddddddddddddddddddddddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".dddddddddddddddddddddddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".SSSSSSSSSSSSdddddddddddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIIS..........................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIISSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISSSSOOOOOOOOOOOSSSSIIIIIIIIIIISSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISSSSSSSSSSSSSSSSSSSIIIIIIIIIIISSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISSSSSSSSSSSSSSSSSSSIIIIIIIIIIISSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISSSSSSSSSSSSSSSSSSSIIIIIIIIIIISSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSS.....................",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSIIIIIIIIIIISIIIIIIIIIIIIIIIIISIIIIIIIIIIISSSSSSSFFFFFFFFFFFFFFFFFFS.",
+        ".PPPPPPPPPPPSdddddddddddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.....SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SFFFFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSSSSSSSSSSSSSSSSS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSFFFFFFFFFFFFFFFS.",
+        "........................................................................SSSSSSSSSSSSSSSSSSSS.",
+        "............................................................................................."
+      ],
+      "structureRows": [
+        ".............................................................................................",
+        "........................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW..........................",
+        "........................Wb.......b..W.................W...B.W...B.W..........................",
+        ".......j................W...........W..f.....f.....f..W.....W.....W..........................",
+        ".........p........j........w..V...........V.....V.....W.....W.....W..........................",
+        "........................W........w..W..f.....f.....f..W.D...W...D.W..........................",
+        "........................W...........W.................W.....W.....W..........................",
+        "....c..c..c..c..c..c....WWWWWW.WWWWWWWWWWWWWW.WWWWWWWWWWW.WWWWW.WWW..........................",
+        "........................W.........................................W..........................",
+        "....c..c..c..c..c..c..............................................W..........................",
+        "........................W.........................................W..........................",
+        "........................WWWWWW.WWWWWW....WWWWWW.WWWWWWWWWWW.WWW.WWW..........................",
+        "........................W........s..W.....W...........W......W....W..........................",
+        "..WWWWW.WWWWWWWWW.WWWW..W..s........W.....W.L.....U...W......W....W..........................",
+        "..W.........W.b....b.W......b.......W.>...W.....V.....W.....V..>..W..........................",
+        "..Wmr.......W...s....W..W........b..W.....W.U.....U...W.D....W....W..........................",
+        "..W.........W..s........W...........W.....W...........W......W....W..........................",
+        "..W..................W..WWWWWWWWWWWWWWW.WWWWWWW.WWWWWWWWWWWWWWW.WWW..........................",
+        "..Wmr.......W..WWW.WWW..W.Q.Q....Q..W.................WHHH........W..........................",
+        "..W.......rmW..W.....W..W...........W.................W...........W..........................",
+        "..W.........W..W.....W..W................................T...T...HW..........................",
+        "..W.........W..W.....W......M....M..W...A.A.A.A.A.A...W..........HW..........................",
+        "..W.........W..W.....W..W...........W.................W....L....T.W..........................",
+        "..WWWWWWWWWWWWWWWWWWWW..W...........W...A.j.....p.A...W...........W..........................",
+        "........................WWWWWW.WWWWWW.................W..........HW..........................",
+        "........................W...........W...A....n....A...W...........W..........................",
+        "........................W.B......B..W.................W..T...T....W..........................",
+        ".WWWWWWWWWWWW...........W...........W...A.p.....j.A...W...........W..........................",
+        "............W...........W.....q.....W.................W.........T.WWWWWW.....................",
+        "............W...........W.B.............A.A.A.A.A.A...W...........W....W.....................",
+        "...v.v.v.v..W...........W........B..W..................................W.....................",
+        "............W...........W...........W.................W........L..W....W.....................",
+        "...v.v.v.v..W...........W...........W.................W.........H.WW...W.....................",
+        "............W...........WWWWWWWWWWWWWWWW.WWWWWWWWW.WWWWWWWWW.WWWWWWW...W.....................",
+        "...v.v.v.v..W...........W...........W.................W...........WW...W.....................",
+        "............W...........W.......H...W.................W...........WW...WWWWWWWWWWWWWWWWWWWWW.",
+        "...v.v.v.v..............W...........W...V.........V...W...........WW...WWHH...L...H.H..HH.WW.",
+        "............W...........W...........W.....U.U.U.U.....W...........WW...WW.................WW.",
+        "...v.v.v.v..W...........W....X......W............L....W...........WW...WW.................WW.",
+        "............W......................................X..............WW...WW...HH...HH...H.H.WW.",
+        "...v.v.v.v..W...........W...........W.................W...........WW...WW.................WW.",
+        "............W...........W...........W.....U.U.U.U.....W...........WW...WW.................WW.",
+        "...v.v.v.v..W...........W...........W...V.........V...W...........WW......................WW.",
+        "............W...........W...........W.................W...........WW...WW.................WW.",
+        "............W...........W...........W.................W...........WWWWWWW.H.H.....H.H..HH.WW.",
+        "............W...........WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.....W.................WW.",
+        "........................................................................W.................WW.",
+        "........................................................................W...HH...L...HH...WW.",
+        "........................................................................W.................WW.",
+        "........................................................................W.................WW.",
+        "........................................................................W.H.H...HH.....HH.WW.",
+        "........................................................................W.................WW.",
+        "........................................................................W..................W.",
+        "........................................................................W..................W.",
+        "........................................................................W..WWWWWWWWWWWW..WWW.",
+        "........................................................................W..W.B.............W.",
+        "........................................................................W..W...............W.",
+        "........................................................................W..W...T......L....W.",
+        "........................................................................W..W.....L.........W.",
+        "........................................................................W..W...............W.",
+        "........................................................................W..W.HH........H.H.W.",
+        "........................................................................W..W...............W.",
+        "........................................................................WWWWWWWWWWWWWWWWWWWW.",
+        "............................................................................................."
+      ],
+      "debugEntry": "claustro"
+    },
+    {
+      "id": 1,
+      "name": "1ª Planta · Residencia",
+      "width": 68,
+      "height": 19,
+      "doors": [
+        {
+          "lockGroupId": "paso_1_0",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_0",
+          "gx": 26,
+          "gy": 7,
+          "zoneA": "celda",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_1",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_1",
+          "gx": 32,
+          "gy": 7,
+          "zoneA": "celda_prior",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_2",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_2",
+          "gx": 38,
+          "gy": 7,
+          "zoneA": "celda_celador",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_3",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_3",
+          "gx": 44,
+          "gy": 7,
+          "zoneA": "celda_copista",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_4",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_4",
+          "gx": 50,
+          "gy": 7,
+          "zoneA": "celda_boticario",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_5",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_5",
+          "gx": 56,
+          "gy": 7,
+          "zoneA": "celda_iluminador",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_6",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_6",
+          "gx": 62,
+          "gy": 7,
+          "zoneA": "celda_monaguillo",
+          "zoneB": "dormitorio"
+        },
+        {
+          "lockGroupId": "paso_1_7",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_7",
+          "gx": 44,
+          "gy": 11,
+          "zoneA": "dormitorio",
+          "zoneB": "celda_cocinero"
+        },
+        {
+          "lockGroupId": "paso_1_8",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_8",
+          "gx": 50,
+          "gy": 11,
+          "zoneA": "dormitorio",
+          "zoneB": "celda_jardinero"
+        },
+        {
+          "lockGroupId": "paso_1_9",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_9",
+          "gx": 56,
+          "gy": 11,
+          "zoneA": "dormitorio",
+          "zoneB": "celda_hortelano"
+        },
+        {
+          "lockGroupId": "paso_1_10",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_10",
+          "gx": 63,
+          "gy": 11,
+          "zoneA": "dormitorio",
+          "zoneB": "escalera_de_servicio"
+        },
+        {
+          "lockGroupId": "paso_1_11",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_1_11",
+          "gx": 27,
+          "gy": 13,
+          "zoneA": "mirador_1",
+          "zoneB": "roperia"
+        }
+      ],
+      "zones": [
+        {
+          "id": "dormitorio",
+          "label": "Galería de celdas",
+          "minGx": 25,
+          "maxGx": 65.999,
+          "minGy": 8,
+          "maxGy": 10.999,
+          "labelGx": 45.5,
+          "labelGy": 8.5
+        },
+        {
+          "id": "roperia",
+          "label": "Ropería",
+          "minGx": 25,
+          "maxGx": 35.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 30.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "escalera_alta",
+          "label": "Rellano",
+          "minGx": 37,
+          "maxGx": 41.999,
+          "minGy": 11,
+          "maxGy": 16.999,
+          "labelGx": 39.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "escalera_de_servicio",
+          "label": "Escalera de servicio",
+          "minGx": 61,
+          "maxGx": 65.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 63.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "celda_hortelano",
+          "label": "Celda · Hortelano",
+          "minGx": 55,
+          "maxGx": 59.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 57.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "celda_jardinero",
+          "label": "Celda · Jardinero",
+          "minGx": 49,
+          "maxGx": 53.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 51.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "celda_cocinero",
+          "label": "Celda · Cocinero",
+          "minGx": 43,
+          "maxGx": 47.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 45.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "celda_monaguillo",
+          "label": "Celda · Monaguillo",
+          "minGx": 61,
+          "maxGx": 65.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 63.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_iluminador",
+          "label": "Celda · Iluminador",
+          "minGx": 55,
+          "maxGx": 59.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 57.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_boticario",
+          "label": "Celda · Boticario",
+          "minGx": 49,
+          "maxGx": 53.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 51.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_copista",
+          "label": "Celda · Copista",
+          "minGx": 43,
+          "maxGx": 47.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 45.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_celador",
+          "label": "Celda · Celador",
+          "minGx": 37,
+          "maxGx": 41.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 39.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_prior",
+          "label": "Celda · Prior",
+          "minGx": 31,
+          "maxGx": 35.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 33.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda",
+          "label": "Celda · Novicio",
+          "minGx": 25,
+          "maxGx": 29.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 27.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "mirador_1",
+          "label": "Mirador",
+          "minGx": 25,
+          "maxGx": 28.999,
+          "minGy": 11,
+          "maxGy": 12.999,
+          "labelGx": 27.0,
+          "labelGy": 11.5
+        }
+      ],
+      "lights": [
+        {
+          "id": "luz_dormitorio",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 7.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_roperia",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_escalera_alta",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_escalera_de_servicio",
+          "kind": "torch",
+          "gx": 61.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_hortelano",
+          "kind": "torch",
+          "gx": 55.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_jardinero",
+          "kind": "torch",
+          "gx": 49.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_cocinero",
+          "kind": "torch",
+          "gx": 43.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_monaguillo",
+          "kind": "torch",
+          "gx": 61.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_iluminador",
+          "kind": "torch",
+          "gx": 55.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_boticario",
+          "kind": "torch",
+          "gx": 49.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_copista",
+          "kind": "torch",
+          "gx": 43.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_celador",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_prior",
+          "kind": "torch",
+          "gx": 31.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        }
+      ],
+      "floorRows": [
+        "....................................................................",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "........................SCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCSCCCCCS.",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSaaaaaaSSSSSRSCCCCCSCCCCCSCCCCCSRIIIIS.",
+        "........................SSSSSSaaaaaaSRRRRRSCCCCCSCCCCCSCCCCCSRIIIIS.",
+        "........................SaaaaaaaaaaaSRRRRRSCCCCCSCCCCCSCCCCCSRIIIIS.",
+        "........................SaaaaaaaaaaaSRRRRRSCCCCCSCCCCCSCCCCCSRIIIIS.",
+        "........................SaaaaaaaaaaaSRRRRRSCCCCCSCCCCCSCCCCCSRIIIIS.",
+        "........................SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.",
+        "...................................................................."
+      ],
+      "structureRows": [
+        "....................................................................",
+        "........................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
+        "........................W..Bl.W...B.W...B.W...B.W...B.W...B.W...B.W.",
+        "........................WD....W.....W.....W.....W.....W.....W.....W.",
+        "........................Wt....WD....WD....WD....WD....WD....WD....W.",
+        "........................W.....W.....W.....W.....W.....W.....W.....W.",
+        "........................Wu....W.....W.....W.....W.....W.....W.....W.",
+        "........................WW.WWWWW.WWWWW.WWWWW.WWWWW.WWWWW.WWWWW.WWWW.",
+        "........................W.........................................W.",
+        "........................W.........................................W.",
+        "........................W.........................................W.",
+        "........................W....WWWWWWWW....WWW.WWWWW.WWWWW.WWWWWW.WWW.",
+        "........................W....W......W.....W.....W.....W.....W.....W.",
+        "........................WWW.WW......W.....W.....W.....W.....W.....W.",
+        "........................W.....V.....W.<.>.WD....WD....WD....W..<..W.",
+        "........................W...........W.....W...B.W...B.W...B.W.....W.",
+        "........................W.b..b...b..W.....W.....W.....W.....W.....W.",
+        "........................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
+        "...................................................................."
+      ],
+      "debugEntry": "dormitorio"
+    },
+    {
+      "id": 2,
+      "name": "2ª Planta · Coro",
+      "width": 44,
+      "height": 19,
+      "doors": [
+        {
+          "lockGroupId": "paso_2_0",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_2_0",
+          "gx": 26,
+          "gy": 7,
+          "zoneA": "celda_organista",
+          "zoneB": "galeria_del_coro"
+        },
+        {
+          "lockGroupId": "paso_2_1",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_2_1",
+          "gx": 32,
+          "gy": 7,
+          "zoneA": "celda_novicio_1",
+          "zoneB": "galeria_del_coro"
+        },
+        {
+          "lockGroupId": "paso_2_2",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_2_2",
+          "gx": 38,
+          "gy": 7,
+          "zoneA": "celda_novicio_2",
+          "zoneB": "galeria_del_coro"
+        },
+        {
+          "lockGroupId": "paso_2_3",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_2_3",
+          "gx": 33,
+          "gy": 11,
+          "zoneA": "galeria_del_coro",
+          "zoneB": "despacho"
+        },
+        {
+          "lockGroupId": "paso_2_4",
+          "startsLocked": true,
+          "requiredKeyId": "libre",
+          "automatic": true,
+          "id": "paso_2_4",
+          "gx": 27,
+          "gy": 13,
+          "zoneA": "mirador_2",
+          "zoneB": "coro"
+        }
+      ],
+      "zones": [
+        {
+          "id": "galeria_del_coro",
+          "label": "Galería del coro",
+          "minGx": 25,
+          "maxGx": 41.999,
+          "minGy": 8,
+          "maxGy": 10.999,
+          "labelGx": 33.5,
+          "labelGy": 8.5
+        },
+        {
+          "id": "escalera_coro",
+          "label": "Rellano",
+          "minGx": 37,
+          "maxGx": 41.999,
+          "minGy": 11,
+          "maxGy": 16.999,
+          "labelGx": 39.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "despacho",
+          "label": "Despacho del Prior",
+          "minGx": 31,
+          "maxGx": 35.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 33.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "coro",
+          "label": "Ensayo del coro",
+          "minGx": 25,
+          "maxGx": 29.999,
+          "minGy": 12,
+          "maxGy": 16.999,
+          "labelGx": 27.5,
+          "labelGy": 12.5
+        },
+        {
+          "id": "celda_novicio_2",
+          "label": "Celda · Lucas",
+          "minGx": 37,
+          "maxGx": 41.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 39.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_novicio_1",
+          "label": "Celda · Mateo",
+          "minGx": 31,
+          "maxGx": 35.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 33.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "celda_organista",
+          "label": "Celda · Organista",
+          "minGx": 25,
+          "maxGx": 29.999,
+          "minGy": 2,
+          "maxGy": 6.999,
+          "labelGx": 27.5,
+          "labelGy": 2.5
+        },
+        {
+          "id": "mirador_2",
+          "label": "Mirador",
+          "minGx": 25,
+          "maxGx": 28.999,
+          "minGy": 11,
+          "maxGy": 12.999,
+          "labelGx": 27.0,
+          "labelGy": 11.5
+        }
+      ],
+      "lights": [
+        {
+          "id": "luz_galeria_del_coro",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 7.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_escalera_coro",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_despacho",
+          "kind": "torch",
+          "gx": 31.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_coro",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 11.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_novicio_2",
+          "kind": "torch",
+          "gx": 37.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_novicio_1",
+          "kind": "torch",
+          "gx": 31.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        },
+        {
+          "id": "luz_celda_organista",
+          "kind": "torch",
+          "gx": 25.5,
+          "gy": 1.5,
+          "radius": 150,
+          "color": "#ff9844"
+        }
+      ],
+      "floorRows": [
+        "............................................",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "........................SCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCS.",
+        "........................SCCCCCSCCCCCSCCCCCS.",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "........................SSSSSSSSSSSSSSSSSRS.",
+        "........................SSSSSSSSSSSSSRRRRRS.",
+        "........................SIIIIISSSSSSSRRRRRS.",
+        "........................SIIIIISSSSSSSRRRRRS.",
+        "........................SIIIIISSSSSSSRRRRRS.",
+        "........................SSSSSSSSSSSSSSSSSSS.",
+        "............................................"
+      ],
+      "structureRows": [
+        "............................................",
+        "........................WWWWWWWWWWWWWWWWWWW.",
+        "........................W...B.W...B.W...B.W.",
+        "........................W.....W.....W.....W.",
+        "........................WD....WD....WD....W.",
+        "........................W.....W.....W.....W.",
+        "........................W.....W.....W.....W.",
+        "........................WW.WWWWW.WWWWW.WWWW.",
+        "........................W.................W.",
+        "........................W.................W.",
+        "........................W.................W.",
+        "........................W....WWWW.WWW....WW.",
+        "........................W....WW.....W.....W.",
+        "........................WWW.WWW.....W.....W.",
+        "........................W.....W.....W...<.W.",
+        "........................WU...UW.T..HW.....W.",
+        "........................W..L..W....HW.....W.",
+        "........................WWWWWWWWWWWWWWWWWWW.",
+        "............................................"
+      ],
+      "debugEntry": "galeria_del_coro"
+    }
+  ],
+  "reserve": {
+    "name": "Torre y sótano",
+    "floor": 0,
+    "minGx": 72,
+    "maxGx": 91,
+    "minGy": 1,
+    "maxGy": 34
+  },
+  "anchors": {
+    "mapa_biblioteca": {
+      "floor": 0,
+      "gx": 78.5,
+      "gy": 46.5
+    },
+    "tratado_prohibido": {
+      "floor": 0,
+      "gx": 76.5,
+      "gy": 56.5
+    },
+    "nota_celda": {
+      "floor": 1,
+      "gx": 25.5,
+      "gy": 3.5
+    },
+    "bed": {
+      "floor": 1,
+      "gx": 27.5,
+      "gy": 2.5
+    },
+    "cerradura_scriptorium": {
+      "floor": 0,
+      "gx": 53.5,
+      "gy": 20.5
+    }
+  }
+}

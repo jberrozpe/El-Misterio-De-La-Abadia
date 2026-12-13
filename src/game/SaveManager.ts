@@ -1,6 +1,6 @@
 import type { FloorId, GridPoint, SchedulesConfig } from '../types';
 import type { MonkSnapshot } from './MonkAgent';
-import map from '../../data/abbey_map.json' with { type: 'json' };
+import { map, useC3 } from './abbeyMap.ts';
 import schedules from '../../data/horarios.json' with { type: 'json' };
 import lighting from '../../data/lighting.json' with { type: 'json' };
 import gameplay from '../../data/gameplay.json' with { type: 'json' };
@@ -37,6 +37,7 @@ export type GameSaveData = (
   | { version: 1; simulation?: never }
   | { version: 2; simulation: Simulation }
 ) & {
+  layout?: 'c3-v1';
   savedAt: number;
   slotLabel: string;
   meta: {
@@ -67,7 +68,7 @@ export type GameSaveData = (
   mystery: MysterySaveState;
 }
 
-const STORAGE_PREFIX = 'misterio_abadia_save_v1_';
+const STORAGE_PREFIX = useC3 ? 'misterio_abadia_c3_v1_' : 'misterio_abadia_save_v1_';
 
 export const MANUAL_SLOTS: { key: SaveSlotKey; label: string }[] = [
   { key: 'slot1', label: 'Ranura I' },
@@ -80,8 +81,13 @@ export const ALL_SAVE_SLOTS: { key: SaveSlotKey; label: string }[] = [
   ...MANUAL_SLOTS
 ];
 
+function compatible(data: GameSaveData): boolean {
+  return useC3 ? data.layout === 'c3-v1' && data.version === 2 : data.layout === undefined;
+}
+
 export function writeSaveSlot(key: SaveSlotKey, data: GameSaveData): boolean {
   try {
+    if (!compatible(data)) return false;
     if (data.version === 2 && !validSimulation(data)) return false;
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(data));
     return true;
@@ -95,13 +101,13 @@ export function readSaveSlot(key: SaveSlotKey): GameSaveData | null {
     const raw = localStorage.getItem(STORAGE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameSaveData | null;
-    if (!parsed || (parsed.version !== 1 && parsed.version !== 2) || !Number.isFinite(parsed.savedAt) ||
+    if (!parsed || !compatible(parsed) || (parsed.version !== 1 && parsed.version !== 2) || !Number.isFinite(parsed.savedAt) ||
         typeof parsed.slotLabel !== 'string' || !parsed.meta ||
         !parsed.player || !parsed.world || !parsed.mystery) {
       return null;
     }
     const { player, world, mystery, meta } = parsed;
-    if ((player.floor !== 0 && player.floor !== 1) ||
+    if (!map.floors.some(f => f.id === player.floor) ||
         ![player.gx, player.gy, player.rest, world.slotElapsed, world.globalSuspicion,
           meta.cluesCount, meta.deductionsFound, meta.deductionsTotal].every(Number.isFinite) ||
         ![player.dir, world.slotIndex].every(Number.isInteger) ||
@@ -132,14 +138,14 @@ function within(n: number, max: number): boolean {
 }
 
 function inside(floor: FloorId, p: GridPoint): boolean {
-  const bounds = map.floors[floor];
+  const bounds = map.floors.find(f => f.id === floor);
   return !!bounds && within(p.gx, bounds.width) && within(p.gy, bounds.height) &&
     p.gx < bounds.width && p.gy < bounds.height;
 }
 
 function validMonk(m: MonkSnapshot, slotId: string): boolean {
   const routine = monks.find(def => def.id === m.id)?.schedule[slotId];
-  if (!routine || (m.floor !== 0 && m.floor !== 1) || !inside(m.floor, m) ||
+  if (!routine || !inside(m.floor, m) ||
       !Number.isInteger(m.waypointIndex) || !within(m.waypointIndex, routine.waypoints.length - 1) ||
       !Number.isInteger(m.facingOctant) || !within(m.facingOctant, 7) ||
       !Number.isInteger(m.walkFrame) || !within(m.walkFrame, 3) ||
@@ -148,7 +154,7 @@ function validMonk(m: MonkSnapshot, slotId: string): boolean {
       ![m.headingToBed, m.isSleeping, m.carriesActiveLantern].every(v => typeof v === 'boolean') ||
       !within(m.searchPhase, Math.PI * 2) || !within(m.alertMeter, 1) || typeof m.speech !== 'string' ||
       ![m.lastSeenPos, m.investigatingPos, m.peerLookTarget].every(p =>
-        p === null || (p && (inside(0, p) || inside(1, p)))) ||
+        p === null || (p && map.floors.some(f => inside(f.id, p)))) ||
       ![m.waitTimer, m.blockedRetryTimer, m.investigateTimer, m.peerPauseTimer,
         m.speechTimer, m.idleGlanceTimer, m.walkAnimTimer].every(v => within(v, 3600)) ||
       ![m.alertHoldTimer, m.murmurCooldown, m.playerGreetCooldown, m.peerGreetCooldown]

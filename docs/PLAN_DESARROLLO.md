@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.5.3.3.c aprobado · Integración pendiente en A.5.3.4**
+**13 de diciembre de 2026 · A.5.3.4.a · Arquitectura C3 revisada integrada en local**
 
-La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1 y A.5.2 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
+La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2 y A.5.3.4.a sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -123,7 +123,19 @@ Los estudios externos A.5.3.3 y A.5.3.3.b compararon la ampliación de las celda
 
 El usuario aprobó el prototipo externo `Hito A.5.3.3.c - C3 revisada/Probar.html`. La misma carpeta conserva el informe, la superposición de plantas, las capturas y las mediciones. En Chrome se comprobaron las tres plantas, los tres tramos de escalera en ambos sentidos, puertas, rondas, visibilidad y F1. Se cronometraron diez trayectos y cuatro cruces preparados. Desde la celda del Iluminador al Scriptorium se midieron 14,67 s por la principal y 8,42 s por servicio.
 
-**Pendiente en A.5.3.4.** Integrar el trazado en el mapa principal. Validar cruces sin solapamientos, escoltas, rutinas y horarios, interacciones y accesos reales de M1 y M2, rendimiento y compatibilidad de guardados. Las rondas y los permisos simulados del ensayo no validan estos sistemas.
+### A.5.3.4.a · Integración arquitectónica de C3 revisada · 13 de diciembre de 2026
+
+**Mapa principal.** `data/abbey_c3.json` conserva la geometría del ensayo. La comparación de sus 4.669 losas con el original del ensayo, descontando el desplazamiento común del origen, no detectó diferencias en muros, puertas ni ocupación. En planta baja se distribuyen el claustro, las dependencias, la hospedería y el anexo oriental provisional con Biblioteca, galería y Sala Secreta. La reserva al norte del anexo queda libre para la Torre y su sótano. La residencia tiene diez celdas y la segunda planta parcial otras tres, sala de ensayo del coro y despacho restringido del Prior. Las trece celdas tienen 5 × 5 losas interiores antes de colocar los muebles.
+
+**Funcionamiento.** Las plantas, destinos de prueba y enlaces se leen del mapa. La navegación admite plantas intermedias. Los monjes mantienen los horarios y actividades anteriores con destinos provisionales proyectados en la nueva estancia. En igualdad de tramos prima el orden del mapa. Las puertas comunes se abren al acercarse y vuelven a cerrarse cuando queda libre el paso. Cada acceso del Scriptorium y la Botica conserva su propio estado aunque comparta llave. El umbral doble de la Sala Secreta actúa como una sola puerta.
+
+**Prueba de cierre en Chrome.** La regresión de C3 en `tests/browser.mjs` parte de estados preparados. Con puertas abiertas comprueba la continuidad de 3.427 losas transitables (2.766, 465 y 196 por planta) y conduce al novicio desde los rellanos hasta 52 destinos, incluidos caminos, galerías y miradores, en pasos de simulación de 25 ms. Contrasta los 55 umbrales de losa abiertos y cerrados con colisión y visión. Con teclado se comprobaron el muro y la salida de la celda, los tres tramos de escalera en ambos sentidos y la Sala Secreta cerrada y después con llave preparada. Se probaron F1 y colisiones en las tres plantas, el centrado al desembarcar, el recorte de primer plano y los tres niveles de zoom. [Galería local de 11 capturas](../../A.5.3.4.a%20-%20Capturas/Galeria.html) a 1280 × 800, fuera del repositorio. Para regenerarlas, definir `C3_SHOTS` con la carpeta de destino al ejecutar la prueba.
+
+**Recuperación y partidas.** Desde el título, «Mapa original · recuperar partidas» abre `?mapa=original` con `data/abbey_map.json` y las ranuras históricas. C3 usa ranuras separadas y exige la marca `c3-v1`. No se migran coordenadas. Se verificó guardar y cargar en la segunda planta, conservar intacta una ranura original de prueba y rechazar un guardado sin marca. Las regresiones históricas se ejecutan expresamente con el mapa original.
+
+**Resultado final.** TypeScript y compilación de producción correctos. Vite mantiene el aviso por tamaño del paquete. Pasaron 19 de 19 pruebas de lógica y 29 de 29 en Chrome en la ejecución final (28 históricas del mapa original y una regresión integral de arquitectura C3).
+
+**Valoración y límites.** El segundo acceso acorta el trayecto hacia el Scriptorium y la galería permite rodear los desembarcos. En el rellano residencial los dos tramos se distinguen peor con el zoom cercano. Para comprobarlos, salir de la primera escalera y pisar la siguiente, vigilando que la cámara acompañe al novicio sin devolverlo a la planta anterior. Quedan pendientes los cruces entre personajes, escoltas, ajuste de rondas y tiempos, accesos e interacciones de M1 y M2 en una partida sin ayudas, rendimiento prolongado y acabado artístico. Las pruebas de arquitectura no acreditan una partida completa en C3.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 

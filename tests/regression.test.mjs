@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { firstBlockingFraction, hasInteractionReach } from '../src/game/interactionReach.ts';
-import { findGridPath } from '../src/game/pathfinding.ts';
+import { findGridPath, nextStair } from '../src/game/pathfinding.ts';
 import { MysteryManager } from '../src/game/MysteryManager.ts';
 import { getJournalHistory, getJournalObjective } from '../src/game/InvestigationJournal.ts';
 import { readSaveSlot, writeSaveSlot } from '../src/game/SaveManager.ts';
@@ -324,4 +324,22 @@ test('A.5.2 · escalas enteras, tres pasos y amplitud acotada', async () => {
     const [far, normal, close] = [0, 1, 2].map(level => cameraZoom(w, h, level, camera));
     assert(w / far <= camera.maxViewWidth && far < normal && normal < close);
   }
+});
+
+test('C3 · enlaces recíprocos, viaje entre baja y coro y reserva libre', () => {
+  const {stairs, floors, reserve} = readData('abbey_c3');
+  assert.equal(stairs.length,6);
+  for (const a of stairs) {
+    assert(stairs.some(b => b.toFloor===a.fromFloor && b.fromFloor===a.toFloor &&
+      b.fromGx===a.toGx && b.fromGy===a.toGy && b.toGx===a.fromGx && b.toGy===a.fromGy));
+  }
+  for (const [from,to] of [[0,2],[2,0]]) {
+    assert.equal(nextStair(stairs,from,to).toFloor,1);
+    assert.equal(nextStair(stairs,1,to).toFloor,to);
+  }
+  assert.equal(nextStair(stairs,0,9),undefined);
+  const base = floors.find(f => f.id===reserve.floor);
+  for (let y=reserve.minGy; y<=reserve.maxGy; y++)
+    for (let x=reserve.minGx; x<=reserve.maxGx; x++)
+      assert.equal(base.floorRows[y][x],'.');
 });

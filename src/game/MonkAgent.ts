@@ -10,13 +10,14 @@ import type {
   StealthConfig
 } from '../types';
 import { gridToIso, isoDepth } from './iso';
-import { findGridPath } from './pathfinding';
+import { findGridPath, nextStair } from './pathfinding';
 import { firstBlockingFraction } from './interactionReach';
 
 export type MonkSnapshot = ReturnType<MonkAgent['capture']>;
 
 export interface MonkWorldContext {
   playerFloor: FloorId;
+  roomAt: (floor: FloorId, gx: number, gy: number) => string | undefined;
   stairs: StairLink[];
   getFloorBounds: (floor: FloorId) => { width: number; height: number };
   isWalkableOnFloor: (floor: FloorId, tx: number, ty: number, planningFor?: MonkAgent) => boolean;
@@ -618,9 +619,7 @@ export class MonkAgent {
     ctx: MonkWorldContext
   ): 'arrived' | 'moving' | 'blocked' {
     if (this.floor !== targetFloor) {
-      const stair = ctx.stairs.find(
-        (s) => s.fromFloor === this.floor && s.toFloor === targetFloor
-      );
+      const stair = nextStair(ctx.stairs, this.floor, targetFloor);
       if (!stair) return 'blocked';
 
       const distToStair = Math.hypot(stair.fromGx - this.gx, stair.fromGy - this.gy);
@@ -844,9 +843,12 @@ export class MonkAgent {
 
     // 2. Murmullo espontáneo de oficio, misa o refectorio cuando está cerca de la cámara
     if (distToPlayer < 13.5 && this.murmurCooldown <= 0 && this.speechTimer <= 0) {
+      const room = ctx.roomAt(this.floor, this.gx, this.gy);
       this.murmurCooldown = 14 + Math.random() * 14;
-      const inChurch = this.floor === 0 && this.gx >= 41 && this.gx <= 57 && this.gy >= 16 && this.gy <= 26;
-      const inRefectory = this.floor === 1 && this.gx >= 16 && this.gx <= 28 && this.gy >= 11 && this.gy <= 21;
+      const inChurch = room !== undefined ? room === 'iglesia' :
+        this.floor === 0 && this.gx >= 41 && this.gx <= 57 && this.gy >= 16 && this.gy <= 26;
+      const inRefectory = room !== undefined ? room === 'comedor' :
+        this.floor === 1 && this.gx >= 16 && this.gx <= 28 && this.gy >= 11 && this.gy <= 21;
 
       if (inChurch && (ctx.slotId === 'laudes' || ctx.slotId === 'visperas')) {
         if (this.def.id === 'prior') {
@@ -967,23 +969,24 @@ export class MonkAgent {
     this.activeWork = 'idle';
 
     if (isIdleRoutine) {
+      const room = ctx.roomAt(this.floor, this.gx, this.gy);
       const t = performance.now() * 0.0024 + this.posePhase;
-      const inRefectory =
+      const inRefectory = room !== undefined ? room === 'comedor' :
         this.floor === 1 && this.gx >= 15 && this.gx <= 29 && this.gy >= 10 && this.gy <= 22;
-      const inKitchen =
+      const inKitchen = room !== undefined ? room === 'cocina' :
         this.floor === 1 && this.gx >= 29 && this.gy >= 10 && this.gy <= 22;
-      const inChurch =
+      const inChurch = room !== undefined ? room === 'iglesia' :
         this.floor === 0 && this.gx >= 48 && this.gx <= 68 && this.gy >= 15 && this.gy <= 27;
-      const inStudy =
+      const inStudy = room !== undefined ? room === 'scriptorium' || room.startsWith('biblioteca') :
         this.floor === 0 && ((this.gx >= 54 && this.gx <= 68 && this.gy <= 15) || this.gx >= 68);
-      const inBotica =
+      const inBotica = room !== undefined ? room === 'botica' :
         this.floor === 0 && this.gx >= 33 && this.gx <= 48 && this.gy >= 15 && this.gy <= 27;
-      const inGarden =
+      const inGarden = room !== undefined ? room === 'jardin' || room === 'patio' :
         this.floor === 0 &&
         ((this.gx <= 32 && this.gy <= 8.5) || (this.gx >= 45 && this.gx <= 54 && this.gy >= 6.5 && this.gy <= 15));
-      const inOrchard =
+      const inOrchard = room !== undefined ? room === 'huerto' :
         this.floor === 0 && this.gx <= 29 && this.gy > 7.5 && this.gy <= 15.5;
-      const inStables =
+      const inStables = room !== undefined ? room === 'caballerizas' :
         this.floor === 0 && this.gx >= 11 && this.gx <= 29 && this.gy >= 17;
 
       const seatedOnBench = ctx.isBenchAt(this.floor, Math.floor(this.gx), Math.floor(this.gy));

@@ -1,4 +1,19 @@
-import type { GridPoint } from '../types';
+import type { GridPoint, StairLink } from '../types';
+
+// Primer tramo de una ruta con el mínimo de cambios de planta.
+// El orden declarado decide empates entre tramos paralelos.
+export function nextStair(links: StairLink[], from: number, to: number) {
+  const queue = links.filter(link => link.fromFloor === from).map(first => ({ first, floor: first.toFloor }));
+  const seen = new Set([from]);
+  for (const { first, floor } of queue) {
+    if (floor === to) return first;
+    if (seen.has(floor)) continue;
+    seen.add(floor);
+    for (const link of links) {
+      if (link.fromFloor === floor) queue.push({ first, floor: link.toFloor });
+    }
+  }
+}
 
 interface Node {
   x: number;

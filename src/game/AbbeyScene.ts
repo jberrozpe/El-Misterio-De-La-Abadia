@@ -9,7 +9,7 @@ import {
   type GameSaveData,
   type SaveSlotKey
 } from './SaveManager';
-import abbeyMapRaw from '../../data/abbey_map.json';
+import { map, useC3, bed, locateContent, zoneAt } from './abbeyMap';
 import lightingRaw from '../../data/lighting.json';
 import gameplayRaw from '../../data/gameplay.json';
 import schedulesRaw from '../../data/horarios.json';
@@ -38,13 +38,14 @@ import type {
 } from '../types';
 import { gridToIso, isoDepth, isoToGrid } from './iso';
 import { generatePrototypeTextures, pilotSurface } from './PixelArtFactory';
-import { findGridPath } from './pathfinding';
+import { findGridPath, nextStair } from './pathfinding';
 import { firstBlockingFraction, hasInteractionReach } from './interactionReach';
 import { AudioManager } from './AudioManager';
 import { MonkAgent, type MonkWorldContext } from './MonkAgent';
 import { MysteryManager, type CombineResult } from './MysteryManager';
 import { getJournalHistory, getJournalObjective, type JournalConfig } from './InvestigationJournal';
 
+const content = locateContent(schedulesRaw as SchedulesConfig, cluesRaw as CluesConfig);
 const journalConfig: JournalConfig = objectivesRaw as JournalConfig;
 
 interface OccludableProp {
@@ -85,6 +86,7 @@ interface ClueMarkerVisual {
 
 interface FloorRuntimeState {
   data: FloorMapData;
+  automaticDoors: Set<number>;
   solidGrid: boolean[][];
   walkableGrid: boolean[][];
   sightBlockingGrid: boolean[][];
@@ -103,6 +105,7 @@ export interface NearbyInteraction {
 }
 
 interface DoorLockGroup {
+  masterGroup: string;
   id: string;
   floor: FloorId;
   label: string;
@@ -113,6 +116,7 @@ interface DoorLockGroup {
   sprites: Phaser.GameObjects.Image[];
   openSprites?: Phaser.GameObjects.Image[];
   isOpen: boolean;
+  automatic?: boolean;
   autoCloseTimer: number | null;
   opaque: boolean;
   nightOnlyLock?: boolean;
@@ -154,13 +158,13 @@ export interface HudSnapshot {
 }
 
 export class AbbeyScene extends Phaser.Scene {
-  private readonly mapData: AbbeyMapData = abbeyMapRaw as AbbeyMapData;
+  private readonly mapData: AbbeyMapData = map;
   private readonly lightingData: LightingConfig = lightingRaw as LightingConfig;
   private readonly gameplay: GameplayConfig = gameplayRaw as GameplayConfig;
-  private readonly schedules: SchedulesConfig = schedulesRaw as SchedulesConfig;
+  private readonly schedules: SchedulesConfig = content.schedules;
   private readonly stealth: StealthConfig = stealthRaw as StealthConfig;
   public readonly mystery = new MysteryManager(
-    cluesRaw as CluesConfig,
+    content.clues,
     dialoguesRaw as DialoguesConfig
   );
 
@@ -224,7 +228,7 @@ export class AbbeyScene extends Phaser.Scene {
   private lanternGlow!: Phaser.GameObjects.Image;
   private lanternOn = false;
   private lanternBlend = 0;
-  private readonly playerBed = { floor: 1 as FloorId, gx: 1.5, gy: 1.5 };
+  private readonly playerBed = bed;
   private playerRest = 100;
   private playerGx = 2.5;
   private playerGy = 2.5;
@@ -408,7 +412,7 @@ export class AbbeyScene extends Phaser.Scene {
       }
       const visualWallSet = new Set<string>();
       const addVisualWall = (gx: number, gy: number) => visualWallSet.add(`${gx},${gy}`);
-      if (floorData.id === 0) {
+      if (!useC3 && floorData.id === 0) {
         for (const [vx, vy] of [
           [3, 17],
           [13, 17],
@@ -421,7 +425,7 @@ export class AbbeyScene extends Phaser.Scene {
             addVisualWall(vx, vy);
           }
         }
-      } else if (floorData.id === 1) {
+      } else if (!useC3 && floorData.id === 1) {
         for (const [vx, vy] of [
           [33, 10],
           [29, 15]
@@ -457,7 +461,7 @@ export class AbbeyScene extends Phaser.Scene {
               for (let k = start; k <= end; k++) {
                 if (doorSet.has(`${k},${gy}`)) hasDoor = true;
               }
-              const isSecretRoomEntry = floorData.id === 0 && gy === 19 && start === 72 && end === 73;
+              const isSecretRoomEntry = !useC3 && floorData.id === 0 && gy === 19 && start === 72 && end === 73;
               if (hasDoor || isSecretRoomEntry) {
                 for (let k = start; k <= end; k++) {
                   const mode =
@@ -488,7 +492,7 @@ export class AbbeyScene extends Phaser.Scene {
                 if (doorSet.has(`${gx},${k}`)) hasDoor = true;
               }
               const isCloisterStairsPassage =
-                floorData.id === 0 && gx === 38 && start === 3 && end === 4;
+                !useC3 && floorData.id === 0 && gx === 38 && start === 3 && end === 4;
               if (hasDoor || isCloisterStairsPassage) {
                 for (let k = start; k <= end; k++) {
                   if (!portalMap.has(`${gx},${k}`)) {
@@ -527,7 +531,7 @@ export class AbbeyScene extends Phaser.Scene {
       };
       const inferVisualFloorKey = (gx: number, gy: number, fc: string): string | null => {
         const direct = this.charToFloorTexture(fc, gx, gy);
-        if (direct) return direct;
+        if (direct || useC3) return direct;
         const v = this.tileVariantHash(gx, gy, 4);
         if (floorData.id === 0 && fc === '.') {
           // Tapar el hueco negro en el camino entre el Claustro y el Jardín (sin tocar colisiones)
@@ -572,7 +576,7 @@ export class AbbeyScene extends Phaser.Scene {
           const floorKey = inferVisualFloorKey(gx, gy, fc);
           if (floorKey) {
             const pos = gridToIso(gx + 0.5, gy + 0.5);
-            const pilot = floorData.id === 1 && gx <= 5 && gy <= 9;
+            const pilot = !useC3 && floorData.id === 1 && gx <= 5 && gy <= 9;
             const tile = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy) : floorKey);
             tile.setOrigin(0.5, 16 / 36);
             tile.setDepth(-2000 + (gx + gy));
@@ -614,8 +618,8 @@ export class AbbeyScene extends Phaser.Scene {
             sc === 'V' ||
             sc === 'X' ||
             sc === 'Z' ||
-            sc === '>' ||
-            sc === '<' ||
+            (!useC3 && (sc === '>' || sc === '<')) ||
+            'vqwpult'.includes(sc) ||
             sc === 'c' ||
             sc === 'n' ||
             sc === 'j' ||
@@ -648,7 +652,7 @@ export class AbbeyScene extends Phaser.Scene {
           const visualBridge = visualWallSet.has(`${gx},${gy}`);
           if (sc === '.' && !visualBridge) {
             // Arco de acceso transitable en los vanos abiertos de la galería del claustro
-            if (floorData.id === 0) {
+            if (!useC3 && floorData.id === 0) {
               const northIsArch = (structureRows[gy - 1]?.[gx] ?? '.') === 'A';
               const southIsArch = (structureRows[gy + 1]?.[gx] ?? '.') === 'A';
               const westIsArch = (sRow[gx - 1] ?? '.') === 'A';
@@ -683,13 +687,13 @@ export class AbbeyScene extends Phaser.Scene {
 
           if (sc === 'W' || visualBridge) {
             // Muros finos altos auto-tiling (64x116): en 2ª planta, celdas/galerías encaladas y Refectorio/Cocinas en sillería 100% homogénea
-            const isPlasteredWall = floorData.id === 1 && (gy <= 9 || gx <= 14);
+            const isPlasteredWall = useC3 ? floorData.id > 0 : floorData.id === 1 && (gy <= 9 || gx <= 14);
             const mask = getWallMask(gx, gy);
             const variant = this.tileVariantHash(gx, gy, 2);
             const wallKey = isPlasteredWall
               ? `wall_plaster_v${variant}_m${mask}`
               : `wall_stone_v${variant}_m${mask}`;
-            const pilot = floorData.id === 1 && gx <= 5 && gy <= 9;
+            const pilot = !useC3 && floorData.id === 1 && gx <= 5 && gy <= 9;
             const wall = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy, mask) : wallKey);
             wall.setOrigin(0.5, 100 / 116);
             wall.setDepth(isoDepth(cx, cy, 10));
@@ -887,6 +891,11 @@ export class AbbeyScene extends Phaser.Scene {
             });
           } else {
             const propSpec: Record<string, { tex: string; originY: number; depthOff: number }> = {
+              v: { tex: 'tombstone_0', originY: 40 / 56, depthOff: 5 },
+              q: { tex: 'medical_table', originY: 38 / 56, depthOff: 7 },
+              w: { tex: 'kitchen_table', originY: 38 / 56, depthOff: 7 },
+              p: { tex: 'garden_bush', originY: 36 / 52, depthOff: 5 },
+              u: { tex: 'barrel_crate_0', originY: 36 / 52, depthOff: 5 },
               B: { tex: 'bed', originY: 40 / 56, depthOff: 5 },
               D: { tex: 'desk', originY: 36 / 52, depthOff: 6 },
               T:
@@ -915,13 +924,17 @@ export class AbbeyScene extends Phaser.Scene {
             };
             const spec = propSpec[sc];
             if (spec) {
-              const targetGx = sc === 'n' ? gx : cx;
-              const targetGy = sc === 'n' ? gy + 1 : cy;
-              const targetPos = sc === 'n' ? gridToIso(targetGx, targetGy) : pos;
-              const pilot = floorData.id === 1 && gx < 5 && gy < 5 && (sc === 'B' || sc === 'D');
+              const targetGx = !useC3 && sc === 'n' ? gx : cx;
+              const targetGy = !useC3 && sc === 'n' ? gy + 1 : cy;
+              const targetPos = !useC3 && sc === 'n' ? gridToIso(targetGx, targetGy) : pos;
+              const pilot = !useC3 && floorData.id === 1 && gx < 5 && gy < 5 && (sc === 'B' || sc === 'D');
               const spr = this.add.image(targetPos.x, targetPos.y, pilot ? `pilot_${spec.tex}` : spec.tex);
               spr.setOrigin(0.5, spec.originY);
-              spr.setDepth(isoDepth(targetGx, targetGy, spec.depthOff));
+              if (useC3 && (sRow[gx + 1] === 'l' || structureRows[gy + 1]?.[gx] === 't')) {
+                const offset = sRow[gx + 1] === 'l' ? 16 : -16;
+                spr.setPosition(targetPos.x + offset, targetPos.y + 8).setScale(1.45);
+              }
+              spr.setDepth(isoDepth(targetGx, targetGy + (spr.y - targetPos.y) / 16, spec.depthOff));
               displayObjects.push(spr);
               if (sc === 'r') {
                 // Caballo vivo: respiración + ligero avance/retroceso isométrico en el suelo + cabeceo y cola
@@ -1007,12 +1020,12 @@ export class AbbeyScene extends Phaser.Scene {
         const gx = Number(gxStr);
         const gy = Number(gyStr);
         const pos = gridToIso(gx + 0.5, gy + 0.5);
-        const isPlasteredDoor = floorData.id === 1 && (gy <= 9 || gx <= 14);
+        const isPlasteredDoor = useC3 ? floorData.id > 0 : floorData.id === 1 && (gy <= 9 || gx <= 14);
         const prefix = isPlasteredDoor ? 'door_plaster' : 'door';
         const doorKey = `${prefix}_${portal.axis}_${portal.mode}`;
         const scAtPortal = structureRows[gy]?.[gx] ?? '.';
 
-        const pilot = floorData.id === 1 && gx === 2 && gy === 5;
+        const pilot = !useC3 && floorData.id === 1 && gx === 2 && gy === 5;
         const doorSprite = this.add.image(pos.x, pos.y, pilot ? 'pilot_door' : doorKey);
         doorSprite.setOrigin(0.5, 100 / 116);
         doorSprite.setDepth(isoDepth(gx + 0.5, gy + 0.5, scAtPortal === 'Z' ? 10 : 11));
@@ -1046,7 +1059,7 @@ export class AbbeyScene extends Phaser.Scene {
         }
       }
 
-      if (floorData.id === 0) {
+      if (!useC3 && floorData.id === 0) {
         // Vidrieras góticas colocadas dinámicamente sobre el muro norte real de la Iglesia
         const churchZone = floorData.zones.find((z) => z.id === 'iglesia');
         if (churchZone) {
@@ -1562,7 +1575,7 @@ export class AbbeyScene extends Phaser.Scene {
           occludeHalfWidth: 26,
           currentAlpha: 1
         });
-      } else if (floorData.id === 1) {
+      } else if (!useC3 && floorData.id === 1) {
         // Decoración de Cocina (alacenas isométricas en pared oeste, mesa larga continua y pucheros junto al hogar)
         for (const kc of [
           { gx: 30.3, gy: 12.6 },
@@ -1787,6 +1800,7 @@ export class AbbeyScene extends Phaser.Scene {
           const initialOpen = Boolean(door.nightOnlyLock && !door.startsLocked);
           grp = {
             id: door.lockGroupId,
+            masterGroup: door.masterGroup ?? door.lockGroupId,
             floor: floorData.id,
             label: door.label ?? 'Puerta cerrada',
             insideZone: door.zoneB,
@@ -1796,6 +1810,7 @@ export class AbbeyScene extends Phaser.Scene {
             sprites: [],
             openSprites: [],
             isOpen: initialOpen,
+            automatic: door.automatic,
             autoCloseTimer: 0,
             opaque: door.doorStyle !== 'gate',
             nightOnlyLock: door.nightOnlyLock,
@@ -1876,6 +1891,7 @@ export class AbbeyScene extends Phaser.Scene {
 
       this.floorStates.set(floorData.id, {
         data: floorData,
+        automaticDoors: new Set(floorData.doors.filter(d => d.automatic).map(d => d.gy * width + d.gx)),
         solidGrid,
         walkableGrid,
         sightBlockingGrid,
@@ -2224,7 +2240,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     this.ambientParticlesGraphics = this.add.graphics();
     this.ambientParticlesGraphics.setDepth(20600);
-    const moteCenters: { floor: FloorId; gx: number; gy: number }[] = [
+    const moteCenters: { floor: FloorId; gx: number; gy: number }[] = useC3 ? Object.values(map.teleports) : [
       // Planta 0: haces de luz de Iglesia y Scriptorium
       { floor: 0, gx: 51.5, gy: 19.5 },
       { floor: 0, gx: 56.5, gy: 21.0 },
@@ -2359,7 +2375,8 @@ export class AbbeyScene extends Phaser.Scene {
     if (tx < 0 || ty < 0 || tx >= fs.data.width || ty >= fs.data.height) {
       return false;
     }
-    return fs.walkableGrid[ty][tx];
+    // Las hojas automáticas se abren al acercarse. La colisión física usa solidGrid.
+    return fs.walkableGrid[ty][tx] || fs.automaticDoors.has(ty * fs.data.width + tx);
   }
 
   private isTileSolid(floor: FloorId, tx: number, ty: number): boolean {
@@ -2559,7 +2576,7 @@ export class AbbeyScene extends Phaser.Scene {
     const fc = fs.data.floorRows[ty]?.[tx] ?? '.';
     if (fc === 'G' || fc === 'e' || fc === 'h') return 'grass';
     if (fc === 'Y') return 'carpet';
-    if (floor === 1 && gy >= 6 && gy <= 8 && gx >= 2 && gx <= 52) return 'carpet';
+    if (!useC3 && floor === 1 && gy >= 6 && gy <= 8 && gx >= 2 && gx <= 52) return 'carpet';
     return 'stone';
   }
 
@@ -2569,8 +2586,8 @@ export class AbbeyScene extends Phaser.Scene {
     const floorStairs = this.mapData.stairs.filter((s) => s.fromFloor === this.currentFloor);
     if (floorStairs.length === 0) return;
 
-    const triggerDist = 1.05;
-    const rearmDist = 1.45;
+    const triggerDist = useC3 ? 0.45 : 1.05;
+    const rearmDist = useC3 ? 0.85 : 1.45;
 
     if (this.stairAutoRearmNeeded) {
       const clearOfAll = floorStairs.every(
@@ -2582,7 +2599,7 @@ export class AbbeyScene extends Phaser.Scene {
       return;
     }
 
-    if (!isMoving) return;
+    if (!isMoving || (useC3 && this.activePath.length && !this.pendingClickInteraction)) return;
 
     for (const st of floorStairs) {
       if (this.canReach({ floor: st.fromFloor, gx: st.fromGx, gy: st.fromGy }, triggerDist, 'stair')) {
@@ -2636,9 +2653,7 @@ export class AbbeyScene extends Phaser.Scene {
   private planEscort(monk: MonkAgent): void {
     const spawnFloor = this.mapData.spawn.floor;
     if (this.currentFloor !== spawnFloor) {
-      const stair = this.mapData.stairs.find(
-        (s) => s.fromFloor === this.currentFloor && s.toFloor === spawnFloor
-      );
+      const stair = nextStair(this.mapData.stairs, this.currentFloor, spawnFloor);
       if (stair) {
         const fs = this.getFloorState(this.currentFloor);
         this.escortPhase = 'to_stairs';
@@ -2671,7 +2686,8 @@ export class AbbeyScene extends Phaser.Scene {
     const fs = this.getFloorState(spawnFloor);
     this.escortPhase = 'to_cell';
     const cellTarget = { gx: this.mapData.spawn.gx, gy: this.mapData.spawn.gy };
-    const cellDoorTarget = { gx: this.mapData.spawn.gx, gy: this.mapData.spawn.gy + 3 };
+    const entry = fs.data.doors.find(d => d.zoneA === 'celda' || d.zoneB === 'celda');
+    const cellDoorTarget = useC3 && entry ? { gx: entry.gx + .5, gy: entry.gy + .5 } : { gx: this.mapData.spawn.gx, gy: this.mapData.spawn.gy + 3 };
 
     this.escortPlayerPath = findGridPath(
       { gx: this.playerGx, gy: this.playerGy },
@@ -2737,15 +2753,13 @@ export class AbbeyScene extends Phaser.Scene {
 
     if (this.escortPhase === 'to_stairs' && this.escortPlayerPath.length === 0) {
       const spawnFloor = this.mapData.spawn.floor;
-      const stair = this.mapData.stairs.find(
-        (s) => s.fromFloor === this.currentFloor && s.toFloor === spawnFloor
-      );
+      const stair = nextStair(this.mapData.stairs, this.currentFloor, spawnFloor);
       if (stair) {
         this.escortMonk.floor = stair.toFloor;
         this.escortMonk.gx = stair.toGx;
         this.escortMonk.gy = stair.toGy;
         this.switchFloor(stair.toFloor, stair.toGx, stair.toGy, true);
-        this.startEscortFinalLeg(this.escortMonk);
+        this.planEscort(this.escortMonk);
         return;
       }
     }
@@ -2824,6 +2838,7 @@ export class AbbeyScene extends Phaser.Scene {
 
   private getCurrentZoneAccess(): ZoneAccessState {
     const slotId = this.lightingData.slots[this.slotIndex].id;
+    if (this.currentZoneId === 'despacho') return 'restricted';
     const slotMap = this.schedules.zoneAccessBySlot[slotId];
     return slotMap?.[this.currentZoneId] ?? 'open';
   }
@@ -2845,6 +2860,7 @@ export class AbbeyScene extends Phaser.Scene {
     return {
       playerFloor: this.currentFloor,
       stairs: this.mapData.stairs,
+      roomAt: (floor, x, y) => useC3 ? zoneAt(this.getFloorState(floor).data, x, y)?.id ?? '' : undefined,
       getFloorBounds: (floor) => {
         const fs = this.getFloorState(floor);
         return { width: fs.data.width, height: fs.data.height };
@@ -3433,7 +3449,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
     if (this.stainedGlassRays) {
       this.stainedGlassRays.clear();
-      if (this.currentFloor === 0 && daylight > 0.12) {
+      if (!useC3 && this.currentFloor === 0 && daylight > 0.12) {
         for (const ray of this.churchWindowSpecs) {
           const p = gridToIso(ray.gx, ray.gy);
           // Halo suave exterior de la vidriera
@@ -3530,7 +3546,7 @@ export class AbbeyScene extends Phaser.Scene {
       }
 
       // Copos de nieve invernal en exteriores de Planta Baja (Patio, Jardín, Huerto)
-      if (this.currentFloor === 0) {
+      if (!useC3 && this.currentFloor === 0) {
         // Agua centelleante y ondas animadas centradas en la pila de la Fuente del Jardín (gx=19, gy=5)
         const fIso = gridToIso(19, 5);
         const basinY = fIso.y - 15;
@@ -3623,7 +3639,7 @@ export class AbbeyScene extends Phaser.Scene {
             this.ambientParticlesGraphics.fillRect(fx, fy, 2.5, 2.5);
           }
         }
-      } else if (this.currentFloor === 1) {
+      } else if (!useC3 && this.currentFloor === 1) {
         // Vapor cálido suave subiendo del caldero en Cocinas (gx=31.5, gy=11.4)
         const kIso = gridToIso(31.5, 11.4);
         for (let v = 0; v < 6; v++) {
@@ -3756,20 +3772,9 @@ export class AbbeyScene extends Phaser.Scene {
   private updateZoneDetection(playDoorSound = true): void {
     const prevZoneId = this.currentZoneId;
     const fs = this.getFloorState(this.currentFloor);
-    let nextId = prevZoneId;
-    let nextLabel = this.currentZoneLabel;
-
-    for (const z of fs.data.zones) {
-      if (
-        this.playerGx >= z.minGx &&
-        this.playerGx <= z.maxGx &&
-        this.playerGy >= z.minGy &&
-        this.playerGy <= z.maxGy
-      ) {
-        nextId = z.id;
-        nextLabel = z.label;
-      }
-    }
+    const zone = zoneAt(fs.data, this.playerGx, this.playerGy);
+    const nextId = zone?.id ?? prevZoneId;
+    const nextLabel = zone?.label ?? this.currentZoneLabel;
 
     if (playDoorSound && prevZoneId !== nextId) {
       const crossedDoor = fs.data.doors.some(
@@ -3986,7 +3991,10 @@ export class AbbeyScene extends Phaser.Scene {
 
   public setFloorDebug(floor: FloorId): void {
     if (this.currentFloor === floor) return;
-    if (floor === 0) {
+    const entry = this.floorStates.get(floor)?.data.debugEntry;
+    if (entry) {
+      this.teleportTo(entry);
+    } else if (floor === 0) {
       this.teleportTo('claustro');
     } else {
       this.teleportTo('dormitorio');
@@ -4145,7 +4153,7 @@ export class AbbeyScene extends Phaser.Scene {
 
   private hasDoorKey(group: DoorLockGroup): boolean {
     return this.playerKeys.has(group.requiredKeyId) ||
-      (this.hasMasterKey() && this.gameplay.doors.masterGroups.includes(group.id));
+      (this.hasMasterKey() && this.gameplay.doors.masterGroups.includes(group.masterGroup));
   }
 
   private canUnbolt(group: DoorLockGroup): boolean {
@@ -4222,7 +4230,7 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
     for (const group of this.doorLockGroups) {
-      if (group.floor !== this.currentFloor || group.isOpen ||
+      if (group.automatic || group.floor !== this.currentFloor || group.isOpen ||
           (group.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id))) continue;
       if (group.tiles.some((tile) => tile.gx === Math.floor(clickGrid.gx) && tile.gy === Math.floor(clickGrid.gy))) {
         return this.interactWithDoor(group);
@@ -4544,7 +4552,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
 
     for (const grp of this.doorLockGroups) {
-      if (grp.floor !== this.currentFloor || (grp.isOpen && (!this.hasDoorKey(grp) || this.hasDeductionAccess(grp)))) continue;
+      if (grp.automatic || grp.floor !== this.currentFloor || (grp.isOpen && (!this.hasDoorKey(grp) || this.hasDeductionAccess(grp)))) continue;
       if (grp.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id)) {
         continue;
       }
@@ -4610,12 +4618,14 @@ export class AbbeyScene extends Phaser.Scene {
 
     // Una apertura manual queda a cargo del jugador. Las demás conservan su cierre pendiente.
     if (group.isOpen && group.autoCloseTimer === null) return;
-    const canOpen = this.monks.some((monk) => monk.floor === group.floor && !monk.isSleeping &&
-      group.allowedMonkIds.includes(monk.def.id) && group.tiles.some((tile) =>
+    const playerNear = group.automatic && group.floor === this.currentFloor &&
+      group.tiles.some(tile => this.canReachDoorFrom(group, tile, { gx: this.playerGx, gy: this.playerGy }));
+    const canOpen = playerNear || this.monks.some((monk) => monk.floor === group.floor && !monk.isSleeping &&
+      (group.automatic || group.allowedMonkIds.includes(monk.def.id)) && group.tiles.some((tile) =>
         this.canReachDoorFrom(group, tile, monk)));
     if (canOpen) {
       this.setDoorGroupOpen(group, true, playSound);
-      group.autoCloseTimer = group.id === 'sala_secreta'
+      group.autoCloseTimer = group.automatic ? 3 : group.id === 'sala_secreta'
         ? this.gameplay.doors.secretHoldSeconds : this.gameplay.doors.holdSeconds;
     } else if (group.isOpen && group.autoCloseTimer !== null) {
       group.autoCloseTimer = Math.max(0, group.autoCloseTimer - dt);
@@ -4661,7 +4671,7 @@ export class AbbeyScene extends Phaser.Scene {
     const keys = [...this.playerKeys].map((id) => ({
       name: this.keyLabels[id] ?? id,
       accesses: this.doorLockGroups.filter(group => id === 'llave_maestra'
-        ? this.gameplay.doors.masterGroups.includes(group.id)
+        ? this.gameplay.doors.masterGroups.includes(group.masterGroup)
         : group.requiredKeyId === id).map(group => group.label)
     }));
     const objects = [];
@@ -4710,6 +4720,7 @@ export class AbbeyScene extends Phaser.Scene {
     const prog = this.mystery.getDeductionProgress();
     const slotMeta = ALL_SAVE_SLOTS.find((s) => s.key === slotKey);
     return {
+      layout: useC3 ? 'c3-v1' : undefined,
       version: 2,
       simulation: {
         clockPace: this.clockPace,

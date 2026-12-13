@@ -1,5 +1,5 @@
 export type KeyboardMoveMode = 'corridors' | 'screen';
-export type FloorId = 0 | 1;
+export type FloorId = number;
 
 export interface GameplayConfig {
   fatigue: {
@@ -96,6 +96,7 @@ export interface StairLink {
 }
 
 export interface FloorMapData {
+  debugEntry?: string;
   id: FloorId;
   name: string;
   width: number;
@@ -113,7 +114,9 @@ export interface DoorTransition {
   gy: number;
   zoneA: string;
   zoneB: string;
+  automatic?: boolean;
   lockGroupId?: string;
+  masterGroup?: string;
   requiredKeyId?: string;
   allowedMonkIds?: string[];
   startsLocked?: boolean;

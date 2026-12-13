@@ -21,7 +21,7 @@ after(async () => {
   await server?.close();
 });
 
-async function openGame(t) {
+async function openGame(t, path = '/?mapa=original') {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = [];
   t.after(() => page.close());
@@ -36,7 +36,7 @@ async function openGame(t) {
     const response = await route.fetch();
     await route.fulfill({ response, body: (await response.text()) + '\nwindow.abbey = abbeyScene;' });
   });
-  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Nueva partida' }).click();
   await page.waitForFunction(() => window.abbey?.playerSprite);
   return { page, errors };
@@ -1289,4 +1289,159 @@ test('A.5.2 · cámara, clics, rueda en menús y preferencia entre sesiones', as
   assert.equal(await zoom(), 3);
   assert.equal(await page.locator('#zoom-level').innerText(), 'Alejado');
   assert.deepEqual(errors, []);
+});
+
+test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const capture = async name => {
+    if (!process.env.C3_SHOTS) return;
+    await page.waitForTimeout(500);
+    await page.screenshot({path: process.env.C3_SHOTS + '/' + name + '.png'});
+  };
+  await page.evaluate(() => {
+    abbey.setLiturgicalSlot(2, false, true);
+    abbey.autoAdvance = false;
+  });
+  await capture('01-celda');
+  for (const id of [0,2,1]) {
+    await page.keyboard.press('F1');
+    await page.locator('#btn-floor-' + id).click();
+    await page.waitForFunction(i => abbey.currentFloor === i, id);
+    await page.locator('#chk-collisions').check();
+    if (id === 2) await capture('02-panel');
+    await page.locator('#chk-collisions').uncheck();
+    await page.keyboard.press('F1');
+  }
+  const report = await page.evaluate(async () => {
+    const s = abbey;
+    const {findGridPath} = await import('/src/game/pathfinding.ts');
+    const {readSaveSlot} = await import('/src/game/SaveManager.ts');
+    const {zoneAt} = await import('/src/game/abbeyMap.ts');
+    localStorage.setItem('misterio_abadia_save_v1_slot1','original');
+    s.teleportTo('coro');
+    s.saveToSlot('slot1');
+    const data = readSaveSlot('slot1');
+    if (data?.player.floor !== 2 || localStorage.getItem('misterio_abadia_save_v1_slot1') !== 'original')
+      throw Error('guardado C3');
+    s.teleportTo('claustro');
+    if (!s.loadFromSlot('slot1') || s.currentFloor !== 2) throw Error('restaurar coro');
+    delete data.layout;
+    localStorage.setItem('misterio_abadia_c3_v1_slot1',JSON.stringify(data));
+    if (readSaveSlot('slot1')) throw Error('carga incompatible');
+    const study = s.doorLockGroups.filter(g => g.masterGroup === 'scriptorium');
+    if (study.length !== 5) throw Error('Accesos del Scriptorium');
+    for (const door of study) s.setDoorGroupOpen(door,false,false);
+    s.setDoorGroupOpen(study[0],true,false);
+    if (study.slice(1).some(d => !s.isTileSolid(d.floor,d.tiles[0].gx,d.tiles[0].gy)))
+      throw Error('Se abrieron varios accesos con una sola acción');
+    let doors = 0, rooms = 0, cells = 0;
+    for (const group of s.doorLockGroups) {
+      for (const open of [false,true]) {
+        s.setDoorGroupOpen(group,open,false);
+        for (const p of group.tiles) {
+          if (s.isTileSolid(group.floor,p.gx,p.gy) === open ||
+            s.blocksSight(group.floor,p.gx,p.gy) !== (!open && group.opaque)) throw Error(group.id);
+          if (open) doors++;
+        }
+      }
+    }
+    const counts = [];
+    // Avanzar la locomoción real en pasos fijos sin emitir cientos de pisadas.
+    const playStep = s.audio.playFootstep;
+    s.audio.playFootstep = () => {};
+    for (const f of s.mapData.floors) {
+      const start = s.mapData.stairs.find(st => st.fromFloor === f.id);
+      const walk = (x,y) => !s.isTileSolid(f.id,x,y);
+      const queue = [[Math.floor(start.fromGx), Math.floor(start.fromGy)]], visited = new Set();
+      for (const [x,y] of queue) {
+        const key = y*f.width+x;
+        if (!walk(x,y) || visited.has(key)) continue;
+        visited.add(key);
+        queue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+      }
+      counts.push(visited.size);
+      for (let y=0;y<f.height;y++) for (let x=0;x<f.width;x++) {
+        const pass = f.floorRows[y][x] !== '.' && '.<>'.includes(f.structureRows[y][x]);
+        if (pass && !zoneAt(f,x+.5,y+.5) && !f.doors.some(d => d.gx===x && d.gy===y)) throw Error('Sin zona '+[f.id,x,y]);
+        if (pass !== visited.has(y*f.width+x) || pass !== walk(x,y)) throw Error([f.id,x,y].join());
+      }
+      for (const z of f.zones) {
+        if (z.label.startsWith('Celda ·')) {
+          if (Math.ceil(z.maxGx-z.minGx)!==5 || Math.ceil(z.maxGy-z.minGy)!==5) throw Error(z.label);
+          cells++;
+        }
+        const target = s.mapData.teleports[z.id];
+        const path = findGridPath({gx:start.fromGx,gy:start.fromGy},target,f.width,f.height,walk);
+        if (!path.length || !visited.has(Math.floor(target.gy)*f.width+Math.floor(target.gx))) throw Error(z.id);
+        s.switchFloor(f.id,start.fromGx,start.fromGy,false);
+        s.activePath = path;
+        for (let tick=0; s.activePath.length && tick<2500; tick++) s.updateMovement(.025,25);
+        if (s.activePath.length || Math.hypot(s.playerGx-target.gx,s.playerGy-target.gy)>.09)
+          throw Error('Ruta interrumpida en '+z.id);
+        s.updateZoneDetection(false);
+        if (s.currentZoneId !== z.id) throw Error(z.id+' -> '+s.currentZoneId);
+        rooms++;
+      }
+    }
+    s.audio.playFootstep = playStep;
+    return {doors, rooms, cells, counts};
+  });
+  assert.deepEqual(report,{doors:55,rooms:52,cells:13,counts:[2766,465,196]});
+  await page.reload();
+  await page.getByRole('button',{name:'Nueva partida'}).click();
+  await page.locator('#save-confirm-action').click();
+  await page.waitForFunction(() => window.abbey?.playerSprite && !abbey.modalOpen);
+  // Pared al sur de la celda, a una losa de la puerta.
+  await page.keyboard.down('s');
+  await page.waitForFunction(() => abbey.playerGy > 6.7);
+  await page.waitForTimeout(300);
+  await page.keyboard.up('s');
+  assert(await page.evaluate(() => abbey.playerGy < 6.74 && abbey.cutaway.active.size > 0));
+  await capture('05-recorte');
+  await page.keyboard.down('a');
+  await page.waitForFunction(() => abbey.playerGx <= 26.65);
+  await page.keyboard.up('a');
+  await page.keyboard.down('s');
+  await page.waitForFunction(() => abbey.currentZoneId === 'dormitorio');
+  await page.keyboard.up('s');
+  await capture('06-galeria');
+  for (let j=0;j<6;j++) {
+    const dest = await page.evaluate(j => {
+      const s=abbey, st=s.mapData.stairs[j];
+      s.switchFloor(st.fromFloor,st.fromGx,st.fromGy-1.6,false);
+      return st.toFloor;
+    },j);
+    await page.keyboard.down('s');
+    await page.waitForFunction(() => abbey.stairTransitionActive);
+    await page.keyboard.up('s');
+    await page.waitForFunction(d => abbey.currentFloor===d && !abbey.stairTransitionActive,dest);
+    await page.waitForFunction(() => Math.abs(abbey.cameras.main.midPoint.x-abbey.playerSprite.x)<2);
+    if (j===0) await capture('03-rellano');
+    if (j===5) await capture('04-servicio');
+  }
+  const threshold = await page.evaluate(() => {
+    const group = abbey.doorLockGroups.find(g => g.id === 'sala_secreta');
+    const {gx,gy} = group.tiles[0];
+    abbey.switchFloor(group.floor,gx+.5,gy-.6,false);
+    return gy;
+  });
+  await page.keyboard.down('s');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('s');
+  assert(await page.evaluate(y => abbey.playerGy <= y-.26,threshold));
+  await page.evaluate(() => abbey.playerKeys.add('llave_sala_secreta'));
+  await page.keyboard.press('e');
+  await page.keyboard.down('s');
+  await page.waitForFunction(() => abbey.currentZoneId === 'biblioteca_prohibida');
+  await page.keyboard.up('s');
+  await page.evaluate(() => { abbey.setLiturgicalSlot(2,false,true); abbey.teleportTo('claustro'); });
+  const zooms = new Set();
+  for (const [level,zone] of [[0,'claustro'],[1,'coro'],[2,'biblioteca'],[0,'biblioteca_galeria'],[1,'biblioteca_prohibida']]) {
+    await page.evaluate(([n,z]) => {abbey.teleportTo(z);abbey.changeZoom(n-abbey.cameraLevel)},[level,zone]);
+    await page.waitForFunction(n => abbey.cameraLevel===n && Math.abs(abbey.cameras.main.midPoint.x-abbey.playerSprite.x)<2,level);
+    zooms.add(await page.evaluate(() => abbey.cameras.main.zoom));
+    await capture(zone);
+  }
+  assert.equal(zooms.size,3);
+  assert.deepEqual(errors,[]);
 });
