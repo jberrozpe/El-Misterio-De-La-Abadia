@@ -27,6 +27,12 @@ La composición es una referencia de ambiente, materiales y contraste. Para el j
 
 ## Identidad de las estancias
 
+**Celda del novicio · diseño aprobado en A.5.3.1.** En las 5 × 5 losas útiles, situar el escritorio y el taburete bajo la ventana izquierda, la cama bajo la repisa de la pared derecha y el arcón junto a la entrada. Combinar el suelo y los muros procedurales con sprites originales para el lecho y el pupitre. Cada uno ocupa dos losas en el ensayo.
+
+Al entrar, rebajar los dos muros de primer plano hasta el zócalo. Mantener altos los del fondo. Al salir, recuperar la altura de la fachada y oscurecer los muebles gradualmente sin borrarlos. Desde el corredor deben reconocerse sus siluetas allí donde lo permita la arquitectura. Comprobar la medianera en ambos sentidos y la lectura de la carta al entrar.
+
+**Acabado aprobado en A.5.3.2.** Usar la columna «Propuesta» del ensayo externo `Hito A.5.3.2 - Refinamiento artistico/Comparativas.html` como referencia para la celda del novicio. Comparar la integración a igual escala en Sexta y Maitines desde la celda, el corredor y la estancia contigua. Comprobar también la lectura de la carta.
+
 Conservar la austeridad de las celdas privadas. Ensayar dos o tres detalles por oficio. El Prior puede tener un arca y documentos sellados, el Celador un farol y una ronda anotada, el Copista plumas y recortes, el Iluminador pigmentos y un dibujo incompleto. Mantener diferencias entre decoración y objetos examinables.
 
 En el refectorio, el púlpito debe reconocerse aun con las mesas vacías. En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.

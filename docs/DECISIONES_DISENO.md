@@ -36,6 +36,9 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 6. Ofrecer tres niveles de zoom y adaptar la escala inicial a la pantalla.
 7. Combinar románico castellano y gótico de transición con materiales envejecidos.
 8. Dar carácter propio a cada planta de la Torre independiente, comunicada con el Scriptorium, con varias alturas y sótano secreto.
+9. Para la celda del novicio se aprueban **5 × 5 losas interiores**, la distribución alternativa con el escritorio bajo la ventana, el mobiliario híbrido y el recorte dinámico por estancia. Al salir, los muebles quedan visibles en penumbra. La medida de las demás celdas sigue abierta.
+10. El acabado de A.5.3.2 queda aprobado como referencia visual para integrar la celda del novicio. La adaptación del plano y la extensión a otras estancias requieren valoración aparte.
+11. En A.5.3.3.c se aprueba **C3 revisada** para la futura integración. Planta baja con claustro central y hospedería diferenciada. Primera planta residencial con diez celdas, incluida la del Prior. Segunda parcial con las tres celdas del Organista, Mateo y Lucas, sala de ensayo del coro y despacho restringido del Prior. Las trece celdas tienen 5 × 5 losas útiles. Conservar galerías de tres losas con ensanchamientos, rellanos compactos y escalera secundaria entre la residencia y el paso de servicio junto al Scriptorium. Para M2, mantener provisionalmente la Biblioteca, su galería y la Sala Secreta en el anexo oriental. Reservar la Torre independiente y su sótano secreto. La aprobación corresponde al trazado del ensayo y no cierra el acabado gráfico ni el ajuste de las rondas.
 
 La lámina **Concepto 01 · Otoño castellano** es la referencia aprobada. La silueta del protagonista orientará la auditoría 4. La lámina no determina medidas de colisión ni el plano de las salas.
 

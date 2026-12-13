@@ -1,4 +1,18 @@
 import Phaser from 'phaser';
+import * as pilot from './PilotArt';
+
+export function pilotSurface(scene: Phaser.Scene, gx: number, gy: number, mask?: number): string {
+  const key = `pilot_${gx}_${gy}_${mask ?? 'floor'}`;
+  if (mask === undefined) {
+    createPixelCanvas(scene, key, 64, 36, ctx => pilot.pavement(ctx, gx, gy, gy < 5));
+  } else {
+    createPixelCanvas(scene, key, 64, 116, ctx => {
+      pilot.wall(ctx, gx, gy, mask);
+      if (gx === 0 && gy === 2) pilot.shelf(ctx);
+    });
+  }
+  return key;
+}
 
 function createPixelCanvas(
   scene: Phaser.Scene,
@@ -7927,6 +7941,10 @@ function drawLightGlow(ctx: CanvasRenderingContext2D): void {
 }
 
 export function generatePrototypeTextures(scene: Phaser.Scene): void {
+  createPixelCanvas(scene, 'pilot_bed', 64, 56, pilot.bed);
+  createPixelCanvas(scene, 'pilot_desk', 64, 52, pilot.desk);
+  createPixelCanvas(scene, 'pilot_window', 32, 52, pilot.windowArch);
+  createPixelCanvas(scene, 'pilot_door', 64, 116, ctx => pilot.wall(ctx, 2, 5, 10, true));
   // Losas de suelo cálidas y texturizadas (64x36, centro del rombo en y=16)
   createPixelCanvas(scene, 'floor_cell', 64, 36, (ctx) =>
     drawIsoSlab(ctx, {

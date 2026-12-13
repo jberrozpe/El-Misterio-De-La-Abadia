@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>C3 revisada · El misterio de la abadía</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#241d23;color:#f5e7cc;font:14px system-ui}body>canvas:not(#view){display:none}#view{image-rendering:pixelated;cursor:crosshair;position:fixed;inset:0}section,aside,footer,#atlas{position:fixed;background:#211e20ef;box-shadow:0 6px 24px #100a0a55;border:1px solid #897151;border-radius:6px;padding:12px 16px}
+section{left:16px;top:16px;pointer-events:none}strong{font:22px Georgia;display:block;margin:4px 0}small,b,a{color:#e2b875}small{font-size:11px;font-weight:650;letter-spacing:1.55px}footer{bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:98vw;text-align:center;padding:9px 16px}button,select{color:inherit;background:#393133;border:1px solid #79634a;padding:6px 8px;border-radius:4px;cursor:pointer;margin:3px 1px}button:hover,button.on{color:#291f21;background:#efbf77}aside{right:16px;top:60px;width:249px;max-height:calc(100vh - 130px);overflow:auto;font-size:13px}#toggle{position:fixed;right:16px;top:14px}select{width:100%}hr{border:0;border-top:1px solid #56473a}#atlas{inset:6% 10%;text-align:center}#atlas canvas{width:100%;height:90%;object-fit:contain}#msg{color:#ffd988}#alert{color:#ffa082}#time{font-variant-numeric:tabular-nums}p{margin:6px 0;line-height:1.45}
+</style>
+<canvas id="view"></canvas><section><small id="floor">C3 REVISADA</small><strong id="room">Preparando la abadía…</strong><span id="time"></span><div id="alert"></div></section>
+<button id="toggle">F1 · Pruebas</button>
+<aside id="panel" hidden><small>RECORRIDOS · C3</small>
+<select id="dest"></select><select id="mode"><option>Ruta más corta</option><option>Por la principal</option><option>Por servicio</option></select>
+<button id="go">Caminar</button><button id="tp">Situar aquí</button><button id="stop">Parar</button>
+<p id="trip">Elige un destino o pulsa sobre el suelo.</p><hr>
+<small>ATMÓSFERA Y RONDAS</small><select id="hour"></select><button id="pause">Pausar rondas</button><button id="light">Candil</button>
+<button id="vision">Visión</button><button id="routes">Rutas</button><button id="solid">Colisión</button>
+<p><label><input id="pass" type="checkbox"> Permiso simulado de M2</label></p>
+<button id="less">−</button><button id="more">+ zoom</button><button id="map">Plano · M</button>
+<hr><p>WASD o flechas · E sobre peldaños o junto a una puerta · L candil · V visión · Esc cancela el recorrido.</p>
+<a href="Informe.html" target="_blank">Estudio y planos ↗</a></aside>
+<footer><div id="msg"></div><span id="help">WASD · E interactuar · M plano · F1 recorridos</span></footer>
+<div id="atlas" hidden><small>POSICIÓN EN ORO · RONDAS EN ROJO · ESCALERAS EN AZUL · M PARA CERRAR</small><canvas id="mini"></canvas></div>
+<script src="phaser.min.js"></script><script src="muestra.js"></script></html>

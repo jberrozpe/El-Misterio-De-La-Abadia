@@ -1,0 +1,162 @@
+[
+  {
+    "a": "Celda del novicio",
+    "b": "Iglesia",
+    "m": 1,
+    "end": [
+      0,
+      17,
+      37
+    ],
+    "losas": 50,
+    "stairs": 1,
+    "s": 12.53,
+    "real": 12.51,
+    "cross": 0,
+    "max": 66
+  },
+  {
+    "a": "Celda del novicio",
+    "b": "Sala del coro",
+    "m": 0,
+    "end": [
+      2,
+      3,
+      14
+    ],
+    "losas": 47,
+    "stairs": 1,
+    "s": 11.79,
+    "real": 11.78,
+    "cross": 1,
+    "max": 28
+  },
+  {
+    "a": "Celda del novicio",
+    "b": "Scriptorium",
+    "m": 1,
+    "end": [
+      0,
+      34,
+      23
+    ],
+    "losas": 53,
+    "stairs": 1,
+    "s": 13.24,
+    "real": 13.23,
+    "cross": 0,
+    "max": 0
+  },
+  {
+    "a": "Celda del novicio",
+    "b": "Scriptorium",
+    "m": 2,
+    "end": [
+      0,
+      34,
+      23
+    ],
+    "losas": 63,
+    "stairs": 1,
+    "s": 15.65,
+    "real": 15.64,
+    "cross": 0,
+    "max": 100
+  },
+  {
+    "a": "Celda · Iluminador",
+    "b": "Scriptorium",
+    "m": 1,
+    "end": [
+      0,
+      34,
+      23
+    ],
+    "losas": 59,
+    "stairs": 1,
+    "s": 14.68,
+    "real": 14.67,
+    "cross": 0,
+    "max": 0
+  },
+  {
+    "a": "Celda · Iluminador",
+    "b": "Scriptorium",
+    "m": 2,
+    "end": [
+      0,
+      34,
+      23
+    ],
+    "losas": 33,
+    "stairs": 1,
+    "s": 8.42,
+    "real": 8.42,
+    "cross": 1,
+    "max": 57
+  },
+  {
+    "a": "Scriptorium",
+    "b": "Plano de M2",
+    "m": 0,
+    "end": [
+      0,
+      54,
+      45
+    ],
+    "losas": 42,
+    "stairs": 0,
+    "s": 10.13,
+    "real": 10.12,
+    "cross": 0,
+    "max": 100
+  },
+  {
+    "a": "Plano de M2",
+    "b": "Tratado de M2",
+    "m": 0,
+    "end": [
+      0,
+      52,
+      55
+    ],
+    "losas": 30,
+    "stairs": 0,
+    "s": 7.24,
+    "real": 7.23,
+    "cross": 0,
+    "max": 9
+  },
+  {
+    "a": "Sala del coro",
+    "b": "Despacho del Prior",
+    "m": 0,
+    "end": [
+      2,
+      9,
+      14
+    ],
+    "losas": 16,
+    "stairs": 0,
+    "s": 3.87,
+    "real": 3.86,
+    "cross": 1,
+    "max": 89
+  },
+  {
+    "a": "Galería oriental",
+    "b": "Galería residencial",
+    "m": 0,
+    "end": [
+      1,
+      14,
+      8
+    ],
+    "losas": 21,
+    "stairs": 0,
+    "s": 5.07,
+    "real": 5.06,
+    "cross": 0,
+    "max": 0
+  }
+]

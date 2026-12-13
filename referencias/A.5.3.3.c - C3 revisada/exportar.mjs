@@ -1,0 +1,13 @@
+import {createRequire} from 'node:module'
+const req=createRequire(process.cwd()+'/package.json'),b=await req('playwright-core').chromium.launch({channel:'chrome'}),p=await b.newPage({viewport:{width:1366,height:768}})
+await p.goto(new URL('Informe.html',import.meta.url).href)
+await p.emulateMedia({media:'print'})
+await p.addStyleTag({content:'body{max-width:184mm}'})
+console.log(await p.evaluate(()=>[Array.from(document.images).filter(i=>!i.naturalWidth).map(i=>i.src),Array.from(document.querySelectorAll('section')).map(s=>s.offsetHeight)]))
+const pdf=await p.pdf({path:import.meta.dirname+'/Informe.pdf',preferCSSPageSize:true,printBackground:true})
+console.log('páginas',pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length)
+await p.emulateMedia({media:'screen'})
+await p.goto(new URL('Superposicion.html',import.meta.url).href)
+await p.click('button');await p.locator('input').nth(1).uncheck();console.log(await p.locator('#capa1').isVisible());await p.locator('input').nth(1).check()
+await p.screenshot({path:import.meta.dirname+'/Ejes.png'})
+await b.close()

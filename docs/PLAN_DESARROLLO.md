@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.5.2 verificado en local · Siguiente hito A.5.3**
+**13 de diciembre de 2026 · A.5.3.3.c aprobado · Integración pendiente en A.5.3.4**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1 y A.5.2 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -106,6 +106,24 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | A.5.5 | Renovar claustro, iglesia, scriptorium y demás interiores, uno a uno. | Reconocer cada función sin etiquetas y conservar las interacciones. |
 | A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
+
+### A.5.3.1 · Proporciones aprobadas en ensayo independiente
+
+Se eligió la celda del novicio de 5 × 5 con distribución alternativa, mobiliario híbrido ampliado y recorte dinámico. Se conserva la variante de 6 × 6 para comparar. El ensayo externo `Hito A.5.3.1 - Recorte dinamico/Probar.html` permite caminar entre ambas estancias de cada tamaño por el corredor y ver los muebles en penumbra al salir.
+
+### A.5.3.2 · Refinamiento artístico aprobado
+
+El usuario aprobó la propuesta del ensayo independiente `Hito A.5.3.2 - Refinamiento artistico`. Se conservan la comparativa y las capturas de Sexta y Maitines. La aprobación visual se limita a la celda del novicio. Queda por validar su funcionamiento en el juego principal.
+
+### A.5.3.3 · Estudio de integración completado
+
+Los estudios externos A.5.3.3 y A.5.3.3.b compararon la ampliación de las celdas y la coherencia entre plantas. Se eligió C3 revisada para el ensayo jugable.
+
+### A.5.3.3.c · Trazado de C3 revisada aprobado
+
+El usuario aprobó el prototipo externo `Hito A.5.3.3.c - C3 revisada/Probar.html`. La misma carpeta conserva el informe, la superposición de plantas, las capturas y las mediciones. En Chrome se comprobaron las tres plantas, los tres tramos de escalera en ambos sentidos, puertas, rondas, visibilidad y F1. Se cronometraron diez trayectos y cuatro cruces preparados. Desde la celda del Iluminador al Scriptorium se midieron 14,67 s por la principal y 8,42 s por servicio.
+
+**Pendiente en A.5.3.4.** Integrar el trazado en el mapa principal. Validar cruces sin solapamientos, escoltas, rutinas y horarios, interacciones y accesos reales de M1 y M2, rendimiento y compatibilidad de guardados. Las rondas y los permisos simulados del ensayo no validan estos sistemas.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 

@@ -37,7 +37,7 @@ import type {
   ZoneAccessState
 } from '../types';
 import { gridToIso, isoDepth, isoToGrid } from './iso';
-import { generatePrototypeTextures } from './PixelArtFactory';
+import { generatePrototypeTextures, pilotSurface } from './PixelArtFactory';
 import { findGridPath } from './pathfinding';
 import { firstBlockingFraction, hasInteractionReach } from './interactionReach';
 import { AudioManager } from './AudioManager';
@@ -572,7 +572,8 @@ export class AbbeyScene extends Phaser.Scene {
           const floorKey = inferVisualFloorKey(gx, gy, fc);
           if (floorKey) {
             const pos = gridToIso(gx + 0.5, gy + 0.5);
-            const tile = this.add.image(pos.x, pos.y, floorKey);
+            const pilot = floorData.id === 1 && gx <= 5 && gy <= 9;
+            const tile = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy) : floorKey);
             tile.setOrigin(0.5, 16 / 36);
             tile.setDepth(-2000 + (gx + gy));
             displayObjects.push(tile);
@@ -688,7 +689,8 @@ export class AbbeyScene extends Phaser.Scene {
             const wallKey = isPlasteredWall
               ? `wall_plaster_v${variant}_m${mask}`
               : `wall_stone_v${variant}_m${mask}`;
-            const wall = this.add.image(pos.x, pos.y, wallKey);
+            const pilot = floorData.id === 1 && gx <= 5 && gy <= 9;
+            const wall = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy, mask) : wallKey);
             wall.setOrigin(0.5, 100 / 116);
             wall.setDepth(isoDepth(cx, cy, 10));
             displayObjects.push(wall);
@@ -916,7 +918,8 @@ export class AbbeyScene extends Phaser.Scene {
               const targetGx = sc === 'n' ? gx : cx;
               const targetGy = sc === 'n' ? gy + 1 : cy;
               const targetPos = sc === 'n' ? gridToIso(targetGx, targetGy) : pos;
-              const spr = this.add.image(targetPos.x, targetPos.y, spec.tex);
+              const pilot = floorData.id === 1 && gx < 5 && gy < 5 && (sc === 'B' || sc === 'D');
+              const spr = this.add.image(targetPos.x, targetPos.y, pilot ? `pilot_${spec.tex}` : spec.tex);
               spr.setOrigin(0.5, spec.originY);
               spr.setDepth(isoDepth(targetGx, targetGy, spec.depthOff));
               displayObjects.push(spr);
@@ -1009,7 +1012,8 @@ export class AbbeyScene extends Phaser.Scene {
         const doorKey = `${prefix}_${portal.axis}_${portal.mode}`;
         const scAtPortal = structureRows[gy]?.[gx] ?? '.';
 
-        const doorSprite = this.add.image(pos.x, pos.y, doorKey);
+        const pilot = floorData.id === 1 && gx === 2 && gy === 5;
+        const doorSprite = this.add.image(pos.x, pos.y, pilot ? 'pilot_door' : doorKey);
         doorSprite.setOrigin(0.5, 100 / 116);
         doorSprite.setDepth(isoDepth(gx + 0.5, gy + 0.5, scAtPortal === 'Z' ? 10 : 11));
         displayObjects.push(doorSprite);
@@ -1645,7 +1649,7 @@ export class AbbeyScene extends Phaser.Scene {
         ];
         for (const rw of romanesqueFloor1) {
           const pos = gridToIso(rw.gx, rw.gy);
-          const win = this.add.image(pos.x, pos.y - 24, 'romanesque_window');
+          const win = this.add.image(pos.x, pos.y - 24, rw.gx === 2.5 ? 'pilot_window' : 'romanesque_window');
           win.setOrigin(0.5, 44 / 52);
           win.setDepth(isoDepth(rw.gx, rw.gy, 14));
           displayObjects.push(win);
