@@ -673,7 +673,8 @@ body,
   backdrop-filter: blur(3px);
 }
 
-.title-screen.hidden {
+.title-screen.hidden,
+.title-btn.hidden {
   display: none;
 }
 

@@ -65,9 +65,15 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
     for (const routine of Object.values(monk.schedule))
       for (const wp of routine.waypoints) Object.assign(wp, locate(routine.room, wp));
   }
+  // La sala general de la franja no incluye las visitas que abren accesos.
+  for (const { monk, slot, index, ...point } of revised.accessVisits) {
+    const routine = copy.schedules.monks.find(m => m.id === monk)!.schedule[slot];
+    Object.assign(routine.waypoints[index], point);
+  }
   for (const clue of copy.clues.inspectables) {
     const anchor = revised.anchors[clue.id as keyof typeof revised.anchors];
-    Object.assign(clue, anchor ?? locate(clue.room, clue));
+    if (!anchor) throw new Error('Falta el punto de interacción de ' + clue.id);
+    Object.assign(clue, anchor);
   }
   return copy;
 }

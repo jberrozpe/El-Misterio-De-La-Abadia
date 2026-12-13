@@ -826,13 +826,17 @@
         {
           "lockGroupId": "paso_0_30",
           "startsLocked": true,
-          "requiredKeyId": "libre",
-          "automatic": true,
+          "requiredKeyId": "llave_hospederia",
           "id": "paso_0_30",
           "gx": 61,
           "gy": 14,
-          "zoneA": "sala_huespedes",
-          "zoneB": "paso_de_servicio"
+          "zoneA": "paso_de_servicio",
+          "zoneB": "sala_huespedes",
+          "masterGroup": "hospederia",
+          "allowedMonkIds": [
+            "prior"
+          ],
+          "label": "Hospedería · servicio"
         },
         {
           "lockGroupId": "paso_0_31",
@@ -879,7 +883,8 @@
           ],
           "startsLocked": true,
           "label": "Scriptorium · pasaje oriental",
-          "masterGroup": "scriptorium"
+          "masterGroup": "scriptorium",
+          "returnLatch": "pasaje_oriental"
         },
         {
           "id": "paso_0_34",
@@ -1519,8 +1524,8 @@
         "........................W.........................................W..........................",
         "........................WWWWWW.WWWWWW....WWWWWW.WWWWWWWWWWW.WWW.WWW..........................",
         "........................W........s..W.....W...........W......W....W..........................",
-        "..WWWWW.WWWWWWWWW.WWWW..W..s........W.....W.L.....U...W......W....W..........................",
-        "..W.........W.b....b.W......b.......W.>...W.....V.....W.....V..>..W..........................",
+        "..WWWWW.WWWWWWWWW.WWWW..W..s........W.....W.L.....U...W.....VW....W..........................",
+        "..W.........W.b....b.W......b.......W.>...W.....V.....W........>..W..........................",
         "..Wmr.......W...s....W..W........b..W.....W.U.....U...W.D....W....W..........................",
         "..W.........W..s........W...........W.....W...........W......W....W..........................",
         "..W..................W..WWWWWWWWWWWWWWW.WWWWWWW.WWWWWWWWWWWWWWW.WWW..........................",
@@ -1571,7 +1576,17 @@
         "........................................................................WWWWWWWWWWWWWWWWWWWW.",
         "............................................................................................."
       ],
-      "debugEntry": "claustro"
+      "debugEntry": "claustro",
+      "accessLike": {
+        "galeria_baja": "claustro",
+        "sala_capitular": "claustro",
+        "capilla": "claustro",
+        "sacristia": "claustro",
+        "enfermeria": "claustro",
+        "despensa": "claustro",
+        "pasaje_oriental": "claustro",
+        "paso_de_servicio": "claustro"
+      }
     },
     {
       "id": 1,
@@ -2020,7 +2035,13 @@
         "........................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
         "...................................................................."
       ],
-      "debugEntry": "dormitorio"
+      "debugEntry": "dormitorio",
+      "accessLike": {
+        "dormitorio": "dormitorio",
+        "roperia": "dormitorio",
+        "escalera_de_servicio": "dormitorio",
+        "mirador_1": "dormitorio"
+      }
     },
     {
       "id": 2,
@@ -2266,7 +2287,13 @@
         "........................WWWWWWWWWWWWWWWWWWW.",
         "............................................"
       ],
-      "debugEntry": "galeria_del_coro"
+      "debugEntry": "galeria_del_coro",
+      "accessLike": {
+        "galeria_del_coro": "dormitorio",
+        "escalera_coro": "dormitorio",
+        "coro": "dormitorio",
+        "mirador_2": "dormitorio"
+      }
     }
   ],
   "reserve": {
@@ -2280,13 +2307,13 @@
   "anchors": {
     "mapa_biblioteca": {
       "floor": 0,
-      "gx": 78.5,
-      "gy": 46.5
+      "gx": 81.5,
+      "gy": 47.5
     },
     "tratado_prohibido": {
       "floor": 0,
-      "gx": 76.5,
-      "gy": 56.5
+      "gx": 86.5,
+      "gy": 57.5
     },
     "nota_celda": {
       "floor": 1,
@@ -2302,6 +2329,131 @@
       "floor": 0,
       "gx": 53.5,
       "gy": 20.5
+    },
+    "nota_claustro": {
+      "floor": 0,
+      "gx": 42.5,
+      "gy": 19.5
+    },
+    "pigmento_atril": {
+      "floor": 0,
+      "gx": 59.5,
+      "gy": 22.5
+    },
+    "registro_prestamos": {
+      "floor": 0,
+      "gx": 64.5,
+      "gy": 28.5
+    },
+    "frasco_botica": {
+      "floor": 0,
+      "gx": 28.5,
+      "gy": 21.5
+    },
+    "cirio_iglesia": {
+      "floor": 0,
+      "gx": 44.5,
+      "gy": 37.5
+    },
+    "lacre_botica": {
+      "floor": 0,
+      "gx": 33.5,
+      "gy": 21.5,
+      "shortLabel": "Mesa oriental de la Botica"
+    },
+    "folio_iglesia": {
+      "floor": 0,
+      "gx": 51.5,
+      "gy": 39.5
+    },
+    "borrador_iluminador": {
+      "floor": 1,
+      "gx": 55.5,
+      "gy": 4.5
+    },
+    "cera_almacen": {
+      "floor": 0,
+      "gx": 19.5,
+      "gy": 14.5
+    },
+    "nota_refectorio": {
+      "floor": 0,
+      "gx": 39.5,
+      "gy": 3.5,
+      "shortLabel": "Leccionario del Refectorio",
+      "title": "Anotación en el leccionario del Refectorio"
     }
+  },
+  "accessVisits": [
+    {
+      "monk": "bibliotecario",
+      "slot": "sexta",
+      "index": 1,
+      "floor": 0,
+      "gx": 83.5,
+      "gy": 46.5
+    },
+    {
+      "monk": "bibliotecario",
+      "slot": "sexta",
+      "index": 2,
+      "floor": 0,
+      "gx": 78.5,
+      "gy": 48.5
+    },
+    {
+      "monk": "bibliotecario",
+      "slot": "sexta",
+      "index": 3,
+      "floor": 0,
+      "gx": 87.5,
+      "gy": 58.5
+    },
+    {
+      "monk": "prior",
+      "slot": "sexta",
+      "index": 1,
+      "floor": 0,
+      "gx": 57.5,
+      "gy": 4.5
+    },
+    {
+      "monk": "prior",
+      "slot": "sexta",
+      "index": 2,
+      "floor": 0,
+      "gx": 63.5,
+      "gy": 4.5
+    },
+    {
+      "monk": "celador",
+      "slot": "sexta",
+      "index": 3,
+      "floor": 0,
+      "gx": 18.5,
+      "gy": 20.5
+    }
+  ],
+  "sleepKeys": {
+    "bibliotecario": [
+      "llave_biblioteca",
+      "llave_sala_secreta"
+    ],
+    "boticario": [
+      "llave_botica"
+    ],
+    "copista": [
+      "llave_scriptorium"
+    ],
+    "prior": [
+      "llave_maestra"
+    ],
+    "celador": [
+      "llave_cementerio",
+      "llave_calabozo",
+      "llave_hospederia",
+      "llave_celda_cardenal",
+      "llave_celda_inquisidor"
+    ]
   }
 }

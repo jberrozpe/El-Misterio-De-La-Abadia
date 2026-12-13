@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.5.3.4.a · Arquitectura C3 revisada integrada en local**
+**13 de diciembre de 2026 · A.5.3.4.b · Investigación e interacciones en C3**
 
-La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2 y A.5.3.4.a sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
+La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a y A.5.3.4.b sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -136,6 +136,26 @@ El usuario aprobó el prototipo externo `Hito A.5.3.3.c - C3 revisada/Probar.htm
 **Resultado final.** TypeScript y compilación de producción correctos. Vite mantiene el aviso por tamaño del paquete. Pasaron 19 de 19 pruebas de lógica y 29 de 29 en Chrome en la ejecución final (28 históricas del mapa original y una regresión integral de arquitectura C3).
 
 **Valoración y límites.** El segundo acceso acorta el trayecto hacia el Scriptorium y la galería permite rodear los desembarcos. En el rellano residencial los dos tramos se distinguen peor con el zoom cercano. Para comprobarlos, salir de la primera escalera y pisar la siguiente, vigilando que la cámara acompañe al novicio sin devolverlo a la planta anterior. Quedan pendientes los cruces entre personajes, escoltas, ajuste de rondas y tiempos, accesos e interacciones de M1 y M2 en una partida sin ayudas, rendimiento prolongado y acabado artístico. Las pruebas de arquitectura no acreditan una partida completa en C3.
+
+### A.5.3.4.b · Investigación e interacciones en C3 · 13 de diciembre de 2026
+
+**Integración local.** Los 14 examinables tienen posiciones propias en [C3](../data/abbey_c3.json), vinculadas a los identificadores de [pistas](../data/pistas.json). Se puede pulsar sobre la señal elevada o sobre el objeto. La carta y la cama admiten también el extremo del mueble. Las dos mesas de la Botica se distinguen por su posición y el leccionario está sobre la mesa del Refectorio. Se mantienen los hallazgos anticipados, las pruebas exigidas para acusar y el orden de cierre de M1 y M2.
+
+**Accesos.** Las 16 cerraduras ocupan 17 losas. La maestra abre cinco entradas del Scriptorium, tres de la Botica, dos de la Hospedería y la verja del Cementerio. Quedan fuera las habitaciones del Cardenal e Inquisidor, el Calabozo, la Biblioteca y la Sala Secreta. En C3 se asignaron provisionalmente al Celador las cinco llaves específicas sin portador (las dos habitaciones, Calabozo, Hospedería y Cementerio). El Prior conserva la maestra y Sancho, Lope y el Boticario sus llaves. Los pasos nuevos heredan las restricciones de la galería residencial o el claustro según la planta. El despacho del Prior permanece restringido.
+
+**Incidencias corregidas.** La proyección por estancia dejaba todas las paradas de Sexta de Sancho dentro de la Biblioteca. Se recuperaron los destinos de galería y cámara, las visitas del Prior a los huéspedes y la del Celador al Calabozo, sin cambiar franjas, velocidades ni esperas. El acceso oriental del Scriptorium permite volver desde el pasaje aunque se cierre. Una columna bloqueaba la salida de servicio de la Hospedería incluso con la puerta abierta. Se apartó una losa dentro de la sala y se aplicó la misma llave que al acceso principal. Se conservaron los muros, puertas, escaleras e identificadores de guardado.
+
+**Partida nueva sin ayudas en Chrome.** Recorrido automatizado mediante WASD, E, ratón, cuaderno, actividades y menú de pausa. El conductor leyó la posición, el mapa y las rondas para guiar las acciones. Sin F1, cambios artificiales de posición o reloj, recargas, llaves ni escritura del progreso. Se mantuvo la misma partida después de la captura.
+
+1. Álvar leyó la carta y el borrador del Iluminador, bajó al claustro, oyó a Rodrigo, recuperó el folio del altar y preguntó al Boticario. Al contrastar la coartada de Lope obtuvo su admisión. La combinó con la ronda y presentó las pruebas a Sancho en Laudes, a las 07:05. El mecanismo de la Biblioteca quedó abierto.
+2. Esperó a Tercia en el claustro y siguió a los monjes por el acceso sur del Scriptorium. Copió hasta Sexta y leyó el plano. Sancho lo descubrió junto al umbral secreto. Volvió a la celda con 25 de sospecha y conservó lo investigado.
+3. Tras descansar y volver al anexo, esperó al oeste de la galería. Sancho abrió hacia las 14:05. Álvar esperó su retirada y examinó el tratado a las 14:45. Combinó las entregas del Boticario con el borrador de Íñigo. Regresó por los pestillos del pasaje oriental y del claustro, rezó hasta Vísperas y entregó el folio a Gonzalo en la Iglesia a las 19:20. Cuaderno e inventario confirmaron las dos investigaciones resueltas, la hoja entregada, cero llaves y cero sospecha.
+
+**Estados preparados, por separado.** En [las regresiones de Chrome](../tests/browser.mjs) se comprueban los 14 objetos, la hipótesis insuficiente, los testimonios escuchados y las acusaciones ante Rodrigo y Sancho. M2 se cierra también con recibo y borrador o con las declaraciones del Boticario y el Monaguillo. Se comprueban el bloqueo de la conclusión anticipada, el cuaderno y el inventario tras recargar, las actividades diurnas y nocturnas, los custodios dormidos, el alcance con obstáculos y entre plantas, las llaves, el cruce y el pestillo de cada cerradura, las tres ranuras en plantas distintas y el aislamiento de las partidas originales.
+
+**Cierre técnico.** TypeScript y compilación correctos, con el aviso de Vite por tamaño. Pasaron 19/19 pruebas de lógica y 34/34 en la batería de Chrome. Tras ampliar el alcance del mobiliario y ocultar «Continuar partida» cuando el mapa seleccionado carece de guardados, se añadió la regresión del selector y se repitieron 9/9 en Chrome (las siete de C3 y dos históricas de ranuras y maestra). Se comprobó además la subida al coro con E y la apertura y cierre de la puerta de servicio de la Hospedería con clic. Las dos ejecuciones de Chrome comparten pruebas.
+
+**Pendiente en A.5.3.4.c.** No se observó un bloqueo obligatorio de M1 o M2. Revisar la coincidencia del Copista y el Iluminador en la entrada sur del Scriptorium, la detección en la galería y el retorno por escolta desde el anexo. Medir las ventanas de las rondas, valorar el equilibrio del llavero del Celador y comprobar los recorridos con otros horarios. La partida completa precedió al ajuste de la columna y los custodios, la ampliación de las zonas de clic y el aviso de escalera con E. Esos cambios se comprobaron aparte. No se realizó un test a ciegas ni un reajuste general de rutinas o sigilo.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 

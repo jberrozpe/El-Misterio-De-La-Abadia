@@ -110,6 +110,7 @@ interface DoorLockGroup {
   floor: FloorId;
   label: string;
   insideZone: string;
+  returnLatch?: string;
   requiredKeyId: string;
   allowedMonkIds: string[];
   tiles: Array<{ gx: number; gy: number }>;
@@ -192,7 +193,7 @@ export class AbbeyScene extends Phaser.Scene {
     llave_cementerio: 'Llave de la Verja del Cementerio',
     llave_maestra: 'Llave Maestra de la Abadía'
   };
-  private readonly monkSleepKeys: Record<string, string[]> = {
+  private readonly monkSleepKeys: Record<string, string[]> = map.sleepKeys ?? {
     bibliotecario: ['llave_biblioteca', 'llave_sala_secreta'],
     boticario: ['llave_botica'],
     copista: ['llave_scriptorium'],
@@ -1804,6 +1805,7 @@ export class AbbeyScene extends Phaser.Scene {
             floor: floorData.id,
             label: door.label ?? 'Puerta cerrada',
             insideZone: door.zoneB,
+            returnLatch: door.returnLatch,
             requiredKeyId: door.requiredKeyId,
             allowedMonkIds: door.allowedMonkIds ?? [],
             tiles: [],
@@ -2395,6 +2397,23 @@ export class AbbeyScene extends Phaser.Scene {
     return fs.sightBlockingGrid[ty][tx];
   }
 
+  // Los dos extremos del mueble son sólidos, pero se puede interactuar con
+  // cualquiera de ellos sin trazar la línea de alcance por encima del otro.
+  private furniturePoints(target: GridPoint & { floor?: FloorId }): GridPoint[] {
+    if (!useC3) return [target];
+    const rows = this.getFloorState(target.floor ?? 0).data.structureRows;
+    const x = Math.floor(target.gx), y = Math.floor(target.gy);
+    if (rows[y]?.[x] === 'D' && rows[y + 1]?.[x] === 't')
+      return [target, { gx: target.gx, gy: target.gy + 1 }];
+    if (rows[y]?.[x] === 'B' && rows[y]?.[x + 1] === 'l')
+      return [target, { gx: target.gx + 1, gy: target.gy }];
+    return [target];
+  }
+
+  private furnitureDistance(target: GridPoint & { floor?: FloorId }): number {
+    return Math.min(...this.furniturePoints(target).map(p => Math.hypot(this.playerGx - p.gx, this.playerGy - p.gy)));
+  }
+
   private canReach(
     target: GridPoint & { floor?: FloorId },
     radius = 1.9,
@@ -2410,7 +2429,9 @@ export class AbbeyScene extends Phaser.Scene {
       !this.doorLockGroups.some((group) =>
         group.floor === floor && !group.isOpen && group.tiles.some((tile) => tile.gx === x && tile.gy === y))
     );
-    return hasInteractionReach(from, target, radius, (tx, ty) => this.isTileSolid(floor, tx, ty), allowSolidTarget);
+    const points = surface === 'furniture' ? this.furniturePoints(target) : [target];
+    return points.some(point => hasInteractionReach(from, point, radius,
+      (tx, ty) => this.isTileSolid(floor, tx, ty), allowSolidTarget));
   }
 
   public update(time: number, delta: number): void {
@@ -2840,7 +2861,9 @@ export class AbbeyScene extends Phaser.Scene {
     const slotId = this.lightingData.slots[this.slotIndex].id;
     if (this.currentZoneId === 'despacho') return 'restricted';
     const slotMap = this.schedules.zoneAccessBySlot[slotId];
-    return slotMap?.[this.currentZoneId] ?? 'open';
+    const zone = this.currentZoneId;
+    const inherited = this.getFloorState(this.currentFloor).data.accessLike?.[zone];
+    return slotMap?.[inherited ?? zone] ?? 'open';
   }
 
   private isTileWalkableForMonk(floor: FloorId, tx: number, ty: number, planningFor?: MonkAgent): boolean {
@@ -4157,7 +4180,8 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private canUnbolt(group: DoorLockGroup): boolean {
-    return this.currentFloor === group.floor && this.currentZoneId === group.insideZone;
+    return this.currentFloor === group.floor &&
+      (this.currentZoneId === group.insideZone || this.currentZoneId === group.returnLatch);
   }
 
   private interactWithMonk(id: string): void {
@@ -4206,15 +4230,20 @@ export class AbbeyScene extends Phaser.Scene {
         { kind: 'stairs', id: stair.id }, 'stair', () => this.interactWithStair(stair)
       );
     }
+    const clicked = this.getFloorState(this.currentFloor).data.structureRows[Math.floor(clickGrid.gy)]?.[Math.floor(clickGrid.gx)];
     if (this.currentFloor === this.playerBed.floor &&
-        Math.hypot(clickGrid.gx - this.playerBed.gx, clickGrid.gy - this.playerBed.gy) < 0.95) {
+        (Math.hypot(clickGrid.gx - this.playerBed.gx, clickGrid.gy - this.playerBed.gy) < 0.95 ||
+         (useC3 && clicked === 'l'))) {
       return this.clickInteraction(
         this.playerBed, { kind: 'bed', id: 'cama_novicio' }, 'furniture', () => this.restInBed()
       );
     }
+    const cursor = gridToIso(clickGrid.gx, clickGrid.gy);
     for (const marker of this.clueMarkers) {
       if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
-      if (Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy) < 0.85) {
+      const onMarker = useC3 && marker.sprite.visible && marker.sprite.getBounds().contains(cursor.x, cursor.y);
+      if (Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy) < 0.85 ||
+          (useC3 && (onMarker || (marker.data.id === 'nota_celda' && clicked === 't')))) {
         return this.clickInteraction(
           marker.data, { kind: 'clue', id: marker.data.id }, marker.data.surface ?? 'furniture',
           () => this.inspectClue(marker.data)
@@ -4230,7 +4259,8 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
     for (const group of this.doorLockGroups) {
-      if (group.automatic || group.floor !== this.currentFloor || group.isOpen ||
+      if (group.automatic || group.floor !== this.currentFloor ||
+          (group.isOpen && (!useC3 || !this.hasDoorKey(group) || this.hasDeductionAccess(group))) ||
           (group.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id))) continue;
       if (group.tiles.some((tile) => tile.gx === Math.floor(clickGrid.gx) && tile.gy === Math.floor(clickGrid.gy))) {
         return this.interactWithDoor(group);
@@ -4503,7 +4533,7 @@ export class AbbeyScene extends Phaser.Scene {
     let bestDist = 1.9;
 
     if (this.currentFloor === this.playerBed.floor) {
-      const d = Math.hypot(this.playerGx - this.playerBed.gx, this.playerGy - this.playerBed.gy);
+      const d = this.furnitureDistance(this.playerBed);
       if (d < bestDist && this.canReach(this.playerBed, 1.9, 'furniture')) {
         const slotId = this.lightingData.slots[this.slotIndex].id;
         const isEveningOrNight =
@@ -4519,7 +4549,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     for (const marker of this.clueMarkers) {
       if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
-      const d = Math.hypot(this.playerGx - marker.data.gx, this.playerGy - marker.data.gy);
+      const d = this.furnitureDistance(marker.data);
       if (d < bestDist && this.canReach(marker.data, 1.9, marker.data.surface ?? 'furniture')) {
         bestDist = d;
         best = {
@@ -4576,6 +4606,12 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
 
+    if (useC3 && !best) {
+      const stair = this.getNearbyStair({ gx: this.playerGx, gy: this.playerGy }, 1.4);
+      if (stair && this.canReach({ floor: stair.fromFloor, gx: stair.fromGx, gy: stair.fromGy }, 1.4, 'stair')) {
+        best = { kind: 'stairs', id: stair.id, label: stair.label };
+      }
+    }
     this.nearbyInteraction = best;
   }
 

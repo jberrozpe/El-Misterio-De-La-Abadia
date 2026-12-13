@@ -97,6 +97,7 @@ export interface StairLink {
 
 export interface FloorMapData {
   debugEntry?: string;
+  accessLike?: Record<string, string>;
   id: FloorId;
   name: string;
   width: number;
@@ -117,6 +118,7 @@ export interface DoorTransition {
   automatic?: boolean;
   lockGroupId?: string;
   masterGroup?: string;
+  returnLatch?: string;
   requiredKeyId?: string;
   allowedMonkIds?: string[];
   startsLocked?: boolean;
@@ -134,6 +136,7 @@ export interface DeductionAccessData {
 }
 
 export interface AbbeyMapData {
+  sleepKeys?: Record<string, string[]>;
   name: string;
   spawn: { floor: FloorId; gx: number; gy: number };
   stairs: StairLink[];

@@ -660,8 +660,10 @@ test('borrar, sobrescribir y sustituir el autoguardado requieren confirmación',
   assert.deepEqual(errors, []);
 });
 
-test('las declaraciones se contrastan por separado y la visita al altar no basta', { timeout: 100_000 }, async (t) => {
-  const { page, errors } = await openGame(t);
+for (const path of ['/?mapa=original','/']) test(
+  (path === '/' ? 'A.5.3.4.b · C3 · ' : '') + 'las declaraciones se contrastan por separado y la visita al altar no basta',
+  { timeout: 100_000 }, async (t) => {
+  const { page, errors } = await openGame(t,path);
   const ask = async (monk, name) => {
     await talk(page, monk);
     await page.getByRole('button', { name }).click();
@@ -1443,5 +1445,212 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     await capture(zone);
   }
   assert.equal(zooms.size,3);
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.3.4.b · C3, catorce inspecciones, prueba documental y entrega tras recargar', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const ask = async (id, label) => {
+    await talk(page,id);
+    await page.getByRole('button',{name:label}).click();
+    await page.locator('#btn-close-dialogue').click();
+  };
+  const solved = () => page.evaluate(() => [abbey.mystery.isFirstPartSolved(),abbey.mystery.isGrandMysterySolved()]);
+  await page.evaluate(() => {
+    abbey.setLiturgicalSlot(1,false,true);
+    abbey.switchFloor(1,26.5,3.5,false);
+  });
+  await page.keyboard.press('e');
+  await page.locator('#btn-close-clue').click();
+  assert(await page.evaluate(() => abbey.mystery.isDiscovered('nota_celda')));
+  const ids = await page.evaluate(() => abbey.mystery.getInspectables().map(p => p.id));
+  assert.equal(ids.length,14);
+  for (const id of ids.filter(id => id !== 'nota_celda')) {
+    await besideClue(page,id);
+    assert(await page.evaluate(id => abbey.mystery.isDiscovered(id),id),id);
+  }
+  await combine(page,[/Recibo de aceite/,/Borrador con trazos/],'fail');
+  assert.deepEqual(await solved(),[false,false]);
+  await page.keyboard.press('Tab');
+  await page.locator('#tab-deductions').click();
+  await page.locator('#slot-b').click();
+  await page.locator('#slot-a').click();
+  await page.keyboard.press('Escape');
+  await combine(page,[/Frasco de agallas/,/Atril con pigmento/],'ok');
+  await talk(page,'celador');
+  assert.doesNotMatch(await page.locator('#dialogue-options').innerText(),/Presentar pruebas/);
+  await page.locator('#btn-close-dialogue').click();
+  await combine(page,[/Cerradura del Scriptorium/,/Nota arrugada/],'ok');
+  assert(await page.evaluate(() => abbey.doorLockGroups.find(g=>g.id==='biblioteca').isOpen));
+  await combine(page,[/Registro de préstamos/,/Atril con pigmento/],'ok');
+  await ask('celador',/Presentar pruebas/);
+  assert.deepEqual(await solved(),[true,false]);
+  await combine(page,[/Plano cifrado/,/Tratado prohibido/],'ok');
+  await combine(page,[/Recibo de aceite/,/Borrador con trazos/],'ok');
+  await ask('prior',/Entregar el folio/);
+  await continueGame(page);
+  assert.deepEqual(await solved(),[true,true]);
+  await page.keyboard.press('Tab');
+  await page.locator('#tab-inventory').click();
+  assert.match(await page.locator('#notebook-object-list').innerText(),/Plano de la Biblioteca[\s\S]*Entregada al Prior/);
+  await page.locator('#tab-objectives').click();
+  assert.equal(await page.locator('#notebook-case-title').innerText(),'Investigaciones resueltas');
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.3.4.b · C3, llaves, pestillos y paso real por cada acceso', async t => {
+  const {page,errors} = await openGame(t,'/');
+  const counts = await page.evaluate(async () => {
+    const {zoneAt} = await import('/src/game/abbeyMap.ts');
+    const s = abbey;
+    s.setLiturgicalSlot(5,false,true,true,35);
+    const groups = s.doorLockGroups.filter(g=>!g.automatic);
+    const master = new Set(['scriptorium','botica','sala_huespedes','cementerio']);
+    const keys = new Set(groups.map(g=>g.requiredKeyId));
+    for (const key of [...keys,'llave_maestra']) {
+      s.playerKeys.clear();
+      s.playerKeys.add(key);
+      for (const g of groups) {
+        const permitted = key==='llave_maestra' ? master.has(g.insideZone) : key===g.requiredKeyId;
+        if (s.hasDoorKey(g)!==permitted) throw Error(key+' / '+g.id);
+      }
+    }
+    s.playerKeys.clear();
+    for (const g of groups) {
+      const f = s.getFloorState(g.floor).data;
+      const tile = g.tiles[0];
+      const side = id => [[1,0],[-1,0],[0,1],[0,-1]]
+        .map(([dx,dy])=>({gx:tile.gx+dx+.5,gy:tile.gy+dy+.5}))
+        .find(p=>zoneAt(f,p.gx,p.gy)?.id===id && !s.isTileSolid(g.floor,p.gx|0,p.gy|0));
+      const d = f.doors.find(d=>d.lockGroupId===g.id);
+      const inside = side(d.zoneB), outside = side(d.zoneA);
+      if (!inside || !outside) throw Error('Acceso bloqueado '+g.id);
+      const at = p => s.switchFloor(f.id,p.gx,p.gy,false);
+      s.setDoorGroupOpen(g,false,false);
+      at(outside);
+      s.interactWithDoor(g);
+      if (g.isOpen!==Boolean(g.returnLatch)) throw Error('Exterior '+g.id);
+      s.setDoorGroupOpen(g,false,false);
+      s.playerKeys.add(g.requiredKeyId);
+      s.interactWithDoor(g);
+      if (!g.isOpen) throw Error('Llave '+g.id);
+      s.activePath=[{gx:tile.gx+.5,gy:tile.gy+.5},inside];
+      for (let i=0;i<60 && s.activePath.length;i++) s.updateMovement(.025,25);
+      s.updateZoneDetection(false);
+      if (s.currentZoneId!==g.insideZone) throw Error('Cruce '+g.id);
+      s.playerKeys.clear();
+      s.setDoorGroupOpen(g,false,false);
+      s.interactWithDoor(g);
+      if (!g.isOpen || !(g.autoCloseTimer>0)) throw Error('Pestillo '+g.id);
+    }
+    return [groups.length,keys.size];
+  });
+  assert.deepEqual(counts,[16,9]);
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.3.4.b · C3, descanso, reloj y protección al otro lado de un obstáculo',async t=>{
+  const {page,errors}=await openGame(t,'/');
+  await page.evaluate(()=>abbey.switchFloor(1,26.5,4.5,false));
+  await page.waitForFunction(()=>abbey.nearbyInteraction?.id==='nota_celda');
+  await clickTile(page,25.5,4.5);
+  await page.locator('#btn-close-clue').click();
+  await page.evaluate(()=>{
+    abbey.switchFloor(1,28.5,3.5,false);
+    abbey.playerRest=0;
+  });
+  await page.waitForFunction(()=>abbey.nearbyInteraction?.kind==='bed');
+  await clickTile(page,28.5,2.5);
+  await page.waitForFunction(()=>abbey.slotIndex===1);
+  assert.equal(await page.evaluate(()=>abbey.playerRest),35);
+  for (const [zone,action,next] of [['scriptorium',/Copiar/,2],['iglesia',/Rezar/,3]]) {
+    await page.evaluate(zone=>abbey.teleportTo(zone),zone);
+    await page.locator('#btn-observe').filter({hasText:action}).click();
+    await page.waitForFunction(n=>abbey.slotIndex===n,next);
+  }
+  await page.evaluate(()=>abbey.switchFloor(1,27.5,3.5,false));
+  await page.keyboard.press('e');
+  await page.waitForFunction(()=>abbey.slotIndex===0 && abbey.playerRest===100);
+  await page.evaluate(()=>abbey.teleportTo('claustro'));
+  await page.locator('#btn-observe').filter({hasText:/Esperar/}).click();
+  await page.waitForFunction(()=>abbey.slotIndex===1);
+  const reach=await page.evaluate(()=>{
+    const s=abbey;
+    const note=s.mystery.getInspectables().find(c=>c.id==='nota_refectorio');
+    s.switchFloor(2,note.gx+1,note.gy,false);
+    s.inspectClue(note);
+    s.tryDirectClickInteraction(note);
+    s.switchFloor(2,27.5,3.5,false);
+    s.restInBed();
+    const wrongFloor=s.mystery.isDiscovered(note.id)||s.slotIndex!==1;
+    const g=s.doorLockGroups.find(g=>g.id==='sala_secreta');
+    s.setDoorGroupOpen(g,false,false);
+    s.switchFloor(0,87.5,53.8,false);
+    const target={floor:0,gx:87.5,gy:55.2};
+    const shut=s.canReach(target);
+    s.setDoorGroupOpen(g,true,false);
+    const open=s.canReach(target);
+    s.switchFloor(1,29.8,4.5,false);
+    return [wrongFloor,shut,open,s.canReach({floor:1,gx:31.2,gy:4.5})];
+  });
+  assert.deepEqual(reach,[false,false,true,false]);
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.3.4.b · C3, custodios dormidos y tres ranuras tras recargar la página',async t=>{
+  const {page,errors}=await openGame(t,'/');
+  await page.evaluate(()=>abbey.switchFloor(1,26.5,3.5,false));
+  await page.waitForFunction(()=>abbey.nearbyInteraction?.id==='nota_celda');
+  const marker = await page.evaluate(()=>{
+    const {sprite} = abbey.clueMarkers.find(m=>m.data.id==='nota_celda');
+    const cam=abbey.cameras.main, origin=cam.getWorldPoint(0,0);
+    return [(sprite.x-origin.x)*cam.zoom,(sprite.y-origin.y)*cam.zoom];
+  });
+  await page.mouse.click(...marker);
+  await page.locator('#btn-close-clue').click();
+  await page.evaluate(()=>{
+    const s=abbey;
+    s.setLiturgicalSlot(5,false,true,true,35);
+    for(const id of Object.keys(s.mapData.sleepKeys)){
+      const m=s.monks.find(m=>m.def.id===id);
+      if (!m.isSleeping) throw Error(id+' despierto');
+      const p=[[0,1],[1,0],[-1,0],[0,-1]].find(([x,y])=>!s.isTileSolid(m.floor,(m.gx|0)+x,(m.gy|0)+y));
+      s.switchFloor(m.floor,m.gx+p[0],m.gy+p[1],false);
+      s.interactWithMonk(id);
+      if (!s.mapData.sleepKeys[id].every(key=>s.playerKeys.has(key))) throw Error('Custodio '+id);
+    }
+    for (const [i,z] of ['iglesia','celda','coro'].entries()){
+      s.teleportTo(z);
+      const slot='slot'+(i+1);
+      localStorage.setItem('misterio_abadia_save_v1_'+slot,'original');
+      if(!s.saveToSlot(slot,false)) throw Error('Guardar '+z);
+    }
+  });
+  await continueGame(page);
+  for (const [i,z] of ['iglesia','celda','coro'].entries()){
+    const snapshot=await page.evaluate(i=>{
+      const slot='slot'+(i+1),s=abbey;
+      if (!s.loadFromSlot(slot)) throw Error('Cargar '+slot);
+      return [s.currentFloor,s.currentZoneId,s.playerKeys.size,s.mystery.isDiscovered('nota_celda'),
+        localStorage.getItem('misterio_abadia_save_v1_'+slot)];
+    },i);
+    assert.deepEqual(snapshot,[i,z,10,true,'original']);
+  }
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.3.4.b · el título solo ofrece continuar en el mapa con partida',async t=>{
+  const {page,errors}=await openGame(t,'/');
+  await besideClue(page,'nota_celda');
+  await page.keyboard.press('Escape');
+  await page.locator('#btn-pause-title').click();
+  await page.locator('#switch-map').click();
+  await page.locator('#switch-map').filter({hasText:'C3'}).waitFor();
+  assert.equal(await page.locator('#btn-title-continue').isVisible(),false);
+  await page.locator('#switch-map').click();
+  await page.waitForURL('**/?mapa=c3');
+  await page.waitForFunction(()=>window.abbey?.playerSprite);
+  await page.locator('#btn-title-continue').click();
+  await page.waitForFunction(()=>window.abbey?.mystery.isDiscovered('nota_celda') && !abbey.modalOpen);
   assert.deepEqual(errors,[]);
 });
