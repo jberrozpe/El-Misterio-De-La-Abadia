@@ -94,11 +94,14 @@ async function talk(page, id) {
     for (const other of abbey.monks) {
       if (other !== monk && other.floor === 0 && Math.hypot(other.gx - 40.5, other.gy - 2.5) < 2) {
         other.gx = 35.5;
+        other.path = [];
       }
     }
     monk.floor = 0;
     monk.gx = 40.5;
     monk.gy = 2.5;
+    // El tramo que salía de la posición anterior ya no conecta con la casilla de prueba.
+    monk.path = [];
     abbey.switchFloor(0, 40.5, 3.5, false);
     return { gx: monk.gx, gy: monk.gy };
   }, id);
@@ -830,5 +833,265 @@ test('el menú pausa, la carga reanuda el reloj y copiar permite seguir la ronda
   await page.getByRole('button', { name: /Copiar hasta Sexta/ }).click();
   assert.equal(await page.evaluate(() => abbey.slotIndex), 2);
   assert.equal(await page.locator('#btn-observe').isVisible(), false);
+  assert.deepEqual(errors, []);
+});
+
+
+test('A.4.3 · el Prior sigue hacia la cama tras recargar la página en Chrome y la patrulla conserva su espera', async t => {
+  const { page, errors } = await openGame(t);
+  await page.evaluate(() => {
+    abbey.sys.pause();
+    abbey.setClockPace('slow');
+    abbey.setLiturgicalSlot(4, false, true, true, 59.95);
+    for (let i = 0; i < 38; i++) {
+      abbey.advanceLiturgicalClock(0.05);
+      abbey.updateDoorLocks(0.05);
+      abbey.updateMonks(0.05, 50, i * 50);
+    }
+    abbey.saveToSlot('slot1');
+  });
+  const first = await saved(page, 'slot1');
+  const prior = first.simulation.monks.find(m => m.id === 'prior');
+  assert(prior.headingToBed && !prior.isSleeping && prior.floor === 0 && prior.path.length > 0);
+  await page.reload();
+  await page.waitForFunction(() => window.abbey?.playerSprite);
+  await page.evaluate(() => abbey.sys.pause());
+  await page.getByRole('button', { name: 'Continuar partida' }).click();
+  const resumed = await page.evaluate(() => abbey.exportSaveData('slot1'));
+  for (const key of ['world', 'player', 'simulation', 'mystery']) assert.deepEqual(resumed[key], first[key]);
+  const result = await page.evaluate(() => {
+    const prior = abbey.monks.find(m => m.def.id === 'prior');
+    const guard = abbey.monks.find(m => m.def.id === 'celador');
+    const tick = n => {
+      for (let i = 0; i < n; i++) {
+        abbey.updateDoorLocks(0.05);
+        abbey.updateMonks(0.05, 50, i * 50);
+      }
+    };
+    tick(10);
+    const moving = prior.capture();
+    for (let i = 0; i < 2400 && !prior.isSleeping; i++) tick(1);
+    const sleeping = prior.capture();
+    abbey.saveToSlot('slot2');
+    abbey.setLiturgicalSlot(0, false);
+    tick(35);
+    const waiting = guard.capture();
+    abbey.saveToSlot('slot3');
+    abbey.loadFromSlot('slot2');
+    const asleepAgain = prior.capture();
+    abbey.loadFromSlot('slot3');
+    const restored = guard.capture();
+    tick(50);
+    const patrol = guard.capture();
+    abbey.saveToSlot('slot3');
+    abbey.loadFromSlot('slot1');
+    const back = prior.capture();
+    abbey.loadFromSlot('slot3');
+    const resumed = guard.capture();
+    tick(12);
+    return { moving, sleeping, asleepAgain, waiting, restored, patrol, resumed, back, next: guard.capture() };
+  });
+  assert.notDeepEqual([result.moving.gx, result.moving.gy], [prior.gx, prior.gy]);
+  assert(result.sleeping.isSleeping && result.sleeping.floor === 1);
+  assert.deepEqual(result.asleepAgain, result.sleeping);
+  assert.deepEqual(result.back, prior);
+  assert(result.waiting.waitTimer > 0);
+  assert.deepEqual(result.waiting, result.restored);
+  assert(result.patrol.path.length > 0);
+  assert.deepEqual(result.patrol, result.resumed);
+  assert.notDeepEqual([result.next.gx, result.next.gy], [result.patrol.gx, result.patrol.gy]);
+  assert.deepEqual(await saved(page, 'slot1'), first);
+  assert.deepEqual(errors, []);
+});
+
+test('A.4.3 · vigilancia, alerta y escolta se reanudan con una sola penalización', async t => {
+  const { page, errors } = await openGame(t);
+  const result = await page.evaluate(() => {
+    abbey.sys.pause();
+    abbey.setLiturgicalSlot(5, false);
+    abbey.switchFloor(1, 9.5, 7.5, false);
+    const m = abbey.monks.find(m => m.def.id === 'celador');
+    Object.assign(m, { floor: 1, gx: 8.9, gy: 7.5, isSleeping: false });
+    const check = () => {
+      const before = abbey.exportSaveData('slot1');
+      abbey.saveToSlot('slot1');
+      abbey.startNewGame();
+      if (!abbey.loadFromSlot('slot1')) throw Error('Carga fallida en ' + before.simulation.monks[2].state);
+      return JSON.stringify(before.simulation) === JSON.stringify(abbey.exportSaveData('slot1').simulation);
+    };
+    const step = () => m.update(0.05, 50, abbey.buildMonkContext(0));
+    for (let i = 0; i < 12; i++) step();
+    const suspicion = m.state === 'SOSPECHA' && m.alertMeter > 0 && check();
+    for (let i = 0; i < 40 && m.state !== 'ALERTA'; i++) step();
+    const alert = m.state === 'ALERTA' && check();
+    for (let i = 0; i < 20 && !abbey.escortMonk; i++) step();
+    const auto = abbey.loadFromSlot('auto') && !!abbey.escortMonk;
+    abbey.updateEscortSequence(0.05, 50);
+    step();
+    const escort = !!abbey.escortMonk && check();
+    for (let i = 0; i < 1600 && abbey.escortMonk; i++) {
+      abbey.updateEscortSequence(0.05, 50);
+      step();
+    }
+    return { suspicion, alert, auto, escort, done: !abbey.escortMonk, cooldown: abbey.escortCooldown > 0 && check(),
+      penalty: abbey.globalSuspicion };
+  });
+  assert.deepEqual(result, { suspicion: true, alert: true, auto: true, escort: true, done: true, cooldown: true, penalty: 25 });
+  assert.deepEqual(errors, []);
+});
+
+
+test('A.4.3 · cierre automático a mitad de tiempo, apertura manual y pestillo interior', async t => {
+  const { page, errors } = await openGame(t);
+  const states = await page.evaluate(() => {
+    abbey.sys.pause();
+    abbey.setLiturgicalSlot(1, false);
+    abbey.switchFloor(0, 66.5, 7.5, false);
+    const door = abbey.doorLockGroups.find(d => d.id === 'biblioteca');
+    const secret = abbey.doorLockGroups.find(d => d.id === 'sala_secreta');
+    const librarian = abbey.monks.find(m => m.def.id === 'bibliotecario');
+    const status = () => [door.isOpen, door.autoCloseTimer, door.sprites[0].visible,
+      abbey.isTileWalkable(0, 67, 7), abbey.isTileSolid(0, 67, 7), abbey.blocksSight(0, 67, 7)];
+    Object.assign(librarian, { floor: 0, gx: 66.5, gy: 7.5 });
+    abbey.updateDoorLocks(0);
+    Object.assign(librarian, { gx: 56.5, gy: 2.2 });
+    const half = abbey.gameplay.doors.holdSeconds / 2;
+    abbey.updateDoorLocks(half);
+    abbey.saveToSlot('slot1');
+    abbey.updateDoorLocks(half);
+    abbey.playerKeys.add('llave_biblioteca');
+    abbey.interactWithDoor(door);
+    abbey.saveToSlot('slot2');
+    abbey.loadFromSlot('slot1');
+    const automatic = status();
+    abbey.updateDoorLocks(half - 0.1);
+    const stillOpen = door.isOpen;
+    abbey.updateDoorLocks(0.11);
+    const closed = status();
+    abbey.loadFromSlot('slot2');
+    abbey.updateDoorLocks(50);
+    const manual = status();
+    abbey.switchFloor(0, 82.5, 20.75, false);
+    abbey.interactWithDoor(secret);
+    abbey.updateDoorLocks(half);
+    abbey.saveToSlot('slot3');
+    abbey.loadFromSlot('slot1');
+    abbey.loadFromSlot('slot3');
+    const bolt = secret.autoCloseTimer;
+    abbey.updateDoorLocks(half);
+    return { automatic, stillOpen, closed, manual, bolt, locked: !secret.isOpen, half };
+  });
+  const open = [true, states.half, false, true, false, false];
+  assert.deepEqual(states.automatic, open);
+  assert(states.stillOpen);
+  assert.deepEqual(states.closed, [false, 0, true, false, true, true]);
+  open[1] = null;
+  assert.deepEqual(states.manual, open);
+  assert.equal(states.bolt, states.half);
+  assert(states.locked);
+  assert.deepEqual(errors, []);
+});
+
+test('A.4.3 · una transición guarda al desembarcar y no rebota al cargar', async t => {
+  const { page, errors } = await openGame(t);
+  const message = await page.evaluate(() => {
+    abbey.switchFloor(0, 33.5, 2.5, false);
+    abbey.startStairTransition(abbey.mapData.stairs.find(s => s.fromFloor === 0));
+    abbey.saveToSlot('slot1');
+    return abbey.saveStatus.message;
+  });
+  assert.match(message, /pendiente/);
+  await page.waitForFunction(() => !abbey.stairTransitionActive);
+  const data = await saved(page, 'slot1');
+  assert.equal(data.player.floor, 1);
+  assert(data.simulation.stairAutoRearmNeeded);
+  assert(await page.evaluate(() => {
+    if (!abbey.loadFromSlot('slot1')) return false;
+    abbey.checkAutoStairTransition(true);
+    return !abbey.stairTransitionActive && abbey.currentFloor === 1;
+  }));
+  assert.deepEqual(errors, []);
+});
+
+test('A.4.3 · migra v1 sin sobrescribir y rechaza v2 incompleta sin tocar el mundo', async t => {
+  const { page, errors } = await openGame(t);
+  const report = await page.evaluate(() => {
+    abbey.sys.pause();
+    const prefix = 'misterio_abadia_save_v1_';
+    const old = abbey.exportSaveData('slot1');
+    old.version = 1;
+    delete old.simulation;
+    delete old.player.keys;
+    Object.assign(old.world, { slotIndex: 4, slotElapsed: 45, globalSuspicion: 25 });
+    old.player.rest = 63;
+    old.mystery.discoveredIds = ['nota_celda'];
+    localStorage.setItem(prefix + 'slot1', JSON.stringify(old));
+    if (!abbey.loadFromSlot('slot1')) throw Error('v1');
+    abbey.saveToSlot('slot2');
+    const current = abbey.exportSaveData('slot2');
+    const rejected = [
+      s => s.monks.pop(), s => s.monks[0].path = [[999, 2]], s => s.monks[1].waitTimer = null,
+      s => s.monks[1].state = 'ESCOLTA', s => s.doors[0].timer = -2, s => s.doors.pop()
+    ].every(damage => {
+      const bad = structuredClone(current);
+      damage(bad.simulation);
+      bad.player.rest = 1;
+      localStorage.setItem(prefix + 'slot3', JSON.stringify(bad));
+      return !abbey.loadFromSlot('slot3') && abbey.playerRest === 63 &&
+        JSON.stringify(abbey.exportSaveData('slot2').simulation) === JSON.stringify(current.simulation);
+    });
+    return { rejected, original: localStorage.getItem(prefix + 'slot1') === JSON.stringify(old),
+      migrated: abbey.loadFromSlot('slot2'), prior: abbey.monks.find(m => m.def.id === 'prior').isSleeping };
+  });
+  assert.deepEqual(report, { rejected: true, original: true, migrated: true, prior: true });
+  const data = await saved(page, 'slot2');
+  assert.equal(data.version, 2);
+  assert.deepEqual(data.player.keys, []);
+  assert.equal(data.player.rest, 63);
+  assert.equal(data.world.slotElapsed, 45);
+  assert.equal(data.world.globalSuspicion, 25);
+  assert(data.mystery.discoveredIds.includes('nota_celda'));
+  assert.deepEqual(errors, []);
+});
+
+
+test('A.4.3 · las seis franjas admiten guardados repetidos sin perder rutinas ni atascar monjes', { timeout: 90_000 }, async t => {
+  const { page, errors } = await openGame(t);
+  const report = await page.evaluate(() => {
+    abbey.sys.pause();
+    abbey.audio.setMuted(true);
+    const slept = new Set();
+    const woke = new Set();
+    const slots = new Set();
+    let count = 0;
+    let maxBytes = 0;
+    for (let tick = 0; tick < 16000; tick++) {
+      const slot = abbey.slotIndex;
+      abbey.updateDoorLocks(0.05);
+      abbey.updateMonks(0.05, 50, tick * 50);
+      if (tick % 200 === 0 || !slots.has(slot)) {
+        slots.add(slot);
+        const snapshot = () => JSON.stringify(abbey.exportSaveData('slot3').simulation);
+        const before = snapshot();
+        if (!abbey.saveToSlot('slot3', false) || !abbey.loadFromSlot('slot3') || snapshot() !== before) {
+          throw Error('Discrepancia en franja ' + slot + ', paso ' + tick);
+        }
+        count++;
+        maxBytes = Math.max(maxBytes, new Blob([localStorage.getItem('misterio_abadia_save_v1_slot3')]).size);
+      }
+      for (const m of abbey.monks) {
+        if (m.isSleeping) slept.add(m.def.id);
+        else if (slept.has(m.def.id) && !m.shouldSleepAt(abbey.getCurrentGameHour())) woke.add(m.def.id);
+      }
+      abbey.advanceLiturgicalClock(0.05);
+      if (abbey.slotIndex < slot && woke.size === abbey.monks.length) break;
+    }
+    return { slots: slots.size, count, maxBytes, slept: slept.size, woke: woke.size };
+  });
+  t.diagnostic(JSON.stringify(report));
+  assert.equal(report.slots, 6);
+  assert(report.count >= 72);
+  assert.equal(report.slept, 14);
+  assert.equal(report.woke, 14);
   assert.deepEqual(errors, []);
 });

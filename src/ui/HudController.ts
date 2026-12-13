@@ -1,4 +1,4 @@
-﻿import type { ActiveDialogueView, AbbeyScene, HudSnapshot } from '../game/AbbeyScene';
+import type { ActiveDialogueView, AbbeyScene, HudSnapshot } from '../game/AbbeyScene';
 import { ALL_MUSIC_TRACKS, ALL_SOUND_EVENTS, type MusicTrackId } from '../game/AudioManager';
 import type { InspectableClueData } from '../types';
 import { bindNotebook } from './NotebookController';
@@ -184,6 +184,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
 
   const enterGameplayFromTitle = () => {
     notebook.reset();
+    syncAbVariantButtons();
     titleOpen = false;
     titleScreen?.classList.add('hidden');
     saveLoadModal?.classList.add('hidden');
@@ -266,8 +267,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
         btnSave.type = 'button';
         btnSave.className = 'ui-btn ui-btn-primary';
         btnSave.textContent = occupied ? 'Sobrescribir' : 'Guardar aquí';
-        const save = () => {
-          const ok = scene.saveToSlot(s.key, true);
+        const finishSave = (ok: boolean) => {
           if (saveLoadFeedback) {
             saveLoadFeedback.textContent = ok
               ? `Partida guardada correctamente en ${s.label}.`
@@ -277,6 +277,10 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
           renderSaveLoadSlots();
           refreshTitleScreen();
           saveLoadSlotsList?.querySelector<HTMLButtonElement>(`[data-slot="${s.key}"] button`)?.focus();
+        };
+        const save = () => {
+          if (saveLoadFeedback) saveLoadFeedback.textContent = 'Guardado pendiente hasta terminar la transición.';
+          scene.saveToSlot(s.key, true, finishSave);
         };
         btnSave.addEventListener('click', () => {
           if (hasStoredSave(s.key)) {

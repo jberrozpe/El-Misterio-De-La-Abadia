@@ -1,4 +1,10 @@
-import type { FloorId } from '../types';
+import type { FloorId, GridPoint, SchedulesConfig } from '../types';
+import type { MonkSnapshot } from './MonkAgent';
+import map from '../../data/abbey_map.json' with { type: 'json' };
+import schedules from '../../data/horarios.json' with { type: 'json' };
+import lighting from '../../data/lighting.json' with { type: 'json' };
+import gameplay from '../../data/gameplay.json' with { type: 'json' };
+import stealth from '../../data/sigilo.json' with { type: 'json' };
 
 export type SaveSlotKey = 'auto' | 'slot1' | 'slot2' | 'slot3';
 
@@ -10,8 +16,27 @@ export interface MysterySaveState {
   solvedBySpeaker: string;
 }
 
-export interface GameSaveData {
-  version: 1;
+interface Simulation {
+  clockPace: 'fast' | 'slow';
+  torchIntensity: number;
+  zoneId: string;
+  stairAutoRearmNeeded: boolean;
+  escortCooldown: number;
+  peerGreetCheckTimer: number;
+  monks: MonkSnapshot[];
+  doors: { id: string; open: boolean; timer: number | null }[];
+  escort: {
+    id: string;
+    phase: 'to_stairs' | 'to_cell';
+    elapsed: number;
+    path: GridPoint[];
+  } | null;
+}
+
+export type GameSaveData = (
+  | { version: 1; simulation?: never }
+  | { version: 2; simulation: Simulation }
+) & {
   savedAt: number;
   slotLabel: string;
   meta: {
@@ -57,6 +82,7 @@ export const ALL_SAVE_SLOTS: { key: SaveSlotKey; label: string }[] = [
 
 export function writeSaveSlot(key: SaveSlotKey, data: GameSaveData): boolean {
   try {
+    if (data.version === 2 && !validSimulation(data)) return false;
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(data));
     return true;
   } catch {
@@ -69,7 +95,7 @@ export function readSaveSlot(key: SaveSlotKey): GameSaveData | null {
     const raw = localStorage.getItem(STORAGE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameSaveData | null;
-    if (!parsed || parsed.version !== 1 || !Number.isFinite(parsed.savedAt) ||
+    if (!parsed || (parsed.version !== 1 && parsed.version !== 2) || !Number.isFinite(parsed.savedAt) ||
         typeof parsed.slotLabel !== 'string' || !parsed.meta ||
         !parsed.player || !parsed.world || !parsed.mystery) {
       return null;
@@ -87,11 +113,80 @@ export function readSaveSlot(key: SaveSlotKey): GameSaveData | null {
         (player.keys !== undefined && !isStringList(player.keys))) {
       return null;
     }
+    if (parsed.version === 2 && (!player.keys || !validSimulation(parsed))) return null;
+    if (parsed.version === 1) delete parsed.simulation;
     player.keys ??= [];
     return parsed;
   } catch {
     return null;
   }
+}
+
+const doorIds = new Set(map.floors.flatMap(f => f.doors
+  .filter(d => d.lockGroupId && (d.startsLocked || d.nightOnlyLock) && d.requiredKeyId)
+  .map(d => d.lockGroupId)));
+const monks = (schedules as SchedulesConfig).monks;
+
+function within(n: number, max: number): boolean {
+  return Number.isFinite(n) && n >= 0 && n <= max;
+}
+
+function inside(floor: FloorId, p: GridPoint): boolean {
+  const bounds = map.floors[floor];
+  return !!bounds && within(p.gx, bounds.width) && within(p.gy, bounds.height) &&
+    p.gx < bounds.width && p.gy < bounds.height;
+}
+
+function validMonk(m: MonkSnapshot, slotId: string): boolean {
+  const routine = monks.find(def => def.id === m.id)?.schedule[slotId];
+  if (!routine || (m.floor !== 0 && m.floor !== 1) || !inside(m.floor, m) ||
+      !Number.isInteger(m.waypointIndex) || !within(m.waypointIndex, routine.waypoints.length - 1) ||
+      !Number.isInteger(m.facingOctant) || !within(m.facingOctant, 7) ||
+      !Number.isInteger(m.walkFrame) || !within(m.walkFrame, 3) ||
+      ![-1, 0, 1].includes(m.idleGlanceOffset) || !Number.isFinite(m.facingAngle) ||
+      !['RUTINA', 'SOSPECHA', 'ALERTA', 'ESCOLTA'].includes(m.state) ||
+      ![m.headingToBed, m.isSleeping, m.carriesActiveLantern].every(v => typeof v === 'boolean') ||
+      !within(m.searchPhase, Math.PI * 2) || !within(m.alertMeter, 1) || typeof m.speech !== 'string' ||
+      ![m.lastSeenPos, m.investigatingPos, m.peerLookTarget].every(p =>
+        p === null || (p && (inside(0, p) || inside(1, p)))) ||
+      ![m.waitTimer, m.blockedRetryTimer, m.investigateTimer, m.peerPauseTimer,
+        m.speechTimer, m.idleGlanceTimer, m.walkAnimTimer].every(v => within(v, 3600)) ||
+      ![m.alertHoldTimer, m.murmurCooldown, m.playerGreetCooldown, m.peerGreetCooldown]
+        .every(v => Number.isFinite(v) && v >= -1 && v <= 60)) return false;
+  return Array.isArray(m.path) && m.path.length <= 2500 && m.path.every((p, i) => {
+    const [x, y] = i ? m.path[i - 1] : [m.gx, m.gy];
+    return Array.isArray(p) && p.length === 2 && inside(m.floor, { gx: p[0], gy: p[1] }) &&
+      Math.abs(p[0] - x) <= 2 && Math.abs(p[1] - y) <= 2;
+  });
+}
+
+// Validar la instantánea entera antes de sustituir la partida en curso.
+function validSimulation({ simulation: s, world, player }: GameSaveData): boolean {
+  const slot = lighting.slots[world.slotIndex];
+  if (!s || !slot || !within(s.torchIntensity, 2) || !inside(player.floor, player) || !within(player.dir, 7) ||
+      !map.floors.some(f => f.zones.some(z => z.id === s.zoneId)) ||
+      !within(player.rest, 100) || !within(world.globalSuspicion, stealth.detection.globalSuspicionMax) ||
+      !within(world.slotElapsed, slot.durationHours * lighting.secondsPerGameHour) ||
+      !['slow', 'fast'].includes(s.clockPace) || typeof s.stairAutoRearmNeeded !== 'boolean' ||
+      !within(s.peerGreetCheckTimer, 0.45) || !within(s.escortCooldown, stealth.detection.escortCooldownSeconds) ||
+      !Array.isArray(s.monks) || s.monks.length !== monks.length ||
+      new Set(s.monks.map(m => m.id)).size !== monks.length ||
+      !s.monks.every(m => validMonk(m, slot.id)) ||
+      !Array.isArray(s.doors) || s.doors.length !== doorIds.size ||
+      new Set(s.doors.map(d => d.id)).size !== doorIds.size ||
+      !s.doors.every(d => doorIds.has(d.id) && typeof d.open === 'boolean' &&
+        (d.open ? d.timer === null || within(d.timer, Math.max(gameplay.doors.holdSeconds,
+          gameplay.doors.secretHoldSeconds)) : d.timer === 0))) return false;
+  const guards = s.monks.filter(m => m.state === 'ESCOLTA');
+  const e = s.escort;
+  if (e === null) return guards.length === 0;
+  return guards.length === 1 && guards[0].id === e.id && guards[0].floor === player.floor &&
+    e.phase === (player.floor === map.spawn.floor ? 'to_cell' : 'to_stairs') &&
+    within(e.elapsed, 75) && Array.isArray(e.path) && e.path.length <= 2500 &&
+    e.path.every((p, i) => {
+      const prev = i ? e.path[i - 1] : player;
+      return inside(player.floor, p) && Math.abs(p.gx - prev.gx) <= 2 && Math.abs(p.gy - prev.gy) <= 2;
+    });
 }
 
 function isStringList(value: unknown): value is string[] {

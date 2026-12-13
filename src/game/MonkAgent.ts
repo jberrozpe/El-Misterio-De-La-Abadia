@@ -12,6 +12,8 @@ import { gridToIso, isoDepth } from './iso';
 import { findGridPath } from './pathfinding';
 import { firstBlockingFraction } from './interactionReach';
 
+export type MonkSnapshot = ReturnType<MonkAgent['capture']>;
+
 export interface MonkWorldContext {
   playerFloor: FloorId;
   stairs: StairLink[];
@@ -146,6 +148,7 @@ export class MonkAgent {
   public activeWork: MonkWorkActivity = 'idle';
   private lastSeenPos: GridPoint | null = null;
   private investigateTimer = 0;
+  private searchPhase = 0;
   private investigatingPos: GridPoint | null = null;
 
   constructor(
@@ -290,10 +293,87 @@ export class MonkAgent {
     this.alertHoldTimer = 0;
     this.lastSeenPos = null;
     this.investigateTimer = 0;
+    this.searchPhase = 0;
     this.investigatingPos = null;
   }
 
+  // La franja identifica la agenda. Solo guardamos el tramo que falta recorrer.
+  public capture() {
+    return {
+      id: this.def.id,
+      floor: this.floor,
+      gx: this.gx,
+      gy: this.gy,
+      facingAngle: this.facingAngle,
+      facingOctant: this.facingOctant,
+      state: this.state,
+      alertMeter: this.alertMeter,
+      alertHoldTimer: this.alertHoldTimer,
+      waypointIndex: this.waypointIndex,
+      waitTimer: this.waitTimer,
+      blockedRetryTimer: this.blockedRetryTimer,
+      headingToBed: this.headingToBed,
+      isSleeping: this.isSleeping,
+      carriesActiveLantern: this.carriesActiveLantern,
+      investigateTimer: this.investigateTimer,
+      searchPhase: this.searchPhase,
+      lastSeenPos: this.lastSeenPos,
+      investigatingPos: this.investigatingPos,
+      peerPauseTimer: this.peerPauseTimer,
+      peerLookTarget: this.peerLookTarget,
+      idleGlanceTimer: this.idleGlanceTimer,
+      idleGlanceOffset: this.idleGlanceOffset,
+      peerGreetCooldown: this.peerGreetCooldown,
+      playerGreetCooldown: this.playerGreetCooldown,
+      murmurCooldown: this.murmurCooldown,
+      speechTimer: this.speechTimer,
+      walkFrame: this.walkFrame,
+      walkAnimTimer: this.walkAnimTimer,
+      speech: this.speechTimer > 0 ? this.speechBubble.text : '',
+      path: this.path.map(p => [p.gx, p.gy] as [number, number])
+    };
+  }
+
+  public restore(saved: MonkSnapshot, slotId: string): void {
+    this.currentRoutine = this.def.schedule[slotId];
+    this.floor = saved.floor;
+    this.gx = saved.gx;
+    this.gy = saved.gy;
+    this.facingAngle = saved.facingAngle;
+    this.facingOctant = saved.facingOctant;
+    this.state = saved.state;
+    this.alertMeter = saved.alertMeter;
+    this.alertHoldTimer = saved.alertHoldTimer;
+    this.waypointIndex = saved.waypointIndex;
+    this.waitTimer = saved.waitTimer;
+    this.blockedRetryTimer = saved.blockedRetryTimer;
+    this.headingToBed = saved.headingToBed;
+    this.isSleeping = saved.isSleeping;
+    this.carriesActiveLantern = saved.carriesActiveLantern;
+    this.investigateTimer = saved.investigateTimer;
+    this.searchPhase = saved.searchPhase;
+    this.lastSeenPos = saved.lastSeenPos;
+    this.investigatingPos = saved.investigatingPos;
+    this.peerPauseTimer = saved.peerPauseTimer;
+    this.peerLookTarget = saved.peerLookTarget;
+    this.idleGlanceTimer = saved.idleGlanceTimer;
+    this.idleGlanceOffset = saved.idleGlanceOffset;
+    this.peerGreetCooldown = saved.peerGreetCooldown;
+    this.playerGreetCooldown = saved.playerGreetCooldown;
+    this.murmurCooldown = saved.murmurCooldown;
+    this.speechTimer = saved.speechTimer;
+    this.walkFrame = saved.walkFrame;
+    this.walkAnimTimer = saved.walkAnimTimer;
+    this.speechBubble.setText(saved.speech);
+    this.path = saved.path.map(([gx, gy]) => ({ gx, gy }));
+  }
+
   public resetForRun(): void {
+    this.idleGlanceOffset = 0;
+    this.idleGlanceTimer = 2.5 + Math.random() * 3.5;
+    this.murmurCooldown = 6 + Math.random() * 14;
+    this.playerGreetCooldown = 5 + Math.random() * 8;
+    this.peerGreetCooldown = 8 + Math.random() * 10;
     this.resetAlert();
     this.blockedRetryTimer = 0;
     this.peerPauseTimer = 0;
@@ -438,8 +518,10 @@ export class MonkAgent {
               (tx, ty) => ctx.isWalkableOnFloor(this.floor, tx, ty, this)
             );
             this.investigatingPos = { ...this.lastSeenPos };
+            this.searchPhase = (ctx.time * 0.004) % (2 * Math.PI);
           }
 
+          this.searchPhase = (this.searchPhase + dt * 4) % (2 * Math.PI);
           if (this.canFollowPath(ctx)) {
             this.followPathStep(dt, deltaMs, this.def.speed * 0.92, 0.12);
             this.alertMeter = Math.max(
@@ -450,7 +532,7 @@ export class MonkAgent {
             this.walkFrame = 0;
             this.investigateTimer = Math.max(0, this.investigateTimer - dt);
             this.facingAngle = normalizeAngle(
-              this.facingAngle + Math.sin(ctx.time * 0.004) * dt * 1.4
+              this.facingAngle + Math.sin(this.searchPhase) * dt * 1.4
             );
             this.facingOctant = gridVectorToScreenOctant(
               Math.cos(this.facingAngle),
@@ -867,7 +949,7 @@ export class MonkAgent {
     return points;
   }
 
-  private syncVisuals(ctx: MonkWorldContext): void {
+  public syncVisuals(ctx: MonkWorldContext): void {
     const onPlayerFloor = this.floor === ctx.playerFloor;
     if (!onPlayerFloor) {
       this.sprite.setVisible(false);

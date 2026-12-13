@@ -1,4 +1,4 @@
-﻿import Phaser from 'phaser';
+import Phaser from 'phaser';
 import {
   ALL_SAVE_SLOTS,
   readSaveSlot,
@@ -209,6 +209,7 @@ export class AbbeyScene extends Phaser.Scene {
   private walkFrame = 0;
   private stepSoundTimer = 0;
   private stairTransitionActive = false;
+  private pendingSaves = new Map<SaveSlotKey, () => void>();
   private stairAutoRearmNeeded = false;
   private stairStepTimer?: Phaser.Time.TimerEvent;
 
@@ -2124,6 +2125,7 @@ export class AbbeyScene extends Phaser.Scene {
             this.stairTransitionActive = false;
             this.stairAutoRearmNeeded = true;
             this.syncPlayerSprite();
+            this.flushPendingSaves();
           }
         });
       }
@@ -2365,7 +2367,7 @@ export class AbbeyScene extends Phaser.Scene {
   public update(time: number, delta: number): void {
     const dt = Math.min(delta / 1000, 0.05);
 
-    if (this.escortCooldown > 0) {
+    if (!this.modalOpen && this.escortCooldown > 0) {
       this.escortCooldown = Math.max(0, this.escortCooldown - dt);
     }
     if (this.alertMessageTimer > 0) {
@@ -2594,8 +2596,12 @@ export class AbbeyScene extends Phaser.Scene {
     this.alertMessage = `${monk.def.name} te escolta a tu celda. Sospecha: ${this.globalSuspicion}%. Reza de día o duerme desde Vísperas.`;
     this.alertMessageTimer = 5.0;
     this.audio.play('sospecha_alerta');
+    this.planEscort(monk);
     this.saveToSlot('auto');
+    this.flushPendingSaves();
+  }
 
+  private planEscort(monk: MonkAgent): void {
     const spawnFloor = this.mapData.spawn.floor;
     if (this.currentFloor !== spawnFloor) {
       const stair = this.mapData.stairs.find(
@@ -4690,7 +4696,23 @@ export class AbbeyScene extends Phaser.Scene {
     const prog = this.mystery.getDeductionProgress();
     const slotMeta = ALL_SAVE_SLOTS.find((s) => s.key === slotKey);
     return {
-      version: 1,
+      version: 2,
+      simulation: {
+        clockPace: this.clockPace,
+        torchIntensity: this.currentTorchIntensity,
+        zoneId: this.currentZoneId,
+        stairAutoRearmNeeded: this.stairAutoRearmNeeded,
+        escortCooldown: this.escortCooldown,
+        peerGreetCheckTimer: this.peerGreetCheckTimer,
+        monks: this.monks.map(m => m.capture()),
+        doors: this.doorLockGroups.map(d => ({ id: d.id, open: d.isOpen, timer: d.autoCloseTimer })),
+        escort: this.escortMonk ? {
+          id: this.escortMonk.def.id,
+          phase: this.escortPhase,
+          path: this.escortPlayerPath.map(({ gx, gy }) => ({ gx, gy })),
+          elapsed: this.escortElapsed
+        } : null
+      },
       savedAt: Date.now(),
       slotLabel: slotMeta?.label ?? slotKey,
       meta: {
@@ -4722,14 +4744,21 @@ export class AbbeyScene extends Phaser.Scene {
     };
   }
 
-  public saveToSlot(slotKey: SaveSlotKey, showToast = true): boolean {
-    const data = this.exportSaveData(slotKey);
-    if (this.escortMonk) {
-      const { floor, gx, gy } = this.mapData.spawn;
-      Object.assign(data.player, { floor, gx, gy });
-      data.meta.floorName = this.getFloorState(floor).data.name;
-      data.meta.zoneLabel = 'Celda del novicio';
+  private flushPendingSaves(): void {
+    const pending = [...this.pendingSaves.values()];
+    this.pendingSaves.clear();
+    for (const save of pending) save();
+  }
+
+  public saveToSlot(slotKey: SaveSlotKey, showToast = true, onComplete?: (ok: boolean) => void): boolean {
+    if (this.stairTransitionActive || this.pendingNightEscortMonkId) {
+      this.pendingSaves.set(slotKey, () => this.saveToSlot(slotKey, true, onComplete));
+      this.saveStatus = { ok: true, message: 'Guardado pendiente hasta terminar la transición.' };
+      this.saveStatusTimer = 4;
+      this.emitHudSnapshot();
+      return false;
     }
+    const data = this.exportSaveData(slotKey);
     const ok = writeSaveSlot(slotKey, data);
     if (showToast || !ok) {
       this.saveStatus = {
@@ -4740,6 +4769,7 @@ export class AbbeyScene extends Phaser.Scene {
       this.saveStatusTimer = ok ? 2.7 : 6;
       this.emitHudSnapshot();
     }
+    onComplete?.(ok);
     return ok;
   }
 
@@ -4751,7 +4781,6 @@ export class AbbeyScene extends Phaser.Scene {
     this.playerKeys = new Set(data.player.keys);
     this.mystery.importState(data.mystery);
     this.libraryDebugUnlocked = Boolean(data.world.debugLibraryUnlocked);
-    this.syncLibraryDoorState(false);
     this.globalSuspicion = Phaser.Math.Clamp(data.world.globalSuspicion, 0, this.stealth.detection.globalSuspicionMax);
     // La pausa de pruebas no debe dejar una partida antigua detenida fuera de F1.
     this.autoAdvance = true;
@@ -4761,9 +4790,38 @@ export class AbbeyScene extends Phaser.Scene {
     this.playerDir = Phaser.Math.Clamp(data.player.dir, 0, 7);
 
     const targetSlot = Phaser.Math.Clamp(data.world.slotIndex, 0, this.lightingData.slots.length - 1);
-    this.setLiturgicalSlot(targetSlot, false, true, true, data.world.slotElapsed);
+    const sim = data.simulation;
+    this.clockPace = sim?.clockPace ?? 'fast';
     this.applyLightingImmediate(targetSlot);
+    if (sim) {
+      // No disparar la campana ni recalcular aperturas antes de recuperar el mundo.
+      this.slotElapsed = data.world.slotElapsed;
+      this.currentTorchIntensity = sim.torchIntensity;
+      this.peerGreetCheckTimer = sim.peerGreetCheckTimer;
+      this.escortCooldown = sim.escortCooldown;
+      for (const monk of this.monks) {
+        monk.restore(sim.monks.find(m => m.id === monk.def.id)!, this.lightingData.slots[targetSlot].id);
+      }
+      for (const group of this.doorLockGroups) {
+        const door = sim.doors.find(d => d.id === group.id)!;
+        this.setDoorGroupOpen(group, door.open, false);
+        group.autoCloseTimer = door.timer;
+      }
+      if (sim.escort) {
+        const escort = sim.escort;
+        this.escortMonk = this.monks.find(m => m.def.id === escort.id)!;
+        this.escortPhase = escort.phase;
+        this.escortElapsed = escort.elapsed;
+        this.escortPlayerPath = escort.path;
+      }
+    } else {
+      this.setLiturgicalSlot(targetSlot, false, true, true, data.world.slotElapsed);
+    }
+    this.wasLibraryUnlocked = this.doorLockGroups.some(group => this.hasDeductionAccess(group));
 
+    // En un umbral sin zona propia se conserva el último lado del que se venía.
+    this.currentZoneId = sim?.zoneId ?? 'celda';
+    this.currentZoneLabel = data.meta.zoneLabel;
     const { floor, gx, gy } = data.player;
     const fs = this.getFloorState(floor);
     const inBounds = gx >= 0 && gy >= 0 && gx < fs.data.width && gy < fs.data.height;
@@ -4771,8 +4829,12 @@ export class AbbeyScene extends Phaser.Scene {
       ? { floor, gx, gy }
       : (inBounds && this.findNearestWalkablePoint({ gx, gy }, floor)) || this.mapData.spawn;
     this.switchFloor('floor' in destination ? destination.floor : floor, destination.gx, destination.gy, false);
-    this.stairAutoRearmNeeded = true;
-    this.applyFloorVisibility();
+    this.stairAutoRearmNeeded = sim?.stairAutoRearmNeeded ?? true;
+    const ctx = this.buildMonkContext(this.time.now);
+    for (const monk of this.monks) monk.syncVisuals(ctx);
+    this.updatePlayerIlluminationState();
+    this.updateNearbyInteraction();
+    this.renderVisionCones();
     this.alertMessage = `Partida cargada (${data.slotLabel}).`;
     this.alertMessageTimer = 2.6;
     this.audio.play('pagina_pergamino');
@@ -4808,6 +4870,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private resetRunTransientState(): void {
+    this.pendingSaves.clear();
     this.cancelActiveEscort();
     this.escortCooldown = 0;
     this.activeDialogue = null;

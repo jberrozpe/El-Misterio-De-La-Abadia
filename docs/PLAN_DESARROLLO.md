@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.4.2 verificado en local · Siguiente hito A.4.3**
+**13 de diciembre de 2026 · A.4.3 verificado en local · Siguiente hito A.4.4**
 
-La revisión local incluye A.4.1 y A.4.2 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0. A.4.3 sigue pendiente.
+La revisión local incluye A.4.1, A.4.2 y A.4.3 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -22,7 +22,7 @@ La revisión local incluye A.4.1 y A.4.2 sobre el prototipo A.3 (`280a4fe`) y la
 |---|---|---|
 | **A.4.1 · Verificado** | Revisar las parejas de deducción, los testimonios y las acusaciones de M1 y M2. | Cumplir los casos de aceptación de abajo, incluida la recarga. |
 | **A.4.2 · Verificado** | Reservar el control libre del reloj a F1. Equilibrar espera, fatiga, sospecha y permisos de las llaves. | Llegar al tratado y volver sin la llave maestra ni F1. Probar también el acceso con llave específica, el descanso y la recuperación tras ser descubierto. |
-| A.4.3 | Guardar posiciones, destinos, actividad, sueño y vigilancia de los monjes. Revisar puertas y transiciones asociadas. | Guardar mientras el Prior camina a su celda. Al cargar debe continuar el trayecto. Probar dos ranuras y un guardado antiguo. |
+| **A.4.3 · Verificado** | Guardar posiciones, destinos, actividad, sueño y vigilancia de los monjes. Revisar puertas y transiciones asociadas. | Guardar mientras el Prior camina a su celda. Al cargar debe continuar el trayecto. Probar dos ranuras y un guardado antiguo. |
 | A.4.4 | Aplicar el reparto original y revisar las respuestas según lo que sabe cada personaje y la fase de la historia. | Contrastar conversaciones antes y después de ambas acusaciones. Revisar rótulos, cuaderno, objetivos, reglas y partidas antiguas. |
 
 ### A.4.1 · Casos de aceptación
@@ -66,7 +66,20 @@ Partida nueva automatizada con teclado, clics, cuaderno y menú de pausa. El con
 
 **Pruebas con estados preparados.** Se comprobó aparte la entrada con la llave de la Sala Secreta, la salida tras retirarla, la pausa de menú, la carga de un reloj detenido, la copia hasta Sexta, las tres velocidades, la siesta, el sueño, las capturas con escolta y la reapertura del diálogo desde sospecha máxima. En dos jornadas simuladas, 14 monjes recorrieron 84 combinaciones de personaje y franja, con 179 destinos comprobados. Se observaron tres aperturas de la cámara en cada Sexta y se abrieron también las celdas privadas y el Calabozo.
 
-**Pendiente de valoración.** Ajustar si procede los porcentajes de marcha y la duración de las ventanas tras la prueba del jugador. La llave de la cámara sigue en poder del Bibliotecario, que duerme dentro. Sirve para volver a entrar tras sustraerla. La primera entrada sin ayudas se comprobó siguiendo la ronda. La continuidad exacta de horarios y puertas al cargar queda en A.4.3.
+**Pendiente de valoración.** Ajustar si procede los porcentajes de marcha y la duración de las ventanas tras la prueba del jugador. La llave de la cámara sigue en poder del Bibliotecario, que duerme dentro. Sirve para volver a entrar tras sustraerla. La primera entrada sin ayudas se comprobó siguiendo la ronda. La continuidad al cargar se comprueba en A.4.3.
+
+### A.4.3 · Persistencia de personajes y estado del mundo
+
+- **Continuidad.** Cada ranura v2 guarda la planta, posición, orientación, destino de la agenda, tramo pendiente, espera, sueño y vigilancia de los 14 monjes. Se recuperan la última posición vista, la investigación de una presencia, la alerta y las pausas de saludo. La actividad se obtiene de la agenda, la posición y el estado del monje. La carga no hace sonar la campana ni aplica fatiga.
+- **Entorno.** Se conserva el ritmo y el progreso de la franja. La pausa de F1 se libera al cargar como en A.4.2. Se recuperan vigor, sospecha, llaves, investigación, lado del umbral y puertas. Cada cierre conserva su tiempo restante, incluido el pestillo interior. Las aperturas manuales permanecen abiertas. La misma operación reconstruye paso, visión y aspecto.
+- **Transiciones.** La escolta se guarda tras aplicar la penalización y calcular las dos rutas. Se recuperan el tramo, el tiempo transcurrido y el margen posterior sin repetir la captura. En una escalera se avisa y se escribe al acabar la animación. Una nueva partida o una carga cancela las solicitudes pendientes de la partida anterior.
+- **Compatibilidad.** Se conservan las claves de almacenamiento del navegador. La v1 reconstruye las rutinas y las puertas según la franja a ritmo normal porque carece de esas instantáneas. Las llaves ausentes se tratan como inventario vacío. La lectura no sobrescribe la ranura. El siguiente guardado escribe v2. Una instantánea incompleta o con rutas inválidas se rechaza antes de sustituir la partida en curso.
+
+**Resultado local.** 37/37 pruebas superadas, 14 de lógica y 23 de Chrome. Se mantienen las 31 anteriores. En las pruebas de diálogo se descarta la ruta de origen al colocar artificialmente a un testigo. TypeScript y compilación de producción correctos, con el aviso de Vite por tamaño del paquete.
+
+**Prueba de cierre.** Tras recargar la página completa en Chrome y pulsar Continuar, el Prior conservó su trayecto de Completas, cambió de planta y llegó andando a su cama. Se alternaron ranuras con el Prior en camino y dormido y el Celador esperando y patrullando. Se comprobó la reacción durante sospecha y alerta, la escolta con una única penalización, la escalera, la Biblioteca a mitad del cierre, la apertura manual, el pestillo, la migración v1 y el rechazo de datos dañados. F1 sigue operativo.
+
+**Cobertura y límites.** Pruebas automatizadas con estados preparados y avance controlado de la simulación. Durante las seis franjas se compararon 77 guardados y cargas, con un máximo observado de 14 737 bytes por partida en JSON. Los 14 monjes durmieron y despertaron. No se repitió el recorrido completo sin ayudas de A.4.2. Queda para A.4.4 mantener la compatibilidad al revisar el reparto.
 
 ## 3. Renovación visual
 
