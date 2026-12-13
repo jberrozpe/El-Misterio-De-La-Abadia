@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.5.3.4.c · Rutinas, sigilo y escoltas en C3**
+**13 de diciembre de 2026 · A.5.3.4.d · Integración artística en C3 pendiente de aprobación visual**
 
-La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b y A.5.3.4.c sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
+La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -184,6 +184,39 @@ En una comprobación separada en Chrome, con los cierres inicialmente bajados, s
 3. Combinó las entregas del Boticario con el borrador. Volvió por los pestillos, rezó hasta Vísperas en la Iglesia y encontró a Gonzalo en el patio. A las 19:15 entregó la hoja. Quedaron registradas ambas resoluciones, la entrega, cero llaves, cero capturas y cero sospecha. Las capturas del hito se probaron por separado.
 
 **Cierre local.** Pasaron 19/19 pruebas de lógica, 38/38 en Chrome, TypeScript y la compilación de producción. Vite mantiene el aviso por tamaño del paquete. Sin cambios en la arquitectura, F1, las investigaciones ni las reglas de las llaves. Los tiempos dependen del ritmo, los cruces y la posición del jugador. La simulación no mide rendimiento gráfico prolongado ni agota las posibles interrupciones.
+
+### A.5.3.4.d · Integración artística y rendimiento de C3 · Pendiente de aprobación visual
+
+**Referencia y alcance.** Se tomó la columna «Propuesta» de A.5.3.2 y la distribución de C3 revisada. [Galería local](../../Hito%20A.5.3.4.d%20-%20Integracion/Galeria.html) fuera del repositorio. Incluye la lámina, el prototipo C3, ocho comparaciones a 3× de la celda, la carta, el corredor y la celda contigua en Sexta y Maitines, y parejas diurnas y nocturnas de las tres plantas. Se prepararon las posiciones y las horas para reproducir los encuadres. La lámina solo ofrece una vista diurna de la celda. La cámara del juego sigue al novicio y la del ensayo se centra en la estancia.
+
+**Juego principal.** [Materiales](../src/game/C3Materials.ts), [integración](../src/game/C3Art.ts) y [atlas aprobado](../assets/muebles-c3.png). En la celda de Álvar se conservan las huellas de dos losas, la carta sobre el pupitre, el arcón con jarra, la cama granate, la repisa, el postigo, la cruz, la estera y el cirio. El haz y la ventana cambian con la franja. El destello de la carta se dibuja por encima del tablero. Los muros delanteros de las celdas bajan de 84 a 16 píxeles en 17 pasos y la medianera recupera su altura al salir. El suelo y los muebles se oscurecen sin retirar las piezas. La visibilidad desde la galería depende de la fachada y la puerta. Las demás estancias usan el recorte por zona junto al recorte local del personaje.
+
+**Materiales comunes.** Cal, carpintería y barro en la residencia, sillería y pavimento de piedra en planta baja y galerías. Se conservan el damero, los patrones de suelo y los objetos propios de las dependencias, con ajustes de tono, textura y desgaste. Se comparten texturas por módulo y se escriben los píxeles opacos en bloque. Las alturas intermedias se generan al necesitarlas. La interfaz espera a que la escena haya cargado el atlas. Sin cambios en los JSON de C3, los personajes, la investigación ni las reglas de movimiento, visión, horarios, escoltas o guardado. Se mantiene el mapa de recuperación y F1.
+
+**Distancia artística.** La celda reproduce de cerca los muebles y las proporciones del ensayo. La luz del juego enfría la cal y el candil concentra la lectura cerca de Álvar. Frente al concepto, la ventana sigue siendo más plana, la sombra proyectada más simple y la luz menos envolvente. Hay repetición de módulos. El patio y la Iglesia conservan arcadas, bancos y vegetación más esquemáticos que la lámina. No se han desarrollado la lluvia, los reflejos de vidriera, la Torre, la personalización de celdas ni el rediseño de personajes. La vela y los rayos son decorativos y no aportan detección adicional.
+
+**Partida nueva sin ayudas.** Dos recorridos completos en Chrome, el segundo con el recorte gradual definitivo. Teclado, clics, diálogos, cuaderno y actividades normales. El controlador externo leyó el mapa, el estado de las puertas y la posición de los monjes. Sin F1, traslados artificiales, modificación del reloj, recargas, llaves regaladas ni escritura del progreso. Se utilizó una ruta conocida, sin prueba a ciegas.
+
+1. En la última partida Álvar leyó la carta y el borrador, habló con Rodrigo, recogió el folio del altar y preguntó al Boticario. Al contrastar la admisión del Copista con la ronda presentó las pruebas a Sancho a las 07:05.
+2. Esperó en el claustro, entró por el sur del Scriptorium y copió hasta Sexta. Por el pasaje oriental llegó al plano a las 12:15. Esperó en el extremo occidental de la galería. Sancho abrió hacia las 14:00. Tras su retirada, Álvar examinó el tratado a las 14:40 y combinó las entregas del Boticario con el borrador.
+3. Volvió por los pestillos, rezó en la Iglesia y entregó la hoja al Prior en el claustro a las 19:20. Se registraron las dos resoluciones, la entrega, cero llaves y cero sospecha. Las capturas y escoltas se ensayan aparte con estados preparados.
+
+**Regresiones preparadas.** Pasaron 19/19 pruebas de lógica, 39/39 en Chrome, TypeScript y compilación de producción. Vite mantiene el aviso por tamaño del paquete. [La prueba nueva](../tests/browser.mjs) comprueba las piezas de dos losas, la profundidad de la señal de la carta, el cambio de la medianera con la celda del Prior, la penumbra y la ventana nocturna. Se conservaron las pruebas de accesos y colisiones, escaleras, tres jornadas de rutinas, sigilo, escoltas, ranuras, mapa de recuperación y F1.
+
+**[Rendimiento local y muestras](../../Hito%20A.5.3.4.d%20-%20Integracion/Rendimiento.html).** Chrome sin ventana a 1366 × 768. Una sesión por versión, con algo más de tres minutos continuos, 14 monjes activos, luz y recortes. Seis bloques de 30 s, combinando Sexta y Maitines con zoom 2×, 3× y 4×. Cinco segundos por enclave entre claustro, coro, celda, galería residencial, celda e Iglesia. Posiciones preparadas. Sin otras pruebas de Chrome en paralelo en estas dos sesiones.
+
+| Métrica | Antes | Integración final |
+|---|---:|---:|
+| FPS medios de los seis bloques | 59,42 | 59,55 |
+| Intervalo medio de fotograma | 16,83 ms | 16,79 ms |
+| Percentil 95 por bloque | 16,9–17,1 ms | 16,9–17,1 ms |
+| Memoria JS tras recolección | 16–17 MiB | 18 MiB |
+| Primer intervalo al cambiar de planta, mediana / máximo de 19 cambios | 16,7 / 50 ms | 16,7 / 50 ms |
+| Arranque local, mediana de tres navegaciones por versión | 4,72 s | 5,88 s |
+
+**Límites y coste.** La diferencia de FPS es pequeña y no demuestra una mejora. El traslado mide el intervalo de presentación con F1, sin el tiempo de caminar ni la animación de escalera. Los arranques se alternaron con procesos de Chrome nuevos y Vite local hasta el primer fotograma muestreado tras iniciar la partida. El aumento de 1,15 s incluye carga y generación de materiales y variaciones del entorno. Pese a reutilizar módulos y agrupar la escritura de píxeles, sigue siendo el principal coste observado. Las 642 texturas C3 contabilizadas tras los primeros 100 fotogramas equivalen por dimensiones a 17,35 MiB en RGBA sin comprimir. Este cálculo no mide memoria de GPU. Pueden generarse más variantes al recorrer otras celdas. La estabilidad del heap en la muestra no descarta crecimiento en partidas de horas. Sin pruebas en otros equipos ni medición de descarga pública.
+
+**Pendiente.** Aprobación visual del usuario. Revisar la lectura de la carta en Sexta, el paso de la celda a la galería y el contraste de la cama con el candil en Maitines. Mantener el hito abierto.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 

@@ -1854,3 +1854,34 @@ test('A.5.3.4.c · C3, galería, recorte, luz, seguimiento y despertar', async t
     margin: true, alert: true, captured: true });
   assert.deepEqual(errors, []);
 });
+
+test('A.5.3.4.d · C3, celda, medianera, luz, carta y penumbra', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const result = await page.evaluate(async () => {
+    const s = abbey;
+    s.autoAdvance = false;
+    s.setLiturgicalSlot(2, false, true);
+    s.teleportTo('celda');
+    const settle = () => new Promise(resolve => setTimeout(resolve, 600));
+    await settle();
+    const fs = s.getFloorState(1);
+    const desk = fs.displayObjects.find(o => o.texture.key === 'c3_D');
+    const bed = fs.displayObjects.find(o => o.texture.key === 'c3_B');
+    const sun = fs.displayObjects.find(o => o.texture.key === 'c3_sun');
+    const letter = s.clueMarkers.find(m => m.data.id === 'nota_celda').sprite;
+    const divider = fs.occludables.find(o => o.gx === 30.5 && o.gy === 4.5).sprite;
+    const result = [desk.width === 104 && bed.width === 104, letter.visible && letter.depth > desk.depth,
+      divider.texture.key.endsWith('_16'), sun.alpha > .9];
+    s.teleportTo('celda_prior');
+    await settle();
+    result.push(divider.texture.key.endsWith('_84'), desk.visible && desk.alpha > 0 && desk.tintTopLeft < 0xffffff);
+    s.setLiturgicalSlot(5, false, true);
+    s.teleportTo('celda');
+    await settle();
+    result.push(sun.alpha === 0, desk.tintTopLeft > 0xf0f0f0,
+      fs.displayObjects.some(o => o.visible && o.texture.key === 'c3_night'));
+    return result;
+  });
+  assert.deepEqual(result, Array(9).fill(true));
+  assert.deepEqual(errors, []);
+});

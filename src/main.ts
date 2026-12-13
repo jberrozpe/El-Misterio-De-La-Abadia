@@ -24,5 +24,9 @@ const config: Phaser.Types.Core.GameConfig = {
 const game = new Phaser.Game(config);
 
 game.events.once('ready', () => {
+  if (!abbeyScene.sys.isActive()) {
+    abbeyScene.events.once(Phaser.Scenes.Events.CREATE, () => bindHudAndDebugPanel(abbeyScene));
+    return;
+  }
   bindHudAndDebugPanel(abbeyScene);
 });

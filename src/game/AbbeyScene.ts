@@ -1,4 +1,5 @@
 import { cameraZoom, readZoomLevel, zoomPreferenceKey } from './cameraZoom';
+import { C3Art } from './C3Art';
 import { LibraryShade } from './LibraryShade';
 import { ForegroundCutaway } from './ForegroundCutaway';
 import Phaser from 'phaser';
@@ -85,6 +86,7 @@ interface ClueMarkerVisual {
 }
 
 interface FloorRuntimeState {
+  art?: C3Art;
   data: FloorMapData;
   automaticDoors: Set<number>;
   solidGrid: boolean[][];
@@ -358,6 +360,10 @@ export class AbbeyScene extends Phaser.Scene {
     return state;
   }
 
+  public preload(): void {
+    if (useC3) this.load.image('c3-furniture', new URL('../../assets/muebles-c3.png', import.meta.url).href);
+  }
+
   public create(): void {
     generatePrototypeTextures(this);
     this.keyboardMode = this.gameplay.player.keyboardMode ?? 'corridors';
@@ -394,6 +400,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.floorStates.clear();
 
     for (const floorData of this.mapData.floors) {
+      const art = useC3 ? new C3Art(this, floorData) : undefined;
       const { width, height, floorRows, structureRows } = floorData;
       const solidGrid = Array.from({ length: height }, () => Array<boolean>(width).fill(true));
       const walkableGrid = Array.from({ length: height }, () => Array<boolean>(width).fill(false));
@@ -578,10 +585,11 @@ export class AbbeyScene extends Phaser.Scene {
           if (floorKey) {
             const pos = gridToIso(gx + 0.5, gy + 0.5);
             const pilot = !useC3 && floorData.id === 1 && gx <= 5 && gy <= 9;
-            const tile = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy) : floorKey);
+            const tile = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy) : art?.pavement(gx, gy, fc, floorKey) ?? floorKey);
             tile.setOrigin(0.5, 16 / 36);
             tile.setDepth(-2000 + (gx + gy));
             displayObjects.push(tile);
+            if (fc === 'C') art?.shadeFloor(tile, gx, gy);
 
             // Sombras de contacto (ambient occlusion) sobre suelos transitables en ambas plantas
             const isBlockingHere = isWallChar(sc) || sc === 'K' || sc === 'A';
@@ -696,6 +704,7 @@ export class AbbeyScene extends Phaser.Scene {
               : `wall_stone_v${variant}_m${mask}`;
             const pilot = !useC3 && floorData.id === 1 && gx <= 5 && gy <= 9;
             const wall = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy, mask) : wallKey);
+            art?.wall(wall, gx, gy, mask);
             wall.setOrigin(0.5, 100 / 116);
             wall.setDepth(isoDepth(cx, cy, 10));
             displayObjects.push(wall);
@@ -935,6 +944,7 @@ export class AbbeyScene extends Phaser.Scene {
                 const offset = sRow[gx + 1] === 'l' ? 16 : -16;
                 spr.setPosition(targetPos.x + offset, targetPos.y + 8).setScale(1.45);
               }
+              art?.furniture(spr, gx, gy, sc, spr.y !== targetPos.y);
               spr.setDepth(isoDepth(targetGx, targetGy + (spr.y - targetPos.y) / 16, spec.depthOff));
               displayObjects.push(spr);
               if (sc === 'r') {
@@ -1028,6 +1038,7 @@ export class AbbeyScene extends Phaser.Scene {
 
         const pilot = !useC3 && floorData.id === 1 && gx === 2 && gy === 5;
         const doorSprite = this.add.image(pos.x, pos.y, pilot ? 'pilot_door' : doorKey);
+        if (portal.mode === 'single') art?.wall(doorSprite, gx, gy, portal.axis === 'x' ? 10 : 5, true);
         doorSprite.setOrigin(0.5, 100 / 116);
         doorSprite.setDepth(isoDepth(gx + 0.5, gy + 0.5, scAtPortal === 'Z' ? 10 : 11));
         displayObjects.push(doorSprite);
@@ -1863,6 +1874,7 @@ export class AbbeyScene extends Phaser.Scene {
               occludeHalfWidth: 26,
               currentAlpha: 1
             });
+            art?.door(spr, door.gx, door.gy);
             grp.sprites.push(spr);
           }
         } else {
@@ -1891,7 +1903,9 @@ export class AbbeyScene extends Phaser.Scene {
         zoneLabels.push(label);
       }
 
+      art?.decorate(displayObjects);
       this.floorStates.set(floorData.id, {
+        art,
         data: floorData,
         automaticDoors: new Set(floorData.doors.filter(d => d.automatic).map(d => d.gy * width + d.gx)),
         solidGrid,
@@ -2067,7 +2081,7 @@ export class AbbeyScene extends Phaser.Scene {
       const baseY = pos.y - 22;
       const sprite = this.add.image(pos.x, baseY, 'clue_marker_new');
       sprite.setOrigin(0.5, 0.5);
-      sprite.setDepth(isoDepth(clue.gx, clue.gy, 26));
+      sprite.setDepth(isoDepth(clue.gx, clue.gy, useC3 && clue.id === 'nota_celda' ? 85 : 26));
       return { data: clue, floor: clue.floor ?? 0, sprite, baseY };
     });
   }
@@ -3112,6 +3126,8 @@ export class AbbeyScene extends Phaser.Scene {
   private updateOcclusion(dt: number): void {
     const { fadeSpeed } = this.gameplay.occlusion;
     const fs = this.getFloorState(this.currentFloor);
+    const slot = this.lightingData.slots[this.slotIndex].id;
+    fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt);
     this.cutaway.update(fs.foreground, this.playerSprite, fs.gate, this.gameplay.occlusion);
 
     const visibleMonks = this.monks
@@ -3137,7 +3153,7 @@ export class AbbeyScene extends Phaser.Scene {
         targetAlpha,
         Math.min(1, dt * fadeSpeed)
       );
-      item.sprite.setAlpha(item.currentAlpha);
+      item.sprite.setAlpha(item.currentAlpha * (fs.art?.doorOpacity(item.sprite) ?? 1));
     }
   }
 
