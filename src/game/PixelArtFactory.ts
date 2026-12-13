@@ -3623,8 +3623,8 @@ function drawStairsUp(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#a89a7e';
   ctx.beginPath();
   ctx.moveTo(35, 56);
-  ctx.lineTo(35, 32);
-  ctx.quadraticCurveTo(46, 19, 57, 43);
+  ctx.lineTo(35, 27);
+  ctx.quadraticCurveTo(46, 11, 57, 43);
   ctx.lineTo(57, 67);
   ctx.closePath();
   ctx.fill();
@@ -3633,8 +3633,8 @@ function drawStairsUp(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#15110e';
   ctx.beginPath();
   ctx.moveTo(38, 57);
-  ctx.lineTo(38, 35);
-  ctx.quadraticCurveTo(46, 25, 54, 44);
+  ctx.lineTo(38, 30);
+  ctx.quadraticCurveTo(46, 17, 54, 44);
   ctx.lineTo(54, 65);
   ctx.closePath();
   ctx.fill();
@@ -3644,12 +3644,12 @@ function drawStairsUp(ctx: CanvasRenderingContext2D): void {
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(38, 57);
-  ctx.lineTo(38, 35);
-  ctx.quadraticCurveTo(46, 25, 54, 44);
+  ctx.lineTo(38, 30);
+  ctx.quadraticCurveTo(46, 17, 54, 44);
   ctx.lineTo(54, 65);
   ctx.stroke();
   ctx.fillStyle = '#cfc1a3';
-  ctx.fillRect(45, 26, 3, 4);
+  ctx.fillRect(44, 20, 5, 6);
 
   // Cuerpo lateral de sillería de la rampa (enrasado con la jamba derecha del portal)
   ctx.fillStyle = '#5e5341';
@@ -3662,6 +3662,18 @@ function drawStairsUp(ctx: CanvasRenderingContext2D): void {
   ctx.lineTo(8, 44 + dy);
   ctx.closePath();
   ctx.fill();
+
+  // Umbral ancho a ras del suelo y canto iluminado de cada huella.
+  ctx.fillStyle = '#84735b';
+  ctx.beginPath();
+  ctx.moveTo(1, 96);
+  ctx.lineTo(13, 90);
+  ctx.lineTo(36, 101);
+  ctx.lineTo(24, 108);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#443a2d';
+  ctx.stroke();
 
   // 5 peldaños de piedra caliza entrando directamente en el umbral del arco
   for (let i = 0; i < 5; i++) {
@@ -3679,6 +3691,8 @@ function drawStairsUp(ctx: CanvasRenderingContext2D): void {
     // Desgaste central más claro
     ctx.fillStyle = '#d8cbb0';
     ctx.fillRect(x + 11, y + 2, 5, 2);
+    ctx.fillStyle = '#eddfbc';
+    for (let k = 0; k < 10; k++) ctx.fillRect(x + 2 * k, y + k - 1, 2, 1);
 
     ctx.fillStyle = '#685b47';
     ctx.beginPath();
@@ -3730,6 +3744,8 @@ function drawStairsDown(ctx: CanvasRenderingContext2D): void {
     ctx.fill();
     ctx.fillStyle = '#2b241c';
     ctx.fillRect(x + 2, y + 1, 3, 1);
+    ctx.fillStyle = i < 2 ? '#f0dcb0' : '#a79270';
+    for (let k = 0; k < 10; k++) ctx.fillRect(x + k * 2, Math.round(y) - k, 2, 1);
   }
 
   // Pretil de piedra lateral (NW y NE) en torno al hueco
@@ -8517,6 +8533,22 @@ function drawCemeteryWall(ctx: CanvasRenderingContext2D): void {
 }
 
 function drawCemeteryGate(ctx: CanvasRenderingContext2D, open: boolean): void {
+  // Dos losas de acceso, comunes a la verja abierta y cerrada.
+  for (const [x, y] of [[22, 56], [35, 62]]) {
+    ctx.fillStyle = '#ae9f83';
+    ctx.strokeStyle = '#594f40';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 15, y - 8);
+    ctx.lineTo(x + 27, y - 2);
+    ctx.lineTo(x + 12, y + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#d2c4a4';
+    ctx.fillRect(x + 10, y - 2, 6, 1);
+  }
   // Pilares de piedra flanqueando la verja
   const drawPillar = (x: number, y: number) => {
     ctx.fillStyle = '#6d7276';
@@ -8525,6 +8557,12 @@ function drawCemeteryGate(ctx: CanvasRenderingContext2D, open: boolean): void {
     ctx.fillRect(x - 1, y - 3, 10, 4);
     ctx.fillStyle = '#4e5357';
     ctx.fillRect(x + 5, y, 3, 32);
+    ctx.fillStyle = '#403c36';
+    ctx.fillRect(x - 2, y - 5, 12, 3);
+    ctx.fillStyle = '#d0bf98';
+    ctx.fillRect(x - 2, y - 6, 11, 2);
+    ctx.fillRect(x + 1, y - 9, 5, 3);
+    ctx.fillRect(x, y + 2, 1, 26);
   };
   drawPillar(8, 28);
   drawPillar(48, 44);

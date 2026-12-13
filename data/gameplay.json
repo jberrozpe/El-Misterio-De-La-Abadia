@@ -24,11 +24,11 @@
     "glowStrength": 0.34
   },
   "occlusion": {
-    "fadedAlpha": 0.45,
+    "fadedAlpha": 0.05,
     "fadeSpeed": 8.0,
-    "screenMarginX": 30,
-    "screenMarginTop": 52,
-    "screenMarginBottom": 8
+    "screenMarginX": 42,
+    "screenMarginTop": 56,
+    "screenMarginBottom": 26
   },
   "camera": {
     "zoom": 4.125,

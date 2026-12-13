@@ -1193,3 +1193,55 @@ test('A.4.4 · F1 permite examinar los indicios sin inventar declaraciones', asy
   assert(!entries.some(e => e.kind === 'testimonio'));
   assert.deepEqual(errors, []);
 });
+
+test('A.5.1 · recorte compartido, recuperación y escaleras sin fundir al novicio', async t => {
+  const { page, errors } = await openGame(t);
+  await page.evaluate(() => {
+    abbey.setLiturgicalSlot(2, false);
+    abbey.switchFloor(0, 71.5, 2.5, false);
+  });
+  await page.keyboard.down('s');
+  await page.waitForFunction(() => abbey.playerGy >= 3.72);
+  await page.keyboard.up('s');
+  await page.waitForTimeout(200);
+  const contact = await page.evaluate(() => {
+    const player = abbey.playerSprite;
+    const shelves = [...abbey.cutaway.active].filter(([, cut]) => cut.original.key.startsWith('bookshelf'));
+    return shelves.map(([sprite, cut]) => {
+      const x = Math.round(player.x - sprite.x + sprite.displayOriginX);
+      const y = Math.round(player.y - sprite.y + sprite.displayOriginY);
+      const alpha = (dx, dy) => cut.canvas.context.getImageData(x + dx, y + dy, 1, 1).data[3];
+      return {
+        covered: Math.max(...[-6, 0, 6].flatMap(dx => [-29, -16, 0].map(dy => alpha(dx, dy)))),
+        base: cut.canvas.context.getImageData(32, 99, 1, 1).data[3]
+      };
+    });
+  });
+  assert(contact.length >= 2);
+  assert(contact.every(s => s.covered < 40 && s.base > 200), JSON.stringify(contact));
+
+  await page.keyboard.down('w');
+  await page.waitForFunction(() => abbey.playerGy < 1.5);
+  await page.keyboard.up('w');
+  await page.evaluate(() => {
+    abbey.switchFloor(0, 34.5, 2.5, false);
+    window.opacity = [];
+    abbey.events.on('postupdate', () => {
+      if (abbey.stairTransitionActive) opacity.push(abbey.playerSprite.alpha);
+    });
+  });
+  await page.waitForFunction(() => ![...abbey.cutaway.active.values()].some(c => c.original.key.startsWith('bookshelf')));
+  for (const [key, floor] of [['a', 1], ['d', 0]]) {
+    await page.keyboard.down(key);
+    await page.waitForFunction(() => abbey.stairTransitionActive);
+    await page.keyboard.up(key);
+    await page.waitForFunction(f => abbey.currentFloor === f && !abbey.stairTransitionActive, floor);
+    assert(await page.evaluate(() => opacity.length > 0 && opacity.splice(0).every(a => a === 1)));
+    if (floor === 1) {
+      await page.keyboard.down('a');
+      await page.waitForFunction(() => !abbey.stairAutoRearmNeeded);
+      await page.keyboard.up('a');
+    }
+  }
+  assert.deepEqual(errors, []);
+});

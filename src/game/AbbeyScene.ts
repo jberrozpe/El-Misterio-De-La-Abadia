@@ -1,3 +1,4 @@
+import { ForegroundCutaway } from './ForegroundCutaway';
 import Phaser from 'phaser';
 import {
   ALL_SAVE_SLOTS,
@@ -87,6 +88,8 @@ interface FloorRuntimeState {
   sightBlockingGrid: boolean[][];
   displayObjects: Phaser.GameObjects.Image[];
   occludables: OccludableProp[];
+  foreground: Phaser.GameObjects.Image[];
+  gate?: Phaser.GameObjects.Image;
   zoneLabels: Phaser.GameObjects.Text[];
   torches: TorchVisual[];
 }
@@ -1851,6 +1854,8 @@ export class AbbeyScene extends Phaser.Scene {
         sightBlockingGrid,
         displayObjects,
         occludables,
+        foreground: displayObjects.filter(obj => obj.depth >= 0),
+        gate: displayObjects.find(obj => obj.texture.key === 'cemetery_gate_closed'),
         zoneLabels,
         torches: []
       });
@@ -2068,6 +2073,7 @@ export class AbbeyScene extends Phaser.Scene {
     const goingUp = stair.toFloor > stair.fromFloor;
     const stairBaseIso = gridToIso(stair.fromGx, stair.fromGy);
     this.playerDir = goingUp ? 7 : 3;
+    this.playerSprite.setTexture(`player_${this.playerDir}_${this.walkFrame}`);
 
     let stepTick = 0;
     this.stairStepTimer = this.time.addEvent({
@@ -2090,7 +2096,6 @@ export class AbbeyScene extends Phaser.Scene {
       targets: this.playerSprite,
       x: endX,
       y: endY,
-      alpha: 0.12,
       duration: 420,
       ease: 'Sine.easeIn',
       onUpdate: () => {
@@ -2101,16 +2106,15 @@ export class AbbeyScene extends Phaser.Scene {
         this.switchFloor(stair.toFloor, stair.toGx, stair.toGy, false);
         const destIso = gridToIso(stair.toGx, stair.toGy);
         this.playerDir = goingUp ? 1 : 3;
+        this.playerSprite.setTexture(`player_${this.playerDir}_${this.walkFrame}`);
         const startEmX = goingUp ? destIso.x - 8 : destIso.x + 10;
         const startEmY = goingUp ? destIso.y + 12 : destIso.y - 22;
         this.playerSprite.setPosition(startEmX, startEmY);
-        this.playerSprite.setAlpha(0.15);
 
         this.tweens.add({
           targets: this.playerSprite,
           x: Math.round(destIso.x),
           y: Math.round(destIso.y),
-          alpha: 1,
           duration: 300,
           ease: 'Sine.easeOut',
           onUpdate: () => {
@@ -2994,12 +2998,12 @@ export class AbbeyScene extends Phaser.Scene {
     cam.scrollY = Phaser.Math.Linear(cam.scrollY, desiredY, lerp);
   }
 
+  private readonly cutaway = new ForegroundCutaway();
+
   private updateOcclusion(dt: number): void {
-    const pIso = gridToIso(this.playerGx, this.playerGy);
-    const playerDepthKey = this.playerGx + this.playerGy;
-    const { fadedAlpha, fadeSpeed, screenMarginX, screenMarginTop, screenMarginBottom } =
-      this.gameplay.occlusion;
+    const { fadeSpeed } = this.gameplay.occlusion;
     const fs = this.getFloorState(this.currentFloor);
+    this.cutaway.update(fs.foreground, this.playerSprite, fs.gate, this.gameplay.occlusion);
 
     const visibleMonks = this.monks
       .filter((m) => m.floor === this.currentFloor)
@@ -3007,44 +3011,18 @@ export class AbbeyScene extends Phaser.Scene {
 
     for (const item of fs.occludables) {
       const itemDepthKey = item.gx + item.gy;
-      const isInFront =
-        item.sprite.depth > this.playerSprite.depth || itemDepthKey > playerDepthKey + 0.02;
-
-      let playerFadeStrength = 0;
-      if (isInFront) {
-        const dx = Math.abs(pIso.x - item.screenX);
-        const dy = item.screenY - pIso.y;
-        const maxDx = item.occludeHalfWidth + screenMarginX * 0.45;
-        if (
-          dx < maxDx &&
-          dy > -screenMarginBottom * 0.2 &&
-          dy < item.occludeHeight + screenMarginTop * 0.1
-        ) {
-          // Transición suave por distancia horizontal (evita el corte rectangular brusco)
-          const t = Phaser.Math.Clamp(1 - dx / maxDx, 0, 1);
-          playerFadeStrength = t * t * (3 - 2 * t);
+      let targetAlpha = 1;
+      for (const m of visibleMonks) {
+        if (itemDepthKey <= m.depthKey + 0.05) continue;
+        const dx = Math.abs(m.iso.x - item.screenX);
+        const dy = item.screenY - m.iso.y;
+        const maxDx = item.occludeHalfWidth + 8;
+        if (dx < maxDx && dy > -4 && dy < item.occludeHeight) {
+          const t = 1 - dx / maxDx;
+          const base = Math.max(0.6, item.minAlpha ?? 0.6);
+          targetAlpha = Math.min(targetAlpha, Phaser.Math.Linear(1, base, t * t * (3 - 2 * t)));
         }
       }
-
-      let monkFadeStrength = 0;
-      if (playerFadeStrength < 0.8) {
-        for (const m of visibleMonks) {
-          if (itemDepthKey <= m.depthKey + 0.05) continue;
-          const dx = Math.abs(m.iso.x - item.screenX);
-          const dy = item.screenY - m.iso.y;
-          const maxDx = item.occludeHalfWidth + 8;
-          if (dx < maxDx && dy > -4 && dy < item.occludeHeight) {
-            const t = Phaser.Math.Clamp(1 - dx / maxDx, 0, 1);
-            monkFadeStrength = Math.max(monkFadeStrength, t * t * (3 - 2 * t));
-          }
-        }
-      }
-
-      const basePlayerAlpha = item.minAlpha ?? fadedAlpha;
-      const baseMonkAlpha = Math.max(0.6, item.minAlpha ?? 0.6);
-      const targetFromPlayer = Phaser.Math.Linear(1, basePlayerAlpha, playerFadeStrength);
-      const targetFromMonk = Phaser.Math.Linear(1, baseMonkAlpha, monkFadeStrength);
-      const targetAlpha = Math.min(targetFromPlayer, targetFromMonk);
       item.currentAlpha = Phaser.Math.Linear(
         item.currentAlpha,
         targetAlpha,
@@ -3364,6 +3342,10 @@ export class AbbeyScene extends Phaser.Scene {
         playerLightPoly
       );
     }
+
+    // Contraste local de lectura en penumbra, sin añadir una fuente de luz al sigilo.
+    const contrast = Math.max(0, this.currentAmbient.a - 0.55) * 0.8;
+    punchLight(this.playerSprite.x, this.playerSprite.y - 14, 53, contrast);
 
     ctx.globalCompositeOperation = 'source-over';
     this.lightMaskCanvas.refresh();

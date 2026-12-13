@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.4.4 verificado en local · Siguiente hito A.5.1**
+**13 de diciembre de 2026 · A.5.1 verificado en local · Siguiente hito A.5.2**
 
-La revisión local incluye A.4.1, A.4.2, A.4.3 y A.4.4 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
+La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4 y A.5.1 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -99,13 +99,20 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 
 | Hito | Trabajo | Prueba de cierre |
 |---|---|---|
-| A.5.1 | Transparencia de anaqueles y muros, escaleras y entrada al cementerio. | Mantener cabeza, pies y salida reconocibles al caminar y al detenerse. |
+| **A.5.1 · Verificado** | Transparencia de anaqueles y muros, escaleras y entrada al cementerio. | Mantener cabeza, pies y salida reconocibles al caminar y al detenerse. |
 | A.5.2 | Tres niveles de zoom y escala inicial según resolución. | Probar escritorio pequeño, medio y grande. Comprobar clics, márgenes y alcance visual. |
 | A.5.3 | Piedra, encalado, madera, pavimentos y mobiliario. | Comparar el mismo rincón de día y de noche. Verificar que se reconocen la ruta y los objetos útiles. |
 | A.5.4 | Personalizar las celdas individuales. | Distinguir tres dormitorios contiguos sin rótulos y reconocer la puerta propia al volver. |
 | A.5.5 | Renovar claustro, iglesia, scriptorium y demás interiores, uno a uno. | Reconocer cada función sin etiquetas y conservar las interacciones. |
 | A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
+
+### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
+
+- **Profundidad.** Los elementos de primer plano comparten un recorte gradual alrededor de la figura y del suelo inmediato. Incluye remates, puertas, arcos, columnas, árboles y mobiliario. Se recupera la textura original al salir. En penumbra se suaviza localmente la oscuridad. Las colisiones, el paso, la visión de los monjes y la iluminación que usa el sigilo se conservan.
+- **Recorrido de comprobación.** En la Biblioteca, mantener S desde (71,5 · 2,5) hasta Y 3,73 y volver con W. Mirar las bases y los pies. Girar entre Almacenes y Botica (30,5 · 25,5) y junto a la Cámara (72,5 · 18,5). Desde (34,5 · 2,5), subir con A y regresar con D tras apartarse del desembarco. El novicio conserva la opacidad durante ambos trayectos. Desde el huerto (8,5 · 16,5) se ven las jambas, las losas y el estado de la verja.
+- **Chrome.** 50 parejas de capturas en la carpeta externa `Hito A.5.1 - Comparativas`, con galería en `Comparativas.html`. Sexta y Maitines a 1366 × 768, 1920 × 1080 y 2560 × 1440, con muestras de candil guardado y encendido. En 356 fotogramas de movimiento, giro y reposo se midió una opacidad máxima por obstáculo de 13/255 en tres puntos del eje del personaje. Sin parpadeos observados ni recortes residuales al alejarse. Pasaron 17 pruebas de lógica, 27 de Chrome (incluida la nueva regresión), TypeScript y compilación. Vite mantiene el aviso por tamaño del paquete.
+- **Límites.** Posiciones preparadas y desplazamientos con teclado. Se detuvo la animación para comparar el mismo instante en ambos sentidos. Muestreo de escenarios y condiciones, sin partida completa. Al incorporar la Torre habrá que revisar sus piezas y encuentros. El zoom queda para A.5.2.
 
 ## 4. Torre de la Biblioteca
 
