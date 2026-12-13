@@ -350,6 +350,22 @@ body,
   width: 100%;
 }
 
+#camera-control {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  font-size: 12px;
+  color: var(--text-main);
+}
+
+#zoom-level { width: 70px; text-align: center; }
+#camera-control button { width: 30px; padding: 3px; font-size: 16px; }
+#camera-control button:disabled { opacity: 0.4; cursor: default; }
+
 #debug-wrapper {
   position: fixed;
   top: 14px;

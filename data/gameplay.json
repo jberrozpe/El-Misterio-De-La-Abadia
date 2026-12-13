@@ -31,7 +31,8 @@
     "screenMarginBottom": 26
   },
   "camera": {
-    "zoom": 4.125,
-    "followLerp": 0.14
+    "viewHeights": [360, 248, 180],
+    "maxViewWidth": 700,
+    "libraryRadius": 160
   }
 }

@@ -1245,3 +1245,48 @@ test('A.5.1 · recorte compartido, recuperación y escaleras sin fundir al novic
   }
   assert.deepEqual(errors, []);
 });
+
+test('A.5.2 · cámara, clics, rueda en menús y preferencia entre sesiones', async t => {
+  const { page, errors } = await openGame(t);
+  const zoom = () => page.evaluate(() => abbey.cameras.main.zoom);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.waitForFunction(() => abbey.cameras.main.width === 1366);
+  assert.equal(await zoom(), 3);
+  await page.mouse.move(700, 400);
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction(() => abbey.cameras.main.zoom === 2);
+  for (const z of [2, 3, 4]) {
+    if (z === 3) await page.locator('#zoom-in').click();
+    if (z === 4) await page.keyboard.press('NumpadAdd');
+    assert.equal(await zoom(), z);
+    await page.evaluate(() => abbey.switchFloor(0, 71.5, 2.5, false));
+    await page.waitForFunction(() => abbey.libraryShade.image.visible && abbey.cameras.main.midPoint.x === abbey.playerSprite.x);
+    await page.mouse.click(683 + 170 * z, 384);
+    assert.equal(await page.evaluate(() => abbey.activePath.length), 0);
+    await page.mouse.click(683 - 32 * z, 384 + 28 * z);
+    await page.waitForFunction(() => abbey.playerGy > 3.35 && !abbey.activePath.length);
+    assert(Math.abs(await page.evaluate(() => abbey.playerGx) - 71.5) < 0.1);
+  }
+  await page.keyboard.press('-');
+  assert.equal(await zoom(), 3);
+  await page.keyboard.press('Tab');
+  await page.locator('#notebook-modal').waitFor();
+  await page.mouse.wheel(0, -150);
+  await page.keyboard.press('NumpadAdd');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.locator('#btn-pause-resume').waitFor();
+  await page.mouse.wheel(0, -150);
+  await page.keyboard.press('Escape');
+  assert.equal(await zoom(), 3);
+  await page.locator('#zoom-out').click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Nueva partida' }).click();
+  await page.waitForFunction(() => window.abbey?.playerSprite);
+  assert.equal(await zoom(), 2);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForFunction(() => abbey.cameras.main.width === 1920);
+  assert.equal(await zoom(), 3);
+  assert.equal(await page.locator('#zoom-level').innerText(), 'Alejado');
+  assert.deepEqual(errors, []);
+});

@@ -1,3 +1,5 @@
+import { cameraZoom, readZoomLevel, zoomPreferenceKey } from './cameraZoom';
+import { LibraryShade } from './LibraryShade';
 import { ForegroundCutaway } from './ForegroundCutaway';
 import Phaser from 'phaser';
 import {
@@ -193,6 +195,25 @@ export class AbbeyScene extends Phaser.Scene {
     prior: ['llave_maestra']
   };
   private modalOpen = false;
+  private zoomLevel = readZoomLevel();
+  private libraryShade!: LibraryShade;
+
+  public get cameraLevel(): number {
+    return this.zoomLevel;
+  }
+
+  public changeZoom(step: number): void {
+    if (this.modalOpen || !this.playerSprite) return;
+    const level = Phaser.Math.Clamp(this.zoomLevel + step, 0, 2);
+    if (level === this.zoomLevel) return;
+    this.zoomLevel = level;
+    this.handleResize(this.scale.gameSize);
+    try {
+      localStorage.setItem(zoomPreferenceKey, String(level));
+    } catch {
+      // La cámara sigue disponible aunque el navegador bloquee el almacenamiento.
+    }
+  }
   private activeDialogue: ActiveDialogueView | null = null;
   private pendingNightEscortMonkId: string | null = null;
   private onInspectClue?: (clue: InspectableClueData, isNew: boolean) => void;
@@ -338,7 +359,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.currentFloor = this.mapData.spawn.floor;
 
     this.cameras.main.setBackgroundColor('#0e1016');
-    this.cameras.main.setZoom(this.gameplay.camera.zoom);
+    this.applyZoom(this.scale.width, this.scale.height);
     this.cameras.main.roundPixels = true;
 
     this.buildGridsAndMap();
@@ -348,6 +369,8 @@ export class AbbeyScene extends Phaser.Scene {
     this.buildPlayer();
     this.buildMonks();
     this.buildLightingOverlay();
+    const library = this.getFloorState(0).data.zones.find(zone => zone.id === 'biblioteca')!;
+    this.libraryShade = new LibraryShade(this, library.minGx, this.gameplay.camera.libraryRadius);
     this.buildDebugTools();
     this.setupInput();
     this.applyLightingImmediate(0);
@@ -2266,6 +2289,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (pointer.button !== 0 || this.escortMonk || this.modalOpen || this.stairTransitionActive) return;
       const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+      if (this.libraryShade.hides(worldPoint.x, worldPoint.y)) return;
       const gridPos = isoToGrid(worldPoint.x, worldPoint.y);
 
       if (this.tryDirectClickInteraction(gridPos)) {
@@ -2989,13 +3013,11 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private updateCamera(): void {
-    const target = gridToIso(this.playerGx, this.playerGy);
-    const cam = this.cameras.main;
-    const desiredX = target.x - cam.width * 0.5;
-    const desiredY = target.y - 12 - cam.height * 0.5;
-    const lerp = this.gameplay.camera.followLerp;
-    cam.scrollX = Phaser.Math.Linear(cam.scrollX, desiredX, lerp);
-    cam.scrollY = Phaser.Math.Linear(cam.scrollY, desiredY, lerp);
+    // Mismo píxel de referencia que el recorte de primer plano, incluso en las escaleras.
+    const x = Math.round(this.playerSprite.x);
+    const y = Math.round(this.playerSprite.y) - 12;
+    this.cameras.main.centerOn(x, y);
+    this.libraryShade.update(this.currentFloor, x, y);
   }
 
   private readonly cutaway = new ForegroundCutaway();
@@ -3812,9 +3834,15 @@ export class AbbeyScene extends Phaser.Scene {
     }
   }
 
+  private applyZoom(width: number, height: number): void {
+    this.cameras.main.setZoom(cameraZoom(width, height, this.zoomLevel, this.gameplay.camera));
+  }
+
   private handleResize(gameSize: Phaser.Structs.Size): void {
     const w = gameSize.width;
     const h = gameSize.height;
+    this.applyZoom(w, h);
+    this.updateCamera();
     if (this.tintOverlay) {
       this.tintOverlay.setPosition(w / 2, h / 2);
       this.tintOverlay.setSize(w, h);

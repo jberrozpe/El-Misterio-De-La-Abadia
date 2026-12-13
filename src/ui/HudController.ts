@@ -718,8 +718,34 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     toggleDebugPanel();
   });
 
+  const zoomOut = document.querySelector<HTMLButtonElement>('#zoom-out')!;
+  const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in')!;
+  const zoomLabel = document.querySelector<HTMLOutputElement>('#zoom-level')!;
+  const refreshZoom = () => {
+    zoomLabel.value = ['Alejado', 'Normal', 'Cercano'][scene.cameraLevel];
+    zoomOut.disabled = scene.cameraLevel === 0;
+    zoomIn.disabled = scene.cameraLevel === 2;
+  };
+  const zoom = (step: number) => {
+    scene.changeZoom(step);
+    refreshZoom();
+  };
+  refreshZoom();
+  zoomOut.onclick = () => zoom(-1);
+  zoomIn.onclick = () => zoom(1);
+  let lastWheel = -Infinity;
+  document.getElementById('game-container')?.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey || !e.deltaY || e.timeStamp - lastWheel < 140) return;
+    lastWheel = e.timeStamp;
+    zoom(-Math.sign(e.deltaY));
+  }, { passive: true });
+
   window.addEventListener('keydown', (e) => {
     if (saveConfirmation.open) return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && ['+', '-', '−', '='].includes(e.key)) {
+      if (!e.repeat && !(e.target instanceof HTMLInputElement)) zoom(e.key === '+' || e.key === '=' ? 1 : -1);
+      return;
+    }
     if (e.key === 'F1') {
       e.preventDefault();
       toggleDebugPanel();
@@ -848,6 +874,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const stopCanvasClick = (el: HTMLElement | null) => {
     el?.addEventListener('pointerdown', (e) => e.stopPropagation());
   };
+  stopCanvasClick(document.getElementById('camera-control'));
   stopCanvasClick(document.getElementById('left-hud-stack'));
   stopCanvasClick(document.getElementById('debug-wrapper'));
   stopCanvasClick(interactPromptBtn);

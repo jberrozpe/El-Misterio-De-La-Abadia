@@ -30,8 +30,9 @@ export interface GameplayConfig {
     screenMarginBottom: number;
   };
   camera: {
-    zoom: number;
-    followLerp: number;
+    viewHeights: [number, number, number];
+    maxViewWidth: number;
+    libraryRadius: number;
   };
 }
 

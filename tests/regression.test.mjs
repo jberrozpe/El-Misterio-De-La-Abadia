@@ -310,3 +310,18 @@ test('A.4.4 · los hallazgos anticipados no revelan el encargo de M2 ni el trasf
   assert.doesNotMatch(JSON.stringify([dialogues,clues,objectives,readData('reglas')]),
     /Seshat|Paleta|1278|31 testigos|asesinato|Yago|Co…|…pista|crónica fundacional/i);
 });
+
+test('A.5.2 · escalas enteras, tres pasos y amplitud acotada', async () => {
+  const { cameraZoom } = await import('../src/game/cameraZoom.ts');
+  const { camera } = readData('gameplay');
+  for (const [width, height, expected] of [
+    [1366, 768, [2, 3, 4]], [1920, 1080, [3, 4, 6]],
+    [2560, 1440, [4, 6, 8]], [3840, 2160, [6, 9, 12]]
+  ]) {
+    assert.deepEqual([0, 1, 2].map(level => cameraZoom(width, height, level, camera)), expected);
+  }
+  for (const [w, h] of [[3440, 1440], [1024, 600], [1537, 865]]) {
+    const [far, normal, close] = [0, 1, 2].map(level => cameraZoom(w, h, level, camera));
+    assert(w / far <= camera.maxViewWidth && far < normal && normal < close);
+  }
+});
