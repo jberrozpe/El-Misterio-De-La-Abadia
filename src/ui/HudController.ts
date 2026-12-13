@@ -533,7 +533,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
         empty.className = 'notebook-entry-summary';
         empty.textContent = view.nightRiskTriggered
           ? 'No puedes interrogarle aquí: estás en zona restringida.'
-          : 'No hay preguntas disponibles en esta franja horaria.';
+          : 'No quedan preguntas por ahora.';
         dialogueOptionsEl.appendChild(empty);
       } else {
         for (const opt of view.options) {
@@ -545,19 +545,11 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
           btn.addEventListener('click', () => {
             const result = scene.chooseDialogueOption(view.monkId, opt.id);
             if (!result) return;
-            if (!opt.resolvesCase && !btn.classList.contains('asked')) {
-              btn.classList.add('asked');
-              btn.textContent = `✓ ${opt.label}`;
-            }
             if (dialogueText) dialogueText.textContent = result.response;
             if (dialogueNote) {
               if (result.caseResolved) {
-                dialogueNote.textContent =
-                  opt.id === 'pri_resolver_final'
-                    ? 'Primer caso cerrado. El folio revela una deuda que la orden enterró: esto es solo el comienzo.'
-                    : 'Has resuelto la intrusión. Pregunta al Copista qué buscaba en el Scriptorium.';
+                dialogueNote.textContent = opt.notice ?? '';
                 dialogueNote.className = 'dialogue-note';
-                btn.remove();
               } else if (result.grantedClueTitle) {
                 dialogueNote.textContent = `Anotado en el cuaderno: «${result.grantedClueTitle}».`;
                 dialogueNote.className = 'dialogue-note';

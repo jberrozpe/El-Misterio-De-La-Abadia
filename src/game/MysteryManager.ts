@@ -195,7 +195,10 @@ export class MysteryManager {
   }
 
   private isOptionEligible(opt: DialogueOptionData, slotId: string): boolean {
-    return (!opt.resolvesCase || this.canPresent(opt)) && this.meetsRequirements(opt) &&
+    return !(opt.untilClue && this.isDiscovered(opt.untilClue)) &&
+      !(opt.untilIntrusion && this.isFirstPartSolved()) &&
+      !(opt.untilDelivery && this.isGrandMysterySolved()) &&
+      (!opt.resolvesCase || this.canPresent(opt)) && this.meetsRequirements(opt) &&
       (!opt.allowedSlots || opt.allowedSlots.includes(slotId)) &&
       (!opt.requiresClue || this.discoveredIds.has(opt.requiresClue)) &&
       !this.resolvedOptionIds.has(opt.id) &&
@@ -238,10 +241,11 @@ export class MysteryManager {
     return this.resolvedOptionIds.has('pri_resolver_final');
   }
 
-  public unlockAllClues(): void {
+  public unlockAllClues(includeTestimonies = true): void {
     for (const item of this.cluesConfig.inspectables) {
       this.discoveredIds.add(item.id);
     }
+    if (!includeTestimonies) return;
     for (const test of this.cluesConfig.testimonies) {
       this.discoveredIds.add(test.id);
     }

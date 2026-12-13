@@ -299,6 +299,10 @@ export interface DialogueOptionData extends NarrativeRequirements {
   requiresClue?: string;
   grantsClue?: string;
   resolvesCase?: boolean;
+  notice?: string;
+  untilClue?: string;
+  untilIntrusion?: boolean;
+  untilDelivery?: boolean;
   allowedSlots?: string[];
   maxSuspicion?: number;
 }
@@ -311,6 +315,9 @@ export interface MonkDialogueData {
     highSuspicion: string;
     night: string;
     solved: string;
+    afterIntrusion?: string;
+    informedBy?: string;
+    informed?: string;
   };
   options: DialogueOptionData[];
 }

@@ -1095,3 +1095,101 @@ test('A.4.3 · las seis franjas admiten guardados repetidos sin perder rutinas n
   assert.equal(report.woke, 14);
   assert.deepEqual(errors, []);
 });
+
+test('A.4.4 · Álvar oye las dos versiones de Lope y sigue el folio hasta su entrega', { timeout: 90000 }, async t => {
+  const { page, errors } = await openGame(t);
+  const close = () => page.locator('#btn-close-dialogue').click();
+  const reply = () => page.locator('#dialogue-text').textContent();
+  const ask = name => page.getByRole('button', { name }).click();
+  await besideClue(page, 'folio_iglesia');
+  await talk(page, 'iluminador');
+  assert.match(await reply(), /azul/);
+  await ask(/Mostrar el folio/);
+  assert.match(await reply(), /no he robado/);
+  await close();
+  await talk(page, 'iluminador');
+  assert.match(await reply(), /No vuelvas/);
+  await close();
+  await talk(page, 'copista');
+  assert.match(await page.locator('#dialogue-speaker').textContent(), /Lope de Toro/);
+  await ask(/Preguntar dónde estuvo/);
+  assert.match(await reply(), /rezando/);
+  await close();
+  await talk(page, 'celador');
+  await ask(/Preguntar qué vio/);
+  await close();
+  await talk(page, 'copista');
+  await ask(/Contrastar la ronda/);
+  assert.match(await reply(), /Entré en el Scriptorium/);
+  assert.doesNotMatch(await page.locator('#dialogue-options').textContent(), /dónde estuvo|qué buscaba/);
+  await close();
+  await talk(page, 'copista');
+  assert.match(await reply(), /Sí, entré/);
+  await ask(/cómo abrió/);
+  await close();
+  await combine(page, [/Admisión del Copista/, /Ronda nocturna/], 'ok');
+  await talk(page, 'bibliotecario');
+  assert.match(await reply(), /cinta/);
+  await ask(/Demostrar quién/);
+  await close();
+  await talk(page, 'bibliotecario');
+  assert.match(await reply(), /descansar a Lope/);
+  await close();
+  await talk(page, 'copista');
+  await ask(/qué buscaba/);
+  assert.match(await reply(), /ya estaba roto/);
+  await close();
+  await talk(page, 'prior');
+  assert.match(await reply(), /parte de la entrada/);
+  await close();
+  for (const id of ['mapa_biblioteca','tratado_prohibido','lacre_botica','borrador_iluminador']) await besideClue(page,id);
+  await combine(page, [/Recibo de aceite/, /Borrador con trazos/], 'ok');
+  await talk(page, 'prior');
+  await ask(/Entregar el folio/);
+  assert.match(await reply(), /Has cumplido, Álvar/);
+  assert.doesNotMatch(await page.locator('#dialogue-options').textContent(), /Informar|Entregar/);
+  await close();
+  await continueGame(page);
+  for (const [id, greeting] of [['prior',/bajo llave/],['iluminador',/Gonzalo ya tiene/],['bibliotecario',/coser/],['copista',/copiando/]]) {
+    await talk(page,id);
+    assert.match(await reply(), greeting);
+    assert.doesNotMatch(await page.locator('#dialogue-options').textContent(), /Mostrar el folio|Entregar|dónde estuvo/);
+    await close();
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('A.4.4 · partidas v1 y v2 conservan identidad, coartada y confesión sin añadir respuestas', async t => {
+  const { page, errors } = await openGame(t);
+  const reports = await page.evaluate(() => {
+    abbey.sys.pause();
+    return [1,2].map(version => {
+      const save = abbey.exportSaveData('slot1');
+      save.version = version;
+      if (version === 1) { delete save.simulation; delete save.player.keys; }
+      save.mystery.askedOptionIds = ['cop_horarios','cel_ronda','cop_ronda','cel_acusar'];
+      save.mystery.discoveredIds = ['folio_iglesia','testimonio_copista','testimonio_cop_ronda','testimonio_celador','ded_culpable_copista','testimonio_prior'];
+      save.mystery.resolvedOptionIds = ['cel_acusar'];
+      save.mystery.caseSolved = true;
+      save.mystery.solvedBySpeaker = 'Celador';
+      localStorage.setItem('misterio_abadia_save_v1_slot1', JSON.stringify(save));
+      if (!abbey.loadFromSlot('slot1')) throw Error('Carga v' + version);
+      return [abbey.monks.find(m => m.def.id === 'copista').def.name, abbey.mystery.isFirstPartSolved(),
+        abbey.mystery.getEntries().map(e => e.id).sort()];
+    });
+  });
+  for (const report of reports) assert.deepEqual(report, ['Fray Lope de Toro (Copista)',true,
+    ['ded_culpable_copista','folio_iglesia','testimonio_celador','testimonio_cop_ronda','testimonio_copista']]);
+  assert.deepEqual(errors, []);
+});
+
+test('A.4.4 · F1 permite examinar los indicios sin inventar declaraciones', async t => {
+  const { page, errors } = await openGame(t);
+  const unlock = page.locator('#btn-unlock-clues');
+  if (!await unlock.isVisible()) await page.keyboard.press('F1');
+  await unlock.click();
+  const entries = await page.evaluate(() => abbey.mystery.getEntries());
+  assert(entries.some(e => e.id === 'folio_iglesia'));
+  assert(!entries.some(e => e.kind === 'testimonio'));
+  assert.deepEqual(errors, []);
+});

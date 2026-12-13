@@ -15,7 +15,7 @@
       "id": "entregar_folio",
       "phase": "folio",
       "all": ["ded_culpable_iluminador"],
-      "title": "Presenta el folio y tus pruebas al Prior.",
+      "title": "Presenta el folio y tus pruebas al Prior, fray Gonzalo.",
       "guidance": "En Laudes y Vísperas suele oficiar en la Iglesia. Háblale cuando esté despierto."
     },
     {
@@ -30,7 +30,7 @@
       "phase": "folio",
       "all": ["mapa_biblioteca", "tratado_prohibido", "testimonio_monaguillo"],
       "title": "Sigue el rastro de la hoja que falta.",
-      "guidance": "Recuerda lo que vio el Monaguillo. Examina el altar desde el lado por el que se puede llegar a pie."
+      "guidance": "Recuerda lo que vio Pablo, el Monaguillo. Examina el altar desde el lado por el que se puede llegar a pie."
     },
     {
       "id": "buscar_folio",
@@ -44,20 +44,20 @@
       "phase": "folio",
       "all": ["mapa_biblioteca"],
       "title": "Sigue el plano por la Biblioteca.",
-      "guidance": "Sigue la alfombra carmesí hasta la Sala Secreta. En Sexta, sigue a distancia al Bibliotecario cuando revise los anaqueles. Puedes entrar tras él o usar la llave de la cámara. Dentro hay un pestillo."
+      "guidance": "La alfombra carmesí lleva a la Sala Secreta. En Sexta, sigue a distancia al Bibliotecario cuando revise los anaqueles. Puedes entrar tras él o usar la llave de la Sala Secreta. Dentro hay un pestillo."
     },
     {
       "id": "buscar_plano",
       "phase": "folio",
       "title": "Busca el plano de la Biblioteca.",
-      "guidance": "Puedes preguntar al Copista qué buscaba. La entrada a la Biblioteca está al fondo del Scriptorium, que también comunica con la Iglesia. Una deducción, una llave o el paso de un monje autorizado pueden abrirte camino."
+      "guidance": "Puedes preguntar a Lope, el Copista, qué buscaba. La entrada a la Biblioteca está al fondo del Scriptorium, que también comunica con la Iglesia. Una deducción, una llave o el paso de un monje autorizado pueden abrirte camino."
     },
     {
       "id": "presentar_intrusion",
       "phase": "intruso",
       "all": ["ded_culpable_copista"],
       "title": "Presenta tu conclusión al Bibliotecario o al Celador.",
-      "guidance": "De día suelen pasar por el Scriptorium o el Claustro. También puedes buscarlos en la Iglesia durante Laudes."
+      "guidance": "Busca a Sancho en el Scriptorium en Tercia o a Rodrigo en el Claustro en Laudes."
     },
     {
       "id": "revisar_intrusion",

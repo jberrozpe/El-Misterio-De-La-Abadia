@@ -262,3 +262,51 @@ test('la entrega exige cada pieza de contexto incluso si ya consta la conclusió
     assert(!m.resolveCase('Prior','pri_resolver_final'));
   }
 });
+
+test('A.4.4 · las 14 voces son únicas y cada pregunta restaura exclusivamente su respuesta', () => {
+  const monks = readData('horarios').monks;
+  assert.equal(monks.length, 14);
+  assert.equal(new Set(monks.map(m => m.name.replace(/^(Fray|Novicio) /, '').split(' ')[0])).size, monks.length);
+  assert.deepEqual(monks.map(m => m.id).sort(), Object.keys(dialogues.monks).sort());
+  const m = new MysteryManager(clues, dialogues);
+  const all = clues.testimonies.map(t => t.id);
+  for (const { id, name } of monks) {
+    const voice = dialogues.monks[id];
+    assert(voice.ambient.murmurs.length);
+    for (const option of voice.options) {
+      m.importState({ ...m.exportState(), discoveredIds: all, askedOptionIds: [option.id] });
+      const entries = m.getEntries();
+      assert.deepEqual(entries.map(e => e.id), option.grantsClue ? [option.grantsClue] : []);
+      if (option.grantsClue) assert.equal(entries[0].summary, name + ' — «' + option.response + '»');
+    }
+  }
+});
+
+test('A.4.4 · la firma y la ronda son independientes y la confesión retira la coartada', () => {
+  const m = new MysteryManager(clues, dialogues);
+  const available = () => m.getAvailableDialogueOptions('copista','tercia',0).map(o => o.id);
+  m.importState({ ...m.exportState(), askedOptionIds: ['cop_horarios','cel_ronda','cop_ronda'] });
+  assert.deepEqual(available(), ['cop_cera']);
+  assert(m.combineEntries('testimonio_cop_ronda','testimonio_celador').ok);
+  assert(m.resolveCase('Celador','cel_acusar'));
+  assert(available().includes('cop_biblioteca'));
+  assert(!m.isDiscovered('testimonio_cop_biblioteca'));
+  m.resetCase();
+  for (const id of ['pigmento_atril','registro_prestamos']) m.discoverClue(id);
+  const [ink, register] = m.getEntries();
+  assert.match(ink.detail, /«Lo…»/);
+  assert.match(register.detail, /«…pe de Toro»/);
+  assert(m.combineEntries(ink.id,register.id).ok);
+  assert(m.resolveCase('Bibliotecario','bib_acusar'));
+  assert.deepEqual(available(), ['cop_biblioteca']);
+  assert.equal(m.getEntries().filter(e => e.kind === 'testimonio').length, 0);
+});
+
+test('A.4.4 · los hallazgos anticipados no revelan el encargo de M2 ni el trasfondo', () => {
+  const m = new MysteryManager(clues, dialogues);
+  for (const clue of clues.inspectables) m.discoverClue(clue.id);
+  assert.deepEqual(m.getAvailableDialogueOptions('prior','tercia',0), []);
+  assert(!m.getAvailableDialogueOptions('copista','tercia',0).some(o => o.id === 'cop_biblioteca'));
+  assert.doesNotMatch(JSON.stringify([dialogues,clues,objectives,readData('reglas')]),
+    /Seshat|Paleta|1278|31 testigos|asesinato|Yago|Co…|…pista|crónica fundacional/i);
+});

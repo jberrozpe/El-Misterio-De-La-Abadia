@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.4.3 verificado en local · Siguiente hito A.4.4**
+**13 de diciembre de 2026 · A.4.4 verificado en local · Siguiente hito A.5.1**
 
-La revisión local incluye A.4.1, A.4.2 y A.4.3 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
+La revisión local incluye A.4.1, A.4.2, A.4.3 y A.4.4 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -23,7 +23,7 @@ La revisión local incluye A.4.1, A.4.2 y A.4.3 sobre el prototipo A.3 (`280a4fe
 | **A.4.1 · Verificado** | Revisar las parejas de deducción, los testimonios y las acusaciones de M1 y M2. | Cumplir los casos de aceptación de abajo, incluida la recarga. |
 | **A.4.2 · Verificado** | Reservar el control libre del reloj a F1. Equilibrar espera, fatiga, sospecha y permisos de las llaves. | Llegar al tratado y volver sin la llave maestra ni F1. Probar también el acceso con llave específica, el descanso y la recuperación tras ser descubierto. |
 | **A.4.3 · Verificado** | Guardar posiciones, destinos, actividad, sueño y vigilancia de los monjes. Revisar puertas y transiciones asociadas. | Guardar mientras el Prior camina a su celda. Al cargar debe continuar el trayecto. Probar dos ranuras y un guardado antiguo. |
-| A.4.4 | Aplicar el reparto original y revisar las respuestas según lo que sabe cada personaje y la fase de la historia. | Contrastar conversaciones antes y después de ambas acusaciones. Revisar rótulos, cuaderno, objetivos, reglas y partidas antiguas. |
+| **A.4.4 · Verificado** | Aplicar el reparto original y revisar las respuestas según lo que sabe cada personaje y la fase de la historia. | Contrastar conversaciones antes y después de ambas acusaciones. Revisar rótulos, cuaderno, objetivos, reglas y partidas antiguas. |
 
 ### A.4.1 · Casos de aceptación
 
@@ -35,7 +35,7 @@ Trabajar desde [pistas](../data/pistas.json), [diálogos](../data/dialogos.json)
 4. Encontrar primero el folio, guardarlo y recuperarlo. Completar M1 y M2 por una vía de testimonios y otra de pruebas materiales. Comprobar que una hipótesis equivocada se puede revisar y que el objetivo orienta sin revelar al culpable.
 5. Cargar una partida anterior con fichas genéricas o pruebas antiguas. Evitar atribuir diálogos nunca oídos. Documentar la migración y cualquier investigación que se reabra.
 
-En A.4.1 se corrige lo que se anota y lo que se puede demostrar. Los cambios generales de nombres y voces quedan para A.4.4.
+En A.4.1 se corrige lo que se anota y lo que se puede demostrar. Los cambios generales de nombres y voces se describen en A.4.4.
 
 ### Cierre de A.4.1 · 13 de diciembre de 2026
 
@@ -79,7 +79,19 @@ Partida nueva automatizada con teclado, clics, cuaderno y menú de pausa. El con
 
 **Prueba de cierre.** Tras recargar la página completa en Chrome y pulsar Continuar, el Prior conservó su trayecto de Completas, cambió de planta y llegó andando a su cama. Se alternaron ranuras con el Prior en camino y dormido y el Celador esperando y patrullando. Se comprobó la reacción durante sospecha y alerta, la escolta con una única penalización, la escalera, la Biblioteca a mitad del cierre, la apertura manual, el pestillo, la migración v1 y el rechazo de datos dañados. F1 sigue operativo.
 
-**Cobertura y límites.** Pruebas automatizadas con estados preparados y avance controlado de la simulación. Durante las seis franjas se compararon 77 guardados y cargas, con un máximo observado de 14 737 bytes por partida en JSON. Los 14 monjes durmieron y despertaron. No se repitió el recorrido completo sin ayudas de A.4.2. Queda para A.4.4 mantener la compatibilidad al revisar el reparto.
+**Cobertura y límites.** Pruebas automatizadas con estados preparados y avance controlado de la simulación. Durante las seis franjas se compararon 77 guardados y cargas, con un máximo observado de 14 737 bytes por partida en JSON. Los 14 monjes durmieron y despertaron. No se repitió el recorrido completo sin ayudas de A.4.2. La continuidad del reparto se verifica en A.4.4.
+
+### A.4.4 · Reparto original y continuidad · 13 de diciembre de 2026
+
+**Juego actual.** Álvar de Haro y Miranda investiga en Salamanca, otoño de 1310. [Reparto y cronología](GUION_Y_MISIONES.md#3-reparto-y-conocimiento). Los 14 habitantes tienen voces propias. Hay 36 opciones de conversación y 25 testimonios. El menú se actualiza al confesar y al resolver. F1 permite obtener las pistas materiales sin añadir declaraciones. El atril y el registro conservan partes de la firma de Lope de Toro. Se mantienen los identificadores, las parejas de deducción, las rutas y los horarios. En el mapa solo cambian tres rótulos.
+
+**Pruebas locales.** 17 pruebas de regresión superadas. En Chrome pasaron las 25 pruebas de la primera ejecución. Tras los últimos ajustes pasaron cinco pruebas seleccionadas, cuatro repetidas y una adicional de F1, para 26 casos distintos de navegador. Compilación correcta con aviso de tamaño de Vite.
+
+- M1 por registro y atril ante Rodrigo o por admisión y ronda ante Sancho. La coartada queda en el cuaderno y deja de ofrecerse al confesar. Se comprobó a Lope y Sancho antes y después de M1.
+- M2 por recibo y borrador o por Mendo y Pablo, con plano, tratado y folio. Se comprobó a Íñigo y Gonzalo antes y después de la entrega. Se conservó la hoja recogida antes de resolver M1.
+- Guardados preparados v1 y v2 con coartada, admisión y resolución. Se recuperaron los nombres vigentes y solo las fichas de preguntas registradas. Las partidas anteriores guardan identificadores, por lo que las declaraciones se leen con la redacción actual.
+
+**Alcance.** Chrome usó posiciones y estados preparados. No se repitió la partida completa sin ayudas de A.4.2. Quedan la valoración del tono por el jugador y las preguntas de guion futuras, incluida la identidad del traidor de 1278. Sin misiones posteriores ni personajes nuevos en juego.
 
 ## 3. Renovación visual
 

@@ -9,8 +9,8 @@
       "gx": 2.5,
       "gy": 1.8,
       "kind": "pista",
-      "summary": "El Prior te pide averiguar con discreción quién entró anoche en el Scriptorium durante Completas. Solo el Bibliotecario tiene la llave.",
-      "detail": "Una nota breve escrita de puño y letra del Prior: «Alguien forzó el silencio del Scriptorium pasada la campana de Completas. Observa las horas, habla con los hermanos de día y reúne pruebas antes de acusar». Al margen añades un apunte personal: si alguna estancia está cerrada con llave, puedes aprovechar cuando un hermano autorizado la abra o tomar sus llaves en sigilo mientras duerme (con el candil apagado)."
+      "summary": "El Prior encarga a Álvar de Haro y Miranda averiguar quién entró en el Scriptorium durante Completas.",
+      "detail": "Una nota breve escrita por el Prior y dirigida a Álvar de Haro y Miranda. «Álvar, Rodrigo vio pasar a alguien sin luz y Sancho encontró la puerta abierta. Averigua quién entró. Con el concilio en Salamanca, un rumor corre más que un caballo. Sé discreto. Fray Gonzalo». Al dorso, mientras pensabas, has escrito dos versos de la canción que cantaba tu madre al coser junto al fuego. Te falta una palabra del tercero."
     },
     {
       "id": "nota_claustro",
@@ -21,8 +21,8 @@
       "gx": 42.5,
       "gy": 2.8,
       "kind": "pista",
-      "summary": "Un apunte perdido junto a la arcada: «Calzar el pestillo en Vísperas y volver a medianoche cuando el Celador baje al claustro sur».",
-      "detail": "Hallado junto a las losas del corredor norte, escrito con lápiz de plomo: alguien estudió la ronda nocturna del Celador para aprovechar el momento en que baja hacia el claustro sur."
+      "summary": "«Antes de Vísperas, cera en el hueco. Al toque de Completas, esperar a que baje al sur».",
+      "detail": "En el papel arrugado hay un dibujo de la arcada. Una flecha marca el giro de la ronda de Rodrigo. Al pie se lee «Antes de Vísperas, cera en el hueco. Al toque de Completas, esperar a que baje al sur»."
     },
     {
       "id": "cerradura_scriptorium",
@@ -46,8 +46,8 @@
       "gx": 60.5,
       "gy": 2,
       "kind": "pista",
-      "summary": "Entre gotas de tinta de agallas y polvo de plomo se distingue el calco de media firma.",
-      "detail": "El gran códice abierto en el atril tiene manchas recientes de tinta negra espesa, idéntica a la que prepara el Copista para los manuscritos largos, con motas de lápiz de plomo. En la madera quedó calcada al revés la primera mitad de una firma, «Co…», con el arranque de una rúbrica y un borrón negro."
+      "summary": "En el atril hay tinta de agallas y el calco invertido de una firma.",
+      "detail": "En la madera hay tinta de agallas. Alguien apoyó una hoja recién escrita boca abajo. Al invertir las letras se lee «Lo…». Debajo arrancan dos trazos paralelos. Una astilla dejó un hueco triangular en el borrón."
     },
     {
       "id": "registro_prestamos",
@@ -58,8 +58,8 @@
       "gx": 63.5,
       "gy": 11.2,
       "kind": "pista",
-      "summary": "En la línea de Completas, la cuchilla dejó el final de un nombre y media rúbrica.",
-      "detail": "Sobre la mesa de copia sur reposa el libro de préstamos. La línea correspondiente a la noche anterior fue raspada con gran pericia usando una cuchilla fina de escribir, dejando el pergamino áspero. Bajo la raspadura de la línea «Scriptorium, Completas» aún se lee «…pista». El margen conserva media rúbrica atravesada por un borrón."
+      "summary": "En la línea de Completas se distingue el final de una firma raspada.",
+      "detail": "La línea «Scriptorium, Completas» conserva la fecha de la intrusión. Alguien raspó el nombre con una cuchilla. A contraluz se lee «…pe de Toro». Sobreviven los extremos de una rúbrica doble y una pequeña mancha triangular donde la tinta no pasó a la madera."
     },
     {
       "id": "frasco_botica",
@@ -70,8 +70,8 @@
       "gx": 38.5,
       "gy": 17.2,
       "kind": "pista",
-      "summary": "Falta un frasco recién preparado de tinta negra de agallas y hay virutas frescas de cera blanda junto al mortero.",
-      "detail": "En la mesa de la Botica el libro de tinturas indica que el Copista retiró ayer una redoma de tinta negra espesa y un bloque de cera de abeja blanda antes de Vísperas."
+      "summary": "Junto al mortero quedan virutas de cera blanda y el hueco de una redoma.",
+      "detail": "El libro de entregas de la Botica registra en Tercia, el día de la intrusión, una redoma de tinta de agallas y cera de abeja para fray Lope de Toro."
     },
     {
       "id": "cirio_iglesia",
@@ -94,20 +94,20 @@
       "gx": 73.5,
       "gy": 11.2,
       "kind": "pista",
-      "summary": "Un esquema dibujado a tinta negra que señala la ruta por la alfombra carmesí hasta la Cámara Prohibida del sur.",
-      "detail": "Sobre el atril del cruce central reposa una hoja doblada con flechas siguiendo la alfombra carmesí y una anotación: «Estante sur de la Cámara Prohibida — revisar el tratado antes del alba». Al pie se lee: «En Sexta, ronda de la cámara. Correr el pestillo al salir»."
+      "summary": "Un plano sigue el curso de la alfombra carmesí hasta la Sala Secreta.",
+      "detail": "Las flechas parten del cruce de anaqueles. Junto al último tramo se lee «Sala Secreta. Tratado en el atril del sur». Una segunda mano añadió «Sancho revisa los estantes en Sexta»."
     },
     {
       "id": "tratado_prohibido",
       "title": "Tratado prohibido con sello roto",
-      "shortLabel": "Atril de la Cámara Prohibida",
+      "shortLabel": "Atril de la Sala Secreta",
       "room": "biblioteca_prohibida",
       "floor": 0,
       "gx": 71.5,
       "gy": 21,
       "kind": "pista",
-      "summary": "Un volumen sellado fue abierto a la fuerza y le arrancaron el folio final sobre el origen secreto de las reliquias de la abadía.",
-      "detail": "En el atril iluminado de la Cámara Prohibida yace un códice de cuero negro con el sello abacial partido recientemente. Falta el último folio y en el margen queda una huella fresca de tinta negra de agallas. En el cosido queda un jirón en forma de cruz con media inicial dorada y lacre reblandecido."
+      "summary": "El sello abacial está roto y falta la última hoja del tratado.",
+      "detail": "En el atril de la Sala Secreta hay un volumen de cuero negro. El lacre está blando y partido. Queda en el cosido un jirón en forma de cruz con media inicial dorada. Sobre el borde ya desgarrado hay una mancha de tinta de agallas."
     },
     {
       "id": "lacre_botica",
@@ -118,8 +118,8 @@
       "gx": 41.5,
       "gy": 22.4,
       "kind": "pista",
-      "summary": "Un apunte junto al mortero revela que el Iluminador retiró aceite disolvente de lacre antes de Vísperas sin permiso del Bibliotecario.",
-      "detail": "En el cuaderno de entregas de la mesa sur de la Botica consta una retirada urgente de aceite esencial para ablandar lacre abacial, firmada por el Iluminador poco antes de Vísperas."
+      "summary": "Íñigo firmó la retirada de aceite para ablandar lacre poco antes de Vísperas.",
+      "detail": "En la página del día de la intrusión, poco antes de Vísperas, consta «Índigo y una redoma de aceite para ablandar lacre». Firma fray Íñigo de Ávila. La casilla de la licencia está en blanco."
     },
     {
       "id": "folio_iglesia",
@@ -142,8 +142,8 @@
       "gx": 31.2,
       "gy": 1.8,
       "kind": "pista",
-      "summary": "Un borrador de la celda del Iluminador describe el escondite y el desgarro de la hoja.",
-      "detail": "Sobre el pupitre privado del Iluminador descansa una hoja con notas nerviosas sobre la crónica fundacional de la abadía, motas de pigmento azul índigo y un leve olor a aceite disolvente de lacre. Al pie, de su mano, se lee «He escondido la última hoja bajo el mantel del altar. La cruz del desgarro parte en dos la inicial dorada»."
+      "summary": "En la celda de Íñigo hay un borrador que describe una hoja escondida.",
+      "detail": "En el reverso de una prueba de color, Íñigo ha empezado una carta sin destinatario. «Aún no habían tocado a Vísperas. Al levantar el sello se partió el lacre. Arranqué la última hoja. La rotura hace una cruz y divide la letra de oro. La dejé bajo el mantel del altar. No tuve valor para…». La pluma ha atravesado el papel."
     },
     {
       "id": "cera_almacen",
@@ -166,154 +166,160 @@
       "gx": 16.5,
       "gy": 11.8,
       "kind": "pista",
-      "summary": "Al margen del leccionario alguien anotó: «El Bibliotecario duerme en la Cámara Prohibida pasada la 01:30; entrar sin candil para no despertarlo».",
-      "detail": "Entre las hojas del atril de lecturas del Comedor encuentras un apunte a lápiz de plomo: alguien estudió el turno de sueño del Bibliotecario en la Cámara Prohibida y el riesgo de entrar con luz."
+      "summary": "Un apunte en el leccionario sitúa el descanso de Sancho media hora antes de Maitines.",
+      "detail": "«En la Sala Secreta duerme el Bibliotecario. Media hora antes de Maitines ya está acostado. Ni una chispa de luz». El resto del papel está en blanco."
     }
   ],
   "testimonies": [
     {
       "id": "testimonio_bibliotecario",
-      "title": "La llave y el bermellón",
+      "title": "Sancho giró la llave",
       "kind": "testimonio",
-      "summary": "Bibliotecario — «Solo yo custodio la llave y echo el cerrojo al sonar Vísperas. Además, jamás toco la tinta negra de agallas: solo rubrico índices con bermellón.»"
+      "summary": "Fray Sancho de Alba (Bibliotecario) — «La llevo aquí, en el cinto. La tarde del incidente giré la llave al toque de Vísperas. Si me preguntas si tiré de la puerta después… me temo que no.»"
     },
     {
       "id": "testimonio_bib_cerradura",
       "title": "El Bibliotecario ante la cera",
       "kind": "testimonio",
-      "summary": "Bibliotecario — «¿Cera dentro del pestillo? ¡Por todos los santos! Entonces el cerrojo nunca llegó a cerrar cuando pasé la llave en Vísperas...»"
+      "summary": "Fray Sancho de Alba (Bibliotecario) — «Prueba a llenar de cera el hueco de un cerrojo. Oirás girar la llave y la puerta se abrirá con un empujón. Debí comprobarlo.»"
     },
     {
       "id": "testimonio_bib_botica",
       "title": "Los encargos según el Bibliotecario",
       "kind": "testimonio",
-      "summary": "Bibliotecario — «En Sexta bajo a la Botica solo a por goma arábiga y bermellón. La tinta negra de agallas y la cera blanda las pide el Copista para sus cuadernos.»"
+      "summary": "Fray Sancho de Alba (Bibliotecario) — «Lope encera el hilo para que corra por el pergamino. También pide agallas para la tinta negra. Yo gasto más bermellón que otra cosa, con tanto índice.»"
     },
     {
       "id": "testimonio_bib_pigmento",
       "title": "El Bibliotecario reconoce la mezcla",
       "kind": "testimonio",
-      "summary": "Bibliotecario — «Esa tinta espesa de agallas y plomo es la que mezcla el Copista cada mañana en Tercia. Si estaba fresca tras Completas, alguien trabajó allí a escondidas.»"
+      "summary": "Fray Sancho de Alba (Bibliotecario) — «Pon un espejo delante. ¿Ves los dos trazos? Lope tiene esa costumbre. La tinta de agallas la usamos muchos. Busca la otra mitad en el registro.»"
     },
     {
       "id": "testimonio_bib_tratado",
-      "title": "El Bibliotecario y la crónica",
+      "title": "Sancho explica cómo reconocer la hoja",
       "kind": "testimonio",
-      "summary": "Bibliotecario — «¿Has llegado hasta la Cámara Prohibida? Ese tratado guarda una crónica incómoda sobre la fundación de la abadía. Si falta el folio final, el misterio es mucho más hondo de lo que temíamos.»"
+      "summary": "Fray Sancho de Alba (Bibliotecario) — «Mira el cosido. Si queda un jirón, guárdate bien de arrancarlo. Hasta una letra partida puede servir para reconocer la hoja que falta.»"
     },
     {
       "id": "testimonio_copista",
       "title": "Coartada del Copista",
       "kind": "testimonio",
-      "summary": "Copista — «En Completas jamás subo al Scriptorium. Me quedo rezando en el claustro sur hasta el alba, y nunca uso mi tinta negra sin luz del sol.»"
+      "summary": "Fray Lope de Toro (Copista) — «En el claustro sur, rezando. De allí a la cama. ¿Subir al Scriptorium a oscuras? Bastante me dejo los ojos de día.»"
     },
     {
       "id": "testimonio_cop_botica",
       "title": "El Copista y el hilo de encuadernar",
       "kind": "testimonio",
-      "summary": "Copista — «La cera era... para encerar el hilo de encuadernar, nada más. Y la tinta de agallas la recojo en Tercia como todos los días.»"
+      "summary": "Fray Lope de Toro (Copista) — «La tinta la recogí en Tercia. La cera… ¿Has probado a coser un cuaderno sin encerar el hilo? Se deshilacha a la segunda puntada.»"
     },
     {
       "id": "testimonio_cop_iglesia",
       "title": "El Copista reconoce el cirio",
       "kind": "testimonio",
-      "summary": "Copista — «¿Rebuscando bajo los bancos del coro? Ese cirio se me cayó en Vísperas... No demuestra que yo entrara por la puerta de la Iglesia al Scriptorium.»"
+      "summary": "Fray Lope de Toro (Copista) — «Es mío. El cirio se me cayó en Vísperas. Mira la muesca que le hice con la uña.»"
     },
     {
       "id": "testimonio_cop_tinta",
       "title": "El Copista explica las manchas",
       "kind": "testimonio",
-      "summary": "Copista — «Es... tinta de agallas de esta mañana, claro. Todos los copistas nos manchamos los dedos. No tiene nada que ver con lo que haya en ese atril.»"
+      "summary": "Fray Lope de Toro (Copista) — «¿Ves este dedo? Lleva negro desde que aprendí a cortar una pluma. Y no soy el único.»"
     },
     {
       "id": "testimonio_cop_registro",
       "title": "El Copista sobre la raspadura",
       "kind": "testimonio",
-      "summary": "Copista — «Cualquiera puede cometer un error al copiar un nombre y rasparlo con cuchilla... Deberías preguntar al Bibliotecario, no a mí.»"
+      "summary": "Fray Lope de Toro (Copista) — «Para corregir una letra basta el filo de un cuchillo. Una línea entera… ¿Quién te ha mandado mirar ahí?»"
     },
     {
       "id": "testimonio_cop_biblioteca",
       "title": "El Copista encontró el sello roto",
       "kind": "testimonio",
-      "summary": "Copista — «Yo solo quería leer el tratado. Si sigues la alfombra carmesí desde la Biblioteca, podrás encontrar la Cámara Prohibida. Cuando llegué, el sello ya estaba roto.»"
+      "summary": "Fray Lope de Toro (Copista) — «Quería leer el tratado. Seguí la alfombra carmesí de la Biblioteca hasta la Sala Secreta. El sello ya estaba roto cuando llegué. Faltaba la última hoja.»"
     },
     {
       "id": "testimonio_cop_ronda",
       "title": "Admisión del Copista",
       "kind": "testimonio",
-      "summary": "Copista — «Está bien. Cuando el Celador bajó al sur subí sin luz. Entré en el Scriptorium al sonar Completas. La puerta cedió con solo empujarla.»"
+      "summary": "Fray Lope de Toro (Copista) — «Baja la voz. Al toque de Completas esperé a que Rodrigo bajara al sur y subí sin farol. Entré en el Scriptorium. Bastó empujar.»"
     },
     {
       "id": "testimonio_celador",
       "title": "Ronda nocturna del Celador",
       "kind": "testimonio",
-      "summary": "Celador — «Cuando bajé hacia el claustro sur y la Botica, distinguí una silueta sin farol subiendo desde allí mismo rumbo al Scriptorium. El Bibliotecario llevaba farol, así que no era él.»"
+      "summary": "Fray Rodrigo (Celador) — «Al toque de Completas bajé al claustro sur. Alguien subía hacia el Scriptorium sin farol. Vi el hábito. La cara, no.»"
     },
     {
       "id": "testimonio_cel_iglesia",
-      "title": "El Celador y el cierre de la nave",
+      "title": "El paso junto a la Iglesia",
       "kind": "testimonio",
-      "summary": "Celador — «En Laudes y Vísperas todos rezan en la Iglesia, pero en Completas cierro tanto la Botica como la nave. Si alguien conocía mis rondas, pudo deslizarse desde el claustro sur.»"
+      "summary": "Fray Rodrigo (Celador) — «La nave comunica con el Scriptorium. Cuando bajo al sur pierdo de vista esa puerta. Son unos pasos, pero bastan.»"
     },
     {
       "id": "testimonio_cel_nota",
       "title": "El Celador reconoce su itinerario",
       "kind": "testimonio",
-      "summary": "Celador — «¿Así que alguien anotó el instante exacto en que bajo al claustro sur? Eso confirma que el intruso conocía bien mis pasos y esperaba sin farol.»"
+      "summary": "Fray Rodrigo (Celador) — «Es mi vuelta, sí. Hasta el cambio de sentido en la arcada. Quien escribió eso me siguió más de una noche.»"
     },
     {
       "id": "testimonio_boticario",
       "title": "Entregas del Boticario",
       "kind": "testimonio",
-      "summary": "Boticario — «El Copista vino en Tercia a por tinta negra de agallas y cera blanda. Más tarde, antes de Vísperas, el Iluminador me pidió un frasquito de aceite disolvente de lacre y pigmento azul índigo.»"
+      "summary": "Fray Mendo (Boticario y Médico) — «En Tercia, Lope se llevó cera blanda y tinta de agallas. Poco antes de Vísperas vino Íñigo por pigmento azul y aceite para ablandar lacre. Dejó su firma. Eso sí lo recuerdo.»"
     },
     {
       "id": "testimonio_bot_lacre",
       "title": "El Boticario explica el disolvente",
       "kind": "testimonio",
-      "summary": "Boticario — «Ablanda sellos abaciales antiguos para despegarlos sin partir la cera de golpe. Jamás se entrega sin orden del Bibliotecario, pero el Iluminador insistió en que era urgente.»"
+      "summary": "Fray Mendo (Boticario y Médico) — «Con una gota cede el lacre viejo. Debí pedirle a Íñigo licencia de Sancho. Me dijo que corría prisa y yo tenía a un hombre con fiebre.»"
     },
     {
       "id": "testimonio_iluminador",
-      "title": "Negativa del Iluminador",
+      "title": "Íñigo recuerda Vísperas",
       "kind": "testimonio",
-      "summary": "Iluminador — «En Vísperas estuve rezando junto al altar de la Iglesia, como siempre. Jamás he entrado en la Cámara Prohibida ni he usado aceite de lacre.»"
+      "summary": "Fray Íñigo de Ávila (Iluminador) — «En Vísperas recé junto al altar. Luego me quedé en la iglesia. Si falta algo del taller, búscalo en otra mesa.»"
     },
     {
       "id": "testimonio_ilu_lacre",
-      "title": "El Iluminador admite un encargo",
+      "title": "Íñigo explica el aceite",
       "kind": "testimonio",
-      "summary": "Iluminador — «El Boticario confunde las fechas... Pedí aceite hace semanas para limpiar un pincel, no para abrir ningún tratado sellado.»"
+      "summary": "Fray Íñigo de Ávila (Iluminador) — «Sí, pedí el aceite. Tenía una costra de lacre en el mango de un pincel. ¿Ahora tengo que dar cuenta hasta de cómo limpio mis herramientas?»"
     },
     {
       "id": "testimonio_ilu_folio",
       "title": "Reacción del Iluminador a la hoja",
       "kind": "testimonio",
-      "summary": "Iluminador — «¿Has... has revisado detrás del altar? ¡Cállate, novicio! No entiendes lo que contiene esa hoja...»"
+      "summary": "Fray Íñigo de Ávila (Iluminador) — «Dale la vuelta… No, espera. ¿Quién más ha visto esa inicial? Guarda la hoja, Álvar. Yo no he robado nada.»"
     },
     {
       "id": "testimonio_prior",
       "title": "Mandato del Prior",
       "kind": "testimonio",
-      "summary": "Prior — «No se trata solo de un acceso indebido: si alguien llegó hasta la Cámara Prohibida y sustrajo un folio sellado, toda la crónica fundacional peligra. Tráeme pruebas firmes.»"
+      "summary": "Fray Gonzalo de Ledesma (Prior) — «Una cosa es entrar, otra llevarse algo. Averigua si falta alguna hoja. Si la encuentras, tráemela a mí, hijo. A nadie más.»"
     },
     {
       "id": "testimonio_pri_tratado",
       "title": "El Prior pide recuperar la hoja",
       "kind": "testimonio",
-      "summary": "Prior — «Mis temores eran ciertos... Encuentra el folio arrancado y demuestra quién disolvió el sello abacial. Cuando tengas la prueba concluyente, preséntamela aquí mismo.»"
+      "summary": "Fray Gonzalo de Ledesma (Prior) — «Así que falta la última hoja. Antes de darme un nombre, averigua quién pudo ablandar el sello y en qué manos acabó el folio. Quiero ver las pruebas.»"
     },
     {
       "id": "testimonio_monaguillo",
       "title": "Aviso del Monaguillo sobre el altar",
       "kind": "testimonio",
-      "summary": "Monaguillo — «En Laudes y Vísperas ayudo al Prior en el altar, y el resto del día ordeno los bancos del coro y los cirios. Por cierto... vi al Iluminador rondar cerca del altar más de la cuenta.»"
+      "summary": "Novicio Pablo (Monaguillo) — «Al acabar aquellas Vísperas me tocó recoger los cirios. Íñigo seguía junto al altar. Tuve que pedirle dos veces que me dejara pasar.»"
     },
     {
       "id": "testimonio_mon_hoja",
       "title": "El Monaguillo reconoce la hoja",
       "kind": "testimonio",
-      "summary": "Monaguillo — «Reconozco ese desgarrón en forma de cruz. Vi al Iluminador sacar la hoja de la manga y meterla bajo el mantel. Al arrodillarme olí el aceite.»"
+      "summary": "Novicio Pablo (Monaguillo) — «¡Esa cruz en el borde! La vi cuando Íñigo sacó el papel de la manga y lo metió bajo el mantel. Creí que era una estampa. No digas que te lo he contado.»"
+    },
+    {
+      "id": "testimonio_cop_cera",
+      "title": "Lope admite el sabotaje",
+      "kind": "testimonio",
+      "summary": "Fray Lope de Toro (Copista) — «Antes de Vísperas llené de cera el hueco del cerrojo. Aún me quedaba un poco entre las uñas cuando fui al coro.»"
     }
   ],
   "deductions": [
@@ -347,7 +353,7 @@
     {
       "id": "ded_coartada_rota",
       "title": "Dudas sobre la ronda",
-      "summary": "Lo ocurrido en el claustro durante Completas merece una segunda mirada. Contrasta los movimientos del Copista con cualquier rastro que lo sitúe en el Scriptorium.",
+      "summary": "Revisa la ronda de Rodrigo. ¿Quién pudo subir al Scriptorium cuando él bajaba al sur?",
       "pairs": [
         [
           "testimonio_copista",
@@ -400,7 +406,7 @@
       "id": "ded_culpable_copista",
       "title": "El Copista entró en Completas",
       "isFinalProof": true,
-      "summary": "La hora, el lugar y la identidad coinciden. El Copista entró en el Scriptorium durante Completas. Presenta la prueba al Bibliotecario o al Celador.",
+      "summary": "Lope de Toro entró en el Scriptorium al toque de Completas. La entrada por sí sola no prueba un robo.",
       "pairs": [
         [
           "registro_prestamos",
@@ -414,8 +420,8 @@
     },
     {
       "id": "ded_secreto_biblioteca",
-      "title": "El objetivo en la Cámara Prohibida",
-      "summary": "La Cámara Prohibida guardaba un tratado sellado. Alguien abrió el volumen y arrancó su última hoja. El hallazgo plantea una pregunta distinta a la del acceso al Scriptorium: ¿quién se llevó el folio?",
+      "title": "El tratado de la Sala Secreta",
+      "summary": "Alguien rompió el sello y arrancó la última hoja. La tinta sobre el desgarro llegó después. ¿Quién se llevó el folio?",
       "pairs": [
         [
           "mapa_biblioteca",
@@ -509,7 +515,7 @@
       "id": "ded_culpable_iluminador",
       "title": "El Iluminador sustrajo el folio",
       "isFinalProof": true,
-      "summary": "La cruz y la inicial partida encajan en el tratado del plano. Quien obtuvo el disolvente ocultó la hoja bajo el mantel. Ambas pistas señalan al Iluminador. Entrega el folio al Prior.",
+      "summary": "El desgarro y la inicial partida identifican la hoja. Íñigo de Ávila consiguió el aceite y ocultó el folio bajo el mantel del altar.",
       "requiresClues": [
         "folio_iglesia",
         "mapa_biblioteca",

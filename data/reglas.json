@@ -24,12 +24,12 @@
     {
       "id": "oficios_liturgicos",
       "title": "V. Culto y Vigilancia Continua",
-      "summary": "El Prior, los monjes y el Monaguillo asisten a Laudes y Vísperas en la Iglesia; por la noche el Celador patrulla tanto la Planta Baja y el Exterior como la galería de Celdas de la Segunda Planta."
+      "summary": "Fray Gonzalo preside Laudes y Vísperas en la Iglesia. Pablo atiende el altar. Rodrigo hace la ronda de noche por la planta baja, el exterior y la galería de celdas hasta su descanso."
     },
     {
       "id": "guia_estancias",
       "title": "VI. Guía de Estancias Diurnas",
-      "summary": "En Laudes y Vísperas el Prior, el Monaguillo, el Copista, el Boticario y el Iluminador rezan en la Iglesia. En Tercia trabajan en Scriptorium, Botica, Huerta, Jardín, Caballerizas y Almacenes. En Sexta casi toda la comunidad almuerza reunida en el Comedor de la Segunda Planta."
+      "summary": "En Laudes y Vísperas Gonzalo, Pablo, Lope e Íñigo rezan en la Iglesia. En Tercia trabajan en Scriptorium, Botica, Huerta, Jardín, Caballerizas y Almacenes. En Sexta casi toda la comunidad almuerza reunida en el Comedor de la Segunda Planta."
     },
     {
       "id": "confianza",
@@ -39,7 +39,7 @@
     {
       "id": "rondas",
       "title": "VIII. Rondas de Sexta",
-      "summary": "Al mediodía el Bibliotecario revisa la galería y entra en la cámara. Sigue sus pasos a distancia. El Prior visita las celdas de huéspedes y el Celador baja al Calabozo. Las puertas tienen pestillo interior."
+      "summary": "Al mediodía el Bibliotecario, fray Sancho, revisa la galería y entra en la Sala Secreta. Sigue sus pasos a distancia. El Prior visita las celdas de huéspedes y el Celador baja al Calabozo. Las puertas tienen pestillo interior. Puedes pasar tras un hermano autorizado o tomar sus llaves en sigilo mientras duerme, con el candil apagado."
     }
   ]
 }

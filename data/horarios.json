@@ -232,7 +232,7 @@
   "monks": [
     {
       "id": "bibliotecario",
-      "name": "Fray Malaquías (Bibliotecario)",
+      "name": "Fray Sancho de Alba (Bibliotecario)",
       "role": "Custodio del Scriptorium",
       "visualKey": "librarian",
       "speed": 1.65,
@@ -400,7 +400,7 @@
     },
     {
       "id": "copista",
-      "name": "Fray Adelmo (Copista)",
+      "name": "Fray Lope de Toro (Copista)",
       "role": "Escriba de manuscritos",
       "visualKey": "scribe",
       "speed": 1.8,
@@ -518,7 +518,7 @@
     },
     {
       "id": "celador",
-      "name": "Fray Anselmo (Celador)",
+      "name": "Fray Rodrigo (Celador)",
       "role": "Monje vigilante del claustro",
       "visualKey": "warden",
       "speed": 1.85,
@@ -714,7 +714,7 @@
     },
     {
       "id": "boticario",
-      "name": "Fray Remigio (Boticario y Médico)",
+      "name": "Fray Mendo (Boticario y Médico)",
       "role": "Médico, Maestro de Hierbas y Alquimia",
       "visualKey": "apothecary",
       "speed": 1.6,
@@ -839,7 +839,7 @@
     },
     {
       "id": "iluminador",
-      "name": "Fray Berengario (Iluminador)",
+      "name": "Fray Íñigo de Ávila (Iluminador)",
       "role": "Segundo copista y miniaturista",
       "visualKey": "illuminator",
       "speed": 1.85,
@@ -964,7 +964,7 @@
     },
     {
       "id": "prior",
-      "name": "Fray Severino (Prior)",
+      "name": "Fray Gonzalo de Ledesma (Prior)",
       "role": "Autoridad de la abadía",
       "visualKey": "prior",
       "speed": 1.5,
@@ -1105,7 +1105,7 @@
     },
     {
       "id": "jardinero",
-      "name": "Fray Mateo (Jardinero)",
+      "name": "Fray Pelayo (Jardinero)",
       "role": "Cuidador del Jardín y Patio",
       "visualKey": "gardener",
       "speed": 1.65,
@@ -1251,7 +1251,7 @@
     },
     {
       "id": "hortelano",
-      "name": "Fray Venancio (Hortelano)",
+      "name": "Fray Domingo (Hortelano)",
       "role": "Cultivador de la Huerta",
       "visualKey": "farmer",
       "speed": 1.6,
@@ -1376,7 +1376,7 @@
     },
     {
       "id": "cocinero",
-      "name": "Fray Teobaldo (Cocinero)",
+      "name": "Fray Pascual (Cocinero)",
       "role": "Hermano cocinero del Refectorio",
       "visualKey": "cook",
       "speed": 1.7,
@@ -1800,7 +1800,7 @@
     },
     {
       "id": "organista",
-      "name": "Fray Anselmo (Organista)",
+      "name": "Fray Beltrán (Organista)",
       "role": "Maestro organista y director del coro",
       "visualKey": "organist",
       "speed": 1.65,

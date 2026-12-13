@@ -1,4 +1,4 @@
-# Decisiones de diseño · A.4.0
+# Decisiones de diseño · A.4.4
 
 **Corte del 13 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
 
@@ -19,10 +19,12 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 
 | Acuerdo aprobado | Consecuencia |
 |---|---|
-| Reparto original y verosímil en Castilla | Elegir nombres propios en A.4.4. Conservar la relación entre oficios, diálogos, horarios y guardados. |
+| Reparto original y verosímil en Castilla | Álvar de Haro y Miranda protagoniza la aventura. [Reparto aprobado y voces](GUION_Y_MISIONES.md#3-reparto-y-conocimiento). Mantener los identificadores de horarios, preguntas, testimonios y resoluciones. |
 | Gerardo fue traicionado | En 1278 curó la peste con tinta negra. Otra persona usó la roja contra los 31 testigos. El Tratado recoge el secreto. La denuncia posterior es un hecho distinto. |
 | Concilio de Salamanca y proceso templario | El otoño de 1310 sitúa la intriga. Las actas dan al antagonista un motivo para querer cambiar lo escrito. |
 | Redención del Prior | Depende de la confrontación, de las decisiones del jugador y de que el Prior asuma su responsabilidad. No exige completar todas las opcionales. |
+
+**Continuidad aplicada en A.4.4.** Íñigo sustrae el folio antes de Vísperas. Lope prepara después el cerrojo y entra en Completas. La rúbrica doble de Lope de Toro o su admisión corroborada por Rodrigo prueban la entrada. El robo exige sus propias pruebas. Se distinguen la Sala Secreta del prototipo y la futura Cámara de Seshat. La [cronología interna](GUION_Y_MISIONES.md#la-víspera-de-la-investigación) no cambia las rutinas. El autor del borrado de 1278 sigue abierto.
 
 ## Arte y arquitectura
 
@@ -43,9 +45,8 @@ La lámina **Concepto 01 · Otoño castellano** es la referencia aprobada. La si
 |---|---|
 | A.4.1 | ¿Qué huella o testimonio independiente demuestra cada acusación? ¿Cómo se rectifica una hipótesis? |
 | A.4.2 | ¿Qué cerraduras quedan excluidas de la llave maestra? ¿Qué otras oportunidades hay para entrar y salir? ¿Cómo se perciben cansancio y sospecha? |
-| A.4.4 | ¿Qué nombres sustituyen a los actuales? ¿Qué pasó exactamente entre el sabotaje, la rotura del sello y la entrada del Copista? |
 | A.5 | ¿Qué escalas funcionan en cada resolución? ¿Cómo se representan el barro, la lluvia y los reflejos sin ocultar pistas? |
 | A.6.1 | ¿Cuántas plantas, qué tamaño y qué conexiones tendrá la Torre? ¿Se incluye el observatorio? ¿Se usan dos planos discrepantes? |
-| Antes de B | ¿Quién traicionó a Gerardo, por qué eligió a esos testigos, qué sobrevivió y quién lo sabía? ¿Qué desea alterar Orsini? ¿Cómo se transmite la Paleta y qué cuesta restituir los nombres? ¿Cómo se recupera el texto del folio? |
+| Antes de B | ¿Quién traicionó a Gerardo, por qué eligió a esos testigos, qué sobrevivió y quién lo sabía? ¿Qué desea alterar Raniero? ¿Cómo se transmite la Paleta y qué cuesta restituir los nombres? ¿Cómo se recupera el texto del folio? |
 
 **Criterio editorial de A.4.0.** Se mantienen S1, I1, P2, P3 y P6 como requisitos del guion previo y se protegen frente al archivado. P1, P4, P5 e I2 siguen siendo opcionales. Revisar la disponibilidad de sus fuentes antes de implementar B. La identidad del traidor sigue sin asignarse.

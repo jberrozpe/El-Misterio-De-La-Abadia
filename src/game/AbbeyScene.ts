@@ -1056,7 +1056,7 @@ export class AbbeyScene extends Phaser.Scene {
             displayObjects.push(runner);
           }
 
-          // Alfombra íntima en el dormitorio del Bibliotecario (Cámara Prohibida NO)
+          // Alfombra íntima en el dormitorio del Bibliotecario (excepto la Sala Secreta)
           for (let rgy = 20; rgy <= 22; rgy++) {
             for (let rgx = 71; rgx <= 74; rgx++) {
               const bPos = gridToIso(rgx + 0.5, rgy + 0.5);
@@ -4004,9 +4004,9 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public unlockAllClues(): void {
-    this.mystery.unlockAllClues();
+    this.mystery.unlockAllClues(false);
     this.audio.play('pagina_pergamino');
-    this.alertMessage = 'Todas las pistas y testimonios desbloqueados en el cuaderno (Tab).';
+    this.alertMessage = 'Pistas materiales anotadas. Los testimonios se obtienen hablando con los hermanos.';
     this.alertMessageTimer = 3.2;
     this.emitHudSnapshot();
   }
@@ -4367,11 +4367,10 @@ export class AbbeyScene extends Phaser.Scene {
       this.audio.play('sospecha_alerta');
       this.pendingNightEscortMonkId = monkId;
       options = [];
-    } else if (
-      firstPartSolved &&
-      (monkId === 'bibliotecario' || monkId === 'copista' || monkId === 'celador')
-    ) {
-      greeting = data.greetings.solved;
+    } else if (firstPartSolved && data.greetings.afterIntrusion) {
+      greeting = data.greetings.afterIntrusion;
+    } else if (data.greetings.informedBy && this.mystery.isDiscovered(data.greetings.informedBy)) {
+      greeting = data.greetings.informed ?? greeting;
     } else if (this.globalSuspicion >= 50) {
       greeting = data.greetings.highSuspicion;
     } else if (this.isNightSlot(slotId)) {
@@ -4380,7 +4379,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     this.activeDialogue = {
       monkId,
-      speaker: data.speaker,
+      speaker: monk?.def.name ?? data.speaker,
       greeting,
       nightRiskTriggered,
       suspicionBlockedCount,
@@ -4421,10 +4420,7 @@ export class AbbeyScene extends Phaser.Scene {
       this.mystery.resolveCase(data.speaker, opt.id);
       this.pendingNightEscortMonkId = null;
       this.audio.play('deduccion_ok');
-      this.alertMessage =
-        opt.id === 'pri_resolver_final'
-          ? 'El Prior guarda el folio bajo llave. El Iluminador será juzgado, pero la deuda que ocultaba el folio apunta a algo mucho mayor. Esto es solo el principio.'
-          : `Has probado ante el ${data.speaker} que el Copista entró en el Scriptorium. Aún falta averiguar qué buscaba.`;
+      this.alertMessage = opt.notice ?? opt.response;
       this.alertMessageTimer = 7.0;
       caseResolved = true;
     } else {
@@ -4432,6 +4428,10 @@ export class AbbeyScene extends Phaser.Scene {
     }
 
     if (firstAnswer || grantedClueTitle || caseResolved) {
+      // Una confesión puede invalidar la coartada en la misma conversación.
+      this.activeDialogue.options = this.mystery.getAvailableDialogueOptions(monkId, slot.id, this.globalSuspicion);
+      this.activeDialogue.suspicionBlockedCount = this.mystery.countSuspicionBlockedOptions(monkId, slot.id, this.globalSuspicion);
+      this.onOpenDialogue?.(this.activeDialogue);
       this.syncLibraryDoorState(true);
       this.saveToSlot('auto');
     }

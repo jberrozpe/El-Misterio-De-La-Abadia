@@ -1,12 +1,12 @@
 # La Paleta de Seshat · Guion y continuidad
 
-**Documento interno con revelaciones del desenlace · A.4.0 · 13 de diciembre de 2026**
+**Documento interno con revelaciones del desenlace · A.4.4 · 13 de diciembre de 2026**
 
 Salamanca, otoño de 1310. El monasterio benedictino de San Millán de las Peñas se prepara para el concilio que examinará la causa de los templarios. Quien pueda cambiar lo que queda escrito en las actas tendrá poder sobre lo que se recordará.
 
 El [concilio del 21 de octubre](https://www.mgh-bibliothek.de/dokumente/a/a024520.pdf#page=15) es el anclaje histórico. La cercanía del concilio da urgencia al relato. Los ciclos del reloj litúrgico gobiernan las rutinas y la luz. Solo los acontecimientos y las resoluciones hacen avanzar la trama. No hay cuenta atrás de días.
 
-**Alcance actual.** M1 y M2 son jugables hasta la entrega del folio. Las correcciones de A.4, la Torre, M3–M6 y los finales describen trabajo futuro. Consultar el [plan](PLAN_DESARROLLO.md) y el [registro de decisiones](DECISIONES_DISENO.md) para distinguir acuerdos de propuestas.
+**Alcance actual.** M1 y M2 son jugables hasta la entrega del folio. La Torre, M3–M6 y los finales describen trabajo futuro. Consultar el [plan](PLAN_DESARROLLO.md) y el [registro de decisiones](DECISIONES_DISENO.md) para distinguir acuerdos de propuestas.
 
 ## 1. El objeto: la Paleta de Seshat
 
@@ -43,11 +43,11 @@ Trasfondo de ficción. Los episodios antiguos pueden llegar al jugador a través
 | **c. 1002** | Su discípulo mozárabe **Fray Eulogio** se la arrebata y huye al norte. Anota: «Borré mi nombre de mi madre por no ver su llanto». |
 | **Finales del siglo XI, Toledo** | Pasa a la biblioteca episcopal. El arzobispo **Bernardo de Sédirac** la usa dos veces en secreto contra la comunidad judía y mudéjar. Muere con un nombre ajeno en los labios. |
 | **c. 1150-1250** | Circula entre escribanías como la «Paleta de las Lágrimas». Deja pueblos que olvidan a un santo y linajes sin nombre. |
-| **1255** | El abad **Fruela** la compra a un mercader como «paleta de San Jerónimo». La guarda en la Cámara Prohibida sin conocer su poder. |
+| **1255** | El abad **Fruela** la compra a un mercader como «paleta de San Jerónimo». La guarda en la futura Cámara de Seshat sin conocer su poder. |
 | **1278 · Curación** | Gerardo detiene la peste con tinta negra. El Mozo, entonces niño, es uno de los sanados. |
 | **1278 · Traición** | Otra persona usa después la tinta roja para borrar la identidad de **31 testigos del milagro**. Gerardo descubre la traición, escribe y sella el Tratado y oculta la Paleta. Se le responsabiliza del borrado. |
-| **1281** | Orsini, discípulo de Gerardo, lee el Tratado y lo denuncia. Gerardo muere en prisión. El futuro Prior jura vengarlo. La denuncia no identifica por sí sola a quien utilizó el rojo tres años antes. La autoridad que instruyó el proceso queda por documentar. |
-| **1310** | Orsini, ya cardenal y gravemente enfermo, llega con motivo del concilio. Desea curarse y aprovechar la Paleta para influir en el proceso templario. El documento que pretende cambiar está por decidir. |
+| **1281** | Raniero, discípulo de Gerardo, lee el Tratado y lo denuncia. Gerardo muere en prisión. El futuro Prior jura vengarlo. La denuncia no identifica por sí sola a quien utilizó el rojo tres años antes. La autoridad que instruyó el proceso queda por documentar. |
+| **1310** | Raniero, ya cardenal y gravemente enfermo, llega con motivo del concilio. Desea curarse y aprovechar la Paleta para influir en el proceso templario. El documento que pretende cambiar está por decidir. |
 
 **Preguntas reservadas al guionista.** ¿Quién traicionó a Gerardo y por qué eligió a esos 31 testigos? ¿Qué supieron sus discípulos? ¿Qué conserva la lista y qué recuerda el Mozo de su hermano? ¿Cómo se conecta el encubrimiento con el homicidio de 1310? El jugador deberá poder encontrar las respuestas en pruebas del mundo.
 
@@ -55,24 +55,41 @@ Trasfondo de ficción. Los episodios antiguos pueden llegar al jugador a través
 
 ## 3. Reparto y conocimiento
 
-Se ha aprobado un reparto original. Los nombres que siguen son referencias de trabajo hasta A.4.4. Mantener los identificadores de [horarios](../data/horarios.json) y [diálogos](../data/dialogos.json) al cambiar los nombres visibles. Distinguir al Celador del Organista (Anselmo) y al Jardinero del primer novicio del coro (Mateo).
+Reparto aprobado en A.4.4. Se conservan los identificadores de [horarios](../data/horarios.json) y [diálogos](../data/dialogos.json). Los secretos de esta tabla son para guion. El jugador solo conoce lo que ha observado o le han contado.
 
-| Personaje | Papel | Secreto |
+| Personaje | Oficio y voz | Qué sabe o qué calla |
 |---|---|---|
-| **Novicio** (jugador) | Astuto, sediento de saber | La Paleta le tentará por quererlo saber todo |
-| **Prior Severino** | Mentor. Cerebro y cómplice | Ordenó la muerte de Orsini por venganza y para proteger la Paleta. Nunca se mancha las manos. Aún no ha podido abrir la Cámara |
-| **Cardenal Ludovico Orsini** | Víctima | Estaba enfermo y buscaba la Paleta |
-| **Fray Bernardo de Aguirre** | Inquisidor | Era protegido de Orsini y cree que el novicio es el asesino. Es honesto y metódico |
-| **Iluminador** | Responsable de la sustracción en M2 | Es hijo ilegítimo de Gerardo y quería la verdad sobre su padre |
-| **Copista** | Entró en M1 y encontró el sello roto | Quería leer el Tratado |
-| **Fray Malaquías, Bibliotecario** | **Asesino**, brazo ejecutor del Prior | Fue también discípulo de Gerardo y es el amigo más antiguo del Prior. Mató a Orsini por obediencia y por lealtad al abad muerto. Escribe con bermellón, la tinta que «borra» |
-| **Boticario** | Testigo | Trataba en secreto el tumor del cardenal |
-| **Mozo de cuadras** | Testigo | Fue «sanado» de niño; su hermano mayor desapareció de la memoria del pueblo |
-| **Celador, Monaguillo, resto** | Ambiente y testigos | El Celador conoce su ronda y el Monaguillo vio al Iluminador cerca del altar. Ninguno presenció el robo |
+| **Álvar de Haro y Miranda** | Novicio curioso, de preguntas directas | Teme olvidar la canción que cantaba su madre al coser. Ignora la naturaleza de la Paleta. |
+| **Fray Gonzalo de Ledesma** | Prior y mentor paternal. Escoge qué preguntar y a quién | Recibe los partes de la puerta y la ronda. Reclama para sí la hoja. En el arco futuro ordena matar a Raniero por venganza y para proteger la Paleta. No ha abierto la Cámara de Seshat. |
+| **Fray Sancho de Alba** | Bibliotecario paciente. Enseña a leer las huellas materiales | Puede explicar la llave, el calco y el cosido. Quiere zanjar M1. Discípulo de Gerardo y viejo amigo de Gonzalo, ejecutará la orden por lealtad. Usa bermellón en los índices. |
+| **Fray Lope de Toro** | Copista orgulloso y nervioso | Preparó el acceso para leer el tratado. Encontró el sello roto. Desconoce quién se llevó la hoja. |
+| **Fray Íñigo de Ávila** | Iluminador celoso de sus materiales | Sustrajo el folio. Alega que el aceite era para limpiar un pincel. Oculta que es hijo ilegítimo de Gerardo y busca la verdad sobre su padre. |
+| **Fray Rodrigo** | Celador de pocas palabras | Vio subir una figura sin luz. Solo la identifica al recibir las pruebas. |
+| **Fray Mendo** | Boticario y médico, irónico y discreto | Conoce las entregas. Cedió el aceite sin licencia. El tratamiento del tumor de Raniero se reserva para P1. |
+| **Martín** | Mozo de cuadras, afectuoso y supersticioso | Sanado de niño. Recuerda el jergón para dos. El nombre de su hermano mayor, Yago, queda para P4. |
+| **Pablo** | Monaguillo inquieto | Vio a Íñigo junto al altar. Al ver el folio reconoce el desgarro y recuerda cómo lo ocultó. No presenció la sustracción. |
+| **Fray Pelayo y fray Domingo** | Jardinero contemplativo y hortelano práctico | Observan la tierra, las heladas y el consumo de la comitiva. |
+| **Fray Pascual** | Cocinero generoso y quejumbroso | El proceso templario le preocupa por los comensales que traerá el concilio. |
+| **Fray Beltrán, Mateo y Lucas** | Organista exigente y dos novicios del coro, uno competitivo y otro bromista | Distinguen voces y pasos. Ninguno identifica al intruso. |
 
----
+### La víspera de la investigación
 
-**Continuidad de voz.** El novicio debe tener un recuerdo concreto que tema perder. El Prior conoce el encargo y administra lo que revela. El Bibliotecario puede decir una verdad útil antes de omitir un dato. El Copista cambia su versión tras admitir la entrada. El Iluminador distingue entre explicar el aceite, negar el robo y reaccionar al folio. Anotar cada declaración tal como se oyó y conservar las anteriores para poder compararlas.
+Cronología interna de la noche excepcional anterior al comienzo. Las horas fijan el orden para guion. No se repiten con el reloj de las jornadas jugables.
+
+| Hora | Hechos y límites de la prueba |
+|---|---|
+| 09:15 · Tercia | Mendo entrega a Lope tinta de agallas y cera blanda. Son útiles habituales. |
+| 17:45 · Sexta | Íñigo retira índigo y aceite sin licencia. Aprovecha la revisión de Sancho para pasar tras él y queda oculto entre los anaqueles. |
+| 18:00–18:10 | Íñigo ablanda el lacre, lo parte al levantarlo y arranca el folio. La inicial queda dividida. Sale por el pestillo interior antes de Vísperas. |
+| 18:20 | Lope calza con cera el hueco del cerrojo del Scriptorium. A las 18:30 Sancho gira la llave sin comprobar el cierre. La cera explica la entrada nocturna, no el robo anterior. |
+| 18:50 | Al terminar el oficio, Íñigo esconde el folio bajo el mantel. Pablo lo ve mientras recoge los cirios. |
+| 22:00–22:05 · Completas | Rodrigo baja al sur. Lope sube sin farol y empuja la puerta. Al apuntar por costumbre su consulta en el registro, apoya la hoja fresca sobre el atril. Raspa la firma. El calco «Lo…», la terminación «…pe de Toro», la rúbrica doble y la mancha triangular permiten cotejar los dos soportes. |
+| 01:30–01:40 · Todavía Completas | Tras esperar la retirada de Sancho, Lope pasa detrás de él antes del cierre de la Sala Secreta. Encuentra el tratado ya mutilado. Deja tinta sobre el desgarro y sale sin llevarse el folio. |
+| 05:40 · Antes de Laudes | Sancho encuentra abierta la puerta del Scriptorium. Gonzalo reúne su aviso y el de Rodrigo y deja la nota a Álvar. |
+
+**Continuidad jugable.** Al admitir la entrada, Lope deja de sostener la coartada. Se conserva la primera declaración y se puede preguntar por la cera. Por cualquiera de las dos vías, tras M1 se le puede preguntar por el tratado. El Prior espera el parte de M1 antes de pedir la hoja. Íñigo puede explicar el aceite incluso si Álvar ya le ha enseñado el folio. Tras la entrega se retiran las preguntas que exigen conservarlo. La investigación termina ahí.
+
+**Reparto futuro, solo en guion.** El cardenal Raniero de Viterbo, enfermo y ambicioso, quiere curarse e intervenir en el proceso templario. El inquisidor fray Gutierre de Saldaña, protegido de Raniero, es metódico y honesto aunque crea culpable a Álvar. Maese Tommaso da Lucca, secretario del cardenal, mide cada palabra. Fernán es un alguacil veterano y prudente, Gil obedece sin pensar. El Hermano sin Rostro conserva su denominación. Nada de ello identifica al traidor de 1278.
 
 ## 4. Misiones y requisitos
 
@@ -106,7 +123,7 @@ flowchart TD
 | M3 · La muerte del cardenal | Homicidio, traslado y montaje de la escena | Acreditar el asesinato y desmontar las pruebas plantadas en I1 abre M4. |
 | M4 · Borrados y nombres perdidos | La desaparición de nombres altera la memoria y deja rastros | Contrastar testimonios y registros abre M5. |
 | M5 · La herencia de Gerardo | Quién ejecutó el homicidio y quién dio la orden | Resolver ambas atribuciones con P2 y P3 y obtener la cifra de P6 permite pasar a M6. |
-| M6 · La Cámara Prohibida | Cómo localizar y abrir el acceso oculto | Interpretar folio y cifra, confrontar a los responsables y decidir el destino de la Paleta. |
+| M6 · La Cámara de Seshat | Cómo localizar y abrir el acceso oculto | Interpretar folio y cifra, confrontar a los responsables y decidir el destino de la Paleta. |
 
 ### 4.2 Hilos que deben seguir accesibles
 
@@ -126,16 +143,16 @@ Se conserva la clasificación obligatoria del guion previo. Un hilo puede empeza
 |---|---|---|
 | I2 · Confianza del inquisidor | Tras I1, persuadirlo de que colabore | Acceso consentido al proceso de Gerardo y posibilidad de pacto. También se puede consultar el expediente mediante sigilo. |
 | P1 · Enfermedad del cardenal | El Boticario explica el tratamiento y el frasco | Revela un motivo privado y permite decidir cómo informar sobre la muerte. |
-| P4 · El hermano del Mozo | Dar un nombre al recuerdo de Martín y reconstruir la lista | Permite intentar la restitución de los 31. |
+| P4 · El hermano del Mozo | Recuperar el nombre de Yago, hermano de Martín y reconstruir la lista | Permite intentar la restitución de los 31. |
 | P5 · El hombre sin cara | Visitar al Hermano sin Rostro en la enfermería | Su memoria fragmentaria orienta sobre el ritual de anulación. |
 
 ### 4.4 Desarrollo y límites de las conclusiones
 
-**M1 · La puerta.** El Prior pide discreción. La cera de la cerradura explica el método. El cirio del banco no puede corroborar por segunda vez lo que ya se dedujo de él. Una silueta vista por el Celador no basta para identificar al intruso. Diseñar vías independientes por declaraciones y rastros materiales. La admisión del Copista revela que llegó cuando el sello ya estaba roto. El Bibliotecario insiste en cerrar el asunto.
+**M1 · La puerta.** El Prior pide discreción. La cera de la cerradura explica el método. El cirio del banco no puede corroborar por segunda vez lo que ya se dedujo de él. Una silueta vista por el Celador no basta para identificar al intruso. La ronda y la admisión permiten probar la entrada sin el registro. Tras presentar las pruebas se puede preguntar por el estado del sello. El Bibliotecario insiste en cerrar el asunto.
 
-**M2 · La hoja.** El plano conduce al archivo reservado. El tratado tiene el sello roto y le falta su última hoja. El folio apareció bajo el altar. Verificar su procedencia y distinguir el uso habitual del índigo de una prueba de sustracción. El Monaguillo vio al Iluminador rondar el altar. El recibo del aceite, el borrador y las declaraciones deben permitir contrastar su versión. Conservar los hallazgos anticipados. El Prior guarda el folio bajo llave. Antes de M6, concretar cómo recupera el jugador el texto cifrado.
+**M2 · La hoja.** El plano conduce al archivo reservado. El tratado tiene el sello roto y le falta su última hoja. El folio apareció bajo el mantel del altar. Verificar su procedencia y distinguir el uso habitual del índigo de una prueba de sustracción. El Monaguillo vio al Iluminador rondar el altar. El recibo del aceite, el borrador y las declaraciones deben permitir contrastar su versión. Conservar los hallazgos anticipados. El Prior guarda el folio bajo llave. Antes de M6, concretar cómo recupera el jugador el texto cifrado.
 
-**M3 · El cadáver.** Mostrar a Orsini vivo antes del desenlace de M2. Tras la entrega, el Mozo lo encuentra muerto en las caballerizas en Maitines. Falta escribir qué exigencia o decisión precipita su muerte. Examinar la supuesta despedida de un zurdo escrita con la derecha, su enfermedad, el golpe en la nuca y la puerta forzada. Contrastar la letra con un original de la Hospedería. Reconstruir por separado la muerte y el traslado. Conservar como pistas previstas `carta_despedida`, `frasco_infusion`, `huella_barro`, `candil_apagado`, `libro_visitas_cardenal` y `herraje_nuevo`. Fijar si el frasco desaparecido es el plantado.
+**M3 · El cadáver.** Mostrar a Raniero vivo antes del desenlace de M2. Tras la entrega, el Mozo lo encuentra muerto en las caballerizas en Maitines. Falta escribir qué exigencia o decisión precipita su muerte. Examinar la supuesta despedida de un zurdo escrita con la derecha, su enfermedad, el golpe en la nuca y la puerta forzada. Contrastar la letra con un original de la Hospedería. Reconstruir por separado la muerte y el traslado. Conservar como pistas previstas `carta_despedida`, `frasco_infusion`, `huella_barro`, `candil_apagado`, `libro_visitas_cardenal` y `herraje_nuevo`. Fijar si el frasco desaparecido es el plantado.
 
 **M4 · El vacío.** Cotejar las 31 tumbas, el cenotafio y el registro de préstamos. El Mozo recuerda haber tenido un hermano sin poder nombrarlo. El diario del Boticario apunta al Hermano sin Rostro. Tratar el supuesto raspado con cuchilla como una primera interpretación. Hace falta un detalle observable para distinguir censura humana y borrado sobrenatural.
 
@@ -150,7 +167,7 @@ Se conserva la clasificación obligatoria del guion previo. Un hilo puede empeza
 | **Llegada (paso de M3)** | El novicio es el asesino | Registra celdas y cuadernos. Si confisca llaves, debe quedar una vía para defenderse. Abre I1 |
 | **Al resolver I1** | Hay una trampa montada contra el novicio | Pasa a observarle con curiosidad. Abre I2 |
 | **Al resolver I2** | El novicio puede ser un aliado | Permite acceder a sus papeles: el proceso contra Gerardo |
-| **Al resolver M5** | Reconoce que Orsini no era inocente | Duda de su propio mentor |
+| **Al resolver M5** | Reconoce que Raniero no era inocente | Duda de su propio mentor |
 | **En M6** | Reconoce la verdad | Exige la Paleta para la Iglesia |
 
 **Plantadas contra el novicio:** frasco de beleño y cuchilla de copista en su celda (obra del Bibliotecario, por orden del Prior). Sus anotaciones sobre el folio se leen como móvil. La **sospecha acumulada** del jugador alimenta la tesis del inquisidor, pero solo cuando se genera, nunca por el paso del tiempo.
@@ -173,7 +190,7 @@ Tras M6, la investigación delimita las opciones y el jugador elige. Se mantiene
 | Anular la Paleta | Conocer el ritual por P5 | El novicio escribe y tacha su nombre. La abadía lo olvida. |
 | Restituir los nombres | Lista de P4 y ritual de P5 | El novicio devuelve los nombres y se borra a sí mismo. |
 | Pacto con el inquisidor | Confianza ganada en I2 | Ambos sellan la Paleta bajo custodia pactada. |
-| Sepultar en paz | Enfermedad de P1 y revelación de P6 | El Iluminador queda como guardián y Orsini recibe sepultura digna. |
+| Sepultar en paz | Enfermedad de P1 y revelación de P6 | El Iluminador queda como guardián y Raniero recibe sepultura digna. |
 | Entregarla a la Iglesia | Sin opcionales | El inquisidor obtiene el control del instrumento que puede alterar las actas. |
 | Usarla | Sin opcionales | El novicio se salva a costa de sus recuerdos y se convierte en el nuevo dueño. |
 
@@ -189,12 +206,12 @@ El mapa actual tiene dos plantas y 36 zonas. Estas dependencias ya existen, aunq
 *(Opcionales para el final: Portería y Cripta bajo la Iglesia).*
 
 ### 8.2 Personajes nuevos y cambios
-- **Previstos:** Cardenal Ludovico Orsini (vivo al inicio, muere tras M2), Secretario del cardenal, Inquisidor Fray Bernardo (llega en M3), Alguaciles 1 y 2, Hermano sin Rostro (en Enfermería).
-- **Existentes que cambian:** Iluminador (pasa al Calabozo tras M2), Prior Severino (puede visitar el archivo tras M2 sin conocer la entrada a la Cámara), Bibliotecario Malaquías (vigilado tras M5, arrestado tras M6), más ajustes en Celador, Mozo, Boticario, Copista y Monaguillo.
+- **Previstos:** Cardenal Raniero de Viterbo (vivo al inicio, muere tras M2), su secretario maese Tommaso da Lucca, Inquisidor fray Gutierre de Saldaña (llega en M3), alguaciles Fernán y Gil, Hermano sin Rostro (en Enfermería).
+- **Existentes que cambian:** Iluminador (pasa al Calabozo tras M2), Prior Gonzalo de Ledesma (puede visitar el archivo tras M2 sin conocer la entrada a la Cámara), Bibliotecario Sancho de Alba (vigilado tras M5, arrestado tras M6), más ajustes en Celador, Mozo, Boticario, Copista y Monaguillo.
 
 ### 8.3 La Torre como parte de la investigación
 
-En A.3, el juego llama «Cámara Prohibida» al lugar que contiene el tratado. En la nueva Torre ese destino de M2 será el **archivo reservado**. La **Cámara de Seshat** del sótano secreto se reserva para M6. Mantener esta distinción en objetivos, planos y diálogos cuando cambie el mapa.
+En A.4.4, el juego llama «Sala Secreta» al lugar que contiene el tratado. En la nueva Torre ese destino de M2 será el **archivo reservado**. La **Cámara de Seshat** del sótano secreto se reserva para M6. Mantener esta distinción en objetivos, planos y diálogos cuando cambie el mapa.
 
 Recorrido narrativo propuesto para validar en A.6.1. En M1 se reconoce la conexión con el Scriptorium. En M2 el jugador interpreta el plano para llegar al archivo. M3 permite contrastar itinerarios. En M4 dos planos pueden revelar un volumen omitido. M5 aporta la cifra. Solo en M6 se interpreta el acceso al sótano. La geometría y los pisos concretos siguen abiertos.
 

@@ -1,3 +1,4 @@
+import dialogues from '../../data/dialogos.json';
 import Phaser from 'phaser';
 import type {
   FloorId,
@@ -85,20 +86,6 @@ export type MonkWorkActivity =
   | 'stables'
   | 'apothecary'
   | 'idle';
-
-const ROLE_MURMURS: Record<string, string[]> = {
-  prior: ['Ora et labora...', 'La regla sostiene esta abadía.', 'Dios vele por nosotros.'],
-  bibliotecario: ['Cada códice en su anaquel...', 'Silencio en la galería.', 'Qué frío entre los pergaminos.'],
-  copista: ['Esta tinta se espesa con el frío.', 'Con pulso firme...', 'Otro folio por copiar.'],
-  iluminador: ['Un toque de bermellón aquí...', 'El pan de oro luce mejor de día.', 'Qué miniatura tan fina.'],
-  boticario: ['Esta tintura reposa bien.', 'Salvia, romero y miel...', 'Cuidado con este frasco.'],
-  celador: ['Todo en orden por aquí.', 'Ninguna puerta sin cerrojo.', 'Mantén los ojos abiertos.'],
-  cocinero: ['El caldo ya casi hierve.', 'Más leña para el hogar...', 'El pan huele de maravilla.'],
-  jardinero: ['Hay que podar estos setos.', 'La helada aprieta las hojas.', 'El patio luce sereno.'],
-  hortelano: ['La tierra está dura hoy.', 'Buenas coles para el refectorio.', 'A labrar este bancal.'],
-  mozo: ['Tranquilo, muchacho...', 'Paja fresca para las cuadras.', 'Buen caballo, descansa.'],
-  monaguillo: ['Kyrie eleison...', 'Los cirios están listos.', 'Pronto tocará la campana.']
-};
 
 const NIGHT_MURMURS = [
   'Qué silencio tan extraño...',
@@ -839,15 +826,17 @@ export class MonkAgent {
     if (this.floor !== ctx.playerFloor || this.state !== 'RUTINA' || this.isSleeping) return;
     const distToPlayer = Math.hypot(ctx.playerGx - this.gx, ctx.playerGy - this.gy);
 
+    const voice = dialogues.monks[this.def.id as keyof typeof dialogues.monks].ambient;
+
     // 1. Saludo o mirada recelosa cuando el protagonista pasa cerca de día en zona permitida
     if (!ctx.isNight && !ctx.playerRestricted && distToPlayer < 2.5 && this.playerGreetCooldown <= 0 && this.speechTimer <= 0) {
       this.playerGreetCooldown = 26 + Math.random() * 14;
       this.lookAt(ctx.playerGx, ctx.playerGy, Math.min(1, dt * 18 + 0.6));
       if (ctx.globalSuspicion >= 40) {
-        const wary = ['Andáis muy inquieto hoy...', '¿Qué buscáis por aquí?', 'No os demoréis, novicio.'];
+        const wary = [voice.wary, '¿Qué buscas por aquí?', 'No te demores, Álvar.'];
         this.sayBrief(wary[Math.floor(Math.random() * wary.length)], 2.6);
       } else {
-        const greets = ['Paz, novicio.', 'Dios os guarde.', 'Que sea buena la jornada.'];
+        const greets = [voice.greeting, 'Dios te guarde.', 'Buen día, Álvar.'];
         this.sayBrief(greets[Math.floor(Math.random() * greets.length)], 2.4);
       }
       return;
@@ -887,7 +876,7 @@ export class MonkAgent {
 
       const pool = ctx.isNight
         ? NIGHT_MURMURS
-        : ROLE_MURMURS[this.def.id] ?? ROLE_MURMURS.copista;
+        : voice.murmurs;
       this.sayBrief(pool[Math.floor(Math.random() * pool.length)], 2.9);
     }
   }

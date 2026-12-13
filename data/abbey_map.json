@@ -882,7 +882,7 @@
         },
         {
           "id": "biblioteca_prohibida",
-          "label": "Biblioteca — Cámara Prohibida",
+          "label": "Biblioteca — Sala Secreta",
           "minGx": 70,
           "maxGx": 85.9,
           "minGy": 19,
@@ -1489,7 +1489,7 @@
           "maxGx": 48.9,
           "minGy": 1,
           "maxGy": 5.4,
-          "label": "Celda de Fray Mateo (Coro)",
+          "label": "Celda de Mateo (Coro)",
           "labelGx": 47,
           "labelGy": 0.45
         },
@@ -1499,7 +1499,7 @@
           "maxGx": 53.9,
           "minGy": 1,
           "maxGy": 5.4,
-          "label": "Celda de Fray Lucas (Coro)",
+          "label": "Celda de Lucas (Coro)",
           "labelGx": 52,
           "labelGy": 0.45
         },
