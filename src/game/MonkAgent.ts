@@ -16,6 +16,7 @@ import { firstBlockingFraction } from './interactionReach';
 export type MonkSnapshot = ReturnType<MonkAgent['capture']>;
 
 export interface MonkWorldContext {
+  peers?: MonkAgent[];
   playerFloor: FloorId;
   roomAt: (floor: FloorId, gx: number, gy: number) => string | undefined;
   stairs: StairLink[];
@@ -243,7 +244,7 @@ export class MonkAgent {
     this.currentRoutine = routine;
     this.waypointIndex = 0;
     this.waitTimer = 0;
-    this.blockedRetryTimer = 0;
+    this.blockedRetryTimer = instantPlace ? 0 : routine.delay ?? 0;
     if (instantPlace || this.state === 'RUTINA') this.path = [];
 
     if (instantPlace) {
@@ -392,7 +393,9 @@ export class MonkAgent {
 
     if (this.peerPauseTimer > 0) {
       this.peerPauseTimer = Math.max(0, this.peerPauseTimer - dt);
-      if (this.peerLookTarget && this.state === 'RUTINA' && !this.isSleeping) {
+      if (this.peerLookTarget && this.state === 'RUTINA' && !this.isSleeping &&
+          !(ctx.peers && ctx.playerRestricted && ctx.playerFloor === this.floor &&
+            Math.hypot(ctx.playerGx - this.gx, ctx.playerGy - this.gy) <= this.getDetectionRange(ctx))) {
         this.lookAt(this.peerLookTarget.gx, this.peerLookTarget.gy, dt * 8);
         this.walkFrame = 0;
         this.syncVisuals(ctx);
@@ -409,7 +412,8 @@ export class MonkAgent {
       this.headingToBed = wantsToSleep;
       this.path = [];
       this.waitTimer = 0;
-      this.blockedRetryTimer = 0;
+      // Escalonar la salida de las celdas tras el despertar común de las 05:30.
+      this.blockedRetryTimer = !wantsToSleep && ctx.peers ? ctx.peers.indexOf(this) * .85 : 0;
     }
     if (this.isSleeping && (!wantsToSleep || this.state !== 'RUTINA')) {
       this.isSleeping = false;
@@ -570,6 +574,7 @@ export class MonkAgent {
     height: number,
     isWalkable: (x: number, y: number) => boolean
   ): void {
+    this.isSleeping = false;
     this.state = 'ESCOLTA';
     this.path = findGridPath({ gx: this.gx, gy: this.gy }, target, width, height, isWalkable);
   }
@@ -624,6 +629,8 @@ export class MonkAgent {
 
       const distToStair = Math.hypot(stair.fromGx - this.gx, stair.fromGy - this.gy);
       if (distToStair < 0.28) {
+        if (ctx.peers?.some(other => other !== this && other.floor === stair.toFloor &&
+          Math.hypot(other.gx - stair.toGx, other.gy - stair.toGy) < .65)) return 'moving';
         this.floor = stair.toFloor;
         this.gx = stair.toGx;
         this.gy = stair.toGy;
@@ -645,7 +652,7 @@ export class MonkAgent {
         }
       }
 
-      if (this.canFollowPath(ctx)) this.followPathStep(dt, deltaMs, speed, 0.1);
+      if (this.canFollowPath(ctx)) this.advanceRoutine(dt, deltaMs, speed, ctx);
       return 'moving';
     }
 
@@ -671,8 +678,70 @@ export class MonkAgent {
       }
     }
 
-    if (this.canFollowPath(ctx)) this.followPathStep(dt, deltaMs, speed, 0.1);
+    if (this.canFollowPath(ctx)) this.advanceRoutine(dt, deltaMs, speed, ctx);
     return 'moving';
+  }
+
+  private advanceRoutine(dt: number, deltaMs: number, speed: number, ctx: MonkWorldContext): void {
+    const next = this.path[0];
+    const distance = Math.hypot(next.gx - this.gx, next.gy - this.gy);
+    if (ctx.peers && distance >= .1) {
+      const step = Math.min(1, speed * dt / distance);
+      const x = this.gx + (next.gx - this.gx) * step;
+      const y = this.gy + (next.gy - this.gy) * step;
+      const blocker = ctx.peers.find(p => p !== this && p.floor === this.floor &&
+        Math.hypot(p.gx - x, p.gy - y) < Math.min(.62, Math.hypot(p.gx - this.gx, p.gy - this.gy)));
+      if (blocker) {
+        this.walkFrame = 0;
+        this.yieldPassage(ctx, blocker);
+        return;
+      }
+    }
+    this.followPathStep(dt, deltaMs, speed, .1);
+  }
+
+  // Desvío local de un quinto de losa. Conservar el resto del itinerario.
+  private yieldPassage(ctx: MonkWorldContext, blocker: MonkAgent): void {
+    this.blockedRetryTimer = .18;
+    const ahead = blocker.path[0];
+    // En una fila, aguardar el paso del anterior sin intentar adelantarlo.
+    if (ahead && Math.hypot(ahead.gx - blocker.gx, ahead.gy - blocker.gy) > .1 &&
+        (ahead.gx - blocker.gx) * (blocker.gx - this.gx) +
+        (ahead.gy - blocker.gy) * (blocker.gy - this.gy) > .04 &&
+        blocker.blockedRetryTimer <= 0) return;
+    const peers = ctx.peers!.filter(p => p !== this && p.floor === this.floor);
+    const left = Math.floor(this.gx) - 3;
+    const top = Math.floor(this.gy) - 3;
+    const local = (p: GridPoint) => ({ gx: (p.gx - left) * 5, gy: (p.gy - top) * 5 });
+    const world = (p: GridPoint) => ({ gx: p.gx / 5 + left, gy: p.gy / 5 + top });
+    const free = (x: number, y: number) => {
+      const { gx, gy } = world({ gx: x + .5, gy: y + .5 });
+      return ctx.isWalkableOnFloor(this.floor, Math.floor(gx), Math.floor(gy)) &&
+        peers.every(p => Math.hypot(p.gx - gx, p.gy - gy) >= .73);
+    };
+    for (let i = this.path.length - 1; i >= 0; i--) {
+      const goal = local(this.path[i]);
+      if (goal.gx < 0 || goal.gy < 0 || goal.gx >= 35 || goal.gy >= 35 ||
+          !free(Math.floor(goal.gx), Math.floor(goal.gy))) continue;
+      const path = findGridPath(local(this), goal, 35, 35, free);
+      if (path.length) {
+        this.path.splice(0, i + 1, ...path.map(world));
+        return;
+      }
+    }
+    // En un encuentro frontal, dejar libre el centro al que viene de frente.
+    this.path = [];
+    const dx = blocker.gx - this.gx;
+    const dy = blocker.gy - this.gy;
+    for (const [x, y] of [[-dy, dx], [dy, -dx], [-dx, -dy]]) {
+      const gx = this.gx + x * .65;
+      const gy = this.gy + y * .65;
+      if (free(Math.floor((gx - left) * 5), Math.floor((gy - top) * 5)) &&
+          peers.every(p => Math.hypot(p.gx - gx, p.gy - gy) > .62)) {
+        this.path.push({ gx, gy });
+        break;
+      }
+    }
   }
 
   private canFollowPath(ctx: MonkWorldContext): boolean {
@@ -845,7 +914,7 @@ export class MonkAgent {
     if (distToPlayer < 13.5 && this.murmurCooldown <= 0 && this.speechTimer <= 0) {
       const room = ctx.roomAt(this.floor, this.gx, this.gy);
       this.murmurCooldown = 14 + Math.random() * 14;
-      const inChurch = room !== undefined ? room === 'iglesia' :
+      const inChurch = room !== undefined ? room === 'iglesia' || room === 'coro' :
         this.floor === 0 && this.gx >= 41 && this.gx <= 57 && this.gy >= 16 && this.gy <= 26;
       const inRefectory = room !== undefined ? room === 'comedor' :
         this.floor === 1 && this.gx >= 16 && this.gx <= 28 && this.gy >= 11 && this.gy <= 21;
@@ -975,7 +1044,7 @@ export class MonkAgent {
         this.floor === 1 && this.gx >= 15 && this.gx <= 29 && this.gy >= 10 && this.gy <= 22;
       const inKitchen = room !== undefined ? room === 'cocina' :
         this.floor === 1 && this.gx >= 29 && this.gy >= 10 && this.gy <= 22;
-      const inChurch = room !== undefined ? room === 'iglesia' :
+      const inChurch = room !== undefined ? room === 'iglesia' || room === 'coro' :
         this.floor === 0 && this.gx >= 48 && this.gx <= 68 && this.gy >= 15 && this.gy <= 27;
       const inStudy = room !== undefined ? room === 'scriptorium' || room.startsWith('biblioteca') :
         this.floor === 0 && ((this.gx >= 54 && this.gx <= 68 && this.gy <= 15) || this.gx >= 68);

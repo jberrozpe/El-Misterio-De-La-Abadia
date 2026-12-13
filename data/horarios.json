@@ -1,4 +1,44 @@
 {
+  "c3": {
+    "copista": {
+      "tercia": {"posts": [[58, 25], [58, 21]]},
+      "visperas": {"delay": 2}
+    },
+    "iluminador": {
+      "tercia": {"posts": [[62, 25], [62, 21]], "delay": 4},
+      "visperas": {"delay": 4}
+    },
+    "boticario": {
+      "visperas": {"activity": "Preparando remedios en la Botica", "delay": 3}
+    },
+    "jardinero": {
+      "visperas": {"activity": "Cuidando el jardín al atardecer", "delay": 12}
+    },
+    "hortelano": {
+      "visperas": {"activity": "Guardando la cosecha en los Almacenes", "delay": 9}
+    },
+    "novicio_coro_1": {
+      "tercia": {"room": "coro", "activity": "Ensayando cantos en el coro", "posts": [[25, 14], [26, 15], [25, 16]]},
+      "visperas": {"delay": 8}
+    },
+    "novicio_coro_2": {
+      "tercia": {"room": "coro", "activity": "Ensayando salmos en el coro", "posts": [[29, 14], [28, 15], [29, 16]], "delay": 2},
+      "visperas": {"delay": 10}
+    },
+    "prior": {
+      "visperas": {"delay": 7}
+    },
+    "organista": {
+      "visperas": {"delay": 5}
+    },
+    "mozo": {
+      "visperas": {"delay": 6}
+    },
+    "cocinero": {
+      "sexta": {"posts": [[39, 2], [45, 2], [51, 2], [52, 3], [46, 2]]},
+      "visperas": {"delay": 14}
+    }
+  },
   "zoneAccessBySlot": {
     "laudes": {
       "celda": "open",

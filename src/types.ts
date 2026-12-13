@@ -173,6 +173,7 @@ export interface MonkWaypoint {
 }
 
 export interface MonkSlotRoutine {
+  delay?: number;
   room: string;
   activity: MonkActivity;
   waypoints: MonkWaypoint[];
@@ -200,6 +201,12 @@ export interface MonkDefinition {
 }
 
 export interface SchedulesConfig {
+  c3?: Record<string, Record<string, {
+    posts?: number[][];
+    delay?: number;
+    room?: string;
+    activity?: MonkActivity;
+  }>>;
   zoneAccessBySlot: Record<string, Record<string, ZoneAccessState>>;
   monks: MonkDefinition[];
 }

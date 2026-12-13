@@ -2671,10 +2671,40 @@ export class AbbeyScene extends Phaser.Scene {
     this.flushPendingSaves();
   }
 
+  private escortStair() {
+    // Conservar el tramo de las partidas guardadas, incluso si venían del anexo.
+    if (useC3 && this.currentFloor === 0) {
+      const end = this.escortPlayerPath[this.escortPlayerPath.length - 1];
+      const stairs = this.mapData.stairs.filter(s => s.fromFloor === 0 && s.toFloor === 1);
+      const target = end?.gx ?? this.playerGx;
+      return stairs.reduce((best, s) =>
+        Math.abs(s.fromGx - target) < Math.abs(best.fromGx - target) ? s : best);
+    }
+    return nextStair(this.mapData.stairs, this.currentFloor, this.mapData.spawn.floor);
+  }
+
+  private escortPassage(x: number, y: number): boolean {
+    return this.isTileWalkable(this.currentFloor, x, y) || (useC3 && this.doorLockGroups.some(g =>
+      g.floor === this.currentFloor && g.tiles.some(t => t.gx === x && t.gy === y)));
+  }
+
+  private openEscortStep(from: GridPoint, next?: GridPoint): void {
+    if (!next) return;
+    const x = Math.floor(next.gx), y = Math.floor(next.gy);
+    for (const group of this.doorLockGroups) {
+      if (group.floor !== this.currentFloor || group.isOpen) continue;
+      if (group.tiles.some(t => (t.gx === x && (t.gy === y || t.gy === Math.floor(from.gy))) ||
+          (t.gy === y && t.gx === Math.floor(from.gx)))) {
+        this.setDoorGroupOpen(group, true, true);
+        group.autoCloseTimer = 3;
+      }
+    }
+  }
+
   private planEscort(monk: MonkAgent): void {
     const spawnFloor = this.mapData.spawn.floor;
     if (this.currentFloor !== spawnFloor) {
-      const stair = nextStair(this.mapData.stairs, this.currentFloor, spawnFloor);
+      const stair = this.escortStair();
       if (stair) {
         const fs = this.getFloorState(this.currentFloor);
         this.escortPhase = 'to_stairs';
@@ -2683,7 +2713,7 @@ export class AbbeyScene extends Phaser.Scene {
           { gx: stair.fromGx, gy: stair.fromGy },
           fs.data.width,
           fs.data.height,
-          (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+          (tx, ty) => this.escortPassage(tx, ty)
         );
         if (!this.escortPlayerPath.length) {
           this.finishEscort();
@@ -2693,7 +2723,7 @@ export class AbbeyScene extends Phaser.Scene {
           { gx: stair.fromGx, gy: stair.fromGy },
           fs.data.width,
           fs.data.height,
-          (tx, ty) => this.isTileWalkable(this.currentFloor, tx, ty)
+          (tx, ty) => this.escortPassage(tx, ty)
         );
         return;
       }
@@ -2715,7 +2745,7 @@ export class AbbeyScene extends Phaser.Scene {
       cellTarget,
       fs.data.width,
       fs.data.height,
-      (tx, ty) => this.isTileWalkable(spawnFloor, tx, ty)
+      (tx, ty) => this.escortPassage(tx, ty)
     );
     if (this.currentFloor !== spawnFloor || !this.escortPlayerPath.length) {
       this.finishEscort();
@@ -2725,7 +2755,7 @@ export class AbbeyScene extends Phaser.Scene {
       cellDoorTarget,
       fs.data.width,
       fs.data.height,
-      (tx, ty) => this.isTileWalkable(spawnFloor, tx, ty)
+      (tx, ty) => this.escortPassage(tx, ty)
     );
   }
 
@@ -2737,6 +2767,10 @@ export class AbbeyScene extends Phaser.Scene {
       return;
     }
 
+    if (useC3) {
+      this.openEscortStep({ gx: this.playerGx, gy: this.playerGy }, this.escortPlayerPath[0]);
+      this.openEscortStep(this.escortMonk, this.escortMonk.path[0]);
+    }
     if (this.escortPlayerPath.length > 0) {
       const next = this.escortPlayerPath[0];
       if (!this.isTileWalkable(this.currentFloor, Math.floor(next.gx), Math.floor(next.gy))) {
@@ -2746,7 +2780,7 @@ export class AbbeyScene extends Phaser.Scene {
       const dx = next.gx - this.playerGx;
       const dy = next.gy - this.playerGy;
       const dist = Math.hypot(dx, dy);
-      const speed = this.gameplay.player.speed * 0.9;
+      const speed = useC3 ? this.escortMonk.def.speed * 1.45 : this.gameplay.player.speed * 0.9;
 
       if (dist < 0.1) {
         this.escortPlayerPath.shift();
@@ -2772,9 +2806,9 @@ export class AbbeyScene extends Phaser.Scene {
 
     this.syncPlayerSprite();
 
-    if (this.escortPhase === 'to_stairs' && this.escortPlayerPath.length === 0) {
-      const spawnFloor = this.mapData.spawn.floor;
-      const stair = nextStair(this.mapData.stairs, this.currentFloor, spawnFloor);
+    if (this.escortPhase === 'to_stairs' && this.escortPlayerPath.length === 0 &&
+        (!useC3 || this.escortMonk.isEscortComplete())) {
+      const stair = this.escortStair();
       if (stair) {
         this.escortMonk.floor = stair.toFloor;
         this.escortMonk.gx = stair.toGx;
@@ -2795,9 +2829,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private finishEscort(): void {
-    const monk = this.escortMonk;
     this.cancelActiveEscort();
-    monk?.setSlot(this.lightingData.slots[this.slotIndex].id, false);
     this.escortCooldown = this.stealth.detection.escortCooldownSeconds;
     this.walkFrame = 0;
     const { floor, gx, gy } = this.mapData.spawn;
@@ -2881,6 +2913,7 @@ export class AbbeyScene extends Phaser.Scene {
   private buildMonkContext(time: number): MonkWorldContext {
     const slotId = this.lightingData.slots[this.slotIndex].id;
     return {
+      peers: useC3 ? this.monks : undefined,
       playerFloor: this.currentFloor,
       stairs: this.mapData.stairs,
       roomAt: (floor, x, y) => useC3 ? zoneAt(this.getFloorState(floor).data, x, y)?.id ?? '' : undefined,
@@ -2917,6 +2950,12 @@ export class AbbeyScene extends Phaser.Scene {
   private updateMonks(dt: number, deltaMs: number, time: number): void {
     const ctx = this.buildMonkContext(time);
     for (const monk of this.monks) {
+      // En el desembarco, dejar un paso entre el novicio y su acompañante.
+      if (useC3 && monk === this.escortMonk && this.escortPlayerPath.length &&
+          monk.path.length && Math.hypot(monk.gx - this.playerGx, monk.gy - this.playerGy) < .8) {
+        monk.syncVisuals(ctx);
+        continue;
+      }
       monk.update(dt, deltaMs, ctx);
     }
 
@@ -2933,6 +2972,11 @@ export class AbbeyScene extends Phaser.Scene {
             if (b.floor !== this.currentFloor || !b.canGreetPeer()) continue;
             const d = Math.hypot(a.gx - b.gx, a.gy - b.gy);
             if (d < 1.85 && (a.path.length > 0 || b.path.length > 0)) {
+              if (useC3 && (!a.hasLineOfSight(b.gx, b.gy, ctx) || [a, b].some(m =>
+                this.mapData.stairs.some(s => s.fromFloor === m.floor &&
+                  Math.hypot(s.fromGx - m.gx, s.fromGy - m.gy) < 1.5) ||
+                this.getFloorState(m.floor).data.doors.some(door =>
+                  Math.hypot(door.gx + .5 - m.gx, door.gy + .5 - m.gy) < 1.5)))) continue;
               a.triggerPeerGreeting(b.gx, b.gy, 'Paz, hermano.', 1.1);
               b.triggerPeerGreeting(a.gx, a.gy, 'Paz contigo.', 1.1);
               break;
@@ -3914,8 +3958,8 @@ export class AbbeyScene extends Phaser.Scene {
     }
     const currentHour = this.getCurrentGameHour();
     for (const monk of this.monks) {
-      if (monk === this.escortMonk) continue;
-      monk.setSlot(slotId, instantPlaceMonks, currentHour);
+      // Durante una escolta cambia la agenda, pero se conserva el camino en curso.
+      monk.setSlot(slotId, instantPlaceMonks && monk !== this.escortMonk, currentHour);
     }
     this.updateDoorLocks(0);
     if (playBell) {
@@ -4004,6 +4048,7 @@ export class AbbeyScene extends Phaser.Scene {
   private cancelActiveEscort(): void {
     if (this.escortMonk) {
       this.escortMonk.resetAlert();
+      this.escortMonk.setSlot(this.lightingData.slots[this.slotIndex].id, false);
       this.escortMonk = null;
     }
     this.escortPlayerPath = [];
@@ -4034,11 +4079,8 @@ export class AbbeyScene extends Phaser.Scene {
 
   public resetSuspicion(): void {
     this.globalSuspicion = 0;
-    this.escortMonk = null;
-    this.escortPlayerPath = [];
-    this.escortPhase = 'to_cell';
+    this.cancelActiveEscort();
     this.escortCooldown = 0;
-    this.pendingNightEscortMonkId = null;
     this.alertMessage = '';
     this.alertMessageTimer = 0;
     for (const monk of this.monks) {

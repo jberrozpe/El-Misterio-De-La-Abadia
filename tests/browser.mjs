@@ -1654,3 +1654,203 @@ test('A.5.3.4.b · el título solo ofrece continuar en el mapa con partida',asyn
   await page.waitForFunction(()=>window.abbey?.mystery.isDiscovered('nota_celda') && !abbey.modalOpen);
   assert.deepEqual(errors,[]);
 });
+
+test('A.5.3.4.c · C3, tres jornadas de los catorce monjes', { timeout: 180000 }, async t => {
+  const { page, errors } = await openGame(t, '/');
+  const results = await page.evaluate(() => {
+    const s = abbey;
+    s.sys.pause();
+    const dt = .05, monks = s.monks, days = [];
+    // La simulación larga mide la lógica de la jornada sin redibujar los personajes.
+    for (const monk of monks) monk.syncVisuals = () => {};
+    let time = 0;
+    for (let day = 0; day < 3; day++) {
+      const sleep = new Set(), awake = new Set(), missing = [], windows = {};
+      let minimum = Infinity, guardSleep = 0;
+      for (let slot = 0; slot < 6; slot++) {
+        s.setLiturgicalSlot(slot, false, false, true);
+        const visits = monks.map(() => new Set());
+        for (let tick = 0; tick < s.getCurrentSlotDurationSeconds() / dt; tick++) {
+          s.slotElapsed = tick * dt;
+          time += dt;
+          s.updateDoorLocks(dt);
+          s.updateMonks(dt, dt * 1000, time * 1000);
+          for (const g of s.doorLockGroups) {
+            if (!g.isOpen || g.automatic) continue;
+            const list = windows[g.id] ??= [];
+            if (!list.length || time - list.at(-1)[1] > dt * 1.5) list.push([time, time]);
+            else list.at(-1)[1] = time;
+          }
+          monks.forEach((m, k) => {
+            if (m.isSleeping) {
+              const bed = m.def.sleepWindow;
+              if (bed.floor !== m.floor || Math.hypot(bed.gx - m.gx, bed.gy - m.gy) > .16)
+                throw Error('Fuera de cama ' + m.def.id);
+              sleep.add(m.def.id);
+              if (m.def.id === 'celador') guardSleep += dt;
+            } else {
+              if (sleep.has(m.def.id)) awake.add(m.def.id);
+              if (m.waitTimer > 0) visits[k].add(m.waypointIndex);
+            }
+            for (let j = 0; j < k; j++) {
+              const n = monks[j];
+              if (m.floor === n.floor) minimum = Math.min(minimum, Math.hypot(m.gx - n.gx, m.gy - n.gy));
+            }
+          });
+        }
+        if (slot < 4) monks.forEach((m, k) => {
+          if (visits[k].size !== m.currentRoutine.waypoints.length)
+            missing.push([slot, m.def.id, [...visits[k]], m.floor, m.gx, m.gy]);
+        });
+      }
+      const openings = Object.fromEntries(Object.entries(windows).map(([id, list]) =>
+        [id, list.map(([start, end]) => Math.round(end - start))]));
+      days.push({ missing, guardSleep: Math.round(guardSleep), asleep: sleep.size, awake: awake.size, minimum, openings });
+    }
+    return days;
+  });
+  for (const day of results) {
+    t.diagnostic(JSON.stringify(day));
+    assert.deepEqual(day.missing, []);
+    assert.equal(day.asleep, 14);
+    assert.equal(day.awake, 14);
+    assert(day.minimum >= .6);
+    assert(day.guardSleep > 30 && day.guardSleep < 90);
+    assert(day.openings.scriptorium_claustro_sur.some(n => n >= 12));
+    assert(day.openings.sala_secreta.some(n => n >= 28));
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('A.5.3.4.c · C3, regreso andando, cierres, guardado e interrupciones', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const results = await page.evaluate(() => {
+    const s = abbey, results = [];
+    s.sys.pause();
+    for (const zone of ['botica', 'celda_prior', 'coro', 'biblioteca_galeria', 'biblioteca_prohibida']) {
+      s.startNewGame();
+      s.teleportTo(zone);
+      const m = s.monks[2];
+      Object.assign(m, { floor: s.currentFloor, gx: s.playerGx - .8, gy: s.playerGy });
+      s.triggerEscort(m);
+      if (!s.loadFromSlot('auto') || !s.escortMonk) throw Error('Auto ' + zone);
+      let steps = 0, stair = null, doors = new Set();
+      while (s.escortMonk && steps++ < 1500) {
+        const { playerGx: x, playerGy: y, currentFloor: floor } = s;
+        if (steps === 15 || (stair && steps === stair.step + 3)) {
+          s.saveToSlot('slot1');
+          const snap = s.exportSaveData('slot1').simulation;
+          s.startNewGame();
+          if (!s.loadFromSlot('slot1')) throw Error('Carga ' + zone + steps);
+          if (JSON.stringify(snap) !== JSON.stringify(s.exportSaveData('slot1').simulation))
+            throw Error('Reanudación ' + zone);
+        }
+        if (steps === 20) s.setLiturgicalSlot(1, false, false);
+        const next = s.escortPlayerPath[0];
+        const gate = next && s.doorLockGroups.find(g => g.floor === floor &&
+          g.tiles.some(t => t.gx === Math.floor(next.gx) && t.gy === Math.floor(next.gy)));
+        if (gate && !doors.has(gate.id)) {
+          doors.add(gate.id);
+          s.setDoorGroupOpen(gate, false, false);
+        }
+        s.updateEscortSequence(.05, 50);
+        s.updateZoneDetection(true);
+        s.updateDoorLocks(.05);
+        s.updateMonks(.05, 50, steps * 50);
+        if (floor !== s.currentFloor) {
+          const link = s.mapData.stairs.find(l => l.fromFloor === floor && l.toFloor === s.currentFloor &&
+            Math.hypot(x - l.fromGx, y - l.fromGy) < .2 && s.playerGx === l.toGx && s.playerGy === l.toGy);
+          if (!link) throw Error('Salto ' + zone);
+          stair = { id: link.id, step: steps };
+        } else if (Math.hypot(x - s.playerGx, y - s.playerGy) > .25) throw Error('Salto en ' + zone);
+        if (s.isTileSolid(s.currentFloor, Math.floor(s.playerGx), Math.floor(s.playerGy)))
+          throw Error('Colisión ' + zone);
+      }
+      const spawn = s.mapData.spawn;
+      if (s.currentFloor !== spawn.floor || s.playerGx !== spawn.gx || s.playerGy !== spawn.gy ||
+          s.escortMonk || !s.escortCooldown || s.globalSuspicion !== 25 || s.playerKeys.size)
+        throw Error('Fin ' + zone);
+      results.push([zone, steps / 20, stair?.id, [...doors]]);
+    }
+    s.teleportTo('botica');
+    const guard = s.monks[2];
+    Object.assign(guard, { floor: 0, gx: 30.5, gy: 20.5 });
+    s.triggerEscort(guard);
+    s.teleportTo('claustro');
+    if (guard.state !== 'RUTINA' || s.escortMonk || guard.path.length) throw Error('Cancelación');
+    return results;
+  });
+  t.diagnostic(JSON.stringify(results));
+  assert.deepEqual(errors, []);
+});
+
+test('A.5.3.4.c · C3, galería, recorte, luz, seguimiento y despertar', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const result = await page.evaluate(() => {
+    const s = abbey, m = s.monks[0];
+    s.sys.pause();
+    s.setLiturgicalSlot(2, false);
+    const ctx = () => s.buildMonkContext(0);
+    const step = n => { for (let i = 0; i < n; i++) m.update(.05, 50, ctx()); };
+    const position = (x, y) => {
+      s.switchFloor(0, x, y, false);
+      s.updateZoneDetection(true);
+      s.updatePlayerIlluminationState();
+    };
+    position(85.5, 53.5);
+    Object.assign(m, { floor: 0, gx: 85.5, gy: 55.5, facingAngle: -Math.PI / 2 });
+    const visible = () => m.canSeePoint(s.playerGx, s.playerGy, m.getDetectionRange(ctx()), ctx());
+    const wall = visible();
+    s.updateOcclusion(.1);
+    const cut = s.cutaway.active.size;
+    const after = visible();
+    position(81.5, 49.5);
+    Object.assign(m, { gx: 78.5, gy: 49.5, facingAngle: Math.PI });
+    const behind = visible();
+    m.facingAngle = 0;
+    const day = visible() && ctx().playerRestricted;
+    step(12);
+    const partial = m.state === 'SOSPECHA' && Math.abs(m.alertMeter - .4) < .001;
+    position(81.5, 51.5);
+    step(20);
+    const follow = m.gx > 79 && m.investigatingPos?.gy === 49.5;
+    step(105);
+    const recovered = m.state === 'RUTINA';
+    s.setLiturgicalSlot(5, false);
+    const light = new Set();
+    for (let x = 73; x <= 89; x++) for (let y = 40; y <= 53; y++) {
+      if (!s.isTileWalkable(0, x, y)) continue;
+      s.playerGx = x + .5;
+      s.playerGy = y + .5;
+      s.updatePlayerIlluminationState();
+      light.add(m.getDetectionRange(ctx()));
+    }
+    const ranges = [...light].sort();
+    s.lanternOn = true;
+    s.updatePlayerIlluminationState();
+    ranges.push(m.getDetectionRange(ctx()));
+    const bed = m.def.sleepWindow;
+    position(bed.gx + 1, bed.gy);
+    s.lanternOn = false;
+    step(2);
+    const asleep = m.isSleeping;
+    s.lanternOn = true;
+    step(1);
+    const woke = !m.isSleeping && m.state === 'SOSPECHA';
+    s.startNewGame();
+    s.setLiturgicalSlot(2, false);
+    position(81.5, 49.5);
+    Object.assign(m, { floor: 0, gx: 78.5, gy: 49.5, facingAngle: 0 });
+    step(29);
+    const margin = m.state === 'SOSPECHA';
+    step(2);
+    const alert = m.state === 'ALERTA';
+    step(12);
+    return { wall, cut: cut > 0, after, behind, day, partial, follow, recovered, ranges, asleep, woke,
+      margin, alert, captured: s.escortMonk === m && s.globalSuspicion === 25 };
+  });
+  assert.deepEqual(result, { wall: false, cut: true, after: false, behind: false, day: true,
+    partial: true, follow: true, recovered: true, ranges: [2, 4.5, 5.8], asleep: true, woke: true,
+    margin: true, alert: true, captured: true });
+  assert.deepEqual(errors, []);
+});

@@ -65,6 +65,15 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
     for (const routine of Object.values(monk.schedule))
       for (const wp of routine.waypoints) Object.assign(wp, locate(routine.room, wp));
   }
+  // Puestos de trabajo de C3 en coordenadas de losa. Conservar los índices de guardado.
+  for (const monk of copy.schedules.monks) {
+    for (const [slot, { posts, ...changes }] of Object.entries(schedules.c3?.[monk.id] ?? {})) {
+      const routine = Object.assign(monk.schedule[slot], changes);
+      posts?.forEach(([x, y], i) => Object.assign(routine.waypoints[i], {
+        floor: map.teleports[routine.room].floor, gx: x + .5, gy: y + .5
+      }));
+    }
+  }
   // La sala general de la franja no incluye las visitas que abren accesos.
   for (const { monk, slot, index, ...point } of revised.accessVisits) {
     const routine = copy.schedules.monks.find(m => m.id === monk)!.schedule[slot];
