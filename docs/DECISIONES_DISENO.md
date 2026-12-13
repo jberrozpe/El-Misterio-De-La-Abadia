@@ -13,7 +13,7 @@
 | Continuidad al cargar | Recuperar el estado de cada monje, incluso a mitad de camino. Evitar que una recarga convierta una patrulla en una cama ocupada. | A.4.3 |
 | Biblioteca laberíntica | Interpretar un plano debe cambiar una decisión de navegación. El plano general de la abadía y el plano secreto cumplen funciones diferentes. | A.5.7 y A.6 |
 
-Hoy los controles ordinarios aún permiten manipular la hora, la llave maestra abre las cerraduras generales y la carga recoloca a los monjes por franja. Estos tres comportamientos se revisarán en A.4.
+En la versión local A.4.2, F1 reúne los controles libres del reloj. Los permisos y valores en prueba figuran en el [plan](PLAN_DESARROLLO.md). La carga aún recoloca a los monjes por franja, pendiente de A.4.3.
 
 ## Narrativa
 

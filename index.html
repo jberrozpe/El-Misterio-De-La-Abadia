@@ -28,10 +28,7 @@
           <div class="hud-progress-track">
             <div id="hud-progress-bar" class="hud-progress-bar"></div>
           </div>
-          <div class="hud-actions">
-            <button id="btn-next-hour" class="ui-btn ui-btn-primary" type="button">Siguiente hora ▸</button>
-            <button id="btn-toggle-clock" class="ui-btn" type="button">Pausar</button>
-          </div>
+          <button id="btn-observe" class="ui-btn ui-btn-full" hidden type="button"></button>
           <div class="hud-actions">
             <button id="btn-toggle-lantern" class="ui-btn ui-btn-full" type="button">🕯 Sacar candil (F)</button>
           </div>
@@ -277,6 +274,10 @@
         <aside id="debug-panel" class="hud-card debug-panel collapsed" aria-label="Panel de pruebas">
           <div class="debug-section">
             <div class="debug-title">Franja horaria</div>
+            <div class="hud-actions">
+              <button id="btn-next-hour" class="ui-btn ui-btn-primary" type="button">Siguiente hora ▸</button>
+              <button id="btn-toggle-clock" class="ui-btn" type="button">Pausar</button>
+            </div>
             <div id="debug-hours-grid" class="debug-hours-grid"></div>
           </div>
 

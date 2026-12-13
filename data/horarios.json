@@ -311,7 +311,8 @@
               "gy": 13.2,
               "waitSeconds": 6,
               "facing": 6
-            }
+            },
+            { "floor": 0, "gx": 82.5, "gy": 21.5, "waitSeconds": 5, "facing": 2 }
           ]
         },
         "visperas": {
@@ -610,7 +611,8 @@
               "gy": 9.5,
               "waitSeconds": 4.5,
               "facing": 0
-            }
+            },
+            { "floor": 0, "gx": 27.5, "gy": 24.5, "waitSeconds": 5, "facing": 2 }
           ]
         },
         "visperas": {
@@ -1034,7 +1036,9 @@
               "gy": 12.2,
               "waitSeconds": 12,
               "facing": 1
-            }
+            },
+            { "floor": 1, "gx": 43.5, "gy": 17.5, "waitSeconds": 5, "facing": 2 },
+            { "floor": 1, "gx": 51.5, "gy": 17.5, "waitSeconds": 5, "facing": 2 }
           ]
         },
         "visperas": {

@@ -101,6 +101,7 @@ interface DoorLockGroup {
   id: string;
   floor: FloorId;
   label: string;
+  insideZone: string;
   requiredKeyId: string;
   allowedMonkIds: string[];
   tiles: Array<{ gx: number; gy: number }>;
@@ -1757,6 +1758,7 @@ export class AbbeyScene extends Phaser.Scene {
             id: door.lockGroupId,
             floor: floorData.id,
             label: door.label ?? 'Puerta cerrada',
+            insideZone: door.zoneB,
             requiredKeyId: door.requiredKeyId,
             allowedMonkIds: door.allowedMonkIds ?? [],
             tiles: [],
@@ -2386,7 +2388,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.updateZoneDetection(true);
     this.updatePlayerIlluminationState();
     this.updateClueMarkers(time);
-    this.updateDoorLocks(dt);
+    if (!this.modalOpen) this.updateDoorLocks(dt);
     this.updateNearbyInteraction();
     if (!this.modalOpen) {
       this.updateMonks(dt, delta, time);
@@ -2452,7 +2454,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     if (isMoving) {
       const speed = this.gameplay.player.speed;
-      const fatigueFactor = this.playerRest <= 0 ? 0.82 : 1;
+      const fatigueFactor = this.getFatigue().speed;
       const stepX = moveGx * speed * fatigueFactor * dt;
       const stepY = moveGy * speed * fatigueFactor * dt;
 
@@ -2589,7 +2591,7 @@ export class AbbeyScene extends Phaser.Scene {
       this.globalSuspicion + this.stealth.detection.escortPenaltySuspicion
     );
 
-    this.alertMessage = `${monk.def.name} te ha sorprendido en zona restringida y te escolta a tu celda.`;
+    this.alertMessage = `${monk.def.name} te escolta a tu celda. Sospecha: ${this.globalSuspicion}%. Reza de día o duerme desde Vísperas.`;
     this.alertMessageTimer = 5.0;
     this.audio.play('sospecha_alerta');
     this.saveToSlot('auto');
@@ -3859,10 +3861,8 @@ export class AbbeyScene extends Phaser.Scene {
     this.slotElapsed = Phaser.Math.Clamp(elapsed, 0, this.getCurrentSlotDurationSeconds());
     const slotId = this.lightingData.slots[safeIndex].id;
     if (!preservePlayerState) {
-      if (this.globalSuspicion > 0 && !this.escortMonk) {
-        this.globalSuspicion = Math.max(0, this.globalSuspicion - 20);
-      }
-      this.playerRest = Math.max(0, this.playerRest - (this.isNightSlot(slotId) ? 20 : 12));
+      const fatigue = this.gameplay.fatigue;
+      this.playerRest = Math.max(0, this.playerRest - (this.isNightSlot(slotId) ? fatigue.nightCost : fatigue.dayCost));
     }
     const currentHour = this.getCurrentGameHour();
     for (const monk of this.monks) {
@@ -4092,7 +4092,11 @@ export class AbbeyScene extends Phaser.Scene {
       { floor: grp.floor, gx: tile.gx + 0.5, gy: tile.gy + 0.5 }, 1.85, 'door'
     ))) return false;
     if (!grp.isOpen) {
-      if (this.hasDoorKey(grp)) {
+      if (!this.hasDoorKey(grp) && this.canUnbolt(grp)) {
+        this.setDoorGroupOpen(grp, true, true);
+        grp.autoCloseTimer = this.gameplay.doors.holdSeconds;
+        this.alertMessage = 'Corres el pestillo interior. La puerta volverá a cerrarse.';
+      } else if (this.hasDoorKey(grp)) {
         this.setDoorGroupOpen(grp, true, true);
         grp.autoCloseTimer = null;
         this.alertMessage = 'Has abierto: ' + grp.label + '.';
@@ -4101,7 +4105,9 @@ export class AbbeyScene extends Phaser.Scene {
         this.audio.play('interaccion');
         this.alertMessage = grp.deductionAccess?.lockedMessage ?? (grp.nightOnlyLock
           ? grp.label + ' permanece cerrada durante la noche. Vuelve de día o usa una llave.'
-          : 'Cerrada. Necesitas la ' + keyName + ', la Llave Maestra o seguir a un monje autorizado.');
+          : grp.id === 'sala_secreta'
+            ? 'Cerrada. Usa la llave de la Sala Secreta o sigue al Bibliotecario en Sexta.'
+            : 'Cerrada. Necesitas la ' + keyName + ' o seguir a un monje autorizado.');
       }
     } else if (this.hasDeductionAccess(grp) || !this.hasDoorKey(grp)) {
       return false;
@@ -4118,7 +4124,12 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private hasDoorKey(group: DoorLockGroup): boolean {
-    return this.playerKeys.has('llave_maestra') || this.playerKeys.has(group.requiredKeyId);
+    return this.playerKeys.has(group.requiredKeyId) ||
+      (this.hasMasterKey() && this.gameplay.doors.masterGroups.includes(group.id));
+  }
+
+  private canUnbolt(group: DoorLockGroup): boolean {
+    return this.currentFloor === group.floor && this.currentZoneId === group.insideZone;
   }
 
   private interactWithMonk(id: string): void {
@@ -4237,6 +4248,36 @@ export class AbbeyScene extends Phaser.Scene {
     return true;
   }
 
+  public getFatigue() {
+    const f = this.gameplay.fatigue;
+    if (this.playerRest < f.exhaustedBelow) return { label: 'Agotado', speed: f.exhaustedSpeed };
+    if (this.playerRest < f.tiredBelow) return { label: 'Cansado', speed: f.tiredSpeed };
+    return { label: 'Descansado', speed: 1 };
+  }
+
+  public getWaitAction(): string {
+    if (this.currentFloor !== 0 || this.escortMonk || this.stairTransitionActive ||
+        this.getCurrentZoneAccess() !== 'open') return '';
+    const slots = this.lightingData.slots;
+    const next = slots[(this.slotIndex + 1) % slots.length].name;
+    if (this.currentZoneId === 'scriptorium' && slots[this.slotIndex].id === 'tercia') {
+      return `Copiar hasta ${next} · ronda del Bibliotecario`;
+    }
+    if (this.currentZoneId === 'iglesia') return `Rezar hasta ${next} (−${this.stealth.detection.prayerRecovery} sospecha)`;
+    return this.currentZoneId === 'claustro' ? `Esperar en el claustro hasta ${next}` : '';
+  }
+
+  public waitForBell(): void {
+    if (this.modalOpen || !this.getWaitAction()) return;
+    this.activePath = [];
+    this.pendingClickInteraction = null;
+    this.targetMarkerPos = null;
+    if (this.currentZoneId === 'iglesia') {
+      this.globalSuspicion = Math.max(0, this.globalSuspicion - this.stealth.detection.prayerRecovery);
+    }
+    this.advanceLiturgicalSlot();
+  }
+
   private restInBed(): void {
     if (this.escortMonk || !this.canReach(this.playerBed, 1.9, 'furniture')) return;
     const slotId = this.lightingData.slots[this.slotIndex].id;
@@ -4245,7 +4286,7 @@ export class AbbeyScene extends Phaser.Scene {
 
     if (isEveningOrNight) {
       this.playerRest = 100;
-      this.globalSuspicion = Math.max(0, this.globalSuspicion - 35);
+      this.globalSuspicion = Math.max(0, this.globalSuspicion - this.stealth.detection.sleepRecovery);
       this.setLiturgicalSlot(0, true, true, true);
       this.alertMessage =
         'Has dormido hasta Laudes (06:00). Recuperas fuerzas y los ánimos en la abadía se calman.';
@@ -4253,8 +4294,7 @@ export class AbbeyScene extends Phaser.Scene {
     } else {
       const nextIndex = (this.slotIndex + 1) % this.lightingData.slots.length;
       const nextSlotName = this.lightingData.slots[nextIndex].name;
-      this.playerRest = Math.min(100, this.playerRest + 35);
-      this.globalSuspicion = Math.max(0, this.globalSuspicion - 20);
+      this.playerRest = Math.min(100, this.playerRest + this.gameplay.fatigue.napGain);
       this.setLiturgicalSlot(nextIndex, true, true, true);
       this.alertMessage = `Has descansado en tu celda hasta ${nextSlotName}.`;
       this.alertMessageTimer = 4.2;
@@ -4501,6 +4541,7 @@ export class AbbeyScene extends Phaser.Scene {
               ? `Cerrar: ${grp.label}`
               : hasKey
                 ? `Abrir con llave: ${grp.label}`
+                : this.canUnbolt(grp) ? 'Correr el pestillo interior'
                 : grp.deductionAccess?.lockedLabel ?? `${grp.label} (cerrada con llave)`
           };
         }
@@ -4554,7 +4595,8 @@ export class AbbeyScene extends Phaser.Scene {
         this.canReachDoorFrom(group, tile, monk)));
     if (canOpen) {
       this.setDoorGroupOpen(group, true, playSound);
-      group.autoCloseTimer = 4;
+      group.autoCloseTimer = group.id === 'sala_secreta'
+        ? this.gameplay.doors.secretHoldSeconds : this.gameplay.doors.holdSeconds;
     } else if (group.isOpen && group.autoCloseTimer !== null) {
       group.autoCloseTimer = Math.max(0, group.autoCloseTimer - dt);
       if (group.autoCloseTimer === 0 && !this.isDoorwayOccupied(group)) {
@@ -4580,7 +4622,7 @@ export class AbbeyScene extends Phaser.Scene {
     const added = !this.playerKeys.has('llave_maestra');
     if (added) {
       this.playerKeys.add('llave_maestra');
-      this.alertMessage = 'Llave Maestra añadida: puedes abrir todas las puertas restringidas.';
+      this.alertMessage = 'Llave Maestra añadida: consulta sus permisos en el inventario.';
     } else {
       this.playerKeys.delete('llave_maestra');
       this.alertMessage = 'Llave Maestra retirada (modo pruebas).';
@@ -4598,8 +4640,9 @@ export class AbbeyScene extends Phaser.Scene {
   public getInventory() {
     const keys = [...this.playerKeys].map((id) => ({
       name: this.keyLabels[id] ?? id,
-      accesses: id === 'llave_maestra' ? ['Todas las cerraduras que admiten llave.'] :
-        [...new Set(this.doorLockGroups.filter((group) => group.requiredKeyId === id).map((group) => group.label))]
+      accesses: this.doorLockGroups.filter(group => id === 'llave_maestra'
+        ? this.gameplay.doors.masterGroups.includes(group.id)
+        : group.requiredKeyId === id).map(group => group.label)
     }));
     const objects = [];
     if (this.mystery.isDiscovered('mapa_biblioteca')) {
@@ -4710,7 +4753,8 @@ export class AbbeyScene extends Phaser.Scene {
     this.libraryDebugUnlocked = Boolean(data.world.debugLibraryUnlocked);
     this.syncLibraryDoorState(false);
     this.globalSuspicion = Phaser.Math.Clamp(data.world.globalSuspicion, 0, this.stealth.detection.globalSuspicionMax);
-    this.autoAdvance = data.world.autoAdvance;
+    // La pausa de pruebas no debe dejar una partida antigua detenida fuera de F1.
+    this.autoAdvance = true;
     this.playerRest = Phaser.Math.Clamp(data.player.rest, 0, 100);
     this.lanternOn = Boolean(data.player.lanternOn);
     this.lanternBlend = this.lanternOn ? 1 : 0;

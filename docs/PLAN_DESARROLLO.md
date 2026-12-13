@@ -1,8 +1,8 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.4.1 verificado en local · Siguiente hito A.4.2**
+**13 de diciembre de 2026 · A.4.2 verificado en local · Siguiente hito A.4.3**
 
-La revisión local A.4.1 parte del prototipo A.3 (`280a4fe`) y de la documentación A.4.0. Quedan pendientes A.4.2 y los hitos posteriores.
+La revisión local incluye A.4.1 y A.4.2 sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0. A.4.3 sigue pendiente.
 
 [Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
@@ -21,7 +21,7 @@ La revisión local A.4.1 parte del prototipo A.3 (`280a4fe`) y de la documentaci
 | Hito | Trabajo | Prueba de cierre |
 |---|---|---|
 | **A.4.1 · Verificado** | Revisar las parejas de deducción, los testimonios y las acusaciones de M1 y M2. | Cumplir los casos de aceptación de abajo, incluida la recarga. |
-| A.4.2 | Reservar el control libre del reloj a F1. Equilibrar espera, fatiga, sospecha y permisos de las llaves. | Llegar al tratado y volver sin la llave maestra ni F1. Probar también el acceso con llave específica, el descanso y la recuperación tras ser descubierto. |
+| **A.4.2 · Verificado** | Reservar el control libre del reloj a F1. Equilibrar espera, fatiga, sospecha y permisos de las llaves. | Llegar al tratado y volver sin la llave maestra ni F1. Probar también el acceso con llave específica, el descanso y la recuperación tras ser descubierto. |
 | A.4.3 | Guardar posiciones, destinos, actividad, sueño y vigilancia de los monjes. Revisar puertas y transiciones asociadas. | Guardar mientras el Prior camina a su celda. Al cargar debe continuar el trayecto. Probar dos ranuras y un guardado antiguo. |
 | A.4.4 | Aplicar el reparto original y revisar las respuestas según lo que sabe cada personaje y la fase de la historia. | Contrastar conversaciones antes y después de ambas acusaciones. Revisar rótulos, cuaderno, objetivos, reglas y partidas antiguas. |
 
@@ -42,7 +42,31 @@ En A.4.1 se corrige lo que se anota y lo que se puede demostrar. Los cambios gen
 - **M1.** Las seis parejas antiguas permiten plantear una hipótesis. Volver a usar el cirio tras deducir el sabotaje no acredita la entrada. La firma raspada de Completas encaja con su calco en el atril. Por la vía oral, preguntar por la ronda y la coartada permite confrontar al Copista y cotejar su admisión con la ronda. Su versión inicial permanece en el cuaderno.
 - **M2.** El desgarro y la inicial partida vinculan la hoja al tratado. El avistamiento junto al altar deja abierta la hipótesis. Cruzar el recibo o las entregas del Boticario con el borrador o el reconocimiento de la hoja por el Monaguillo acredita la autoría. El Prior vuelve a exigir M1, plano, tratado, folio y corroboración. Al demostrar cada caso, el cuaderno identifica la interpretación descartada. Los objetivos orientan sin nombrar al responsable.
 - **Migración de partidas v1.** Al cargar se conservan los objetos y se reconstruyen las declaraciones según `askedOptionIds`. Una ficha genérica sin pregunta registrada se omite y se puede volver a preguntar. Se validan las deducciones y los cierres por sus requisitos y parejas actuales. Una prueba antigua sin respaldo vuelve a hipótesis si hay indicios suficientes. Si falla M1 se reabren ambas investigaciones. Si solo falla M2 se mantiene M1. La prueba con una partida antigua simulada reabrió ambas y conservó el folio y la declaración del cirio.
-- **Verificación.** 14 pruebas de lógica y regresión y 13 de navegador en Chrome. Ambos recorridos empezaron por el folio y usaron inspecciones, diálogos, combinaciones y recargas desde la interfaz, con posiciones preparadas para acercarse a pistas y testigos. Se probaron ambos interlocutores de M1, la entrega al Prior y F1 con reloj, visión y colisiones. Compilación correcta con aviso de tamaño del paquete. Queda para A.4.2 comprobar el trayecto completo sin ayudas y ajustar el equilibrio.
+- **Verificación.** 14 pruebas de lógica y regresión y 13 de navegador en Chrome. Ambos recorridos empezaron por el folio y usaron inspecciones, diálogos, combinaciones y recargas desde la interfaz, con posiciones preparadas para acercarse a pistas y testigos. Se probaron ambos interlocutores de M1, la entrega al Prior y F1 con reloj, visión y colisiones. Compilación correcta con aviso de tamaño del paquete. El trayecto completo sin ayudas se comprueba en A.4.2.
+
+### A.4.2 · Equilibrio en prueba local
+
+- **Reloj.** A ritmo normal pasan 30 segundos por hora. La pausa libre, el ritmo y los saltos quedan en F1. Esc pausa la partida, incluidas las aperturas temporales. Al cargar se reanuda el reloj aunque el guardado tuviera la pausa de pruebas. Los días no caducan. Se puede esperar en el Claustro, rezar en la Iglesia de día o copiar en el Scriptorium de Tercia a Sexta. Las tres acciones avanzan una franja sin recolocar a los monjes.
+- **Vigor.** En [gameplay.json](../data/gameplay.json), entrar en una franja diurna cuesta 14 y entrar en Completas o Maitines cuesta 20. Descansado de 45 a 100, cansado de 20 a 44 (92 % de marcha), agotado de 0 a 19 (82 %). Incluso a cero se puede investigar. La cama de día recupera 35 hasta la campana siguiente. Desde Vísperas permite dormir hasta Laudes y recuperar todo el vigor.
+- **Sospecha.** En [sigilo.json](../data/sigilo.json), cada escolta añade 25 hasta 100. Las campanadas y las siestas no reducen la sospecha. Dormir resta 12 y rezar hasta la campana resta 15. Desde el máximo, dos oraciones dejan 70 y vuelven a estar disponibles las preguntas limitadas a 75.
+- **Permisos.** La maestra abre el Scriptorium, las dos entradas de la Botica, la Hospedería y la verja del Cementerio. Cada llave individual abre su dependencia. La Biblioteca conserva el mecanismo por deducción. En [horarios.json](../data/horarios.json), el Prior visita las celdas del Cardenal e Inquisidor, el Celador entra al Calabozo y el Bibliotecario revisa la cámara en Sexta. El cierre automático tarda 12 segundos desde que se aparta el monje, 28 en la Sala Secreta. Un pestillo interior permite salir sin llave y respeta el umbral ocupado.
+
+**Resultado local.** 31/31 pruebas superadas, 14 de lógica y 17 de Chrome, incluidas las 27 garantías anteriores y cuatro pruebas nuevas. TypeScript y compilación de producción correctos. Vite mantiene el aviso por tamaño del paquete. El recorrido completo se hizo aparte de esas 31 pruebas.
+
+#### Recorrido de cierre en Chrome
+
+Partida nueva automatizada con teclado, clics, cuaderno y menú de pausa. El conductor leyó la posición, el mapa transitable y las rondas para orientar las pulsaciones y sincronizar las esperas. No escribió posiciones ni modificó el reloj, las puertas, el inventario o el progreso. Sin F1, teletransportes, recargas ni llaves.
+
+1. En Laudes, desde la celda, inspeccioné el borrador del Iluminador, bajé las escaleras y recogí el folio del altar. Esperé a Tercia en el Claustro.
+2. Aproveché la apertura norte de la Botica para leer el recibo de aceite. Entré en el Scriptorium durante las rondas. Combiné el registro de préstamos con el pigmento del atril y presenté la prueba al Bibliotecario. La deducción abrió la Biblioteca, donde consulté el plano.
+3. Esperé demasiado cerca de la ruta al este de la galería. El Bibliotecario me descubrió y me escoltó a la celda (+25). Volví por la Iglesia y el paso sur del Scriptorium. La espera desde Tercia resultó larga, por lo que añadí después la opción de copiar hasta Sexta y la probé por separado.
+4. Desde el oeste de la galería observé la apertura hacia las 16:29. Esperé a que el Bibliotecario se retirara, crucé y examiné el tratado. Combiné el recibo y el borrador. Dejé cerrar la puerta y accioné el pestillo interior hacia las 17:44. Volví por el vestíbulo y el Scriptorium. Recé hasta Vísperas en la Iglesia (25 → 10).
+
+5. Esperé al Prior, que regresaba a pie desde la planta alta, y le entregué el folio a las 20:06. Comprobé los dos casos resueltos, cero llaves y ningún error de página.
+
+**Pruebas con estados preparados.** Se comprobó aparte la entrada con la llave de la Sala Secreta, la salida tras retirarla, la pausa de menú, la carga de un reloj detenido, la copia hasta Sexta, las tres velocidades, la siesta, el sueño, las capturas con escolta y la reapertura del diálogo desde sospecha máxima. En dos jornadas simuladas, 14 monjes recorrieron 84 combinaciones de personaje y franja, con 179 destinos comprobados. Se observaron tres aperturas de la cámara en cada Sexta y se abrieron también las celdas privadas y el Calabozo.
+
+**Pendiente de valoración.** Ajustar si procede los porcentajes de marcha y la duración de las ventanas tras la prueba del jugador. La llave de la cámara sigue en poder del Bibliotecario, que duerme dentro. Sirve para volver a entrar tras sustraerla. La primera entrada sin ayudas se comprobó siguiendo la ronda. La continuidad exacta de horarios y puertas al cargar queda en A.4.3.
 
 ## 3. Renovación visual
 

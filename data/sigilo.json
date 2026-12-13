@@ -13,6 +13,8 @@
     "suspicionDecayPerSecond": 0.45,
     "investigateDurationSeconds": 2.4,
     "escortPenaltySuspicion": 25,
+    "prayerRecovery": 15,
+    "sleepRecovery": 12,
     "escortCooldownSeconds": 3.5,
     "globalSuspicionMax": 100
   },

@@ -32,6 +32,8 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const alertToastEl = document.getElementById('alert-toast');
   const saveStatusEl = document.getElementById('save-status');
 
+  const observe = document.getElementById('btn-observe');
+  observe?.addEventListener('click', () => scene.waitForBell());
   const btnNextHour = document.getElementById('btn-next-hour');
   const btnToggleClock = document.getElementById('btn-toggle-clock');
   const btnToggleLantern = document.getElementById('btn-toggle-lantern');
@@ -513,7 +515,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
         dialogueNote.className = 'dialogue-note danger';
       } else if (view.suspicionBlockedCount > 0) {
         dialogueNote.textContent =
-          'Sospecha alta (>75%): este hermano desconfía y evita responder preguntas comprometedoras. Cambia de franja horaria para calmar los ánimos.';
+          'Sospecha alta (>75%): este hermano desconfía y evita responder preguntas comprometedoras. Reza en la Iglesia o duerme en tu celda.';
         dialogueNote.className = 'dialogue-note danger';
       } else {
         dialogueNote.className = 'dialogue-note hidden';
@@ -866,7 +868,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   let lastSuspicion = -1;
   let lastAccess = '';
   let lastInLight: boolean | null = null;
-  let lastRested: boolean | null = null;
+  let lastRest = -1;
   let lastAlertMsg = '';
   let lastSaveStatus: HudSnapshot['saveStatus'] = null;
   let lastMasterKey: boolean | null = null;
@@ -984,13 +986,17 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       }
     }
 
-    const isRested = snap.playerRest >= 40;
-    if (isRested !== lastRested) {
-      lastRested = isRested;
-      if (pillRestEl) {
-        pillRestEl.textContent = isRested ? 'Descansado' : 'Cansado';
-        pillRestEl.className = `stealth-pill ${isRested ? 'pill-rest' : 'pill-tired'}`;
-      }
+    const action = scene.getWaitAction();
+    if (observe && observe.textContent !== action) {
+      observe.textContent = action;
+      observe.hidden = !action;
+    }
+    if (pillRestEl && snap.playerRest !== lastRest) {
+      lastRest = snap.playerRest;
+      const { label, speed } = scene.getFatigue();
+      pillRestEl.textContent = `${label} · ${lastRest}${speed < 1 ? ' (−' + Math.round(100 - speed * 100) + '% paso)' : ''}`;
+      pillRestEl.title = 'Recupera fuerzas en tu cama. Desde Vísperas dormirás hasta Laudes.';
+      pillRestEl.className = `stealth-pill ${speed === 1 ? 'pill-rest' : 'pill-tired'}`;
     }
 
     if (snap.objectiveHint !== lastObjectiveHint) {

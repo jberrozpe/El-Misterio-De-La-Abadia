@@ -44,7 +44,7 @@
       "phase": "folio",
       "all": ["mapa_biblioteca"],
       "title": "Sigue el plano por la Biblioteca.",
-      "guidance": "Sigue la alfombra carmesí hasta la Sala Secreta. Si la puerta está cerrada, observa al Bibliotecario y al Prior. También puedes buscar una llave en sus lugares de descanso, con el candil apagado."
+      "guidance": "Sigue la alfombra carmesí hasta la Sala Secreta. En Sexta, sigue a distancia al Bibliotecario cuando revise los anaqueles. Puedes entrar tras él o usar la llave de la cámara. Dentro hay un pestillo."
     },
     {
       "id": "buscar_plano",

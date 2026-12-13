@@ -2,6 +2,11 @@ export type KeyboardMoveMode = 'corridors' | 'screen';
 export type FloorId = 0 | 1;
 
 export interface GameplayConfig {
+  fatigue: {
+    tiredBelow: number; exhaustedBelow: number; tiredSpeed: number; exhaustedSpeed: number;
+    dayCost: number; nightCost: number; napGain: number;
+  };
+  doors: { masterGroups: string[]; holdSeconds: number; secretHoldSeconds: number };
   tileWidth: number;
   tileHeight: number;
   player: {
@@ -207,6 +212,8 @@ export interface StealthConfig {
     suspicionDecayPerSecond: number;
     investigateDurationSeconds: number;
     escortPenaltySuspicion: number;
+    prayerRecovery: number;
+    sleepRecovery: number;
     escortCooldownSeconds: number;
     globalSuspicionMax: number;
   };

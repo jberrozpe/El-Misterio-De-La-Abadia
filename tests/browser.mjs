@@ -214,7 +214,7 @@ test('la escolta conserva su penalización al cambiar la hora y devuelve el cont
   });
   await page.waitForFunction(() => abbey.monks.some((monk) => monk.state === 'SOSPECHA'));
   await page.waitForFunction(() => abbey.monks.some((monk) => monk.state === 'ALERTA'));
-  await page.locator('#btn-next-hour:disabled').waitFor();
+  await page.locator('#btn-next-hour:disabled').waitFor({ state: 'attached' });
   assert.equal(await page.evaluate(() => {
     abbey.advanceLiturgicalSlot();
     return abbey.slotIndex;
@@ -244,6 +244,9 @@ test('la escolta conserva su penalización al cambiar la hora y devuelve el cont
       active: abbey.isEscortInProgress(), suspicion: abbey.globalSuspicion };
   });
   assert.deepEqual(blockedRoute, { floor: 1, gx: 3, gy: 3, active: false, suspicion: 50 });
+  await page.evaluate(() => abbey.switchFloor(0, 55.5, 23.5, false));
+  await page.getByRole('button', { name: /Rezar hasta/ }).click();
+  assert.equal(await page.evaluate(() => abbey.globalSuspicion), 35);
   assert.deepEqual(errors, []);
 });
 
@@ -305,7 +308,7 @@ test('la Biblioteca comparte estado visual, paso y visión para llave, monje y d
     const followed = door.isOpen;
     librarian.floor = 1;
     abbey.switchFloor(0, 67.5, 7.5, false);
-    abbey.updateDoorLocks(4.1);
+    abbey.updateDoorLocks(abbey.gameplay.doors.holdSeconds + 0.1);
     const occupied = door.isOpen && door.autoCloseTimer === 0;
     abbey.switchFloor(0, 68.5, 7.5, false);
     abbey.updateDoorLocks(0.05);
@@ -421,6 +424,13 @@ test('el jugador puede usar los dos tramos de escalera y la campana no recoloca 
   await page.waitForFunction(() => abbey.currentFloor === 1 && !abbey.stairTransitionActive);
   await clickTile(page, 3, 11.5);
   await page.waitForFunction(() => abbey.currentFloor === 0 && !abbey.stairTransitionActive);
+  assert.equal(await page.locator('#btn-next-hour').isVisible(), false);
+  assert.equal(await page.locator('#btn-toggle-clock').isVisible(), false);
+  await page.keyboard.press('F1');
+  await page.locator('#btn-toggle-clock').click();
+  assert.equal(await page.evaluate(() => abbey.autoAdvance), false);
+  await page.locator('#btn-toggle-clock').click();
+  await page.locator('#btn-next-hour').waitFor();
   const changedWithoutJump = await page.evaluate(() => {
     const placement = () => abbey.monks.map(({ floor, gx, gy }) => [floor, gx, gy]);
     const before = JSON.stringify(placement());
@@ -481,11 +491,19 @@ test('el ciclo natural recorre las agendas de los 14 monjes y todos salen de la 
         return result;
       };
     }
+    const secret = scene.doorLockGroups.find(g => g.id === 'sala_secreta');
+    const visits = [0, 0];
+    const opens = new Set();
     let cycles = 0;
     const dt = 0.05;
     for (let tick = 0; cycles < 2 && tick < 35_000; tick++) {
       const floors = monks.map((monk) => monk.floor);
+      const wasOpen = secret.isOpen;
       scene.updateDoorLocks(dt);
+      if (slots[scene.slotIndex].id === 'sexta') {
+        if (!wasOpen && secret.isOpen) visits[cycles]++;
+        for (const door of scene.doorLockGroups) if (door.isOpen) opens.add(door.id);
+      }
       scene.updateMonks(dt, 50, tick * 50);
       monks.forEach((monk, index) => {
         const id = monk.def.id;
@@ -510,10 +528,12 @@ test('el ciclo natural recorre las agendas de los 14 monjes y todos salen de la 
         });
       }
     }
-    return { cycles, pairs, destinations, inaccessible, blocked: [...blocked], missedDuringDay,
+    return { cycles, visits, opens: [...opens], pairs, destinations, inaccessible, blocked: [...blocked], missedDuringDay,
       slept: slept.size, leftBed: leftBed.size, floorChanges: Object.fromEntries(floorChanges) };
   });
   t.diagnostic(JSON.stringify(report));
+  assert(report.visits.every(count => count >= 2));
+  for (const id of ['calabozo', 'hospederia', 'celda_inquisidor', 'celda_cardenal']) assert(report.opens.includes(id));
   assert.equal(report.pairs, 84);
   assert.equal(report.cycles, 2);
   assert.deepEqual(report.inaccessible, []);
@@ -704,5 +724,111 @@ test('un guardado antiguo reabre las acusaciones circulares sin inventar una coa
   assert.deepEqual(state.resolvedOptionIds, []);
   assert(state.discoveredIds.includes('ded_indicio_intrusion'));
   assert(state.discoveredIds.includes('folio_iglesia'));
+  assert.deepEqual(errors, []);
+});
+
+test('el vigor cambia el paso sin bloquear la marcha y la cama distingue siesta y sueño', async t => {
+  const { page, errors } = await openGame(t);
+  const speeds = await page.evaluate(() => {
+    abbey.switchFloor(1, 1.5, 2.5, false);
+    abbey.globalSuspicion = 100;
+    return [45, 44, 20, 19, 0].map(value => {
+      abbey.playerRest = value;
+      return abbey.getFatigue().speed;
+    });
+  });
+  assert.deepEqual(speeds, [1, .92, .92, .82, .82]);
+  const stats = () => page.evaluate(() => [abbey.slotIndex, abbey.playerRest, abbey.globalSuspicion]);
+  await page.locator('#pill-rest').filter({ hasText: /Agotado/ }).waitFor();
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => abbey.slotIndex === 1);
+  assert.deepEqual(await stats(), [1, 35, 100]);
+  assert.match(await page.innerText('#pill-rest'), /Cansado/);
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => abbey.slotIndex === 2);
+  assert.deepEqual(await stats(), [2, 70, 100]);
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => abbey.slotIndex === 3);
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => abbey.slotIndex === 0);
+  assert.deepEqual(await stats(), [0, 100, 88]);
+  assert.deepEqual(errors, []);
+});
+
+test('la espera no borra una captura y la oración permite volver a preguntar desde el máximo', async t => {
+  const { page, errors } = await openGame(t);
+  await page.evaluate(() => {
+    abbey.globalSuspicion = 100;
+    abbey.switchFloor(0, 42.5, 2.5, false);
+  });
+  await page.getByRole('button', { name: /Esperar en el claustro/ }).click();
+  assert.deepEqual(await page.evaluate(() => [abbey.playerRest, abbey.globalSuspicion]), [86, 100]);
+  await page.evaluate(() => abbey.switchFloor(0, 55.5, 23.5, false));
+  const pray = page.getByRole('button', { name: /Rezar hasta/ });
+  await pray.click();
+  assert.equal(await page.evaluate(() => abbey.globalSuspicion), 85);
+  await pray.click();
+  assert.equal(await page.evaluate(() => abbey.globalSuspicion), 70);
+  await talk(page, 'celador');
+  await page.getByRole('button', { name: /Preguntar qué vio en su ronda/ }).click();
+  assert((await saved(page)).mystery.discoveredIds.includes('testimonio_celador'));
+  assert.deepEqual(errors, []);
+});
+
+test('la maestra respeta las cerraduras especiales y la cámara permite salir sin llave', async t => {
+  const { page, errors } = await openGame(t);
+  const permissions = await page.evaluate(() => {
+    abbey.playerKeys.add('llave_maestra');
+    abbey.switchFloor(0, 82.5, 18.5, false);
+    return abbey.doorLockGroups.filter(g => abbey.hasDoorKey(g)).map(g => g.id).sort();
+  });
+  assert.deepEqual(permissions, ['botica_ext', 'botica_norte', 'cementerio', 'hospederia', 'scriptorium']);
+  const open = () => page.evaluate(() => abbey.doorLockGroups.find(g => g.id === 'sala_secreta').isOpen);
+  await page.waitForFunction(() => abbey.nearbyInteraction?.id === 'sala_secreta');
+  await page.keyboard.press('e');
+  assert.equal(await open(), false);
+  await page.evaluate(() => {
+    abbey.playerKeys.clear();
+    abbey.playerKeys.add('llave_sala_secreta');
+  });
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => abbey.isTileWalkable(0, 82, 19));
+  await page.waitForTimeout(300);
+  await clickTile(page, 82.5, 20.75);
+  await page.waitForFunction(() => abbey.playerGy > 20.45 && !abbey.activePath.length);
+  await page.locator('#interact-prompt').getByText(/Cerrar: Puerta de la Sala Secreta/).waitFor();
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => !abbey.isTileWalkable(0, 82, 19));
+  await page.evaluate(() => abbey.playerKeys.clear());
+  await page.locator('#interact-prompt').getByText(/pestillo interior/).waitFor();
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => abbey.isTileWalkable(0, 82, 19));
+  await page.keyboard.down('w');
+  await page.waitForFunction(() => abbey.playerGy < 19);
+  await page.keyboard.up('w');
+  assert.deepEqual(errors, []);
+});
+
+test('el menú pausa, la carga reanuda el reloj y copiar permite seguir la ronda de Sexta', async t => {
+  const { page, errors } = await openGame(t);
+  await page.keyboard.press('Escape');
+  await page.locator('#pause-modal').waitFor();
+  const elapsed = () => page.evaluate(() => abbey.slotElapsed);
+  const paused = await elapsed();
+  await page.waitForTimeout(300);
+  assert.equal(await elapsed(), paused);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    abbey.setLiturgicalSlot(1, false);
+    abbey.switchFloor(0, 60.5, 3.5, false);
+    abbey.toggleAutoAdvance();
+    abbey.saveToSlot('auto');
+  });
+  assert.equal((await saved(page)).world.autoAdvance, false);
+  await continueGame(page);
+  await page.waitForFunction(() => abbey.slotElapsed > 0 && abbey.autoAdvance);
+  await page.getByRole('button', { name: /Copiar hasta Sexta/ }).click();
+  assert.equal(await page.evaluate(() => abbey.slotIndex), 2);
+  assert.equal(await page.locator('#btn-observe').isVisible(), false);
   assert.deepEqual(errors, []);
 });

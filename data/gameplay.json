@@ -1,6 +1,15 @@
 {
   "tileWidth": 64,
   "tileHeight": 32,
+  "fatigue": {
+    "tiredBelow": 45, "exhaustedBelow": 20,
+    "tiredSpeed": 0.92, "exhaustedSpeed": 0.82,
+    "dayCost": 14, "nightCost": 20, "napGain": 35
+  },
+  "doors": {
+    "masterGroups": ["scriptorium", "botica_ext", "botica_norte", "hospederia", "cementerio"],
+    "holdSeconds": 12, "secretHoldSeconds": 28
+  },
   "player": {
     "speed": 4.15,
     "collisionRadius": 0.27,

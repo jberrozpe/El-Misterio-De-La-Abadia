@@ -30,6 +30,16 @@
       "id": "guia_estancias",
       "title": "VI. Guía de Estancias Diurnas",
       "summary": "En Laudes y Vísperas el Prior, el Monaguillo, el Copista, el Boticario y el Iluminador rezan en la Iglesia. En Tercia trabajan en Scriptorium, Botica, Huerta, Jardín, Caballerizas y Almacenes. En Sexta casi toda la comunidad almuerza reunida en el Comedor de la Segunda Planta."
+    },
+    {
+      "id": "confianza",
+      "title": "VII. Penitencia y descanso",
+      "summary": "Una escolta suma 25 de sospecha. Reza hasta la campana en la Iglesia de día (−15) o duerme en tu cama desde Vísperas (−12). De día la cama devuelve 35 de vigor. Puedes esperar en el Claustro o copiar en el Scriptorium hasta Sexta. Esperar, rezar y copiar consumen vigor. A partir de Vísperas, busca refugio antes de Completas."
+    },
+    {
+      "id": "rondas",
+      "title": "VIII. Rondas de Sexta",
+      "summary": "Al mediodía el Bibliotecario revisa la galería y entra en la cámara. Sigue sus pasos a distancia. El Prior visita las celdas de huéspedes y el Celador baja al Calabozo. Las puertas tienen pestillo interior."
     }
   ]
 }
