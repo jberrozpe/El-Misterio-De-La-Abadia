@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luz de otoño · A.5.3.2</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:2vw 3vw;background:#19161a;color:#ecdecc;font:16px/1.53 system-ui;max-width:1960px}
+header,nav,figcaption{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+nav{justify-content:flex-start;margin:12px 0 22px}
+small,.section{letter-spacing:2px;color:#dda76f;font-size:12px;text-transform:uppercase}
+h1,h2{font:normal clamp(30px,3vw,48px) Georgia;margin:5px 0 12px}
+h2{font-size:25px}button,select,.button{font:inherit;background:#352b2c;color:inherit;padding:8px 12px;border:1px solid #785a44;border-radius:4px;cursor:pointer;text-decoration:none}
+button.active,.button{background:#eebd83;color:#251a1b}
+a{color:#eab97f}#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#19161a}
+figure{margin:0;background:#292327;min-width:0}figcaption{padding:10px 12px}
+figure a{display:block;position:relative;overflow:hidden;aspect-ratio:1200/820;background:#221e23}img{display:block;width:100%;image-rendering:pixelated}
+.concept img{width:206%;position:absolute;top:0;left:-1.5%}
+#headline{grid-column:1/-1;color:#e5b683;margin:0;font-size:15px}
+#board.pair{grid-template-columns:1fr 1fr}#board.pair .concept{display:none}
+p{color:#cdbeb3;max-width:92ch}article{display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:26px 0;border-top:1px solid #4f3c35;margin-top:24px}
+@media(max-width:980px){#board,#board.pair,article{grid-template-columns:1fr}figure{max-width:800px}}
+</style>
+<header><div><small>El misterio de la abadía · A.5.3.2 · Celda de 5 × 5</small><h1>Luz de otoño</h1></div><a class="button" id="play" href="Probar.html">Recorrer la propuesta ↗</a></header>
+<nav><div id="rooms"><button>Celda</button> <button>Carta</button> <button>Corredor</button> <button>Contigua</button></div><select id="hour"><option>Sexta</option><option>Maitines</option></select><select id="zoom"><option value="2">Lejano · 2×</option><option value="3" selected>Normal · 3×</option><option value="4">Cercano · 4×</option></select><label><input id="pair" type="checkbox"> Ampliar el antes y después</label></nav>
+<div id="board">
+<div id="headline"></div>
+<figure><figcaption>Aprobada <small>A.5.3.1</small></figcaption><a target="_blank"><img alt="Celda aprobada"></a></figure>
+<figure><figcaption>Propuesta <small>A.5.3.2</small></figcaption><a target="_blank"><img alt="Propuesta de refinamiento"></a></figure>
+<figure class="concept"><figcaption>Otoño castellano <small>Concepto 01</small></figcaption><a target="_blank" href="Concepto.png"><img alt="Celda de la lámina original" src="Concepto.png"></a></figure>
+</div>
+<p>Pulsa una imagen para verla a tamaño original. Los dos ensayos comparten encuadre y escala en cada comparación. La celda de la lámina sirve de referencia artística independiente, también al ver las escenas de noche.</p>
+<article><div><h2>Qué mirar al entrar</h2><p>La luz cruza el tablero y se fragmenta al llegar al suelo. El sello rojo y la pluma permiten identificar la carta. En la cama se ven las caídas de la manta y la sombra bajo el lino. La estera tejida delimita el descanso y se puede pisar.</p>
+<p>Desde el corredor, comprueba el volumen de la jamba y la visibilidad de los muebles en penumbra. En Maitines, la ventana aporta un tono frío y el candil recupera el color del entorno inmediato.</p></div>
+<div><h2>Distancia respecto a la lámina</h2><p>La proyección 2 a 1 y las losas de 64 × 32 dejan menos píxeles para curvar los pliegues, separar las vetas y perfilar los objetos pequeños. Las dos celdas repiten el mismo ajuar. El encalado y las juntas aún tienen cierta regularidad.</p>
+<p>La luz diurna y las sombras de contacto están dibujadas para esta disposición. El candil se mueve con el personaje. La muestra no calcula las sombras que proyectaría el novicio al cruzar el sol ni simula el recorrido solar.</p></div></article>
+<small>Prueba local · 48 capturas de Chrome sin interfaz</small>
+<p>Las capturas usan posiciones preparadas. Para caminar, abre la propuesta y pulsa «Tu celda» o «Contigua», o usa WASD. E permite leer la carta, F saca el candil, M compara los muros y F1 pliega el panel. El ensayo conserva sus interacciones locales y no utiliza tus partidas.</p>
+<script>
+const $=id=>document.getElementById(id)
+let room='Celda'
+function show(){
+ const h=$('hour').value,z=$('zoom').value
+ $('headline').textContent=room+'   /   '+(h==='Sexta'?'Sexta':'Maitines · Candil encendido')+'   /   '+z+'×'
+ $('board').classList.toggle('pair',$('pair').checked)
+ $('play').href='Probar.html?zoom='+(z-2)+(h==='Maitines'?'&night=1':'')
+ document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===room))
+ document.querySelectorAll('figure:not(.concept) a').forEach((a,i)=>{
+ const file='Fotos/'+[i?'Nueva':'Anterior',room,h,z].join('-')+'.png'
+ a.href=file;a.firstElementChild.src=file})
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{room=b.textContent;show()})
+document.onchange=show;show()
+</script></html>
+
