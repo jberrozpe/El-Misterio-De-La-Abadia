@@ -33,7 +33,11 @@ Al entrar, rebajar los dos muros de primer plano hasta el zócalo. Mantener alto
 
 **Acabado aprobado en A.5.3.2.** Usar la columna «Propuesta» del ensayo externo `Hito A.5.3.2 - Refinamiento artistico/Comparativas.html` como referencia para la celda del novicio. Comparar la integración a igual escala en Sexta y Maitines desde la celda, el corredor y la estancia contigua. Comprobar también la lectura de la carta.
 
-Conservar la austeridad de las celdas privadas. Ensayar dos o tres detalles por oficio. El Prior puede tener un arca y documentos sellados, el Celador un farol y una ronda anotada, el Copista plumas y recortes, el Iluminador pigmentos y un dibujo incompleto. Mantener diferencias entre decoración y objetos examinables.
+**Base integrada aprobada en A.5.3.4.d.** Tomar la celda de Álvar en C3 como referencia de escala, materiales y contraste para A.5.4. Siguen abiertos el refinamiento de los personajes, la identidad visual de cada escenario y el tratamiento de la iluminación. Al revisar la luz, comparar Sexta y Maitines sin alterar la percepción de los monjes.
+
+**Celdas privadas · A.5.4.** [Propuesta aprobada y muestra local](../../Hito%20A.5.4%20-%20Muestra/Propuesta.html). Reservar la tabla diagonal clara para la puerta de Álvar. Distinguir las demás por herrajes, vetas y reparaciones. Mantener la cama y el puesto de trabajo en sus losas y variar el cabecero, la lana, la ventana y los objetos de uso diario. Los adornos sujetos a una medianera se retiran con ella. Los únicos destellos corresponden a pistas del juego.
+
+En la primera hilera, conservar el pupitre de Álvar y distinguir a Gonzalo por el arca y los libros, a Rodrigo por la capa y el farol apagado, a Lope por el tablero y las plumas, a Mendo por la jofaina y el lino, a Íñigo por las conchas y a Pablo por el sobrepelliz. En la hilera opuesta, Pascual guarda cuencos encajados, Pelayo cuida un esqueje y Domingo usa un cesto reparado. En el coro, Beltrán tiene un atril alto, Mateo uno pequeño y Lucas deja la capucha sobre el taburete.
 
 En el refectorio, el púlpito debe reconocerse aun con las mesas vacías. En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
 

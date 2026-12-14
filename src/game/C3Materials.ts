@@ -232,7 +232,7 @@ export function windowStone(c:Canvas,night:boolean){
    pixel(c,x+20,51-z-x/2,color)
  }
 }
-export function shadow(c:Canvas){
+export function shadow(c:Canvas, bordersOnly=false){
  c.translate(240,96)
  const area=(x:number,y:number,w:number,h:number,alpha:number)=>{
   for(let i=-w;i<=w;i++)for(let j=-h;j<=h;j++){
@@ -245,6 +245,7 @@ export function shadow(c:Canvas){
    if(d<0||d>22)continue
    pixel(c,x,y,'rgba(34,21,34,'+(.56*Math.pow(1-d/22,1.7))+')')
  }
+ if(bordersOnly)return
  area(84,75,60,30,.43);area(85,75,48,23,.32)
  area(-44,60,52,27,.52);area(-36,77,24,12,.46)
  area(-124,98,33,16,.55)

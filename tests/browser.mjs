@@ -1862,7 +1862,14 @@ test('A.5.3.4.d · C3, celda, medianera, luz, carta y penumbra', async t => {
     s.autoAdvance = false;
     s.setLiturgicalSlot(2, false, true);
     s.teleportTo('celda');
-    const settle = () => new Promise(resolve => setTimeout(resolve, 600));
+    // Esperar al final de la transición incluso si Chrome entrega pocos fotogramas.
+    const settle = async () => {
+      const art = s.getFloorState(1).art;
+      const start = performance.now();
+      do {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      } while ((performance.now() - start < 600 || art.moving.size) && performance.now() - start < 3000);
+    };
     await settle();
     const fs = s.getFloorState(1);
     const desk = fs.displayObjects.find(o => o.texture.key === 'c3_D');
@@ -1883,5 +1890,58 @@ test('A.5.3.4.d · C3, celda, medianera, luz, carta y penumbra', async t => {
     return result;
   });
   assert.deepEqual(result, Array(9).fill(true));
+  assert.deepEqual(errors, []);
+});
+
+test('A.5.4 · C3, trece accesos en ambos sentidos, recorte y penumbra sin rótulos', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const result = await page.evaluate(() => {
+    const s = abbey;
+    s.autoAdvance = false;
+    s.setShowLabels(false);
+    const doors = new Set();
+    let crossings = 0;
+    for (const slot of [2, 5]) {
+      s.setLiturgicalSlot(slot, false, true);
+      for (const floor of [1, 2]) {
+        const { data, art, zoneLabels } = s.getFloorState(floor);
+        for (const room of data.zones.filter(z => z.id.startsWith('celda'))) {
+          const check = (ok, step) => {
+            if (!ok) throw Error([slot, floor, room.id, step].join(' / '));
+          };
+          const door = data.doors.find(d => [d.zoneA, d.zoneB].includes(room.id));
+          const group = s.doorLockGroups.find(g => g.floor === floor && g.id === door.lockGroupId);
+          const dy = door.gy < room.minGy ? 1 : -1;
+          const point = offset => ({ gx: door.gx + .5, gy: door.gy + .5 + dy * offset });
+          const outside = point(-1);
+          s.switchFloor(floor, outside.gx, outside.gy, false);
+          check(zoneLabels.every(l => !l.visible), 'rótulos');
+          const leaf = group.sprites[0];
+          check(leaf.texture.key === 'c3_acceso_' + room.id, 'hoja');
+          doors.add(leaf.texture.key);
+          const bed = art.interiors.find(i => i.zone === room && i.sprite.texture.key.endsWith('_B'));
+          for (const offset of [1, -1]) {
+            s.updateDoorLock(group, .025, slot === 5, false);
+            check(group.isOpen, 'apertura');
+            s.activePath = [point(0), point(offset)];
+            for (let i=0; i<80 && s.activePath.length; i++) s.updateMovement(.025, 25);
+            s.updateZoneDetection(false);
+            check(Math.abs(s.playerGy - point(offset).gy) < .1, 'paso');
+            check((s.currentZoneId === room.id) === (offset === 1), 'zona');
+            for (let i=0; i<18; i++) art.update(s.playerGx, s.playerGy, slot === 5, .04);
+            const parts = art.fronts.get(room);
+            check(parts.length && parts.every(p => p.sprite.texture.key === (offset === 1 ? p.low : p.high)), 'muros');
+            for (const item of art.dividerArt.get(room) ?? [])
+              check(item.alpha === (offset === 1 ? 0 : 1), 'adornos de la medianera');
+            check(bed && (offset === 1 ? bed.level > .98 : bed.level < .55), 'penumbra');
+            check(art.windows.every(w => w.texture.key === (slot === 5 ? 'c3_night' : 'c3_day')), 'ventanas');
+            crossings++;
+          }
+        }
+      }
+    }
+    return [doors.size, crossings];
+  });
+  assert.deepEqual(result, [13, 52]);
   assert.deepEqual(errors, []);
 });

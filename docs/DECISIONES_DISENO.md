@@ -40,6 +40,9 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 10. El acabado de A.5.3.2 queda aprobado como referencia visual para integrar la celda del novicio. La adaptación del plano y la extensión a otras estancias requieren valoración aparte.
 11. En A.5.3.3.c se aprueba **C3 revisada** para la futura integración. Planta baja con claustro central y hospedería diferenciada. Primera planta residencial con diez celdas, incluida la del Prior. Segunda parcial con las tres celdas del Organista, Mateo y Lucas, sala de ensayo del coro y despacho restringido del Prior. Las trece celdas tienen 5 × 5 losas útiles. Conservar galerías de tres losas con ensanchamientos, rellanos compactos y escalera secundaria entre la residencia y el paso de servicio junto al Scriptorium. Para M2, mantener provisionalmente la Biblioteca, su galería y la Sala Secreta en el anexo oriental. Reservar la Torre independiente y su sótano secreto. La aprobación corresponde al trazado del ensayo y no cierra el acabado gráfico ni el ajuste de las rondas.
 
+12. En A.5.3.4.d se aprueba la integración artística de C3 como base para personalizar las celdas. Quedan pendientes los refinamientos específicos de personajes, escenarios e iluminación.
+13. En A.5.4 se aprueba la propuesta de las trece celdas y la muestra de Álvar, Gonzalo y Rodrigo. La puerta de Álvar se distingue por el refuerzo diagonal claro. Los objetos personales carecen de destello propio y de interacción. Conservar las huellas de los muebles y las pistas existentes.
+
 La lámina **Concepto 01 · Otoño castellano** es la referencia aprobada. La silueta del protagonista orientará la auditoría 4. La lámina no determina medidas de colisión ni el plano de las salas.
 
 ## Decisiones aún abiertas

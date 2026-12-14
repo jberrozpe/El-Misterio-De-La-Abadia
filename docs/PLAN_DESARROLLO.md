@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**13 de diciembre de 2026 · A.5.3.4.d · Integración artística en C3 pendiente de aprobación visual**
+**14 de diciembre de 2026 · A.5.4 aprobado y cerrado**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -102,7 +102,7 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | **A.5.1 · Verificado** | Transparencia de anaqueles y muros, escaleras y entrada al cementerio. | Mantener cabeza, pies y salida reconocibles al caminar y al detenerse. |
 | **A.5.2 · Verificado** | Tres niveles de zoom y escala inicial según resolución. | Probar escritorio pequeño, medio y grande. Comprobar clics, márgenes y alcance visual. |
 | A.5.3 | Piedra, encalado, madera, pavimentos y mobiliario. | Comparar el mismo rincón de día y de noche. Verificar que se reconocen la ruta y los objetos útiles. |
-| A.5.4 | Personalizar las celdas individuales. | Distinguir tres dormitorios contiguos sin rótulos y reconocer la puerta propia al volver. |
+| A.5.4 · Aprobado | Personalizar las trece celdas individuales. | Distinguir tres dormitorios contiguos sin rótulos y reconocer la puerta propia al volver en Sexta y Maitines. |
 | A.5.5 | Renovar claustro, iglesia, scriptorium y demás interiores, uno a uno. | Reconocer cada función sin etiquetas y conservar las interacciones. |
 | A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
@@ -113,7 +113,7 @@ Se eligió la celda del novicio de 5 × 5 con distribución alternativa, mobilia
 
 ### A.5.3.2 · Refinamiento artístico aprobado
 
-El usuario aprobó la propuesta del ensayo independiente `Hito A.5.3.2 - Refinamiento artistico`. Se conservan la comparativa y las capturas de Sexta y Maitines. La aprobación visual se limita a la celda del novicio. Queda por validar su funcionamiento en el juego principal.
+El usuario aprobó la propuesta del ensayo independiente `Hito A.5.3.2 - Refinamiento artistico`. Se conservan la comparativa y las capturas de Sexta y Maitines. La aprobación de este ensayo se limita a la celda del novicio. La validación en el juego principal se recoge en A.5.3.4.d.
 
 ### A.5.3.3 · Estudio de integración completado
 
@@ -185,7 +185,7 @@ En una comprobación separada en Chrome, con los cierres inicialmente bajados, s
 
 **Cierre local.** Pasaron 19/19 pruebas de lógica, 38/38 en Chrome, TypeScript y la compilación de producción. Vite mantiene el aviso por tamaño del paquete. Sin cambios en la arquitectura, F1, las investigaciones ni las reglas de las llaves. Los tiempos dependen del ritmo, los cruces y la posición del jugador. La simulación no mide rendimiento gráfico prolongado ni agota las posibles interrupciones.
 
-### A.5.3.4.d · Integración artística y rendimiento de C3 · Pendiente de aprobación visual
+### A.5.3.4.d · Integración artística y rendimiento de C3 · Aprobado
 
 **Referencia y alcance.** Se tomó la columna «Propuesta» de A.5.3.2 y la distribución de C3 revisada. [Galería local](../../Hito%20A.5.3.4.d%20-%20Integracion/Galeria.html) fuera del repositorio. Incluye la lámina, el prototipo C3, ocho comparaciones a 3× de la celda, la carta, el corredor y la celda contigua en Sexta y Maitines, y parejas diurnas y nocturnas de las tres plantas. Se prepararon las posiciones y las horas para reproducir los encuadres. La lámina solo ofrece una vista diurna de la celda. La cámara del juego sigue al novicio y la del ensayo se centra en la estancia.
 
@@ -216,7 +216,15 @@ En una comprobación separada en Chrome, con los cierres inicialmente bajados, s
 
 **Límites y coste.** La diferencia de FPS es pequeña y no demuestra una mejora. El traslado mide el intervalo de presentación con F1, sin el tiempo de caminar ni la animación de escalera. Los arranques se alternaron con procesos de Chrome nuevos y Vite local hasta el primer fotograma muestreado tras iniciar la partida. El aumento de 1,15 s incluye carga y generación de materiales y variaciones del entorno. Pese a reutilizar módulos y agrupar la escritura de píxeles, sigue siendo el principal coste observado. Las 642 texturas C3 contabilizadas tras los primeros 100 fotogramas equivalen por dimensiones a 17,35 MiB en RGBA sin comprimir. Este cálculo no mide memoria de GPU. Pueden generarse más variantes al recorrer otras celdas. La estabilidad del heap en la muestra no descarta crecimiento en partidas de horas. Sin pruebas en otros equipos ni medición de descarga pública.
 
-**Pendiente.** Aprobación visual del usuario. Revisar la lectura de la carta en Sexta, el paso de la celda a la galería y el contraste de la cama con el candil en Maitines. Mantener el hito abierto.
+**Cierre visual.** El usuario aprueba la integración como base artística de C3. Quedan pendientes los refinamientos específicos de personajes, escenarios e iluminación. Conservar como referencias para futuras comparaciones la carta en Sexta, el paso de la celda a la galería y el contraste de la cama con el candil en Maitines.
+
+### A.5.4 · Personalización de las trece celdas · 13 de diciembre de 2026
+
+Se aprobó la muestra de tres habitaciones y se extendió a las diez restantes. [Galería local con nombres opcionales](../../Hito%20A.5.4%20-%20Muestra/Celdas.html). Las diez celdas residenciales y las tres del coro conservan sus 5 × 5 losas y los espacios ocupados. Los aposentos de la hospedería quedan fuera. [Mobiliario y puertas](../src/game/CellArt.ts) e [integración visual](../src/game/C3Art.ts). Sin cambios en el mapa, guardados, rutinas, sigilo ni iluminación general.
+
+**Pruebas con posiciones y horas preparadas.** En Chrome, 52 cruces con movimiento del juego, entrada y salida por cada puerta en Sexta y Maitines. Se comprobó apertura, recorte, recuperación de medianeras y adornos, cambio de ventanas y penumbra del lecho. Se apartaron las perchas de los arcos del lado sur. La prueba anterior de la carta y la medianera falló con una espera fija de 600 ms. Tras esperar a que termine el recorte, con límite de tres segundos, pasó junto a la prueba nueva. Las otras diez pruebas de A.5.3.4 pasaron en la ejecución previa. Pasaron también las 19 pruebas unitarias.
+
+**Cierre · 14 de diciembre de 2026.** El usuario aprueba el resultado de las trece celdas. Se cierra A.5.4 con las comprobaciones anteriores. No se registró por separado una prueba a ciegas de reconocimiento de las habitaciones y de la puerta de Álvar.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 
