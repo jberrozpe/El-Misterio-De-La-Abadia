@@ -1945,3 +1945,80 @@ test('A.5.4 · C3, trece accesos en ambos sentidos, recorte y penumbra sin rótu
   assert.deepEqual(result, [13, 52]);
   assert.deepEqual(errors, []);
 });
+
+test('A.5.5.1 · C3, los 18 vanos del claustro y el recorte del patio', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const result = await page.evaluate(() => {
+    const s = abbey;
+    s.autoAdvance = false;
+    s.setShowLabels(false);
+    const floor = s.getFloorState(0);
+    const modules = floor.foreground.filter(a => a.texture.key.startsWith('c3_c3-arcade_'));
+    const spans = modules.filter(a => a.displayOriginY > a.height);
+    const original = new Map(modules.map(a => [a, a.texture]));
+    // Comprobar la cubierta en su posición de mundo antes de abrir el recorte.
+    const corners = modules.filter(a => !spans.includes(a) && a.displayOriginY > 120);
+    if (corners.length !== 4) throw Error('Falta un machón de esquina');
+    function pixel(image, x, y) {
+      return image.texture.context.getImageData(x - image.x + image.displayOriginX,
+        y - image.y + image.displayOriginY, 1, 1).data;
+    }
+    for (const corner of corners) {
+      for (let z = 60; z <= 110; z++) {
+        if (!pixel(corner, corner.x, corner.y - z)[3]) throw Error('Hueco sobre el capitel');
+      }
+    }
+    for (const { sprite, gy } of floor.occludables.filter(item => spans.includes(item.sprite))) {
+      const direction = gy === 21.5 || gy === 29.5 ? 1 : -1;
+      for (let u = -32; u <= 32; u++) {
+        const x = sprite.x + direction * u, y = sprite.y + Math.round(u / 2) - 109;
+        if (![sprite, ...corners].some(a => pixel(a, x, y)[3])) throw Error('Corte de cubierta ' + [x, y]);
+      }
+    }
+    let crossings = 0;
+    const revealed = new Set();
+    function checkCut() {
+      s.syncPlayerSprite();
+      s.updateOcclusion(.025);
+      const player = s.playerSprite;
+      for (const [image, cut] of s.cutaway.active) {
+        if (image.depth < player.depth || !/^c3_c3-(arcade|garden)_/.test(cut.original.key)) continue;
+        const x = Math.round(player.x - image.x + image.displayOriginX);
+        const y = Math.round(player.y - image.y + image.displayOriginY);
+        for (const dy of [-27, -15, 0]) {
+          if (x < 0 || x >= image.width || y + dy < 0 || y + dy >= image.height) continue;
+          if (!cut.original.context.getImageData(x, y + dy, 1, 1).data[3]) continue;
+          const alpha = cut.canvas.context.getImageData(x, y + dy, 1, 1).data[3];
+          if (alpha > 16) throw Error('Obstáculo sobre Álvar ' + cut.original.key);
+          revealed.add(cut.original.key.includes('garden') ? 'jardín' : spans.includes(image) ? 'arco' : 'columna');
+        }
+      }
+    }
+    for (const slot of [2, 5]) {
+      s.setLiturgicalSlot(slot, false, true, true);
+      for (const { gx, gy } of floor.occludables.filter(item => spans.includes(item.sprite))) {
+        const alongY = gy === 21.5 || gy === 29.5;
+        const point = d => ({ gx: gx + (alongY ? 0 : d), gy: gy + (alongY ? d : 0) });
+        const start = point(-1);
+        s.switchFloor(0, start.gx, start.gy, false);
+        for (const d of [1, -1]) {
+          const end = point(d);
+          s.activePath = [point(0), end];
+          for (let i = 0; i < 80 && s.activePath.length; i++) s.updateMovement(.025, 25);
+          if (Math.hypot(s.playerGx - end.gx, s.playerGy - end.gy) > .1) throw Error('Paso ' + [gx, gy, d]);
+          crossings++;
+        }
+      }
+      for (const [x, y] of [[42.5, 19.5], [41.5, 20.5], [41.5, 22.5], [44.5, 24.5], [46.5, 25.5]]) {
+        s.switchFloor(0, x, y, false);
+        checkCut();
+      }
+    }
+    s.switchFloor(1, 27.5, 4.5, false);
+    checkCut();
+    return [modules.length, spans.length, crossings, revealed.size,
+      modules.every(image => image.texture === original.get(image))];
+  });
+  assert.deepEqual(result, [36, 18, 72, 3, true]);
+  assert.deepEqual(errors, []);
+});

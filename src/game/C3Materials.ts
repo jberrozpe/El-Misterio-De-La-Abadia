@@ -46,6 +46,7 @@ function field(x: number, y: number, scale: number): number {
 
 const mod = (x: number, m: number) => ((x % m) + m) % m;
 const ashlar = ['#312432','#47363b','#5b4545','#725956','#86695d','#9f806e','#b89a80','#c6ab94'];
+const galleryStone = ['#241f2b','#322937','#403540','#50404a','#624e4f','#795c52','#906e59','#ac8768'];
 const stone = ['#49353a','#594143','#71504b','#845e50','#986e56','#b38462','#ca9b75','#e5b68b']
 const oak = ['#211722','#33202a','#43272a','#57312d','#693b31','#814836','#985738','#b9784a']
 const lime = ['#674644','#876050','#a87960','#b08a72','#bc9885','#c6a392','#cdab98','#d6b49f']
@@ -98,7 +99,7 @@ function plaster(t:number,z:number,dark:boolean,plane:number){
 
 // Proyección 2:1. Cada bloque conserva la huella y los 84 píxeles de
 // altura del muro original. Los brazos se solapan únicamente en el nudo.
-export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal = false, height = 84, masonry = false) {
+export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal = false, height = 84, masonry = false, gallery = false) {
   const {put, finish} = surface(ctx);
   function block(u: number, v: number, endU: number, endV: number) {
     for (let x = u - endV; x < endU - v; x++) {
@@ -117,6 +118,13 @@ export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal =
           const grain = field(t, z, 2);
           const tone = (dark ? 2 : 3) + Math.floor(field(t - joint, row, 2) * 2 + grain * .9);
           color = ashlar[z % 12 === 0 || !joint ? 1 : z % 12 === 11 || joint === 1 ? tone + 1 : tone];
+          if (gallery) {
+            // Sombra bajo la cubierta y humedad que asciende por el zócalo.
+            const damp = field(t, z, 7);
+            const shade = z < 5 + damp * 11 ? 2 : z > 65 || damp < 0.26 ? 1 : 0;
+            const edge = z % 12 === 0 || !joint ? -2 : z % 12 === 11 || joint === 1 ? 1 : 0;
+            color = galleryStone[Math.max(0, tone + edge - shade + (grain > 0.76 ? 1 : 0))];
+          }
         }
         else if (dist <= 12 && z < 76) {
           const grain = field(t, z / 7, 1.45);

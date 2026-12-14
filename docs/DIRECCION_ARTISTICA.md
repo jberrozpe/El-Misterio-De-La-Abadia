@@ -39,6 +39,10 @@ Al entrar, rebajar los dos muros de primer plano hasta el zócalo. Mantener alto
 
 En la primera hilera, conservar el pupitre de Álvar y distinguir a Gonzalo por el arca y los libros, a Rodrigo por la capa y el farol apagado, a Lope por el tablero y las plumas, a Mendo por la jofaina y el lino, a Íñigo por las conchas y a Pablo por el sobrepelliz. En la hilera opuesta, Pascual guarda cuencos encajados, Pelayo cuida un esqueje y Domingo usa un cesto reparado. En el coro, Beltrán tiene un atril alto, Mateo uno pequeño y Lucas deja la capucha sobre el taburete.
 
+**Claustro y patio central · A.5.5.1.** [Versión aprobada y comparativas locales](../../Hito%20A.5.5.1%20-%20Claustro/Comparativas.html). Conservar la continuidad de las tejas en los cuatro lados. Los arcos se unen sobre machones de sillería con remates a cuatro aguas. Al pasar por detrás, el recorte sigue a Álvar y deja visibles las basas.
+
+Las juntas interrumpen los reflejos del pavimento húmedo. Las hojas cobrizas se concentran al pie del árbol del fondo. La vegetación baja del primer plano deja ver la fuente y su cruz desde la galería sur. Las borduras se pueden pisar.
+
 En el refectorio, el púlpito debe reconocerse aun con las mesas vacías. En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
 
 ### Torre de la Biblioteca

@@ -104,6 +104,7 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | A.5.3 | Piedra, encalado, madera, pavimentos y mobiliario. | Comparar el mismo rincón de día y de noche. Verificar que se reconocen la ruta y los objetos útiles. |
 | A.5.4 · Aprobado | Personalizar las trece celdas individuales. | Distinguir tres dormitorios contiguos sin rótulos y reconocer la puerta propia al volver en Sexta y Maitines. |
 | A.5.5 | Renovar claustro, iglesia, scriptorium y demás interiores, uno a uno. | Reconocer cada función sin etiquetas y conservar las interacciones. |
+| A.5.5.1 · Aprobado | Claustro y patio central de C3. | Distinguir pasos, borduras y apoyos tras la lluvia. Seguir a Álvar detrás de la piedra y del árbol. |
 | A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
 
@@ -225,6 +226,20 @@ Se aprobó la muestra de tres habitaciones y se extendió a las diez restantes. 
 **Pruebas con posiciones y horas preparadas.** En Chrome, 52 cruces con movimiento del juego, entrada y salida por cada puerta en Sexta y Maitines. Se comprobó apertura, recorte, recuperación de medianeras y adornos, cambio de ventanas y penumbra del lecho. Se apartaron las perchas de los arcos del lado sur. La prueba anterior de la carta y la medianera falló con una espera fija de 600 ms. Tras esperar a que termine el recorte, con límite de tres segundos, pasó junto a la prueba nueva. Las otras diez pruebas de A.5.3.4 pasaron en la ejecución previa. Pasaron también las 19 pruebas unitarias.
 
 **Cierre · 14 de diciembre de 2026.** El usuario aprueba el resultado de las trece celdas. Se cierra A.5.4 con las comprobaciones anteriores. No se registró por separado una prueba a ciegas de reconocimiento de las habitaciones y de la puerta de Álvar.
+
+### A.5.5.1 · Claustro y patio central · Aprobado el 14 de diciembre de 2026
+
+[Muestra jugable local](../../Hito%20A.5.5.1%20-%20Claustro/Probar.html) con guardados en memoria, posiciones preparadas y reloj detenido. [Comparativas](../../Hito%20A.5.5.1%20-%20Claustro/Comparativas.html) fuera del repositorio. Nueve encuadres de Chrome a 1366 × 768, Sexta y Maitines con candil nocturno, a 2×, 3× y 4×. Se verificaron las 54 parejas frente a db061f5. La referencia solo muestra el día.
+
+**Propuesta.** Los 18 apoyos existentes sostienen 18 arcos. Fustes dobles, capiteles tallados, cuatro machones de esquina y la misma teja en todo el perímetro. Piedra húmeda, sombras y hojas sobre el pavimento. La cruz corona la fuente y el macizo delantero deja verla por encima de las hojas. El árbol alto queda al fondo. La planta conserva sus pasos abiertos y sus borduras transitables. Sin cambios en los datos de C3, los personajes, la investigación ni las reglas de iluminación, sigilo o rutinas.
+
+**Verificación.** Compilación correcta con el aviso de tamaño de Vite. Pasaron 19/19 pruebas de lógica y 12/12 de Chrome filtradas por C3. Se cruzaron los 18 vanos en ambos sentidos con movimiento del juego en ambas franjas, desde posiciones preparadas. El muestreo adicional de esos cruces registró 1.513 pasos de comprobación, incluido el cambio de planta. En nueve puntos sobre el personaje, el alfa máximo de cada obstáculo nuevo por delante fue 13/255. Se recuperaron las 36 texturas afectadas. Se probaron en la muestra el cambio de lugar, Maitines, F1 y zoom.
+
+**Rendimiento local de la primera muestra.** Seis tramos de 4,5 s por versión en Chrome sin ventana a 1366 × 768, con posiciones controladas en el paso norte. Entre 59 y 60 FPS antes y 60 FPS en la propuesta. El percentil 95 del intervalo de presentación se mantuvo entre 18 y 20 ms en ambas. Los tres PNG añaden 746 kB. Es una muestra breve sin medición de descarga, sesiones largas ni otros equipos.
+
+**Revisión de las esquinas.** La primera muestra alternaba piedra vista y tejas y solapaba tramos rectos en los giros. Ahora los ocho extremos encajan en cuatro machones con remate a cuatro aguas. La galería incluye cada esquina por separado. Tras la corrección se repitieron la prueba de A.5.5.1 y el muestreo de recorte. Se verificó la continuidad sobre los cuatro capiteles y a lo largo de los 18 tramos. Los seis tramos breves de rendimiento dieron 60 FPS y un percentil 95 de 18 a 19 ms.
+
+**Cierre visual.** El usuario aprueba la versión corregida del claustro y el patio central, con las cuatro esquinas rematadas y la misma teja en todo el perímetro. Persisten diferencias de perspectiva, talla y profundidad de sombra respecto a la lámina. No se ve el horizonte entre las dependencias de C3. Agua y reflejos estáticos. Sin partida completa ni prueba a ciegas en este hito.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 

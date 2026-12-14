@@ -42,6 +42,7 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 
 12. En A.5.3.4.d se aprueba la integración artística de C3 como base para personalizar las celdas. Quedan pendientes los refinamientos específicos de personajes, escenarios e iluminación.
 13. En A.5.4 se aprueba la propuesta de las trece celdas y la muestra de Álvar, Gonzalo y Rodrigo. La puerta de Álvar se distingue por el refuerzo diagonal claro. Los objetos personales carecen de destello propio y de interacción. Conservar las huellas de los muebles y las pistas existentes.
+14. En A.5.5.1 se aprueba el claustro de C3 con la misma teja en los cuatro lados y un machón con remate a cuatro aguas en cada esquina. Mantener abiertos los 18 pasos. La cruz corona la fuente y el árbol alto queda al fondo para que se vea la pila desde la galería sur.
 
 La lámina **Concepto 01 · Otoño castellano** es la referencia aprobada. La silueta del protagonista orientará la auditoría 4. La lámina no determina medidas de colisión ni el plano de las salas.
 

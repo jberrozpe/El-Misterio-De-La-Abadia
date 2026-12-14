@@ -39,6 +39,47 @@ export class C3Art {
     return key;
   }
 
+  // El tapiz de 17 × 15 losas incluye las sombras de contacto y los reflejos
+  // continuos entre tramos. Solo sustituye el dibujo de suelo de C3.
+  inCloister(x: number, y: number) {
+    return this.floor.id === 0 && x >= 37 && x <= 53 && y >= 18 && y <= 32;
+  }
+
+  // El recorte de primer plano necesita una textura independiente por módulo.
+  private piece(atlas: string, cx: number, cy: number, width: number, height: number) {
+    return this.texture(atlas + '_' + cx + '_' + cy, width, height, (c) => {
+      const sheet = this.scene.textures.get(atlas).getSourceImage() as HTMLImageElement;
+      c.drawImage(sheet, cx - width / 2, cy, width, height, 0, 0, width, height);
+    });
+  }
+
+  arcade(column: Image, x: number, y: number, addSpan: (sprite: Image, gx: number, gy: number) => void) {
+    if (!this.inCloister(x, y)) return;
+    const horizontal = y === 21 || y === 29;
+    const vertical = x === 40 || x === 50;
+    const corner = horizontal && vertical;
+    const type = corner ? 2 : vertical ? 1 : 0;
+    const variant = (x + y) % 4 < 2 ? 0 : 3;
+    // Los cuatro machones incluyen el encuentro de las dos cubiertas.
+    const height = corner ? 160 : 96;
+    column.setTexture(this.piece('c3-arcade', 64 + 128 * (type + variant), 160 - height, 64, height))
+      .setOrigin(0.5, (height - 16) / height);
+
+    // Cada pareja de apoyos comparte un vano. La losa intermedia queda libre.
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      if (this.floor.structureRows[y + dy * 2]?.[x + dx * 2] !== 'A') continue;
+      const gx = x + dx + 0.5, gy = y + dy + 0.5;
+      const pos = gridToIso(gx, gy);
+      // La última fila del atlas acorta el arranque o el final del arco
+      // hasta la cara del machón. Los cuatro lados llevan la misma teja.
+      const endCorner = dx ? x + 2 === 50 : y + 2 === 29;
+      const tile = dy + 2 * (corner ? 0 : endCorner ? 1 : (x + y) % 3);
+      const key = this.piece('c3-arcade', 64 + 128 * tile, corner || endCorner ? 272 : 160, 96, 112);
+      const span = this.scene.add.image(pos.x, pos.y, key).setOrigin(0.5, 140 / 112).setDepth(isoDepth(gx, gy, 12));
+      addSpan(span, gx, gy);
+    }
+  }
+
   pavement(x: number, y: number, code: string, fallback: string) {
     if (code !== 'C' && code !== 'S') return fallback;
     const clay = code === 'C';
@@ -57,11 +98,14 @@ export class C3Art {
 
   wall(sprite: Image, x: number, y: number, mask: number, portal = false) {
     const stone = this.floor.id === 0;
+    const gallery = stone && !portal && (
+      (x === 36 && y >= 17 && y <= 32) || (y === 17 && x >= 37 && x <= 53)
+    );
     const u = x % 6,
       v = (y + 5) % 6;
     const key = (height: number) =>
-      this.texture([stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
-        art.wall(c, u, v, mask, portal, height, stone),
+      this.texture([gallery ? 'gallery' : stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
+        art.wall(c, u, v, mask, portal, height, stone, gallery),
       );
     const high = portal && (stone || mask !== 10) ? sprite.texture.key : key(84);
     sprite.setTexture(high);
@@ -90,6 +134,16 @@ export class C3Art {
   }
 
   furniture(sprite: Image, x: number, y: number, code: string, extended: boolean) {
+    if (this.inCloister(x, y)) {
+      if (code === 'j') {
+        sprite.setTexture(this.piece('c3-garden', x < 45 ? 72 : 216, 0, 144, 160)).setOrigin(0.5, 136 / 160);
+      } else if (code === 'n') {
+        sprite.setTexture(this.piece('c3-garden', 328, 56, 72, 104)).setOrigin(0.5, 80 / 104);
+      } else if (code === 'p') {
+        sprite.setTexture(this.piece('c3-garden', x < 45 ? 402 : 474, 96, 64, 64)).setOrigin(0.5, 40 / 64);
+      }
+      return;
+    }
     const zone = zoneAt(this.floor, x + 0.5, y + 0.5);
     if (!zone?.id.startsWith('celda')) return;
     if (cellDesigns[zone.id] && (code === 'B' || code === 'D')) {
@@ -128,6 +182,10 @@ export class C3Art {
   }
 
   decorate(objects: Image[]) {
+    if (this.floor.id === 0) {
+      const center = gridToIso(45.5, 25.5);
+      objects.push(this.scene.add.image(center.x, center.y, 'c3-cloister').setDepth(-1500));
+    }
     const room = this.floor.zones.find((z) => z.id === 'celda');
     // Compartir los tonos de la sillería con las arcadas, jambas y pilares.
     for (const sprite of objects) {

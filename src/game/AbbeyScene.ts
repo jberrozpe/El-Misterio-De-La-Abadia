@@ -361,7 +361,12 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   public preload(): void {
-    if (useC3) this.load.image('c3-furniture', new URL('../../assets/muebles-c3.png', import.meta.url).href);
+    if (useC3) {
+      this.load.image('c3-furniture', new URL('../../assets/muebles-c3.png', import.meta.url).href);
+      this.load.image('c3-arcade', new URL('../../assets/arqueria-c3.png', import.meta.url).href);
+      this.load.image('c3-garden', new URL('../../assets/jardin-c3.png', import.meta.url).href);
+      this.load.image('c3-cloister', new URL('../../assets/pavimento-c3.png', import.meta.url).href);
+    }
   }
 
   public create(): void {
@@ -582,7 +587,7 @@ export class AbbeyScene extends Phaser.Scene {
           const sc = sRow[gx] ?? '.';
 
           const floorKey = inferVisualFloorKey(gx, gy, fc);
-          if (floorKey) {
+          if (floorKey && !art?.inCloister(gx, gy)) {
             const pos = gridToIso(gx + 0.5, gy + 0.5);
             const pilot = !useC3 && floorData.id === 1 && gx <= 5 && gy <= 9;
             const tile = this.add.image(pos.x, pos.y, pilot ? pilotSurface(this, gx, gy) : art?.pavement(gx, gy, fc, floorKey) ?? floorKey);
@@ -788,6 +793,14 @@ export class AbbeyScene extends Phaser.Scene {
                 : 'arch_y';
             const arch = this.add.image(pos.x, pos.y, key);
             arch.setOrigin(0.5, 88 / 104);
+            art?.arcade(arch, gx, gy, (sprite, gx, gy) => {
+              displayObjects.push(sprite);
+              // La rosca queda por encima de los hábitos al pasar por el vano.
+              occludables.push({
+                sprite, gx, gy, screenX: sprite.x, screenY: sprite.y - 36,
+                occludeHeight: 94, occludeHalfWidth: 40, currentAlpha: 1
+              });
+            });
             arch.setDepth(isoDepth(cx, cy, 12));
             displayObjects.push(arch);
             occludables.push({
@@ -796,8 +809,8 @@ export class AbbeyScene extends Phaser.Scene {
               gy: cy,
               screenX: pos.x,
               screenY: pos.y,
-              occludeHeight: 92,
-              occludeHalfWidth: 32,
+              occludeHeight: art ? arch.displayOriginY - 14 : 92,
+              occludeHalfWidth: art ? 18 : 32,
               currentAlpha: 1
             });
           } else if (sc === 'H') {
@@ -984,15 +997,16 @@ export class AbbeyScene extends Phaser.Scene {
                   }
                 });
               }
-              if (sc === 'n') {
+              const tallTree = sc === 'j' && art?.inCloister(gx, gy) && gx < 45;
+              if (sc === 'n' || tallTree) {
                 occludables.push({
                   sprite: spr,
                   gx: targetGx,
                   gy: targetGy,
                   screenX: targetPos.x,
                   screenY: targetPos.y,
-                  occludeHeight: 62,
-                  occludeHalfWidth: 34,
+                  occludeHeight: tallTree ? 128 : art ? 70 : 62,
+                  occludeHalfWidth: tallTree ? 62 : 34,
                   currentAlpha: 1
                 });
               }
