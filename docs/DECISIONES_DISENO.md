@@ -1,6 +1,14 @@
 # Decisiones de diseño · A.4.4
 
-**Corte del 13 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+**Corte del 15 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Iglesia de C3 · 15 de diciembre de 2026
+
+Aprobado el órgano fijo lateral y el traslado de Beltrán al teclado, incluida su aproximación y el inicio de Tercia. Se conservan las dos paradas posteriores. El retablo debe quedar detrás del altar tomando como referencia la mirada desde los bancos. Aprobado el acabado final con seis velas visibles y las ocho bancadas retrasadas visualmente 3/8 de losa.
+
+## Scriptorium de C3 · Puestos de Tercia
+
+Elegida la opción B. Los primeros destinos de Lope e Íñigo pasan respectivamente a (58,5 · 27,5) y (62,5 · 27,5), dos losas al sur. Se mantienen sus segundas paradas y la ronda de Sancho. Los pupitres se conservan en su sitio. El 15 de diciembre de 2026 el usuario aprueba el acabado de los puestos y la sala completa con cuatro ventanas, registro encadenado y archivo lateral.
 
 ## Jugabilidad
 
@@ -36,7 +44,7 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 6. Ofrecer tres niveles de zoom y adaptar la escala inicial a la pantalla.
 7. Combinar románico castellano y gótico de transición con materiales envejecidos.
 8. Dar carácter propio a cada planta de la Torre independiente, comunicada con el Scriptorium, con varias alturas y sótano secreto.
-9. Para la celda del novicio se aprueban **5 × 5 losas interiores**, la distribución alternativa con el escritorio bajo la ventana, el mobiliario híbrido y el recorte dinámico por estancia. Al salir, los muebles quedan visibles en penumbra. La medida de las demás celdas sigue abierta.
+9. Para la celda del novicio se aprueban **5 × 5 losas interiores**, la distribución alternativa con el escritorio bajo la ventana, el mobiliario híbrido y el recorte dinámico por estancia. Al salir, los muebles quedan visibles en penumbra. El acuerdo 11 extiende las medidas a las demás celdas individuales.
 10. El acabado de A.5.3.2 queda aprobado como referencia visual para integrar la celda del novicio. La adaptación del plano y la extensión a otras estancias requieren valoración aparte.
 11. En A.5.3.3.c se aprueba **C3 revisada** para la futura integración. Planta baja con claustro central y hospedería diferenciada. Primera planta residencial con diez celdas, incluida la del Prior. Segunda parcial con las tres celdas del Organista, Mateo y Lucas, sala de ensayo del coro y despacho restringido del Prior. Las trece celdas tienen 5 × 5 losas útiles. Conservar galerías de tres losas con ensanchamientos, rellanos compactos y escalera secundaria entre la residencia y el paso de servicio junto al Scriptorium. Para M2, mantener provisionalmente la Biblioteca, su galería y la Sala Secreta en el anexo oriental. Reservar la Torre independiente y su sótano secreto. La aprobación corresponde al trazado del ensayo y no cierra el acabado gráfico ni el ajuste de las rondas.
 
@@ -44,7 +52,21 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 13. En A.5.4 se aprueba la propuesta de las trece celdas y la muestra de Álvar, Gonzalo y Rodrigo. La puerta de Álvar se distingue por el refuerzo diagonal claro. Los objetos personales carecen de destello propio y de interacción. Conservar las huellas de los muebles y las pistas existentes.
 14. En A.5.5.1 se aprueba el claustro de C3 con la misma teja en los cuatro lados y un machón con remate a cuatro aguas en cada esquina. Mantener abiertos los 18 pasos. La cruz corona la fuente y el árbol alto queda al fondo para que se vea la pila desde la galería sur.
 
+15. Completar primero el estilo de los escenarios. Aplicar el [estándar híbrido](ESTANDAR_VISUAL.md) con materiales procedurales y piezas originales dibujadas en detalle. Las celdas y el patio aprobados fijan el mínimo de acabado. Revisar la función y el mobiliario de cada oficio antes de producir. Se conserva el orden de las auditorías restantes.
+
 La lámina **Concepto 01 · Otoño castellano** es la referencia aprobada. La silueta del protagonista orientará la auditoría 4. La lámina no determina medidas de colisión ni el plano de las salas.
+
+## Motor nativo para Windows x64 · 15 de diciembre de 2026
+
+**Diseño acordado para la futura prueba.** Toda la abadía, incluidos los edificios independientes y sus conexiones, comparte un mismo espacio con alturas reales. Cada escalera tiene un recorrido transitable entre rellanos. Álvar puede detenerse y volver sobre sus pasos sin saltos de escena. Al subir o bajar, la planta de destino aparece y la de origen se desvanece según la posición en el tramo. El fundido se detiene o invierte con la marcha. Los peldaños y los pies permanecen visibles.
+
+El jugador puede girar la vista isométrica en pasos de 90° en ambos sentidos, incluso en la escalera. Álvar conserva su posición y altura. El giro no altera las rutas ni la percepción de los monjes y debe respetar los secretos de la abadía.
+
+**Mando Xbox en Windows.** Se podrá jugar de principio a fin sin teclado ni ratón, incluida la selección de partida, la exploración, las conversaciones, el inventario, las deducciones, el guardado y la carga. Mantener disponibles el teclado y el ratón.
+
+**Distribución propuesta para probar.** Stick izquierdo para caminar respecto a la pantalla, cruceta para recorrer opciones, A para interactuar o confirmar, B para volver, X para el candil, Y para el cuaderno y Menú para pausar. LB y RB giran un cuarto de vuelta por pulsación. LT aleja y RT acerca. Mostrar la opción seleccionada y las indicaciones del mando al usarlo.
+
+**Pendiente de prueba.** Comparar cuatro vistas dibujadas con arquitectura 3D de proyección isométrica y acabado pixel art. La [prueba del motor nativo](PLAN_DESARROLLO.md#prueba-del-motor-nativo) queda fuera del hito web activo. La migración completa sigue abierta.
 
 ## Decisiones aún abiertas
 

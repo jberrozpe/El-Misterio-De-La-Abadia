@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptorium de C3 · Sala</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:93%;max-width:1550px;background:#1a171b;color:#ece3d3;font:16px/1.53 system-ui}header{margin:3em 0}h1,h2,h3{font-family:Georgia,serif;color:#f4d299;font-weight:400;line-height:1.15}h1{font-size:clamp(36px,5vw,70px);margin:.23em 0}h2{border-top:1px solid #55433e;padding-top:.85em;font-size:30px;margin:1.6em 0 .4em}h3{font-size:22px}p{max-width:90ch}small,figcaption,a,th{color:#dcb886}a{margin-right:1em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}figure{margin:0}figure a{display:block;margin:0}img{width:100%;display:block}figcaption{padding:7px 0 14px}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}th,td{border-bottom:1px solid #51423b;padding:.65em .8em;vertical-align:top}article{overflow:auto}strong{color:#ffe1a8}.cell{display:block;overflow:hidden}.cell img{width:300%;transform:translateX(-33.33%)}footer{margin:3em 0;color:#c8b9b1}
+</style>
+<header><small>A.5.5　 /　 C3　 /　 OPCIÓN B　 /　 REVISIÓN ARTÍSTICA</small>
+<h1>El scriptorium</h1>
+<p>Desde la entrada del claustro, las ventanas señalan dos filas de pupitres. En el centro se ve el atril manchado. Al este, la consulta del registro queda entre los armarios de códices.</p>
+<a href="../Scriptorium C3 - diagnostico/Revision.html">Ficha y diagnóstico</a><a href="../Scriptorium C3 - puestos B/Revision.html">Primer piloto</a></header>
+<main id="luz"></main><script>const main=document.querySelector('main');
+function row(...items){
+ const section=document.createElement('section');main.append(section);
+ for(const [src,label,crop] of items){
+ const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+ a.href=im.src=src+'.png';im.alt=cap.textContent=label;if(crop)a.className='cell';
+ a.append(im);f.append(a,cap);section.append(f)
+ }
+}
+function note(html){main.insertAdjacentHTML('beforeend',html)}
+note('<h2>Lectura de la sala · Tercia</h2><p>Chrome a 1366 × 768, sin nombres ni interfaz. Pulsa cualquier vista para verla a tamaño original. La cámara se ha colocado en puntos fijos. El brillo de las pistas pertenece al juego.</p>')
+row(['../Scriptorium C3 - diagnostico/general','Antes · 2×'],['general','Muestra B · 2×'])
+row(['oeste','Desde el claustro · interior oeste'],['este','Archivo · paso oriental'])
+note('<h2>Del pupitre al archivo</h2><p>Solo los primeros puestos de Lope e Íñigo se desplazan dos losas al sur. Al volver al fondo, Lope comparte eje visual con el atril. Conviene revisar esa superposición a escala de juego.</p>')
+row(['piloto','Primera parada · pluma y pincel'],['segundo','Segunda parada · detrás del atril'])
+row(['atril','Atril · destello en el borde'],['registro','Registro abierto y encadenado'])
+row(['cerradura','Cerradura exterior · muro bajo'],['sur','Paso sur del claustro'])
+note('<h2>Una cámara y cuatro luces</h2><p>Centro (60,5 · 23,5) a 3×. En Maitines los artesanos duermen. El candil recorta el círculo de lectura. Las pequeñas llamas de mesa son decorativas.</p>')
+row(['tercia','Tercia · sin candil'],['candil','Tercia · con candil'],['maitines','Maitines · sin candil'],['maitines-luz','Maitines · con candil'])
+row(['oeste','Tercia · ventanas de poniente'],['noche','Maitines · mismo encuadre'])
+note('<h2>Referencias y límites</h2><p>La luz cruzada sobre piedra toma como guía la celda. La biblioteca de la lámina sirve para juzgar el peso de las maderas y el contraste nocturno. Aquí los lomos son más regulares, la piedra más uniforme y el paso sur queda más despejado. Falta valorar si se reconoce el oficio sin indicaciones en una partida libre.</p>')
+row(['../../docs/referencias/concepto-01-otono-castellano','Concepto 01 · biblioteca inferior derecha'],['../Hito A.5.3.2 - Refinamiento artistico/Celda-Sexta3','Celda aprobada · columna central · Sexta',true])
+</script></html>

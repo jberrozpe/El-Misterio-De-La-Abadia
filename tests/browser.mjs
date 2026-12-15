@@ -843,7 +843,6 @@ test('A.4.3 · el Prior sigue hacia la cama tras recargar la página en Chrome y
   const { page, errors } = await openGame(t);
   await page.evaluate(() => {
     abbey.sys.pause();
-    abbey.setClockPace('slow');
     abbey.setLiturgicalSlot(4, false, true, true, 59.95);
     for (let i = 0; i < 38; i++) {
       abbey.advanceLiturgicalClock(0.05);
@@ -2021,4 +2020,194 @@ test('A.5.5.1 · C3, los 18 vanos del claustro y el recorte del patio', async t 
   });
   assert.deepEqual(result, [36, 18, 72, 3, true]);
   assert.deepEqual(errors, []);
+});
+
+test('A.5.5.2 · C3, nave de la iglesia y recorte de los cuatro pilares', async t => {
+  const { page, errors } = await openGame(t, '/');
+  const result = await page.evaluate(() => {
+    const s = abbey;
+    s.autoAdvance = false;
+    s.setShowLabels(false);
+    const floor = s.getFloorState(0);
+    const pillars = floor.occludables.filter(a => a.sprite.texture.key === 'c3_pier');
+    const reflections = floor.displayObjects.filter(a => a.texture.key === 'c3_reflection');
+    let cuts = 0;
+    for (const slot of [2, 3, 5]) {
+      s.setLiturgicalSlot(slot, false, true, true);
+      s.switchFloor(0, 37.5, 39.5, false);
+      for (const gx of [50.5, 37.5]) {
+        s.activePath = [{ gx, gy: 39.5 }];
+        for (let i = 0; i < 400 && s.activePath.length; i++) s.updateMovement(.025, 25);
+        if (Math.abs(s.playerGx - gx) > .1) throw Error('Nave bloqueada');
+      }
+      for (const { sprite, gx, gy } of pillars) {
+        s.switchFloor(0, gx - 1, gy - 1, false);
+        s.syncPlayerSprite();
+        s.updateOcclusion(.025);
+        const cut = s.cutaway.active.get(sprite);
+        if (!cut) throw Error('Pilar sin recorte');
+        for (const dy of [-27, -15, 0]) {
+          const y = s.playerSprite.y - sprite.y + sprite.displayOriginY + dy;
+          const alpha = ctx => ctx.getImageData(32, y, 1, 1).data[3];
+          if (!alpha(cut.original.context) || alpha(cut.canvas.context) > 16) throw Error('Recorte de pilar');
+        }
+        cuts++;
+      }
+      if (floor.art.eveningGlass.alpha !== (slot === 3 ? 1 : 0)) throw Error('Vidriera de Vísperas fuera de hora');
+      if (reflections.some(a => a.alpha !== (slot === 2 ? 1 : 0))) throw Error('Reflejo fuera de hora');
+    }
+    s.switchFloor(0, 45.5, 39.5, false);
+    s.syncPlayerSprite();
+    s.updateOcclusion(.025);
+    return [cuts, reflections.length, pillars.every(a => a.sprite.texture.key === 'c3_pier')];
+  });
+  assert.deepEqual(result, [12, 6, true]);
+  assert.deepEqual(errors, []);
+});
+
+test('A.5.5.2 · C3, rodear los apoyos y recuperar las dos ojivas', async t => {
+  const { page, errors } = await openGame(t, '/');
+  await page.keyboard.press('F1');
+  await page.locator('#chk-vision').waitFor();
+  await page.keyboard.press('F1');
+  const hits = await page.evaluate(() => {
+    const s = abbey;
+    s.autoAdvance = false;
+    s.switchFloor(0, 53.5, 41.5, false);
+    s.syncPlayerSprite();
+    s.updateOcclusion(.025);
+    const floor = s.getFloorState(0);
+    const arches = floor.foreground.filter(a => a.texture.key.startsWith('c3_ogive'));
+    const pillars = floor.occludables.filter(a => a.sprite.texture.key === 'c3_pier');
+    const hits = new Set();
+    function walk(gx, gy) {
+      s.activePath = [{gx, gy}];
+      for (let i = 0; i < 100 && s.activePath.length; i++) {
+        s.updateMovement(.025, 25);
+        s.syncPlayerSprite();
+        s.updateOcclusion(.025);
+        for (const arch of arches) {
+          const cut = s.cutaway.active.get(arch);
+          if (!cut) continue;
+          const x = Math.round(s.playerSprite.x - arch.x + arch.displayOriginX);
+          const y = Math.round(s.playerSprite.y - arch.y + arch.displayOriginY);
+          for (const dy of [-27, -15, 0]) {
+            if (!cut.original.context.getImageData(x, y+dy, 1, 1).data[3]) continue;
+            hits.add(arch);
+            if (cut.canvas.context.getImageData(x, y+dy, 1, 1).data[3] > 16)
+              throw Error('Piedra sobre Álvar');
+          }
+        }
+      }
+      if (Math.hypot(s.playerGx-gx,s.playerGy-gy) > .1) throw Error('Paso bloqueado en '+[gx,gy]);
+    }
+    for (const {gx, gy} of pillars) {
+      s.switchFloor(0, gx-1, gy-1, false);
+      const corners = [[1,-1],[1,1],[-1,1],[-1,-1]];
+      for (const [x,y] of [...corners,...corners.slice(0,3).reverse(),[-1,-1]]) walk(gx+x,gy+y);
+    }
+    for (const x of [37.5,47.5]) {
+      s.switchFloor(0,x,39.5,false);
+      walk(x+3,39.5);
+      walk(x,39.5);
+    }
+    // Cruce del tramo alto de la ojiva oriental junto al muro del claustro.
+    s.switchFloor(0, 42.5, 34.5, false);
+    walk(48.5,34.5);
+    walk(42.5,34.5);
+    s.switchFloor(0, 53.5, 41.5, false);
+    s.syncPlayerSprite();
+    s.updateOcclusion(.025);
+    return [pillars.length, hits.size, arches.filter(a => a.texture.key.startsWith('c3_ogive')).length];
+  });
+  assert.deepEqual(hits, [4,2,2]);
+  assert.deepEqual(errors, []);
+});
+
+test('A.5.5.2 · Beltrán al teclado en C3 y diálogo desde la nave', async t => {
+  const {page,errors} = await openGame(t,'/');
+  await page.evaluate(() => {
+    abbey.autoAdvance = false;
+    abbey.switchFloor(0,38.5,36.5,false);
+  });
+  for (const [slot,hour] of [[0,6],[3,18.5],[5,2],[5,5.75],[1,9]]) {
+    await page.evaluate(([slot,hour]) => {
+      const rate = abbey.lightingData.secondsPerGameHour;
+      abbey.setLiturgicalSlot(slot,false,true,true,(hour-abbey.lightingData.slots[slot].startHour)*rate);
+    },[slot,hour]);
+    await page.waitForFunction(hour => {
+      const m = abbey.monks.find(m => m.def.id === 'organista');
+      return hour === 2 ? m.isSleeping && m.floor === 2 :
+        m.floor === 0 && m.gx === 37.5 && m.gy === 36.5 && m.facingOctant === 5 &&
+        m.sprite.texture.key.startsWith('c3_keyboard_');
+    },hour);
+  }
+  await clickTile(page,37.5,36.5);
+  await page.getByRole('button',{name:/qué se oye desde el órgano/}).click();
+  await page.locator('#btn-close-dialogue').click();
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.5 · C3, los dos puestos de cada artesano miran a sus pupitres en Tercia', async t => {
+  const {page,errors} = await openGame(t,'/');
+  await page.evaluate(() => {
+    abbey.autoAdvance = false;
+    abbey.switchFloor(0,60.5,27.5,false);
+    abbey.setLiturgicalSlot(1,false,true,true);
+  });
+  await page.waitForFunction(() => abbey.monks.some(m => m.activeWork === 'illuminating'));
+  const work = await page.evaluate(() => {
+    const s = abbey;
+    const floor = s.getFloorState(0);
+    return ['copista','iluminador'].map(id => {
+      const m = s.monks.find(m => m.def.id === id);
+      return [m.gx,m.gy,m.traySprite.texture.key,m.currentRoutine.waypoints.map(w => {
+        const x = Math.floor(w.gx), y = Math.floor(w.gy);
+        return [w.gx,w.gy,w.facing,s.isTileWalkable(0,x,y),floor.data.structureRows[y-1][x-1]];
+      })];
+    });
+  });
+  assert.deepEqual(work,[
+    [58.5,27.5,'c3_copy_hand',[[58.5,27.5,6,true,'T'],[58.5,21.5,6,true,'T']]],
+    [62.5,27.5,'c3_paint_hand',[[62.5,27.5,6,true,'T'],[62.5,21.5,6,true,'T']]],
+  ]);
+  for (const x of [58.5,62.5]) {
+    await page.evaluate(x => abbey.switchFloor(0,x+1,27.5,false),x);
+    await page.waitForTimeout(150);
+    // El torso sentado se proyecta por encima de la losa de la rutina.
+    await clickTile(page,x-.875,27.5-.875);
+    await page.locator('#dialogue-modal').waitFor();
+    await page.locator('#btn-close-dialogue').click();
+  }
+  for(const [id,x,y] of [['pigmento_atril',60.5,22.5],['registro_prestamos',64.5,29.5]]) {
+    const target = await page.evaluate(([id,x,y]) => {
+      abbey.switchFloor(0,x,y,false);
+      return abbey.mystery.getInspectables().find(c=>c.id===id);
+    },[id,x,y]);
+    await page.waitForTimeout(150);
+    const height = id === 'pigmento_atril' ? 40 : 32;
+    await clickTile(page,target.gx-height/32,target.gy-height/32);
+    await page.locator('#btn-close-clue').click();
+    assert(await page.evaluate(id=>abbey.mystery.isDiscovered(id),id));
+  }
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.5 · C3, luz del scriptorium y muro abatido hacia el claustro', async t => {
+  const {page,errors} = await openGame(t,'/');
+  const light = await page.evaluate(() => {
+    const s = abbey;
+    s.autoAdvance = false;
+    const floor = s.getFloorState(0);
+    return [[1,56.5],[1,53.5],[5,56.5],[1,56.5]].map(([slot,x])=>{
+      s.setLiturgicalSlot(slot,false,true,true);
+      s.switchFloor(0,x,21.5,false);
+      s.syncPlayerSprite();
+      s.updateOcclusion(.025);
+      return ['day','night','beam'].map(k=>floor.displayObjects.filter(o=>
+        o.texture.key==='c3_study_'+k && o.visible && o.alpha>0).length);
+    });
+  });
+  assert.deepEqual(light,[[4,0,4],[0,0,4],[0,4,0],[4,0,4]]);
+  assert.deepEqual(errors,[]);
 });

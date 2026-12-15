@@ -112,8 +112,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const btnUnlockClues = document.getElementById('btn-unlock-clues');
   const btnResetCase = document.getElementById('btn-reset-case');
 
-  const btnPaceSlow = document.getElementById('btn-pace-slow');
-  const btnPaceFast = document.getElementById('btn-pace-fast');
 
   const original = !useC3;
   const rooms = document.querySelector<HTMLSelectElement>('#debug-room')!;
@@ -209,7 +207,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
 
   const enterGameplayFromTitle = () => {
     notebook.reset();
-    syncAbVariantButtons();
     titleOpen = false;
     titleScreen?.classList.add('hidden');
     saveLoadModal?.classList.add('hidden');
@@ -604,25 +601,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   });
 
   // --- Controles de movimiento y panel de pruebas ---
-  const syncAbVariantButtons = () => {
-    const pace = scene.getClockPace();
-    btnPaceSlow?.classList.toggle('active', pace === 'slow');
-    btnPaceFast?.classList.toggle('active', pace === 'fast');
-  };
-
-  btnPaceSlow?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    scene.setClockPace('slow');
-    syncAbVariantButtons();
-  });
-  btnPaceFast?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    scene.setClockPace('fast');
-    syncAbVariantButtons();
-  });
-
-  syncAbVariantButtons();
-
   btnFloor0?.addEventListener('click', (e) => {
     e.stopPropagation();
     scene.setFloorDebug(0);

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de referencias · Otoño castellano</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1760px;background:#191719;color:#eee4d2;font:16px/1.5 system-ui}
+small,figcaption{color:#e2bc82}small{letter-spacing:.14em}h1{font:clamp(28px,4vw,48px) Georgia;margin:.25em 0}
+nav{display:flex;gap:.55em;flex-wrap:wrap;margin:1.5em 0}button{font:inherit;background:#292428;color:inherit;border:1px solid #685344;padding:.55em 1em;border-radius:4px;cursor:pointer}
+[aria-pressed=true]{background:#e2bc82;color:#21191a}
+main{display:grid;grid-template-columns:1fr 1.35fr;gap:2vw}figure{margin:0}figcaption{margin-bottom:.55em}
+#panel{aspect-ratio:3/2;overflow:hidden}#panel img{width:200%;display:block}
+#game{display:block;width:100%}#panel,#game{border:1px solid #51433d}a{color:inherit}
+p{max-width:78ch}strong{color:#e2bc82}footer{margin-top:2em;border-top:1px solid #51433d;padding-top:1em}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+<small>EL MISTERIO DE LA ABADÍA · DIRECCIÓN ARTÍSTICA</small>
+<h1>Otoño castellano</h1>
+<nav aria-label="Escena"></nav>
+<main>
+<figure><figcaption>Concepto 01 · Atmósfera y composición</figcaption>
+<a id="panel" style="display:block" href="referencias/concepto-01-otono-castellano.png"><img alt="Lámina original" src="referencias/concepto-01-otono-castellano.png"></a></figure>
+<figure><figcaption id="status"></figcaption><a id="open"><img id="game" alt=""></a></figure>
+</main>
+<p><strong>Qué mirar · </strong><span id="note"></span></p>
+<footer>Abre cada imagen para verla a tamaño original. Las cámaras y escalas difieren. Compara los materiales, la profundidad y el recorrido de la mirada.</footer>
+<script>
+const patio='Hito A.5.5.1 - Claustro/';
+const scenes=[
+ ['Celda',0,0,'Hito A.5.3.2 - Refinamiento artistico/Celda-Sexta3.png','Propuesta aprobada · Columna central · Sexta · 3×','La luz une la ventana y el escritorio. El borde de la manta, el grosor del tablero y el sello se distinguen sin competir entre sí.'],
+ ['Patio',1,0,patio+'propuestajardinSexta2.png','Patio aprobado · Sexta · 2×','Sigue la teja al doblar las esquinas. Las basas marcan los pasos y el árbol del fondo deja visible la fuente.'],
+ ['Detalle del claustro',1,0,patio+'propuestaesquinaSexta3.png','Encuentro aprobado · Sexta · 3×','Comprueba el apoyo de los arcos sobre el machón, el giro del tejado y la transición entre suelo húmedo y piedra seca.'],
+ ['Iglesia',0,1,'Hito A.5.5.2 - Iglesia/visperas.png','Primera versión rechazada · Vísperas · 2×','Compara la altura de la nave, las sombras laterales y la luz que conduce al altar. Faltan las arcadas y el órgano que requiere el oficio de Beltrán.']
+];
+const get=id=>document.getElementById(id);
+const nav=document.querySelector('nav');
+for(const [name,x,y,path,state,note] of scenes){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{
+  for(const item of nav.children)item.setAttribute('aria-pressed',String(item===button));
+  get('panel').firstElementChild.style.transform='translate('+(-50*x)+'%,'+(-50*y)+'%)';
+  get('game').src=get('open').href='../referencias/'+path;
+  get('game').alt=state;
+  get('status').textContent=state;
+  get('note').textContent=note;
+ };
+ nav.append(button);
+}
+nav.firstElementChild.click();
+</script>
+</html>

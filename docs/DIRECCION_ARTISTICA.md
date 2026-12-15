@@ -1,5 +1,7 @@
 # Dirección artística · Otoño castellano
 
+[Estándar híbrido y pruebas de aceptación](ESTANDAR_VISUAL.md) · [Mesa de referencias](REFERENCIAS_VISUALES.html)
+
 **Referencia aprobada el 13 de diciembre de 2026.** Salamanca, 1310. El jugador debe poder reconocer dónde está, qué se hace allí y por dónde puede salir, incluso con los rótulos ocultos.
 
 ![Concepto 01. Celda iluminada por el sol, claustro tras la lluvia, iglesia en Vísperas y Biblioteca a la luz del candil](referencias/concepto-01-otono-castellano.png)
@@ -43,7 +45,11 @@ En la primera hilera, conservar el pupitre de Álvar y distinguir a Gonzalo por 
 
 Las juntas interrumpen los reflejos del pavimento húmedo. Las hojas cobrizas se concentran al pie del árbol del fondo. La vegetación baja del primer plano deja ver la fuente y su cruz desde la galería sur. Las borduras se pueden pisar.
 
+**Scriptorium · A.5.5.3.** [Sala aprobada](../referencias/Scriptorium%20C3%20-%20sala/Revision.html). Usar como referencia para la relación entre los muebles de trabajo, la postura de los monjes y la lectura de las pistas con luz rasante.
+
 En el refectorio, el púlpito debe reconocerse aun con las mesas vacías. En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
+
+**Iglesia · A.5.5.2 aprobada.** Comparar la nave en Vísperas con la escena inferior izquierda de la lámina. Revisar la altura y continuidad de las arcadas, la profundidad de las sombras y el contraste de cirios y vidrieras. Órgano fijo junto al muro oeste y Beltrán al teclado. El retablo debe quedar detrás de la mesa desde los bancos, en el lado de la sacristía. Conservar visible el libro a través de los apoyos. Conservar el [ajuste aprobado de velas y bancos](../referencias/Hito%20A.5.5.2%20-%20Iglesia/tercera/Revision.html).
 
 ### Torre de la Biblioteca
 

@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**14 de diciembre de 2026 · A.5.4 aprobado y cerrado**
+**15 de diciembre de 2026 · A.5.5.3 aprobado · Siguiente estancia, refectorio**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -46,7 +46,7 @@ En A.4.1 se corrige lo que se anota y lo que se puede demostrar. Los cambios gen
 
 ### A.4.2 · Equilibrio en prueba local
 
-- **Reloj.** A ritmo normal pasan 30 segundos por hora. La pausa libre, el ritmo y los saltos quedan en F1. Esc pausa la partida, incluidas las aperturas temporales. Al cargar se reanuda el reloj aunque el guardado tuviera la pausa de pruebas. Los días no caducan. Se puede esperar en el Claustro, rezar en la Iglesia de día o copiar en el Scriptorium de Tercia a Sexta. Las tres acciones avanzan una franja sin recolocar a los monjes.
+- **Reloj.** Pasan 60 segundos por hora. La pausa libre y los saltos quedan en F1. Esc pausa la partida, incluidas las aperturas temporales. Al cargar se reanuda el reloj aunque el guardado tuviera la pausa de pruebas. Los días no caducan. Se puede esperar en el Claustro, rezar en la Iglesia de día o copiar en el Scriptorium de Tercia a Sexta. Las tres acciones avanzan una franja sin recolocar a los monjes.
 - **Vigor.** En [gameplay.json](../data/gameplay.json), entrar en una franja diurna cuesta 14 y entrar en Completas o Maitines cuesta 20. Descansado de 45 a 100, cansado de 20 a 44 (92 % de marcha), agotado de 0 a 19 (82 %). Incluso a cero se puede investigar. La cama de día recupera 35 hasta la campana siguiente. Desde Vísperas permite dormir hasta Laudes y recuperar todo el vigor.
 - **Sospecha.** En [sigilo.json](../data/sigilo.json), cada escolta añade 25 hasta 100. Las campanadas y las siestas no reducen la sospecha. Dormir resta 12 y rezar hasta la campana resta 15. Desde el máximo, dos oraciones dejan 70 y vuelven a estar disponibles las preguntas limitadas a 75.
 - **Permisos.** La maestra abre el Scriptorium, las dos entradas de la Botica, la Hospedería y la verja del Cementerio. Cada llave individual abre su dependencia. La Biblioteca conserva el mecanismo por deducción. En [horarios.json](../data/horarios.json), el Prior visita las celdas del Cardenal e Inquisidor, el Celador entra al Calabozo y el Bibliotecario revisa la cámara en Sexta. El cierre automático tarda 12 segundos desde que se aparta el monje, 28 en la Sala Secreta. Un pestillo interior permite salir sin llave y respeta el umbral ocupado.
@@ -95,6 +95,8 @@ Partida nueva automatizada con teclado, clics, cuaderno y menú de pausa. El con
 
 ## 3. Renovación visual
 
+Prioridad acordada el 14 de diciembre de 2026. Completar primero el estilo de los escenarios según el [estándar visual híbrido](ESTANDAR_VISUAL.md). [Modelos, esfuerzo y prompt del siguiente paso](DIRECCION_DE_HITOS.md). Iglesia y scriptorium aprobados. El refectorio queda pendiente de diagnóstico.
+
 Validar una estancia piloto antes de extender cada cambio. Usar las mismas posiciones, horas y resoluciones para comparar.
 
 | Hito | Trabajo | Prueba de cierre |
@@ -105,6 +107,9 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | A.5.4 · Aprobado | Personalizar las trece celdas individuales. | Distinguir tres dormitorios contiguos sin rótulos y reconocer la puerta propia al volver en Sexta y Maitines. |
 | A.5.5 | Renovar claustro, iglesia, scriptorium y demás interiores, uno a uno. | Reconocer cada función sin etiquetas y conservar las interacciones. |
 | A.5.5.1 · Aprobado | Claustro y patio central de C3. | Distinguir pasos, borduras y apoyos tras la lluvia. Seguir a Álvar detrás de la piedra y del árbol. |
+| A.5.5.2 · Aprobado | Iglesia de C3. | Contrastar la nave en Vísperas con la lámina, comprobar el órgano y la posición de Beltrán, seguir el rojo hasta el altar, ver a Álvar tras cada pilar y conservar ambas inspecciones. |
+| A.5.5.3 · Aprobado | Scriptorium de C3. | Reconocer los puestos de copia e iluminación, conservar las pistas y los cinco accesos. |
+| A.5.5.4 · Diagnóstico pendiente | Refectorio de C3. | Reconocer el púlpito sin monjes y comprobar la lectura del prior, el servicio de Pascual y el acceso al leccionario en Sexta. |
 | A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
 
@@ -241,6 +246,46 @@ Se aprobó la muestra de tres habitaciones y se extendió a las diez restantes. 
 
 **Cierre visual.** El usuario aprueba la versión corregida del claustro y el patio central, con las cuatro esquinas rematadas y la misma teja en todo el perímetro. Persisten diferencias de perspectiva, talla y profundidad de sombra respecto a la lámina. No se ve el horizonte entre las dependencias de C3. Agua y reflejos estáticos. Sin partida completa ni prueba a ciegas en este hito.
 
+### A.5.5.2 · Iglesia de C3 · Aprobada el 15 de diciembre de 2026
+
+El usuario eligió la iglesia. [Cuatro comparativas y dos vistas adicionales](../referencias/Hito%20A.5.5.2%20-%20Iglesia/Comparativas.html) en Chrome a 1366 × 768 y 2×. La alfombra de una losa señala el altar desde la entrada oeste. Cuatro pilares con fustes agrupados, seis vidrieras de arco apuntado con reflejos diurnos y retablo con cirios. Los reflejos y el resplandor son decorativos. Se mantienen los bancos, las rutas, las colisiones y la luz que afecta al sigilo.
+
+**Comprobado con posiciones preparadas.** Desde F1 se accede a Iglesia. En Sexta, Vísperas y Maitines se recorrió el eje en ambos sentidos con el movimiento del juego. En los cuatro pilares se midió el recorte sobre cabeza, torso y pies en reposo y se comprobó la recuperación. Pasaron 19 pruebas de lógica y tres de Chrome (nave, claustro y 14 inspecciones, incluidos cirio y folio). Compilación correcta con el aviso de tamaño de Vite.
+
+**Revisión visual no superada.** La primera propuesta sigue integrada, por debajo de la calidad de la lámina. Falta el órgano de fray Beltrán. Los arcos apuntados se limitan a las ventanas y el retablo. Antes de rehacerla, comparar la nave con la referencia e inventariar los elementos que requieren los oficios, diálogos y pistas. Repetir la prueba sin rótulos y rodear los pilares en movimiento. Sin partida completa ni prueba a ciegas.
+
+**15 de diciembre · Primera muestra de arcos, rechazada por escala y escasez de decoración.** [Galería y límites](../referencias/Hito%20A.5.5.2%20-%20Iglesia/piloto/Revision.html). Dos arcos transversales sobre los cuatro pilares, sombras laterales, tríptico, frontal, cirios y reflejo lateral en Vísperas. Planta, accesos, lógica de luz y rutinas intactos. Siguen pendientes la continuidad superior, el recorte sobre monjes, el color sobre las gradas y el órgano.
+
+**Beltrán en Chrome.** El puesto original (50,25 · 20,65) pasa en C3 a (38,5 · 39,5), octante 4, en Laudes, Vísperas y el arranque de Tercia. En Tercia se observaron las paradas junto a (38,5 · 34,5) y (39,5 · 36,5) y el regreso, con orientaciones 1, 0 y 3 frente a las nominales 2, 0 y 4 por las miradas. Maitines con salto a las 02:00 da sueño en (28,5 · 2,5) de la planta 2 y a las 05:45 da misa en la alfombra. Sin verificar el viaje natural al despertar. El diálogo sobre el banco del Prior y el fuelle presupone instrumento. Decidir si se autoriza reubicar el puesto y revisar Tercia para un órgano lateral. El suelo ante las manos es transitable.
+
+**Pruebas.** Chrome 1366 × 768, cámaras preparadas a 2×, 3× y 4×. Clic y registro de ambas pistas en Laudes, Tercia, Sexta, Vísperas y Maitines. F1, eje en ambos sentidos, vueltas alrededor de cada apoyo, recorte y recuperación de arcos. 19 pruebas de lógica, compilación con aviso de tamaño y cuatro pruebas de navegador superadas, además de los cinco ensayos de interacción por franja. Sin partida completa ni validación multirresolución.
+
+**15 de diciembre · Segunda muestra con órgano. Revisada por perspectiva y colocación del retablo.** [Galería comparativa](../referencias/Hito%20A.5.5.2%20-%20Iglesia/segunda/Revision.html). Se autorizó trasladar el puesto de Beltrán al muro oeste. En C3 toca en (37,5 · 36,5), mirando al teclado en octante 5. Se comprobaron en Chrome los oficios por salto de franja, el sueño a las 02:00, la misa a las 05:45, el diálogo desde la losa contigua y una vuelta de Tercia con ambas paradas y regreso exacto. Cirio y folio accesibles con clic en las cinco franjas. F1, vueltas a los pilares, eje y recuperación de arcos comprobados.
+
+El presbiterio gana gradas, frontal, cinco paneles y cirios. Bancos más largos, estandartes, apliques y pavimento con cenefas. Queda valorar la repetición, el cruce del arco con los tubos, la ocultación de Beltrán en el primer alto lateral y la diferencia entre volumen dibujado y colisión de bancos y gradas. Prueba a 1366 × 768, sin validar partida completa ni otras resoluciones.
+
+**15 de diciembre · Tercera muestra previa al ajuste final.** [Comparativas de la nave, retablo y órgano](../referencias/Hito%20A.5.5.2%20-%20Iglesia/tercera/Revision.html). Se conserva la talla de cinco paneles en perspectiva 2:1, ahora en el borde de la sacristía, después del libro y del cáliz al avanzar desde los bancos. Dos apoyos laterales dejan una abertura sobre el mantel. Gradas más bajas, recorte ajustado, arco oeste elevado para despejar los tubos, variaciones de bancos, pavimento y estandartes.
+
+Chrome a 1366 × 768. Desde (48,5 · 39,5) se ven la mesa y los paneles. Con posiciones preparadas se rodeó el altar en ambos sentidos, se midió el recorte de cabeza, cuerpo y pies y se abrieron cirio y folio en Laudes, Tercia, Sexta, Vísperas y Maitines. Sin cambios de planta, puestos o colisiones. Persisten solapamientos parciales de cirios y la retirada visible del retablo cuando coincide con Álvar. Falta revisión artística y multirresolución.
+
+**Ajuste de la tercera muestra · Aprobado.** [Velas y bancos a 2×](../referencias/Hito%20A.5.5.2%20-%20Iglesia/velas/conjunto.png). Se elevó la talla 34 píxeles y se separaron los cirios para distinguir las seis llamas. Las ocho bancadas retroceden visualmente 3/8 de losa hacia la entrada sin cambiar colisiones. A 3× puede recortarse el remate superior. Verificados Sexta y Vísperas, 19 pruebas de lógica, cuatro de navegador incluidas las inspecciones, y compilación.
+
+**Cierre · 15 de diciembre de 2026.** El usuario aprueba la versión con seis velas visibles y los bancos retrasados. [Galería y comprobaciones de cierre](../referencias/Hito%20A.5.5.2%20-%20Iglesia/tercera/Revision.html). Chrome, Sexta y Maitines desde (49,5 · 40,5), sin nombres ni candil a 1366 × 768 (2×), 1920 × 1080 (3×) y 2560 × 1440 (4×). Clic en cirio y folio verificado también a 4×. En ese encuadre el remate puede quedar fuera por arriba. Pruebas con posiciones preparadas, sin partida completa. No se ha iniciado otro interior.
+
+### A.5.5.3 · Scriptorium de C3 · Aprobado el 15 de diciembre de 2026
+
+**Opción B elegida.** [Diagnóstico](../referencias/Scriptorium%20C3%20-%20diagnostico/Revision.html) y [muestra de los puestos](../referencias/Scriptorium%20C3%20-%20puestos%20B/Revision.html). Se retrasan dos losas al sur los primeros puestos de Lope e Íñigo. Se mantienen los segundos, Sancho, las esperas, las mesas y las colisiones. Piloto de cuatro pupitres con asiento y gesto de trabajo. La colocación se conserva en la sala aprobada.
+
+**[Muestra de sala](../referencias/Scriptorium%20C3%20-%20sala/Revision.html).** Pavimento de piedra, cuatro ventanas hacia el claustro, luz rasante, atril manchado, registro encadenado y archivo lateral. La planta conserva sus cinco accesos. En Chrome a 1366 × 768 se compararon Tercia y Maitines con y sin candil, sin rótulos. Verificados clics en ambos artesanos, mancha y páginas, inspecciones, llaves, accesos y copia hasta Sexta. En tres jornadas simuladas no faltó ninguna parada diurna y se mantuvo el paso sur.
+
+El tablero se ha rebajado para que se vea a Lope en su segunda parada. Aún se superpone a la parte baja del hábito. Quedan como límites visuales la repetición de los armarios y el espacio al sur.
+
+**Cierre.** El usuario aprueba la sala y confirma la iglesia. Pasaron 19 pruebas de lógica y las seis de Chrome de A.5.5, incluidos los puestos de Tercia y la luz del scriptorium. Compilación correcta con el aviso de tamaño de Vite. Sin nueva partida libre en este cierre.
+
+### A.5.5.4 · Refectorio de C3 · Próximo diagnóstico
+
+Sala de 17 × 5 losas en planta baja, identificada como comedor. Seis mesas, dos pilares y accesos al oeste y al sur. Localizar al prior y a Pascual en Sexta en la partida real. Distinguir el púlpito del puesto de la pista, el leccionario en (39,5 · 3,5). Comparar sala vacía y almuerzo sin rótulos. Revisar giros entre mesas, acceso por ambos lados y examen de la anotación. Pendientes diagnóstico en Chrome, composición y muestra.
+
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 
 - **Profundidad.** Los elementos de primer plano comparten un recorte gradual alrededor de la figura y del suelo inmediato. Incluye remates, puertas, arcos, columnas, árboles y mobiliario. Se recupera la textura original al salir. En penumbra se suaviza localmente la oscuridad. Las colisiones, el paso, la visión de los monjes y la iluminación que usa el sigilo se conservan.
@@ -300,6 +345,18 @@ Retomar tras A.6.7. Mantener el orden y presentar los hallazgos de cada auditor�
 - **F.** Tentación, decisiones sobre la Paleta y epílogos. Probar las condiciones de cada final.
 - **G.** Acabado visual, interfaz y sonido según las auditorías y los escenarios nuevos.
 - **H.** Rendimiento final, partidas completas con jugadores nuevos, compatibilidad de guardados, dificultad y distribución. Web primero. Versión instalable por decidir.
+
+### Prueba del motor nativo
+
+**Futura, sin iniciar.** Tras validar el acabado web, ensayar en Windows x64 con C++ y SDL3 una sección de la escalera principal de C3 con dos rellanos, parte de la galería, un monje y luz de candil. En [el mapa actual](../data/abbey_c3.json) la conexión principal entre baja y primera comparte coordenadas en ambos extremos. Diseñar el espacio para los peldaños y el hueco superior antes de extender el [criterio de continuidad y giro](DECISIONES_DISENO.md#motor-nativo-para-windows-x64--15-de-diciembre-de-2026) al resto del mapa.
+
+1. Subir y bajar despacio. Parar a mitad, retroceder un peldaño y continuar. Comprobar que la mezcla entre plantas sigue la altura sin parpadeos ni saltos de cámara.
+2. Girar en ambos sentidos en cada rellano y a mitad del tramo. Tras cuatro cuartos de vuelta recuperar el encuadre inicial. Comprobar pies, barandilla, salida, sombras y ocultación de estancias cerradas en las cuatro vistas.
+3. Seguir al monje mientras cambia de planta y girar durante su recorrido. Verificar que mantiene su ruta y que el giro por sí solo no cambia la detección.
+4. Comparar nitidez, fluidez, memoria y arranque con el prototipo web en el mismo equipo antes de decidir la migración.
+5. Repetir el recorrido solo con un mando Xbox. Girar con LB y RB a mitad de la escalera, comprobar que cada pulsación gira una sola vez y que Álvar se detiene al soltar el stick. Probar zoom, candil, interacción con el monje y pausa.
+
+**Si se aprueba la migración**, verificar una partida completa con mando desde el menú inicial. Incluir diálogos, inventario, cuaderno, deducciones, guardado y carga. Comprobar que la selección sea visible y que ninguna pantalla obligue a usar el ratón o el teclado.
 
 ## Cierre de cada hito
 

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iglesia de C3 · Revisión de la muestra</title>
+<style>
+body{background:#191619;color:#e3d8ca;font:16px/1.5 system-ui;margin:3vw auto;width:94%;max-width:1640px}
+h1,h2{font-family:Georgia,serif;color:#ffdea4;font-weight:400}h1{font-size:2.5rem;margin:0}h2{border-top:1px solid #554039;padding-top:1rem}
+p{max-width:85ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+figure{margin:0}img{width:100%;display:block}figcaption,small,a{color:#d5b687}figcaption{padding:5px 0 12px}.crop{aspect-ratio:1.5;overflow:hidden}.crop img{width:200%;transform:translateY(-50%)}
+</style>
+<small>A.5.5.2　 /　 C3　 /　 15 DIC 2026　 /　 PENDIENTE DE REVISIÓN</small>
+<h1>La iglesia en Vísperas</h1>
+<p>Chrome · 1366 × 768. Pulsa una imagen para verla a tamaño original. Cámaras preparadas, sin nombres, interfaz ni conos en las comparativas. Candil apagado salvo indicación. El gesto, los destellos y las luces de los monjes varían entre tomas.</p>
+<main></main>
+<script>
+function pair(title,copy,...items){
+ const main=document.querySelector('main');
+ const heading=document.createElement('h2');heading.textContent=title;main.append(heading);
+ const note=document.createElement('p');note.textContent=copy;main.append(note);
+ const section=document.createElement('section');main.append(section);
+ for(const [src,label,crop] of items){
+ const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+ a.href=im.src=src+'.png';im.alt=cap.textContent=label;
+ if(crop)a.style.display='block',a.className='crop';
+ a.append(im);f.append(a,cap);section.append(f)
+ }
+}
+pair('01　Composición','El rojo une la puerta oeste y el frontal. La planta permite dos arcos transversales. El primero sale del encuadre y el segundo cruza la alfombra en proyección.', ['antesnave','Anterior · 2×'],['nuevanave','Muestra · 2×']);
+pair('02　Referencia y oficio de la piedra','La lámina encadena vanos en profundidad y concentra el color sobre la cruz. En C3 el reflejo entra por la vidriera lateral porque la puerta ocupa el eje del fondo. El patio mantiene más variedad de juntas y una coronación continua. Aquí faltan los remates superiores y se repite la misma talla.', ['../../../docs/referencias/concepto-01-otono-castellano','Concepto 01 · iglesia',true],['../../Hito A.5.5.1 - Claustro/propuestajardinSexta2','Patio aprobado · Sexta']);
+pair('03　Tras el arco','Álvar en (46,5 · 37,5). El recorte deja ver la figura y el suelo, pero interrumpe buena parte de la curva. El cirio sigue en el banco a la izquierda.', ['antesarco','Vísperas · 3× · anterior'],['nuevaarco','Vísperas · 3× · muestra']);
+pair('04　Presbiterio','Desde (50,5 · 39,5) se abre el recorte sobre el frontal. La talla y los seis cirios concentran la mirada. El retablo puede ocultar en parte al monje situado detrás. El reflejo se limita al suelo.', ['antesaltar','Anterior · 3×'],['nuevaaltar','Muestra · 3×']);
+pair('05　Encuentros','La piedra de las dos roscas se apoya en el ábaco. La retirada local puede hacer parecer suspendido el capitel mientras pasa Álvar.', ['nuevaapoyo','Apoyo · Sexta · 4×'],['nuevadetalle','Paso detrás del fuste · Sexta · 4×']);
+pair('06　Luz a cámara fija','Mismo puesto que en 03. El lateral se enfría de madrugada. El rojo se conserva, con menos contraste entre bancos y losas.', ['nuevasexta','Sexta · 3×'],['nuevanoche','Maitines · 02:00 · 3×']);
+pair('07　Candil','La luz portátil facilita leer los pasos próximos y acentúa la penumbra del resto de la nave.', ['nuevanoche','Apagado'],['nuevacandil','Encendido']);
+pair('08　Puesto de Beltrán','Colocación instantánea por franja. El octante 4 apunta a la izquierda de la pantalla. La nota identifica la actividad, pero no hay contacto con teclas. Un instrumento fijo delante ocuparía paso libre.', ['nuevalaudes','Laudes · 06:00'],['nuevavisperas','Vísperas · 18:30']);
+pair('09　Maitines','La ventana de sueño prevalece hasta las 05:30. El salto tardío comprueba el destino, no el trayecto desde la cama.', ['antes5','02:00 · observación previa con interfaz · celda'],['nuevaoficio','05:45 · muestra · puesto de misa']);
+pair('10　Tercia','Seguimiento previo en tiempo real con interfaz. El primer alto lateral queda casi oculto tras el pilar. Las miradas ocasionales cambian un octante. Ninguna caja fija alcanza los tres puestos.', ['nuevatercia','Arranque · muestra'],['antesruta1','Junto al muro · orientación observada 1'],['antesruta2','Junto al pilar · 0'],['antesruta0','Regreso · 3']);
+pair('11　Límites de cámara','Desde la entrada el altar queda fuera a 3×. Desde el muro se aprecia la clave y la cercanía del patio.', ['nuevaentrada','Desde la alfombra · Laudes · 3×'],['nuevaalto','Tramo alto · Sexta · 2×']);
+</script></html>

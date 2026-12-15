@@ -4,6 +4,8 @@ import type { FloorMapData, ZoneData } from '../types';
 import { zoneAt } from './abbeyMap';
 import { gridToIso, isoDepth } from './iso';
 import * as art from './C3Materials';
+import * as church from './ChurchArt';
+import * as study from './ScriptoriumArt';
 
 type Image = Phaser.GameObjects.Image;
 type WallPart = { sprite: Image; high: string; low: string; frame: (height: number) => string };
@@ -20,6 +22,9 @@ export class C3Art {
   private windows: Image[] = [];
   private dividerArt = new Map<ZoneData, Image[]>();
   private night = false;
+  private eveningGlass?: Image;
+  private reflections: Image[] = [];
+  private studyGlass: Image[] = [];
 
   constructor(
     private scene: Phaser.Scene,
@@ -81,6 +86,8 @@ export class C3Art {
   }
 
   pavement(x: number, y: number, code: string, fallback: string) {
+    if (this.floor.id === 0 && code === 'I' && zoneAt(this.floor,x+.5,y+.5)?.id === 'scriptorium')
+      code = 'S';
     if (code !== 'C' && code !== 'S') return fallback;
     const clay = code === 'C';
     const u = x % 6,
@@ -107,7 +114,11 @@ export class C3Art {
       this.texture([gallery ? 'gallery' : stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
         art.wall(c, u, v, mask, portal, height, stone, gallery),
       );
-    const high = portal && (stone || mask !== 10) ? sprite.texture.key : key(84);
+    const lancet = stone && !portal && y === 33 && church.lights.includes(x);
+    const high = lancet ? this.texture('lancet_' + x, 64, 116, c => {
+      art.wall(c, u, v, mask, false, 84, true);
+      church.lancet(c, x % 6);
+    }) : portal && (stone || mask !== 10) ? sprite.texture.key : key(84);
     sprite.setTexture(high);
     for (const zone of this.floor.zones) {
       const right = Math.floor(zone.maxGx) + 1,
@@ -134,6 +145,37 @@ export class C3Art {
   }
 
   furniture(sprite: Image, x: number, y: number, code: string, extended: boolean) {
+    if (this.floor.id === 0 && zoneAt(this.floor,x+.5,y+.5)?.id === 'scriptorium') {
+      const desk = study.deskAt(x,y);
+      if (code === 'H') {
+        sprite.setTexture(this.texture('shelf_'+x+'_'+y,72,126,
+          c => study.shelves(c, x, y))).setOrigin(.5,105/126);
+      } else if (code === 'L') {
+        sprite.setTexture(this.texture('lectern_'+y,88,96,
+          c => study.lectern(c,y===22))).setOrigin(.5,68/96);
+      } else if (code === 'T' && desk) {
+        sprite.setTexture(this.texture('desk_'+desk+'_'+y,88,96,
+          c => study.desk(c,desk === 'paint',y === 20))).setOrigin(.5,52/96);
+      } else if (code === 'T') {
+        sprite.setTexture(this.texture('documents_'+y,96,96,
+          c => study.documentTable(c,y===28))).setOrigin(.5,64/96);
+      }
+      return;
+    }
+    if (code === 'H') return;
+    if ((code === 'X' || code === 'V' || code === 'U') && zoneAt(this.floor, x + .5, y + .5)?.id === 'iglesia') {
+      if (code === 'X') {
+        const height = 232 + church.retabloLift;
+        sprite.setTexture(this.texture('retablo', 192, height, church.altarpiece)).setOrigin(.5,(height-52)/height);
+      } else if (code === 'U') {
+        const variant = (x-42)/2+(y===41?3:0);
+        sprite.setPosition(sprite.x-church.pewSetback, sprite.y-church.pewSetback/2);
+        sprite.setTexture(this.texture('choirBench'+variant, 112, 90, c => church.pew(c, variant))).setOrigin(.5,60/90);
+      } else {
+        sprite.setTexture(this.texture('pier', 64, 116, church.pier));
+      }
+      return;
+    }
     if (this.inCloister(x, y)) {
       if (code === 'j') {
         sprite.setTexture(this.piece('c3-garden', x < 45 ? 72 : 216, 0, 144, 160)).setOrigin(0.5, 136 / 160);
@@ -183,6 +225,58 @@ export class C3Art {
 
   decorate(objects: Image[]) {
     if (this.floor.id === 0) {
+      this.decorateStudy(objects);
+      this.texture('copy_hand',24,32,c => study.writingHand(c,false));
+      this.texture('paint_hand',24,32,c => study.writingHand(c,true));
+      // Vista de espaldas al teclado. La mano lejana queda detrás del hábito.
+      for (const frame of [0,1]) {
+        this.texture('keyboard_'+frame,32,44,c => {
+          c.drawImage(this.scene.textures.get('monk_organist_5_work'+frame).getSourceImage() as HTMLCanvasElement,0,0);
+          c.fillStyle='#191623';
+          c.fillRect(4,18+frame,8,6);
+          c.fillStyle='#49415a';
+          c.fillRect(5,18+frame,6,3);
+          c.fillStyle='#e7bb87';
+          c.fillRect(1+frame,17+frame,4,3);
+        });
+      }
+      const organ = gridToIso(36.65, 36.5);
+      // Cada tramo de caja se apoya en su propia sección del muro oeste.
+      const cabinet = this.texture('organ', 160, 192, church.organ);
+      for (const [left, right, y] of [[0, 33, 38.5], [33, 64, 37.5], [64, 160, 36.5]]) {
+        const part = this.piece(cabinet, (left+right)/2, 0, right-left, 192);
+        objects.push(this.scene.add.image(organ.x-68+left, organ.y, part)
+          .setOrigin(0,148/192).setDepth(isoDepth(36.65,y,12)));
+      }
+      for (const x of [39, 43, 47, 51]) {
+        const p = gridToIso(x+.5,33.5);
+        objects.push(this.scene.add.image(p.x,p.y,this.texture('banner'+(x%8),64,116,c => church.banner(c,x%8===3)))
+          .setOrigin(.5,100/116).setDepth(isoDepth(x+.5,33.5,15)));
+      }
+      const centerAisle = gridToIso(45.5, 39.5);
+      objects.push(this.scene.add.image(centerAisle.x, centerAisle.y,
+        this.texture('aisle', 896, 448, church.aisle)).setDepth(-1501));
+      for (const x of [40.5, 50.5]) {
+        const p = gridToIso(x, 39.5);
+        const rise = x===40.5 ? 78 : 0;
+        const key = rise ? 'ogive_west' : 'ogive';
+        objects.push(this.scene.add.image(p.x, p.y, this.texture(key, 240, 272+rise, c => church.pointed(c,rise)))
+          .setOrigin(.5, 1).setDepth(isoDepth(x, 42.5, 13)));
+      }
+      const nave = gridToIso(44, 39.5);
+      objects.push(this.scene.add.image(nave.x, nave.y, this.texture('runner', 480, 240, church.runner)).setDepth(-1500));
+      const east = gridToIso(52.5, 33.5);
+      this.eveningGlass = this.scene.add.image(east.x, east.y,
+        this.texture('vespers', 288, 128, church.vespers)).setOrigin(260/288, 16/128)
+        .setBlendMode(Phaser.BlendModes.ADD).setDepth(-1498).setAlpha(0);
+      objects.push(this.eveningGlass);
+      const reflection = this.texture('reflection', 128, 80, church.reflection);
+      for (const x of church.lights) {
+        const p = gridToIso(x + .5, 35.5);
+        const light = this.scene.add.image(p.x, p.y, reflection).setDepth(-1499);
+        this.reflections.push(light);
+        objects.push(light);
+      }
       const center = gridToIso(45.5, 25.5);
       objects.push(this.scene.add.image(center.x, center.y, 'c3-cloister').setDepth(-1500));
     }
@@ -235,6 +329,34 @@ export class C3Art {
       this.decorateCell(cell, objects);
     }
   }
+  private decorateStudy(objects: Image[]) {
+    const room = this.floor.zones.find(z => z.id === 'scriptorium');
+    if (!room) return;
+    const center = gridToIso(60.5,25.5);
+    objects.push(this.scene.add.image(center.x,center.y,
+      this.texture('study_floor',832,416,study.floorDetail)).setDepth(-1510));
+    const beam = this.texture('study_beam',272,148,study.lightThroughGlass);
+    const glass = this.texture('study_day',64,116,c => study.lancet(c,false));
+    this.texture('study_night',64,116,c => study.lancet(c,true));
+    for (const y of study.westWindows) {
+      const wall = gridToIso(54.5,y+.5);
+      const window = this.scene.add.image(wall.x,wall.y,glass).setOrigin(.5,100/116)
+        .setDepth(isoDepth(54.5,y+.5,14));
+      const light = this.scene.add.image(wall.x-7,wall.y-11.5,beam)
+        .setOrigin(0,0).setDepth(-1509);
+      this.studyGlass.push(window);
+      this.reflections.push(light);
+      objects.push(window,light);
+    }
+    const shade = this.texture('study_shadow',128,64,study.shadow);
+    for(let y=room.minGy;y<room.maxGy;y++) for(let x=room.minGx;x<room.maxGx;x++) {
+      const code=this.floor.structureRows[y][x];
+      if(!['H','T','L'].includes(code)) continue;
+      const p=gridToIso(x+.5,y+.5);
+      objects.push(this.scene.add.image(p.x,p.y+5,shade).setDepth(-1508));
+    }
+  }
+
   private decorateCell(room: ZoneData, objects: Image[]) {
     const origin = gridToIso(room.minGx - 0.5, room.minGy - 0.5);
     const depth = isoDepth(room.minGx - 0.5, room.minGy - 0.5);
@@ -333,8 +455,10 @@ export class C3Art {
     }
   }
 
-  update(x: number, y: number, night: boolean, dt: number) {
+  update(x: number, y: number, night: boolean, dt: number, vespers: boolean) {
+    this.eveningGlass?.setAlpha(vespers ? 1 : 0);
     const room = zoneAt(this.floor, x, y);
+    for (const window of this.studyGlass) window.setVisible(room?.id !== 'claustro');
     if (this.active !== room) {
       if (this.active) this.transition(this.active, false);
       if (room) this.transition(room, true);
@@ -356,6 +480,8 @@ export class C3Art {
       if (motion.progress === (zone === room ? 1 : 0)) this.moving.delete(zone);
     }
     if (night !== this.night) {
+      for (const window of this.studyGlass) window.setTexture(night ? 'c3_study_night' : 'c3_study_day');
+      for (const light of this.reflections) light.setAlpha(night ? 0 : 1);
       for (const window of this.windows) window.setTexture(night ? 'c3_night' : 'c3_day');
       this.night = night;
     }

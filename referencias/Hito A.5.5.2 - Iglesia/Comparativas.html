@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iglesia · A.5.5.2</title>
+<style>
+body{background:#181519;color:#f5e9d1;font:16px system-ui;margin:2vw auto;width:min(96%,1366px)}
+h1{font:32px Georgia;margin:.4em 0}small{color:#d7ac69;letter-spacing:.1em}
+nav{display:flex;gap:.5em;flex-wrap:wrap;margin:1em 0}
+button,select{font:inherit;padding:.45em .8em;border:1px solid #806645;border-radius:5px;background:#282127;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#e5bc7e;color:#241810}button:disabled{opacity:.4}
+img{display:block;width:100%}
+</style>
+<small>EL MISTERIO DE LA ABADÍA · A.5.5.2</small>
+<h1>La iglesia de C3</h1>
+<nav><select aria-label="Encuadre" id="view">
+<option value="nave">Nave · Sexta</option><option value="entrada">Entrada · Sexta</option>
+<option value="altar">Altar · Vísperas</option><option value="pilar">Tras el pilar · Maitines</option>
+<option value="visperas">Nave · Vísperas</option><option value="maitines">Nave · Maitines</option>
+</select><button id="before">Antes</button><button id="after">Propuesta</button></nav>
+<img id="shot" alt="Iglesia en el prototipo">
+<p>Chrome · 1366 × 768 · 2× · Posiciones preparadas. Pulsa sobre la imagen para alternar versiones. Los dos últimos encuadres solo muestran la propuesta.</p>
+<script>
+const view=document.querySelector('#view'), shot=document.querySelector('#shot');
+const old=document.querySelector('#before'), current=document.querySelector('#after');
+function show(previous){
+  old.disabled=view.selectedIndex>=4;
+  old.setAttribute('aria-pressed',previous);
+  current.setAttribute('aria-pressed',!previous);
+  shot.src=(previous?'antes':'')+view.value+'.png';
+  shot.alt=view.selectedOptions[0].text+' · '+(previous?'Antes':'Propuesta');
+}
+view.onchange=current.onclick=()=>show(false);
+old.onclick=()=>show(true);
+shot.onclick=()=>{if(!old.disabled)show(old.getAttribute('aria-pressed')!=='true')};
+show(false);
+</script></html>

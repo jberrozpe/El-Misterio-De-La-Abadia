@@ -8,6 +8,8 @@
 
 ## Continuidad entre chats
 
+Prioriza el acabado gráfico de los escenarios. Aplica el [estándar visual híbrido](docs/ESTANDAR_VISUAL.md) en los hitos artísticos. Al iniciar cada fase recomienda modelo y esfuerzo según la [guía de dirección](docs/DIRECCION_DE_HITOS.md). Entrega un único prompt para el siguiente paso cuando corresponda y limita el contexto al hito activo.
+
 Al comenzar un hito, localiza su alcance y prueba de cierre en [el plan](docs/PLAN_DESARROLLO.md). Consulta solo los apartados pertinentes de [decisiones](docs/DECISIONES_DISENO.md), [guion y misiones](docs/GUION_Y_MISIONES.md) o [dirección artística](docs/DIRECCION_ARTISTICA.md). La lámina de referencia está enlazada en la guía artística.
 
 Distingue el juego actual del diseño aprobado y de las propuestas abiertas. Al cerrar un hito, anota en el plan qué se verificó y qué queda pendiente. Si el usuario aprueba un cambio de criterio, actualiza el registro de decisiones y el documento afectado.

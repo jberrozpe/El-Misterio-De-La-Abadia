@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptorium de C3 · Sala</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:93%;max-width:1550px;background:#1a171b;color:#ece3d3;font:16px/1.53 system-ui}header{margin:3em 0}h1,h2,h3{font-family:Georgia,serif;color:#f4d299;font-weight:400;line-height:1.15}h1{font-size:clamp(36px,5vw,70px);margin:.23em 0}h2{border-top:1px solid #55433e;padding-top:.85em;font-size:30px;margin:1.6em 0 .4em}h3{font-size:22px}p{max-width:90ch}small,figcaption,a,th{color:#dcb886}a{margin-right:1em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}figure{margin:0}figure a{display:block;margin:0}img{width:100%;display:block}figcaption{padding:7px 0 14px}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}th,td{border-bottom:1px solid #51423b;padding:.65em .8em;vertical-align:top}article{overflow:auto}strong{color:#ffe1a8}.cell{display:block;overflow:hidden}.cell img{width:300%;transform:translateX(-33.33%)}footer{margin:3em 0;color:#c8b9b1}
+</style>
+<header><small>A.5.5　 /　 C3　 /　 REVISIÓN ARTÍSTICA</small>
+<h1>El archivo y el paso sur</h1>
+<p>La primera columna muestra la versión anterior y la segunda, el retoque. Capturas de Tercia sin rótulos, a 1366 × 768. Pulsa una imagen para verla a tamaño completo.</p>
+<a href="../Revision.html">Muestra anterior y referencias</a></header>
+<main></main><script>const main=document.querySelector('main');
+function row(...items){
+ const section=document.createElement('section');main.append(section);
+ for(const [src,label,crop] of items){
+ const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+ a.href=im.src=src+'.png';im.alt=cap.textContent=label;if(crop)a.className='cell';
+ a.append(im);f.append(a,cap);section.append(f)
+ }
+}
+function note(html){main.insertAdjacentHTML('beforeend',html)}
+note('<h2>Vista general</h2>')
+row(['../general','Antes'],['general','Ahora'])
+note('<h2>Lope en la segunda parada</h2><p>El borde posterior del atril queda por debajo del hábito. El asiento sigue alineado con el vértice del tablero.</p>')
+row(['../segundo','Antes · 3×'],['segundo','Ahora · 3×'])
+note('<h2>El archivo oriental</h2>')
+row(['../este','Antes · 2×'],['este','Ahora · 2×'])
+note('<h2>El paso sur</h2>')
+row(['../sur','Antes · 2×'],['sur','Ahora · 2×'])
+row(['archivo','Detalle del archivo · 3×. El recorte de la estantería deja visible al protagonista.'])
+</script></html>

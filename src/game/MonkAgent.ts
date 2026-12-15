@@ -10,6 +10,7 @@ import type {
   StealthConfig
 } from '../types';
 import { gridToIso, isoDepth } from './iso';
+import { deskAt } from './ScriptoriumArt';
 import { findGridPath, nextStair } from './pathfinding';
 import { firstBlockingFraction } from './interactionReach';
 
@@ -135,6 +136,7 @@ export class MonkAgent {
   private idleGlanceTimer = 2.5 + Math.random() * 3.5;
   private idleGlanceOffset = 0;
   public activeWork: MonkWorkActivity = 'idle';
+  public seatedAtDesk = false;
   private lastSeenPos: GridPoint | null = null;
   private investigateTimer = 0;
   private searchPhase = 0;
@@ -802,8 +804,14 @@ export class MonkAgent {
       this.path = [];
       this.walkFrame = 0;
       if (wp.facing !== undefined) {
+        // Completar los últimos píxeles de aproximación al teclado.
+        if (wp.fixedFacing) {
+          const step = Math.min(1, this.def.speed * dt / Math.max(.001, Math.hypot(wp.gx-this.gx, wp.gy-this.gy)));
+          this.gx += (wp.gx-this.gx)*step;
+          this.gy += (wp.gy-this.gy)*step;
+        }
         // Miradas sutiles naturales hacia los lados mientras espera de día
-        if (!ctx.isNight) {
+        if (!ctx.isNight && !wp.fixedFacing) {
           this.idleGlanceTimer -= dt;
           if (this.idleGlanceTimer <= 0) {
             this.idleGlanceTimer = 3.2 + Math.random() * 3.4;
@@ -1010,6 +1018,7 @@ export class MonkAgent {
   }
 
   public syncVisuals(ctx: MonkWorldContext): void {
+    this.seatedAtDesk = false;
     const onPlayerFloor = this.floor === ctx.playerFloor;
     if (!onPlayerFloor) {
       this.sprite.setVisible(false);
@@ -1027,7 +1036,7 @@ export class MonkAgent {
     this.nameLabel.setVisible(this.labelsVisible);
 
     const iso = gridToIso(this.gx, this.gy);
-    const sx = Math.round(iso.x);
+    let sx = Math.round(iso.x);
     let sy = Math.round(iso.y);
 
     // Poses contextuales y trabajo activo cuando el monje está estacionario en rutina
@@ -1066,7 +1075,9 @@ export class MonkAgent {
         if (seatedOnBench) sy += 3;
       } else if (inChurch) {
         if (this.def.id === 'organista') {
-          this.activeWork = 'playing_organ';
+          const keyboard = this.currentRoutine?.waypoints[0];
+          const atKeys = !keyboard?.fixedFacing || Math.hypot(this.gx-keyboard.gx,this.gy-keyboard.gy) < .3;
+          this.activeWork = atKeys ? 'playing_organ' : 'inspecting';
           poseScaleY = 0.94 + Math.sin(t * 3.8) * 0.02;
           poseAngle = Math.sin(t * 2.8) * 2.4;
           sy += 1;
@@ -1081,6 +1092,16 @@ export class MonkAgent {
           if (seatedOnBench) sy += 3;
         }
       } else if (inStudy) {
+        const wp = this.currentRoutine?.waypoints[this.waypointIndex];
+        const desk = room === 'scriptorium' && wp && deskAt(Math.floor(wp.gx)-1,Math.floor(wp.gy)-1);
+        if (wp && desk && Math.hypot(wp.gx-this.gx,wp.gy-this.gy) < .17 &&
+          ((desk === 'copy' && this.def.id === 'copista') || (desk === 'paint' && this.def.id === 'iluminador'))) {
+          // Alinear la pose con el asiento al llegar dentro de la tolerancia de marcha.
+          const seat = gridToIso(wp.gx,wp.gy);
+          sx = seat.x;
+          sy = seat.y - 16;
+          this.seatedAtDesk = true;
+        }
         if (this.def.id === 'copista') {
           this.activeWork = 'copying';
           poseScaleY = 0.85 + Math.sin(t * 2.2) * 0.015;
@@ -1158,7 +1179,9 @@ export class MonkAgent {
     } else if (usesWorkPose) {
       const workSpeedMs = this.activeWork === 'playing_organ' ? 220 : 340;
       const workFrame = Math.floor(performance.now() / workSpeedMs) % 2;
-      spriteTex = `monk_${this.def.visualKey}_${this.facingOctant}_work${workFrame}`;
+      spriteTex = this.activeWork === 'playing_organ' && this.currentRoutine?.waypoints[0]?.fixedFacing
+        ? `c3_keyboard_${workFrame}`
+        : `monk_${this.def.visualKey}_${this.facingOctant}_work${workFrame}`;
     }
 
     this.sprite.setPosition(sx, sy);
@@ -1211,9 +1234,9 @@ export class MonkAgent {
     if (carryingFood) {
       handPropTex = 'food_tray';
     } else if (this.activeWork === 'copying') {
-      handPropTex = 'work_quill';
+      handPropTex = this.seatedAtDesk ? 'c3_copy_hand' : 'work_quill';
     } else if (this.activeWork === 'illuminating') {
-      handPropTex = 'work_brush';
+      handPropTex = this.seatedAtDesk ? 'c3_paint_hand' : 'work_brush';
     } else if (this.activeWork === 'cataloging') {
       handPropTex = 'work_codex';
     } else if (this.activeWork === 'playing_organ') {
@@ -1240,7 +1263,8 @@ export class MonkAgent {
       const tx = Math.round(sx + Math.cos(tRad) * (isMusic ? 6 : 9) + workJitter);
       const ty = Math.round(sy - 16 + Math.sin(tRad) * 3 + tBob + musicFloatY);
       this.traySprite.setTexture(handPropTex);
-      this.traySprite.setPosition(tx, ty);
+      this.traySprite.setPosition(this.seatedAtDesk ? Math.round(sx + 11 + workJitter * .5) : tx,
+        this.seatedAtDesk ? sy - 26 : ty);
       this.traySprite.setDepth(isoDepth(this.gx, this.gy, 10));
       this.traySprite.setVisible(true);
     } else {

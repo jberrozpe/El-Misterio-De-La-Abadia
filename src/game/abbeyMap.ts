@@ -69,8 +69,9 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
   for (const monk of copy.schedules.monks) {
     for (const [slot, { posts, ...changes }] of Object.entries(schedules.c3?.[monk.id] ?? {})) {
       const routine = Object.assign(monk.schedule[slot], changes);
-      posts?.forEach(([x, y], i) => Object.assign(routine.waypoints[i], {
-        floor: map.teleports[routine.room].floor, gx: x + .5, gy: y + .5
+      posts?.forEach(([x, y, facing], i) => Object.assign(routine.waypoints[i], {
+        floor: map.teleports[routine.room].floor, gx: x + .5, gy: y + .5,
+        ...(facing === undefined ? {} : { facing, fixedFacing: true })
       }));
     }
   }

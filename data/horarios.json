@@ -1,11 +1,11 @@
 {
   "c3": {
     "copista": {
-      "tercia": {"posts": [[58, 25], [58, 21]]},
+      "tercia": {"posts": [[58, 27], [58, 21]]},
       "visperas": {"delay": 2}
     },
     "iluminador": {
-      "tercia": {"posts": [[62, 25], [62, 21]], "delay": 4},
+      "tercia": {"posts": [[62, 27], [62, 21]], "delay": 4},
       "visperas": {"delay": 4}
     },
     "boticario": {
@@ -29,7 +29,10 @@
       "visperas": {"delay": 7}
     },
     "organista": {
-      "visperas": {"delay": 5}
+      "laudes": {"posts": [[37, 36, 5]]},
+      "tercia": {"posts": [[37, 36, 5]]},
+      "visperas": {"posts": [[37, 36, 5]], "delay": 5},
+      "maitines": {"posts": [[37, 36, 5]]}
     },
     "mozo": {
       "visperas": {"delay": 6}

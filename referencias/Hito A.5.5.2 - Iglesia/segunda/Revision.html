@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La iglesia · Segunda muestra</title>
+<style>
+body{background:#1d181a;color:#ecdecc;font:16px/1.5 system-ui;margin:3vw auto;width:94%;max-width:1700px}
+h1,h2{font-family:Georgia,serif;color:#ffdea4;font-weight:400}h1{font-size:2.6rem;margin:0}h2{border-top:1px solid #554039;padding-top:1rem}
+p{max-width:90ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:16px}
+figure{margin:0}img{width:100%;display:block}figcaption,small,a{color:#d5b687}figcaption{padding:5px 0 12px}
+</style>
+<small>IGLESIA DE C3　 /　 A.5.5.2　 /　 REVISIÓN ARTÍSTICA PENDIENTE</small>
+<h1>La nave y el órgano de Beltrán</h1>
+<p>Chrome · 1366 × 768. Pulsa una imagen para verla a tamaño original. Cámaras preparadas, sin interfaz ni conos. La marcha de Tercia se siguió en tiempo real. Los gestos, los destellos y las luces de los monjes varían entre tomas.</p>
+<main></main>
+<script>
+function pair(title,copy,...items){
+ const main=document.querySelector('main');
+ const heading=document.createElement('h2');heading.textContent=title;main.append(heading);
+ const note=document.createElement('p');note.textContent=copy;main.append(note);
+ const section=document.createElement('section');main.append(section);
+ for(const [src,label] of items){
+ const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+ a.href=im.src=src+'.png';im.alt=cap.textContent=label;
+ a.append(im);f.append(a,cap);section.append(f)
+ }
+}
+pair('01　Escala desde el centro · Vísperas 2×','La nave gana peso en los extremos. Entre el órgano y el altar quedan ocho bancos largos. La alfombra está libre y el destello del cirio queda en el segundo banco del fondo.', ['../piloto/nuevanave','Muestra anterior'],['nave','Segunda muestra']);
+pair('02　El altar · Vísperas 3×','Tres gradas, frontal de brocado, cinco paneles, ocho cirios, cáliz y libro. Persiste el recorte sobre la curva más próxima a Álvar.', ['../piloto/nuevaarco','Muestra anterior'],['arco','Segunda muestra']);
+pair('03　El oficio','El instrumento queda entre la esquina y la puerta oeste. El arco cruza los tubos altos desde esta cámara. El salterio, la mano y el teclado quedan a la vista.', ['entrada','Tercia · 2×'],['teclado','Vísperas · 4×']);
+pair('04　Una vuelta de Tercia','La primera parada lateral queda detrás del pilar. En los dos altos sin teclado Beltrán deja de tocar. Se conservan las miradas de inspección y las pausas.', ['tercia1','Junto al muro'],['tercia2','Junto al pilar'],['tercia0','De regreso al órgano']);
+pair('05　Lectura de las pistas','Los extremos de los bancos y las gradas sobrepasan la huella de colisión. Al acercarse al folio, el recorte despeja el cuerpo y puede dar la impresión de que Álvar sube al altar.', ['bancos','Cirio · Sexta · 3×'],['altar','Folio y salida · Vísperas · 3×']);
+pair('06　La luz a cámara fija · 3×','Se apagan los reflejos de día. Los apliques llevan resplandor decorativo sin modificar el sigilo.', ['sexta','Sexta'],['noche','Maitines · 02:00'],['candil','Maitines con candil']);
+pair('07　Referencias','La lámina consigue mayor continuidad en altura y sombras laterales más profundas. El claustro aprobado tiene más variación en los materiales. Aquí todavía se repiten rosetas y respaldos.', ['../../../docs/referencias/concepto-01-otono-castellano','Concepto 01 · iglesia abajo a la izquierda'],['../../Hito A.5.5.1 - Claustro/propuestajardinSexta2','Claustro aprobado']);
+</script></html>

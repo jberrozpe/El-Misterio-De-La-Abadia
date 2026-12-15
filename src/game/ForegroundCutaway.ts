@@ -66,7 +66,11 @@ export class ForegroundCutaway {
       if (body) {
         // En el vano estrecho se mantienen las dos jambas como referencia.
         const doorway = cut.original.key.startsWith('cemetery_gate_');
-        this.clearOval(ctx, x, y, doorway ? 18 : rx, doorway ? 33 : ry, strength * (1 - fadedAlpha));
+        const altar = cut.original.key === 'c3_retablo';
+        this.clearOval(ctx, x, y, doorway ? 18 : altar ? 28 : rx,
+          doorway ? 33 : altar ? 35 : ry, strength * (1 - fadedAlpha));
+        // Conservar un trozo continuo de suelo entre las sandalias y la grada.
+        if (altar) this.clearOval(ctx, x, y + ry - bottom, 24, 17, strength);
       }
       if (gate && entrance) {
         this.clearOval(ctx, x + gate.x - px, y + gate.y - 14 - py, 44, 36, entrance * 0.96);

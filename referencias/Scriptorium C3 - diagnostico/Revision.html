@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptorium de C3 · Diagnóstico de A.5.5</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:93%;max-width:1550px;background:#1a171b;color:#ece3d3;font:16px/1.53 system-ui}header{margin:3em 0}h1,h2,h3{font-family:Georgia,serif;color:#f4d299;font-weight:400;line-height:1.15}h1{font-size:clamp(36px,5vw,70px);margin:.23em 0}h2{border-top:1px solid #55433e;padding-top:.85em;font-size:30px;margin:1.6em 0 .4em}h3{font-size:22px}p{max-width:90ch}small,figcaption,a,th{color:#dcb886}a{margin-right:1em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}figure{margin:0}figure a{display:block;margin:0}img{width:100%;display:block}figcaption{padding:7px 0 14px}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}th,td{border-bottom:1px solid #51423b;padding:.65em .8em;vertical-align:top}article{overflow:auto}strong{color:#ffe1a8}.cell{display:block;overflow:hidden}.cell img{width:300%;transform:translateX(-33.33%)}footer{margin:3em 0;color:#c8b9b1}
+</style>
+<header><small>EL MISTERIO DE LA ABADÍA　 /　 C3　 /　 A.5.5　 /　 15 DIC 2026</small>
+<h1>El scriptorium</h1>
+<p>Diagnóstico de la sala actual. Las plumas y los pergaminos identifican el trabajo. El primer puesto de los dos artesanos queda separado de su mesa. Conviene resolver esa distancia antes de llenar el espacio disponible.</p>
+<nav><a href="#luz">Luz</a><a href="#oficios">Puestos</a><a href="#pistas">Pistas y puertas</a><a href="#referencias">Referencias</a><a href="#piloto">Piloto</a></nav></header>
+<main id="luz"></main>
+<script>
+const main=document.querySelector('main');
+function row(...items){
+ const section=document.createElement('section');main.append(section);
+ for(const [src,label,crop] of items){
+ const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+ a.href=im.src=src+'.png';im.alt=cap.textContent=label;if(crop)a.className='cell';
+ a.append(im);f.append(a,cap);section.append(f)
+ }
+}
+function note(html){main.insertAdjacentHTML('beforeend',html)}
+note('<h2>01　Función y recorrido</h2><p>Entrar desde el claustro, observar la copia, distinguir el atril manchado del registro de préstamos y regresar sin perder el umbral. El eje vacío permite atravesar la sala. El damero pesa más que los oficios. En Tercia, Álvar puede copiar hasta Sexta desde la zona abierta.</p><p><strong>Cámara piloto</strong> · Chrome, 1366 × 768, 3×, Álvar en (60,5 · 23,5). Posiciones preparadas. Sin interfaz, nombres, bocadillos ni conos. Se conservan los destellos reales. Pulsa una captura para verla a escala original.</p>')
+row(['tercia','Tercia · 09:00 · candil guardado'],['tercia-luz','Tercia · 09:00 · candil encendido'])
+row(['maitines','Maitines · 02:00 · candil guardado'],['maitines-luz','Maitines · 02:00 · candil encendido'])
+note('<p>El candil cálido reúne a Álvar y el atril. En la periferia se pierden tableros y patas. Sin él, la mancha y el libro dependen del destello para distinguirse. A las 02:00 la estancia está restringida y los tres monjes duermen fuera.</p>')
+note('<h2 id="oficios">02　Inventario y puestos efectivos</h2><p>Planta baja, 11 × 15 losas. Seis mesas, dos atriles, siete módulos de estantería y una luz en (55,5 · 17,5). Las cuatro mesas de oficio se centran en x 57,5 y 61,5, con filas en y 20,5 y 26,5. Las otras dos ocupan (64,5 · 22,5) y (64,5 · 28,5). No se ven taburetes en los puestos.</p>')
+row(['tercia','Parada inicial · los dos pupitres quedan a la izquierda'],['segundo','Segunda parada · misma cámara y escala, mesas arriba'])
+note(`<article><table><tr><th>Monje</th><th>Paradas de Tercia · centros de destino</th><th>Lo observado durante una vuelta</th></tr>
+<tr><td>Lope · Copista</td><td>(58,5 · 25,5) → (58,5 · 21,5)<br>14 y 10 s</td><td>Copia con pluma. La primera mesa está 64 píxeles a la izquierda en la imagen nativa. En la segunda coincide el eje vertical con el tablero. Su silueta queda alineada con el atril.</td></tr>
+<tr><td>Íñigo · Iluminador</td><td>(62,5 · 25,5) → (62,5 · 21,5)<br>14 y 10 s</td><td>Gesto de iluminar, mismo desfase. El diálogo menciona su azul preparado durante tres días. Falta distinguir su caja de pigmentos de la tinta de Lope.</td></tr>
+<tr><td>Sancho · Bibliotecario</td><td>(56,5 · 19,5) → (63,5 · 27,5) → (59,5 · 27,5)<br>7, 7 y 6 s</td><td>Consulta un códice. Primero junto a los anaqueles, luego con el registro a la espalda, finalmente en piso libre entre mesas. La consigna de consultar junto a estanterías se entiende mejor en el primer alto.</td></tr></table></article>
+<p>Los siete destinos indican el octante 6, arriba en pantalla. El seguimiento registró también 5 y 7 en los artesanos, y 7 en Sancho. Son miradas breves. En el retorno pueden detenerse a unas décimas del centro de destino. El horario bruto se adapta al cargar C3.</p>
+<p>A las 02:00 los tres figuran dormidos con orientación registrada 2. Lope e Íñigo en planta 1, (46,5 · 2,5) y (58,5 · 2,5). Sancho en la Biblioteca Prohibida, planta baja, (77,5 · 55,5). El sueño prevalece sobre la actividad escrita para Maitines hasta las 05:30.</p>`)
+row(['norte','Sancho y la entrada del claustro norte · 3×'],['bibliotecario1','Segundo alto junto al registro · 2×'],['bibliotecario2','Tercer alto de Sancho · 2×'])
+row(['detalle','Separación de Lope y la mesa · 4×'],['segundo-cerca','Los segundos puestos y el atril · 3×'])
+note(`<h3 id="pistas">Las tres inspecciones de M1</h3>
+<article><table><tr><th>Objeto</th><th>Posición C3</th><th>Desde dónde se abrió con clic en ambas franjas</th><th>Otro lado probado en Tercia</th></tr>
+<tr><td>Cera en el pestillo</td><td>(53,5 · 20,5), fuera, en el claustro</td><td>(52,5 · 19,5)</td><td>(53,5 · 21,5)</td></tr>
+<tr><td>Atril manchado</td><td>(59,5 · 22,5)</td><td>(58,5 · 21,5), segundo puesto de Lope</td><td>(60,5 · 22,5)</td></tr>
+<tr><td>Registro raspado</td><td>(64,5 · 28,5)</td><td>(63,5 · 27,5), segundo alto de Sancho</td><td>(64,5 · 29,5)</td></tr></table></article>
+<p>La cera explica el sabotaje. Tinta de agallas, doble rúbrica y hueco triangular conectan el calco invertido con la línea de Completas. Reservar la lectura de la firma para la inspección. El otro atril, en (63,5 · 31,5), carece de esa pista. No añadirle un brillo.</p>`)
+row(['cerradura','Cerradura · destello exterior, separado de la hoja de la puerta'],['registro','Registro · mesa junto al acceso oriental'])
+note(`<h3>Cinco accesos</h3><p>Losas de puerta, expresadas por índice entero. Claustro norte (54,20), claustro sur (54,30), sacristía (60,33), servicio (63,17) y pasaje oriental (66,30). En cada franja, desde puertas cerradas, se probó la interacción y el cruce mediante movimiento del juego. En las cinco funciona la llave propia o la maestra y se puede salir con pestillo desde dentro. Solo el pasaje oriental permite además volver sin llave desde fuera. Una estancia permitida en Tercia puede tener las puertas cerradas.</p><p>Al pasar de Laudes a Tercia sin recolocar a los monjes, Lope e Íñigo entraron por el sur, separados en el tiempo. Sancho abrió el norte. Queda comprobar si coinciden en otras partidas. El Prior también figura entre los autorizados.</p>`)
+row(['entrada-copista','Paso sur · Lope en el umbral'],['entrada-iluminador','Mismo umbral · Íñigo entra después'])
+note('<h2 id="referencias">03　Composición</h2><p>La lámina muestra una biblioteca abajo a la derecha. Aprovechar el grosor de sus anaqueles y el contraste frío y cálido. La celda aprobada reúne ventana, pluma, sello, asiento y tablero en un foco claro. En el scriptorium, los seis tableros casi iguales y la piedra uniforme hacen que el registro parezca otra mesa de copia.</p>')
+row(['../../docs/referencias/concepto-01-otono-castellano','Concepto 01 · biblioteca inferior derecha'],['../Hito A.5.3.2 - Refinamiento artistico/Celda-Sexta3','Celda aprobada · columna central · Sexta',true])
+row(['general','Vista general · Tercia · 2×'],['general-noche','Misma cámara · Maitines · 2×'])
+note(`<h2 id="piloto">04　Producción híbrida propuesta</h2>
+<p>Conservar el corredor central como zona de descanso. En primer plano, dos puestos distintos por oficio. En el centro, madera inclinada y tinta seca del atril. Al fondo, estantes con rollos, herrajes y lomos de alturas irregulares. El registro pide un volumen ancho y pautado. Dar luz lateral al trabajo sin convertir los pigmentos en pistas.</p>
+<p>Piedra, cal y desgaste en coordenadas del mundo. Dibujar por capas tableros inclinados, asientos, tintero, plumas cortadas, conchas de azul, pan de oro y registro. Reutilizar madera y pequeñas piezas de la celda. Separar tablero y respaldo para recortar el primer plano. La luz decorativa debe respetar el sigilo.</p>
+<article><table><tr><th>Alternativa</th><th>Ganancia</th><th>Coste</th></tr>
+<tr><td>Conservar planta y puestos</td><td>Probar siluetas y materiales sobre la segunda parada. Comparación limpia sin cambios de navegación.</td><td>La distancia de la primera parada persiste. Girar hacia la izquierda por sí solo no basta.</td></tr>
+<tr><td>Desplazar los dos primeros puestos dos losas al sur</td><td>Probar (58,5 · 27,5) y (62,5 · 27,5). Las mesas actuales quedan arriba en pantalla como en los segundos puestos.</td><td>Cambia la aproximación y alarga la ida y vuelta. Comprobar el cruce con Sancho, el registro y las ventanas de paso.</td></tr>
+<tr><td>Adelantar dos mesas</td><td>Ensayar (57,5 · 24,5) y (61,5 · 24,5) manteniendo los destinos de los monjes.</td><td>Cambian colisiones y posibles desvíos cerca del atril. Se reduce el claro central.</td></tr></table></article>
+<h2>05　Prueba de la futura muestra</h2>
+<p>Repetir la primera pareja a 3×, después observar la segunda parada sin mover la cámara. A 2× comprobar el recorrido desde el claustro y la orientación del registro. A 4× revisar manos, asiento, utensilio y pies. Entrar tras los monjes, rodear los estantes, volver al pasaje, abrir los tres indicios y copiar hasta Sexta. Mantener el contraste sin rótulos con y sin candil.</p>`)
+</script>
+<footer>Solo diagnóstico. Los cambios de posición, mobiliario y luz descritos son propuestas sin implementar. Se usaron partidas aisladas con puestos de prueba y llaves preparadas. No se completó una partida ni se ensayaron todas las resoluciones.</footer></html>

@@ -165,6 +165,7 @@ export type MonkVisualKey =
 export type MonkAIState = 'RUTINA' | 'SOSPECHA' | 'ALERTA' | 'ESCOLTA';
 
 export interface MonkWaypoint {
+  fixedFacing?: boolean;
   floor?: FloorId;
   gx: number;
   gy: number;

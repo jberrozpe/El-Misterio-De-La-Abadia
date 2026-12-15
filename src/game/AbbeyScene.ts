@@ -11,6 +11,7 @@ import {
   type SaveSlotKey
 } from './SaveManager';
 import { map, useC3, bed, locateContent, zoneAt } from './abbeyMap';
+import { studySurface } from './ScriptoriumArt';
 import lightingRaw from '../../data/lighting.json';
 import gameplayRaw from '../../data/gameplay.json';
 import schedulesRaw from '../../data/horarios.json';
@@ -312,7 +313,6 @@ export class AbbeyScene extends Phaser.Scene {
   private showVisionDebug = false;
   private showLabels = true;
   private keyboardMode: KeyboardMoveMode = 'corridors';
-  private clockPace: 'slow' | 'fast' = 'fast';
   private autoApproachClick = false;
   private pendingClickInteraction: { kind: 'clue' | 'monk' | 'stairs' | 'bed'; id: string } | null = null;
   private debugGraphics!: Phaser.GameObjects.Graphics;
@@ -818,6 +818,7 @@ export class AbbeyScene extends Phaser.Scene {
             const shelfKey = hv === 0 ? 'bookshelf' : hv === 1 ? 'bookshelf_1' : 'bookshelf_2';
             const shelf = this.add.image(pos.x, pos.y, shelfKey);
             shelf.setOrigin(0.5, 88 / 104);
+            art?.furniture(shelf,gx,gy,sc,false);
             shelf.setDepth(isoDepth(cx, cy, 11));
             displayObjects.push(shelf);
             occludables.push({
@@ -848,6 +849,7 @@ export class AbbeyScene extends Phaser.Scene {
             });
           } else if (sc === 'V') {
             const pillar = this.add.image(pos.x, pos.y, 'church_pillar');
+            art?.furniture(pillar, gx, gy, sc, false);
             pillar.setOrigin(0.5, 100 / 116);
             pillar.setDepth(isoDepth(cx, cy, 12));
             displayObjects.push(pillar);
@@ -1017,8 +1019,8 @@ export class AbbeyScene extends Phaser.Scene {
                   gy: targetGy,
                   screenX: targetPos.x,
                   screenY: targetPos.y,
-                  occludeHeight: 96,
-                  occludeHalfWidth: 46,
+                  occludeHeight: spr.texture.key === 'c3_retablo' ? 160 : 96,
+                  occludeHalfWidth: spr.texture.key === 'c3_retablo' ? 88 : 46,
                   currentAlpha: 1
                 });
               }
@@ -2092,8 +2094,9 @@ export class AbbeyScene extends Phaser.Scene {
   private buildClueMarkers(): void {
     this.clueMarkers = this.mystery.getInspectables().map((clue) => {
       const pos = gridToIso(clue.gx, clue.gy);
-      const baseY = pos.y - 22;
-      const sprite = this.add.image(pos.x, baseY, 'clue_marker_new');
+      const baseY = pos.y - (useC3 && clue.id === 'registro_prestamos' ? 32 : 22);
+      const edge = useC3 && clue.id === 'pigmento_atril' ? -14 : 0;
+      const sprite = this.add.image(pos.x + edge, baseY, 'clue_marker_new');
       sprite.setOrigin(0.5, 0.5);
       sprite.setDepth(isoDepth(clue.gx, clue.gy, useC3 && clue.id === 'nota_celda' ? 85 : 26));
       return { data: clue, floor: clue.floor ?? 0, sprite, baseY };
@@ -3141,7 +3144,7 @@ export class AbbeyScene extends Phaser.Scene {
     const { fadeSpeed } = this.gameplay.occlusion;
     const fs = this.getFloorState(this.currentFloor);
     const slot = this.lightingData.slots[this.slotIndex].id;
-    fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt);
+    fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt, slot === 'visperas');
     this.cutaway.update(fs.foreground, this.playerSprite, fs.gate, this.gameplay.occlusion);
 
     const visibleMonks = this.monks
@@ -3173,7 +3176,7 @@ export class AbbeyScene extends Phaser.Scene {
 
   private getCurrentSlotDurationSeconds(): number {
     const slot = this.lightingData.slots[this.slotIndex];
-    const secPerHour = this.clockPace === 'fast' ? 30 : this.lightingData.secondsPerGameHour;
+    const secPerHour = this.lightingData.secondsPerGameHour;
     return slot.durationHours * secPerHour;
   }
 
@@ -4040,16 +4043,6 @@ export class AbbeyScene extends Phaser.Scene {
     this.audio.play('interaccion');
   }
 
-  public getClockPace(): 'slow' | 'fast' {
-    return this.clockPace;
-  }
-
-  public setClockPace(pace: 'slow' | 'fast'): void {
-    this.clockPace = pace;
-    this.audio.play('interaccion');
-    this.emitHudSnapshot();
-  }
-
   public isAutoApproachClick(): boolean {
     return this.autoApproachClick;
   }
@@ -4314,8 +4307,10 @@ export class AbbeyScene extends Phaser.Scene {
     for (const marker of this.clueMarkers) {
       if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
       const onMarker = useC3 && marker.sprite.visible && marker.sprite.getBounds().contains(cursor.x, cursor.y);
+      const foot = gridToIso(marker.data.gx, marker.data.gy);
+      const onStudy = useC3 && studySurface(marker.data.id, cursor.x-foot.x, cursor.y-foot.y);
       if (Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy) < 0.85 ||
-          (useC3 && (onMarker || (marker.data.id === 'nota_celda' && clicked === 't')))) {
+          onStudy || (useC3 && (onMarker || (marker.data.id === 'nota_celda' && clicked === 't')))) {
         return this.clickInteraction(
           marker.data, { kind: 'clue', id: marker.data.id }, marker.data.surface ?? 'furniture',
           () => this.inspectClue(marker.data)
@@ -4324,7 +4319,9 @@ export class AbbeyScene extends Phaser.Scene {
     }
     for (const monk of this.monks) {
       if (monk.floor !== this.currentFloor) continue;
-      if (Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy) < 0.85) {
+      const onSeatedMonk = monk.seatedAtDesk && monk.sprite.visible &&
+        Math.abs(cursor.x - monk.sprite.x) <= 9 && cursor.y >= monk.sprite.y - 28 && cursor.y <= monk.sprite.y;
+      if (onSeatedMonk || Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy) < 0.85) {
         return this.clickInteraction(
           monk, { kind: 'monk', id: monk.def.id }, 'furniture', () => this.interactWithMonk(monk.def.id)
         );
@@ -4831,7 +4828,7 @@ export class AbbeyScene extends Phaser.Scene {
       layout: useC3 ? 'c3-v1' : undefined,
       version: 2,
       simulation: {
-        clockPace: this.clockPace,
+        clockPace: 'slow',
         torchIntensity: this.currentTorchIntensity,
         zoneId: this.currentZoneId,
         stairAutoRearmNeeded: this.stairAutoRearmNeeded,
@@ -4924,7 +4921,6 @@ export class AbbeyScene extends Phaser.Scene {
 
     const targetSlot = Phaser.Math.Clamp(data.world.slotIndex, 0, this.lightingData.slots.length - 1);
     const sim = data.simulation;
-    this.clockPace = sim?.clockPace ?? 'fast';
     this.applyLightingImmediate(targetSlot);
     if (sim) {
       // No disparar la campana ni recalcular aperturas antes de recuperar el mundo.

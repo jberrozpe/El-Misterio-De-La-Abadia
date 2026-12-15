@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La iglesia · Tercera muestra</title>
+<style>
+body{background:#1d181a;color:#ecdecc;font:16px/1.5 system-ui;margin:3vw auto;width:94%;max-width:1700px}
+h1,h2{font-family:Georgia,serif;color:#ffdea4;font-weight:400}h1{font-size:2.6rem;margin:0}h2{border-top:1px solid #554039;padding-top:1rem}
+p{max-width:90ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:16px}
+figure{margin:0}img{width:100%;display:block}figcaption,small,a{color:#d5b687}figcaption{padding:5px 0 12px}
+</style>
+<small>IGLESIA DE C3　 /　 A.5.5.2　 /　 APROBADA · 15 DIC 2026</small>
+<h1>El retablo visto desde los bancos</h1>
+<p>Chrome · 1366 × 768. Pulsa una imagen para verla a tamaño original. Cámaras preparadas, sin interfaz ni conos. El recorrido de prueba rodea la mesa sin cambiar la planta. Los gestos, los destellos y las luces de los monjes varían entre tomas.</p>
+<main></main>
+<script>
+function pair(title,copy,...items){
+ const main=document.querySelector('main');
+ const heading=document.createElement('h2');heading.textContent=title;main.append(heading);
+ const note=document.createElement('p');note.textContent=copy;main.append(note);
+ const section=document.createElement('section');main.append(section);
+ for(const [src,label] of items){
+ const f=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+ a.href=im.src=src+'.png';im.alt=cap.textContent=label;
+ a.append(im);f.append(a,cap);section.append(f)
+ }
+}
+pair('Ajuste de altura · Sexta 2×','La base de la talla se eleva para dejar ver los dos grupos de tres velas. La mesa y las gradas permanecen a la misma altura.', ['frontal','Anterior'],['../velas/conjunto','Actual']);
+pair('Separación de los bancos · Vísperas 2×','Las ocho bancadas retroceden visualmente tres octavos de losa hacia la entrada. Se conservan las colisiones.', ['nave','Anterior'],['../velas/nave','Actual']);
+pair('Velas · 3×','En la vista cercana la cruz superior puede quedar fuera de cámara. Las comparativas numeradas que siguen documentan la versión previa a este ajuste.', ['../velas/detalle','Sexta'],['../velas/visperas','Vísperas']);
+pair('01　Desde la alfombra · 3×','La mesa queda primero al avanzar desde los bancos. El retablo se apoya en el borde de la sacristía. El hueco entre los montantes permite ver el libro y el cáliz desde la cámara del juego.', ['retablo','Sexta · (48,5 · 39,5)'],['vesperas','Vísperas · mismo puesto']);
+pair('02　La perspectiva · Vísperas 3×','El zócalo de los cinco paneles sigue la pendiente del mantel. Se aprecia el canto de las tablas y la sombra lateral. La intensidad de las luces de los monjes varía.', ['../segunda/arco','Anterior'],['arco','Revisión']);
+pair('03　El acceso al folio · Vísperas 3×','Peldaños más bajos y menos profundos. Se reduce la parte de la mesa que se retira al acercarse. La transición aún se ve cuando coinciden las siluetas.', ['../segunda/altar','Anterior'],['altar','Revisión']);
+pair('04　Nave · Vísperas 2×','Alternancia de rosetas y rombos, variación en respaldos, vetas y estandartes.', ['../segunda/nave','Anterior'],['nave','Revisión']);
+pair('05　Órgano · Tercia 2×','La curva del arco oeste arranca más arriba para dejar a la vista los cinco grupos de tubos. El puesto de Beltrán se conserva.', ['../segunda/entrada','Anterior'],['entrada','Revisión']);
+pair('06　Los extremos de la nave','El arranque elevado sobre el órgano cambia la proporción respecto al arco del presbiterio. Al otro extremo, la salida de la sacristía conserva el paso.', ['alto','Oeste · Sexta'],['sacristia','Este · Sexta']);
+pair('07　Luz a cámara fija · 3×','Las velas del lado más alejado quedan parcialmente detrás del travesaño desde este ángulo.', ['sexta','Sexta'],['noche','Maitines · 02:00'],['candil','Maitines con candil']);
+pair('08　Referencias','La lámpara del pilar y los cirios se superponen en algunos encuadres. La lámina mantiene más profundidad de sombra y la arquería del patio aprobado conserva más continuidad.', ['../../../docs/referencias/concepto-01-otono-castellano','Concepto 01 · iglesia abajo a la izquierda'],['../../Hito A.5.5.1 - Claustro/propuestajardinSexta2','Claustro aprobado']);
+for(const [w,z] of [[1366,2],[1920,3],[2560,4]])pair('Cierre · '+w+' px · '+z+'×','Cámara fija, interfaz de juego visible y candil apagado.', ['../velas/'+w+'-2','Sexta'],['../velas/'+w+'-5','Maitines']);
+</script></html>
