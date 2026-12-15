@@ -362,6 +362,7 @@ export class AbbeyScene extends Phaser.Scene {
 
   public preload(): void {
     if (useC3) {
+      this.load.image('c3-refectory', new URL('../../assets/refectorio-c3.png', import.meta.url).href);
       this.load.image('c3-furniture', new URL('../../assets/muebles-c3.png', import.meta.url).href);
       this.load.image('c3-arcade', new URL('../../assets/arqueria-c3.png', import.meta.url).href);
       this.load.image('c3-garden', new URL('../../assets/jardin-c3.png', import.meta.url).href);
@@ -663,6 +664,9 @@ export class AbbeyScene extends Phaser.Scene {
         const sRow = structureRows[gy] ?? '';
         for (let gx = 0; gx < width; gx++) {
           const sc = sRow[gx] ?? '.';
+          // El atlas B sustituye el alzado norte y los módulos, no su planta lógica.
+          if (art && floorData.id === 0 && gx >= 37 && gx <= 53 &&
+              (gy === 1 || (gy >= 2 && gy <= 6 && 'fUV'.includes(sc)))) continue;
           const visualBridge = visualWallSet.has(`${gx},${gy}`);
           if (sc === '.' && !visualBridge) {
             // Arco de acceso transitable en los vanos abiertos de la galería del claustro
@@ -2094,8 +2098,9 @@ export class AbbeyScene extends Phaser.Scene {
   private buildClueMarkers(): void {
     this.clueMarkers = this.mystery.getInspectables().map((clue) => {
       const pos = gridToIso(clue.gx, clue.gy);
-      const baseY = pos.y - (useC3 && clue.id === 'registro_prestamos' ? 32 : 22);
-      const edge = useC3 && clue.id === 'pigmento_atril' ? -14 : 0;
+      const book = useC3 && clue.id === 'nota_refectorio';
+      const baseY = pos.y - (book ? 35 : useC3 && clue.id === 'registro_prestamos' ? 32 : 22);
+      const edge = book ? 15 : useC3 && clue.id === 'pigmento_atril' ? -14 : 0;
       const sprite = this.add.image(pos.x + edge, baseY, 'clue_marker_new');
       sprite.setOrigin(0.5, 0.5);
       sprite.setDepth(isoDepth(clue.gx, clue.gy, useC3 && clue.id === 'nota_celda' ? 85 : 26));
@@ -2933,6 +2938,10 @@ export class AbbeyScene extends Phaser.Scene {
     if (this.isTileWalkable(floor, tx, ty)) return true;
     const fs = this.getFloorState(floor);
     const sc = fs.data.structureRows[ty]?.[tx] ?? '.';
+    // La bancada es un destino, nunca un atajo para servir o salir.
+    if (useC3 && planningFor && floor === 0 && sc === 'U' && ty === 5 && tx >= 39 && tx <= 52) {
+      return planningFor.def.schedule.sexta?.waypoints[0]?.gx === tx + .5;
+    }
     if (sc === 'U' || sc === 'B') return true; // Los monjes pueden sentarse en bancos y acostarse en sus camas
     if (this.mapData.stairs.some((stair) =>
       stair.fromFloor === floor && Math.floor(stair.fromGx) === tx && Math.floor(stair.fromGy) === ty)) return true;
@@ -3144,7 +3153,8 @@ export class AbbeyScene extends Phaser.Scene {
     const { fadeSpeed } = this.gameplay.occlusion;
     const fs = this.getFloorState(this.currentFloor);
     const slot = this.lightingData.slots[this.slotIndex].id;
-    fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt, slot === 'visperas');
+    fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt, slot === 'visperas',
+      slot === 'sexta', this.monks.some(m => m.reading));
     this.cutaway.update(fs.foreground, this.playerSprite, fs.gate, this.gameplay.occlusion);
 
     const visibleMonks = this.monks
@@ -4308,9 +4318,11 @@ export class AbbeyScene extends Phaser.Scene {
       if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
       const onMarker = useC3 && marker.sprite.visible && marker.sprite.getBounds().contains(cursor.x, cursor.y);
       const foot = gridToIso(marker.data.gx, marker.data.gy);
+      const onBook = useC3 && marker.data.id === 'nota_refectorio' &&
+        Math.abs(cursor.x - foot.x) <= 18 && Math.abs(cursor.y - foot.y + 38) <= 12;
       const onStudy = useC3 && studySurface(marker.data.id, cursor.x-foot.x, cursor.y-foot.y);
       if (Math.hypot(clickGrid.gx - marker.data.gx, clickGrid.gy - marker.data.gy) < 0.85 ||
-          onStudy || (useC3 && (onMarker || (marker.data.id === 'nota_celda' && clicked === 't')))) {
+          onBook || onStudy || (useC3 && (onMarker || (marker.data.id === 'nota_celda' && clicked === 't')))) {
         return this.clickInteraction(
           marker.data, { kind: 'clue', id: marker.data.id }, marker.data.surface ?? 'furniture',
           () => this.inspectClue(marker.data)
@@ -4319,8 +4331,8 @@ export class AbbeyScene extends Phaser.Scene {
     }
     for (const monk of this.monks) {
       if (monk.floor !== this.currentFloor) continue;
-      const onSeatedMonk = monk.seatedAtDesk && monk.sprite.visible &&
-        Math.abs(cursor.x - monk.sprite.x) <= 9 && cursor.y >= monk.sprite.y - 28 && cursor.y <= monk.sprite.y;
+      const onSeatedMonk = (monk.seatedAtDesk || monk.reading || monk.dining) && monk.sprite.visible &&
+        Math.abs(cursor.x - monk.sprite.x) <= 9 && cursor.y >= monk.sprite.y - (monk.reading ? 39 : 32) && cursor.y <= monk.sprite.y;
       if (onSeatedMonk || Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy) < 0.85) {
         return this.clickInteraction(
           monk, { kind: 'monk', id: monk.def.id }, 'furniture', () => this.interactWithMonk(monk.def.id)
@@ -4928,8 +4940,19 @@ export class AbbeyScene extends Phaser.Scene {
       this.currentTorchIntensity = sim.torchIntensity;
       this.peerGreetCheckTimer = sim.peerGreetCheckTimer;
       this.escortCooldown = sim.escortCooldown;
+      // Partidas anteriores a las mesas comunales. Descartar solo trayectos
+      // que ahora cruzarían un tablero y conservar los índices de la agenda.
+      const onTable = ({gx,gy}: GridPoint) => gy >= 4 && gy < 5 && gx >= 39 && gx < 53 &&
+        this.getFloorState(0).data.structureRows[4][Math.floor(gx)] === 'f';
       for (const monk of this.monks) {
         monk.restore(sim.monks.find(m => m.id === monk.def.id)!, this.lightingData.slots[targetSlot].id);
+        if (useC3 && monk.floor === 0) {
+          if (onTable(monk)) {
+            const free = this.findNearestWalkablePoint(monk,0);
+            if (free) Object.assign(monk,free);
+            monk.path = [];
+          } else if (monk.path.some(onTable)) monk.path = [];
+        }
       }
       for (const group of this.doorLockGroups) {
         const door = sim.doors.find(d => d.id === group.id)!;

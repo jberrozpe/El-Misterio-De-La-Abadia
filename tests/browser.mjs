@@ -499,7 +499,8 @@ test('el ciclo natural recorre las agendas de los 14 monjes y todos salen de la 
     const opens = new Set();
     let cycles = 0;
     const dt = 0.05;
-    for (let tick = 0; cycles < 2 && tick < 35_000; tick++) {
+    const twoDays = Math.ceil(48 * scene.lightingData.secondsPerGameHour / dt) + slots.length * 2;
+    for (let tick = 0; cycles < 2 && tick < twoDays; tick++) {
       const floors = monks.map((monk) => monk.floor);
       const wasOpen = secret.isOpen;
       scene.updateDoorLocks(dt);
@@ -1023,7 +1024,7 @@ test('A.4.3 · migra v1 sin sobrescribir y rechaza v2 incompleta sin tocar el mu
     old.version = 1;
     delete old.simulation;
     delete old.player.keys;
-    Object.assign(old.world, { slotIndex: 4, slotElapsed: 45, globalSuspicion: 25 });
+    Object.assign(old.world, { slotIndex: 4, slotElapsed: 1.5 * abbey.lightingData.secondsPerGameHour, globalSuspicion: 25 });
     old.player.rest = 63;
     old.mystery.discoveredIds = ['nota_celda'];
     localStorage.setItem(prefix + 'slot1', JSON.stringify(old));
@@ -1049,7 +1050,7 @@ test('A.4.3 · migra v1 sin sobrescribir y rechaza v2 incompleta sin tocar el mu
   assert.equal(data.version, 2);
   assert.deepEqual(data.player.keys, []);
   assert.equal(data.player.rest, 63);
-  assert.equal(data.world.slotElapsed, 45);
+  assert.equal(data.world.slotElapsed, await page.evaluate(()=>1.5 * abbey.lightingData.secondsPerGameHour));
   assert.equal(data.world.globalSuspicion, 25);
   assert(data.mystery.discoveredIds.includes('nota_celda'));
   assert.deepEqual(errors, []);
@@ -1066,7 +1067,8 @@ test('A.4.3 · las seis franjas admiten guardados repetidos sin perder rutinas n
     const slots = new Set();
     let count = 0;
     let maxBytes = 0;
-    for (let tick = 0; tick < 16000; tick++) {
+    const dayTicks = Math.ceil(25 * abbey.lightingData.secondsPerGameHour / .05);
+    for (let tick = 0; tick < dayTicks; tick++) {
       const slot = abbey.slotIndex;
       abbey.updateDoorLocks(0.05);
       abbey.updateMonks(0.05, 50, tick * 50);
@@ -1387,7 +1389,7 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     s.audio.playFootstep = playStep;
     return {doors, rooms, cells, counts};
   });
-  assert.deepEqual(report,{doors:55,rooms:52,cells:13,counts:[2766,465,196]});
+  assert.deepEqual(report,{doors:55,rooms:52,cells:13,counts:[2751,465,196]});
   await page.reload();
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await page.locator('#save-confirm-action').click();
@@ -1704,7 +1706,7 @@ test('A.5.3.4.c · C3, tres jornadas de los catorce monjes', { timeout: 180000 }
       }
       const openings = Object.fromEntries(Object.entries(windows).map(([id, list]) =>
         [id, list.map(([start, end]) => Math.round(end - start))]));
-      days.push({ missing, guardSleep: Math.round(guardSleep), asleep: sleep.size, awake: awake.size, minimum, openings });
+      days.push({ missing, guardSleepHours: guardSleep / s.lightingData.secondsPerGameHour, asleep: sleep.size, awake: awake.size, minimum, openings });
     }
     return days;
   });
@@ -1714,7 +1716,7 @@ test('A.5.3.4.c · C3, tres jornadas de los catorce monjes', { timeout: 180000 }
     assert.equal(day.asleep, 14);
     assert.equal(day.awake, 14);
     assert(day.minimum >= .6);
-    assert(day.guardSleep > 30 && day.guardSleep < 90);
+    assert(day.guardSleepHours > 1 && day.guardSleepHours < 3);
     assert(day.openings.scriptorium_claustro_sur.some(n => n >= 12));
     assert(day.openings.sala_secreta.some(n => n >= 28));
   }
@@ -2209,5 +2211,74 @@ test('A.5.5 · C3, luz del scriptorium y muro abatido hacia el claustro', async 
     });
   });
   assert.deepEqual(light,[[4,0,4],[0,0,4],[0,4,0],[4,0,4]]);
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.5.4 · C3, púlpito, servicio, bancadas y examen de ambas páginas', async t => {
+  const {page,errors} = await openGame(t,'/');
+  await page.evaluate(()=>{
+    abbey.autoAdvance=false;
+    abbey.teleportTo('comedor');
+    abbey.setLiturgicalSlot(2,false,true,true);
+  });
+  await page.waitForFunction(()=>abbey.monks.some(m=>m.reading));
+  const result=await page.evaluate(()=>{
+    const s=abbey, pass=(x,y)=>s.isTileWalkable(0,x,y);
+    const cook=s.monks.find(m=>m.def.id==='cocinero');
+    const prior=s.monks.find(m=>m.reading);
+    const seats=s.monks.filter(m=>m.dining);
+    const book=s.clueMarkers.find(m=>m.data.id==='nota_refectorio');
+    return {
+      prior:[prior.gx,prior.gy,prior.sprite.texture.key],
+      book:[book.data.gx,book.data.gy,book.sprite.x-prior.sprite.x,book.baseY-prior.sprite.y],
+      service:cook.currentRoutine.waypoints.map(w=>pass(Math.floor(w.gx),Math.floor(w.gy))),
+      seats:seats.map(m=>m.gx-.5).sort((a,b)=>a-b),
+      blocked:seats.every(m=>!pass(m.gx-.5,4)&&!pass(m.gx-.5,5)&&pass(m.gx-.5,6)),
+      passage:[pass(36,4),pass(45,7),pass(39,3),pass(42,4),pass(48,4)]
+    };
+  });
+  assert.deepEqual(result,{
+    prior:[38.5,2.5,'monk_prior_2_0'],book:[39,3,15,3],
+    service:[true,true,true,true,true], seats:[39,40,41,44,45,46,47,50,51,52],
+    blocked:true,passage:[true,true,false,false,false]
+  });
+  await page.evaluate(()=>abbey.switchFloor(0,38.5,3.5,false));
+  await page.waitForFunction(()=>abbey.nearbyInteraction?.id==='nota_refectorio');
+  await page.keyboard.press('e');
+  await page.locator('#btn-close-clue').click();
+  assert(await page.evaluate(()=>abbey.mystery.isDiscovered('nota_refectorio')));
+  await clickTile(page,38.5-49/32,2.5-49/32);
+  await page.locator('#btn-close-dialogue').click();
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.5.4 · C3, clic en el libro sin pulsar el destello', async t=>{
+  const {page,errors}=await openGame(t,'/');
+  await page.evaluate(()=>{
+    abbey.setLiturgicalSlot(1,false,true,true);
+    abbey.switchFloor(0,38.5,3.5,false);
+  });
+  await page.waitForTimeout(200);
+  await clickTile(page,39-1.25-.125,3-1.25+.125);
+  await page.locator('#btn-close-clue').click();
+  assert(await page.evaluate(()=>abbey.mystery.isDiscovered('nota_refectorio')));
+  assert.deepEqual(errors,[]);
+});
+
+test('A.5.5.4 · C3, una partida anterior libera las nuevas mesas al cargar', async t=>{
+  const {page,errors}=await openGame(t,'/');
+  const restored=await page.evaluate(()=>{
+    const s=abbey;
+    s.sys.pause();
+    s.setLiturgicalSlot(2,false,true,true);
+    const old=s.exportSaveData('slot1');
+    Object.assign(old.player,{floor:0,gx:45.5,gy:4.5});
+    Object.assign(old.simulation.monks.find(m=>m.id==='copista'),{gx:40.5,gy:4.5,path:[[41.5,4.5]]});
+    localStorage.setItem('misterio_abadia_c3_v1_slot1',JSON.stringify(old));
+    if(!s.loadFromSlot('slot1')) throw Error('Carga fallida');
+    const m=s.monks.find(m=>m.def.id==='copista');
+    return [s.currentFloor,s.playerGx,s.playerGy,m.gx,m.gy,m.path.length];
+  });
+  assert.deepEqual(restored,[0,45.5,3.5,40.5,3.5,0]);
   assert.deepEqual(errors,[]);
 });

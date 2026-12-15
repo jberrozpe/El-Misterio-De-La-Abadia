@@ -47,7 +47,9 @@ Las juntas interrumpen los reflejos del pavimento húmedo. Las hojas cobrizas se
 
 **Scriptorium · A.5.5.3.** [Sala aprobada](../referencias/Scriptorium%20C3%20-%20sala/Revision.html). Usar como referencia para la relación entre los muebles de trabajo, la postura de los monjes y la lectura de las pistas con luz rasante.
 
-En el refectorio, el púlpito debe reconocerse aun con las mesas vacías. En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
+**Refectorio · A.5.5.4.** [Acabado B aprobado](../referencias/Refectorio%20C3%20-%20acabado%20B/Revision.html). En la [comparativa en Chrome](../referencias/Refectorio%20C3%20-%20integrado/Revision.html) se distingue el púlpito incluso vacío. Mantener el leccionario abierto, las manos solo durante la lectura y la luz rasante de Sexta. Conservar la penumbra funcional y el candil de C3. El atlas se exporta con node tools/refectorio.mjs desde la muestra B.
+
+En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
 
 **Iglesia · A.5.5.2 aprobada.** Comparar la nave en Vísperas con la escena inferior izquierda de la lámina. Revisar la altura y continuidad de las arcadas, la profundidad de las sombras y el contraste de cirios y vidrieras. Órgano fijo junto al muro oeste y Beltrán al teclado. El retablo debe quedar detrás de la mesa desde los bancos, en el lado de la sacristía. Conservar visible el libro a través de los apoyos. Conservar el [ajuste aprobado de velas y bancos](../referencias/Hito%20A.5.5.2%20-%20Iglesia/tercera/Revision.html).
 

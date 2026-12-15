@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**15 de diciembre de 2026 · A.5.5.3 aprobado · Siguiente estancia, refectorio**
+**15 de diciembre de 2026 · A.5.5.4 · Refectorio, acabado B integrado en C3**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -95,7 +95,7 @@ Partida nueva automatizada con teclado, clics, cuaderno y menú de pausa. El con
 
 ## 3. Renovación visual
 
-Prioridad acordada el 14 de diciembre de 2026. Completar primero el estilo de los escenarios según el [estándar visual híbrido](ESTANDAR_VISUAL.md). [Modelos, esfuerzo y prompt del siguiente paso](DIRECCION_DE_HITOS.md). Iglesia y scriptorium aprobados. El refectorio queda pendiente de diagnóstico.
+Prioridad acordada el 14 de diciembre de 2026. Completar primero el estilo de los escenarios según el [estándar visual híbrido](ESTANDAR_VISUAL.md). [Modelos, esfuerzo y prompt del siguiente paso](DIRECCION_DE_HITOS.md). Iglesia y scriptorium aprobados. El acabado B del refectorio está integrado y pendiente del visto bueno artístico.
 
 Validar una estancia piloto antes de extender cada cambio. Usar las mismas posiciones, horas y resoluciones para comparar.
 
@@ -109,7 +109,7 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | A.5.5.1 · Aprobado | Claustro y patio central de C3. | Distinguir pasos, borduras y apoyos tras la lluvia. Seguir a Álvar detrás de la piedra y del árbol. |
 | A.5.5.2 · Aprobado | Iglesia de C3. | Contrastar la nave en Vísperas con la lámina, comprobar el órgano y la posición de Beltrán, seguir el rojo hasta el altar, ver a Álvar tras cada pilar y conservar ambas inspecciones. |
 | A.5.5.3 · Aprobado | Scriptorium de C3. | Reconocer los puestos de copia e iluminación, conservar las pistas y los cinco accesos. |
-| A.5.5.4 · Diagnóstico pendiente | Refectorio de C3. | Reconocer el púlpito sin monjes y comprobar la lectura del prior, el servicio de Pascual y el acceso al leccionario en Sexta. |
+| A.5.5.4 · Integrado, en revisión | Refectorio de C3. | Reconocer el púlpito sin monjes y comprobar la lectura del prior, el servicio de Pascual y el acceso al leccionario en Sexta. |
 | A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
 
@@ -145,7 +145,7 @@ El usuario aprobó el prototipo externo `Hito A.5.3.3.c - C3 revisada/Probar.htm
 
 ### A.5.3.4.b · Investigación e interacciones en C3 · 13 de diciembre de 2026
 
-**Integración local.** Los 14 examinables tienen posiciones propias en [C3](../data/abbey_c3.json), vinculadas a los identificadores de [pistas](../data/pistas.json). Se puede pulsar sobre la señal elevada o sobre el objeto. La carta y la cama admiten también el extremo del mueble. Las dos mesas de la Botica se distinguen por su posición y el leccionario está sobre la mesa del Refectorio. Se mantienen los hallazgos anticipados, las pruebas exigidas para acusar y el orden de cierre de M1 y M2.
+**Integración local.** Los 14 examinables tienen posiciones propias en [C3](../data/abbey_c3.json), vinculadas a los identificadores de [pistas](../data/pistas.json). Se puede pulsar sobre la señal elevada o sobre el objeto. La carta y la cama admiten también el extremo del mueble. Las dos mesas de la Botica se distinguen por su posición y el leccionario está en el púlpito del Refectorio. Se mantienen los hallazgos anticipados, las pruebas exigidas para acusar y el orden de cierre de M1 y M2.
 
 **Accesos.** Las 16 cerraduras ocupan 17 losas. La maestra abre cinco entradas del Scriptorium, tres de la Botica, dos de la Hospedería y la verja del Cementerio. Quedan fuera las habitaciones del Cardenal e Inquisidor, el Calabozo, la Biblioteca y la Sala Secreta. En C3 se asignaron provisionalmente al Celador las cinco llaves específicas sin portador (las dos habitaciones, Calabozo, Hospedería y Cementerio). El Prior conserva la maestra y Sancho, Lope y el Boticario sus llaves. Los pasos nuevos heredan las restricciones de la galería residencial o el claustro según la planta. El despacho del Prior permanece restringido.
 
@@ -282,9 +282,17 @@ El tablero se ha rebajado para que se vea a Lope en su segunda parada. Aún se s
 
 **Cierre.** El usuario aprueba la sala y confirma la iglesia. Pasaron 19 pruebas de lógica y las seis de Chrome de A.5.5, incluidos los puestos de Tercia y la luz del scriptorium. Compilación correcta con el aviso de tamaño de Vite. Sin nueva partida libre en este cierre.
 
-### A.5.5.4 · Refectorio de C3 · Próximo diagnóstico
+### A.5.5.4 · Refectorio de C3 · Acabado B integrado
 
-Sala de 17 × 5 losas en planta baja, identificada como comedor. Seis mesas, dos pilares y accesos al oeste y al sur. Localizar al prior y a Pascual en Sexta en la partida real. Distinguir el púlpito del puesto de la pista, el leccionario en (39,5 · 3,5). Comparar sala vacía y almuerzo sin rótulos. Revisar giros entre mesas, acceso por ambos lados y examen de la anotación. Pendientes diagnóstico en Chrome, composición y muestra.
+Sala de 17 × 5 losas en planta baja, identificada como comedor. Las seis mesas anteriores se sustituyen por tres mesas comunales con bancadas de 3, 4 y 3 plazas. Dos pilares y accesos al oeste y al sur.
+
+**15 de diciembre de 2026.** El usuario aprueba el [acabado B](../referencias/Refectorio%20C3%20-%20acabado%20B/Revision.html). Se verificaron Tercia, Sexta, Maitines y el plegado con F1 en la [muestra independiente](../referencias/Refectorio%20C3%20-%20acabado%20B/Probar.html) en Chrome.
+
+**Integración del 15 de diciembre.** El punto (38,5 · 2,5) del libro en la muestra equivale a (39 · 3) en C3 por el medio paso al centro de losa. Gonzalo lee en (38,5 · 2,5) de C3, elevado 22 píxeles. La pista nota_refectorio deja la mesa anterior y se examina sobre el libro con clic o con E desde el lateral. El destello se apaga al examinarlo. El salto de pruebas llega al pasillo (45,5 · 6,5). Los tableros y bancadas ocupan 15 losas adicionales. Se preservan los índices de agenda, las dos visitas del prior y las cinco paradas de Pascual. La carga recupera posiciones antiguas sobre tableros y descarta rutas que los atraviesen.
+
+**Revisión visual.** [comparativa en Chrome](../referencias/Refectorio%20C3%20-%20integrado/Revision.html) sin rótulos ni interfaz, con posición, hora y encuadre preparados a 1366 × 768 y 3×. Tercia, Sexta y Maitines. También Sexta y Maitines a 2× y 4× y en 1920 × 1080 y 2560 × 1440 a 4×. La cámara habitual centra más al novicio. C3 conserva los muros compartidos, puertas automáticas y estancias contiguas. La luz global suaviza el contraste diurno y oscurece más las mesas en Maitines. Se probó el candil. Pascual lleva la bandeja del juego y las posturas de los comensales se animan en cuatro fotogramas.
+
+**Pruebas.** Recorrido de ida y vuelta entre galería y cocina por el pasillo sur durante Sexta. Tres jornadas simuladas sin recolocación entre franjas, 14 monjes sin destinos omitidos y separación mínima de 0,62 losas. Pruebas específicas de puestos, colisiones, lectura con teclado y ratón, diálogo con Gonzalo y carga de una partida anterior simulada. Compilación correcta con aviso de tamaño de paquete y 19 pruebas de lógica superadas. En Chrome pasaron 42 de 46 en la primera ejecución. Cuatro comprobaciones temporales se adaptaron al reloj vigente de 60 s por hora y pasaron al repetirlas por grupos. Pasaron también las tres nuevas del refectorio. Queda abierta únicamente la aprobación artística de la integración.
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 

@@ -223,9 +223,46 @@ export class C3Art {
     this.interiors.push({ sprite, zone, level: 1 });
   }
 
+  private diningLayers: { image: Image; keys: string[]; lectern: boolean }[] = [];
+
+  private decorateRefectory(objects: Image[]) {
+    const atlas = 'c3-refectory';
+    const layer = (x: number, y: number, depth: number, ox: number, oy: number,
+                   keys: string[], lectern = false) => {
+      const p = gridToIso(x,y);
+      const image = this.scene.add.image(p.x,p.y,keys[0]).setDepth(depth);
+      image.setOrigin(ox/image.width,oy/image.height);
+      objects.push(image);
+      if (keys.length > 1) this.diningLayers.push({image,keys,lectern});
+    };
+    const hours = [0,1,2]; // día, Sexta, noche
+    layer(40.5,3.5,-1480,343,225,hours.map(i=>this.piece(atlas,480,i*512,960,512)));
+    for (const x of [42.5,48.5])
+      layer(x,4.5,isoDepth(x,4.5,12),48,116,[this.piece(atlas,240,1920,96,132)]);
+    layer(39,3,isoDepth(39,3,7),48,76,[0,1].map(i=>this.piece(atlas,48+i*96,1920,96,112)),true);
+    [39,44,50].forEach((a,i)=>{
+      for (const row of [0,1]) {
+        const x = a+.5, y = 4.5+row+(i===0?.25:0);
+        layer(x,y,isoDepth(x,y,-56),36,56,
+          hours.map(h=>this.piece(atlas,96+192*(2*i+row),1536+128*h,192,128)));
+      }
+    });
+    const sheet = this.scene.textures.get(atlas).getSourceImage() as HTMLImageElement;
+    const habits = ['', 'scribe','apothecary','illuminator','','gardener','farmer','',
+      'stablehand','acolyte','organist','novice','novice_alt'];
+    habits.forEach((key,id)=>{
+      if (!key) return;
+      for (let frame=0;frame<4;frame++)
+        this.texture('diner_'+key+'_'+frame,48,44,c=>{
+          c.drawImage(sheet,id*48+(frame>=2?624:0),2052+44*(frame%2),48,44,0,0,48,44);
+        });
+    });
+  }
+
   decorate(objects: Image[]) {
     if (this.floor.id === 0) {
       this.decorateStudy(objects);
+      this.decorateRefectory(objects);
       this.texture('copy_hand',24,32,c => study.writingHand(c,false));
       this.texture('paint_hand',24,32,c => study.writingHand(c,true));
       // Vista de espaldas al teclado. La mano lejana queda detrás del hábito.
@@ -455,7 +492,12 @@ export class C3Art {
     }
   }
 
-  update(x: number, y: number, night: boolean, dt: number, vespers: boolean) {
+  update(x: number, y: number, night: boolean, dt: number, vespers: boolean,
+         meal: boolean, reading: boolean) {
+    for (const {image,keys,lectern} of this.diningLayers) {
+      const key = keys[lectern ? Number(reading) : night ? 2 : Number(meal)];
+      if (image.texture.key !== key) image.setTexture(key);
+    }
     this.eveningGlass?.setAlpha(vespers ? 1 : 0);
     const room = zoneAt(this.floor, x, y);
     for (const window of this.studyGlass) window.setVisible(room?.id !== 'claustro');

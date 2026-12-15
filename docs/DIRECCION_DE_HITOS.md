@@ -1,6 +1,6 @@
 # Dirección de hitos y uso de modelos
 
-**Orden acordado.** Completar el estilo visual de los escenarios antes de reanudar las demás auditorías. Iglesia y scriptorium aprobados. El refectorio es la siguiente estancia. El [plan](PLAN_DESARROLLO.md) mantiene la secuencia de A.5, la Torre A.6 y las auditorías 4 a 10. Consultar objetos, personajes y luz necesarios para que cada estancia funcione forma parte de su diseño.
+**Orden acordado.** Completar el estilo visual de los escenarios antes de reanudar las demás auditorías. Iglesia y scriptorium aprobados. El refectorio ya incorpora el acabado B y queda pendiente de revisión artística. El [plan](PLAN_DESARROLLO.md) mantiene la secuencia de A.5, la Torre A.6 y las auditorías 4 a 10. Consultar objetos, personajes y luz necesarios para que cada estancia funcione forma parte de su diseño.
 
 ## Cómo repartir el trabajo
 
@@ -33,8 +33,8 @@ Orientación inicial para el diagnóstico cuando toque cada una. Presentar los h
 | 9 | Música y ambiente | GPT-6.2 Sol · medio |
 | 10 | Rendimiento y estabilidad | GPT-6.2 Sol · alto si hay que aislar fallos intermitentes, medio para mediciones |
 
-## Siguiente paso · A.5.5.4 · Refectorio
+## Siguiente paso · A.5.5.4 · Revisar el refectorio integrado
 
-**Chat nuevo · GPT-6.1 Terra · esfuerzo medio.**
+**Mismo chat del refectorio · GPT-6.2 Sol · esfuerzo medio.**
 
-> Diagnostica solo el refectorio de C3 (A.5.5.4). Consulta su apartado del plan y la ficha de docs/ESTANDAR_VISUAL.md. Usa la lámina y el scriptorium aprobado como referencias de luz, madera y escala. En Chrome compara sin rótulos la sala vacía y el almuerzo de Sexta. Comprueba dónde lee el prior, por dónde sirve Pascual y cómo se examina el leccionario. Cruza lo observado con las rutinas y pistas de C3. Identifica ausencias y propone un encuadre piloto donde se reconozca el púlpito y se vean los pasos entre mesas. Separa el dibujo detallado de las superficies procedurales. Entrega la ficha breve con capturas y un único prompt para la fase siguiente con modelo y esfuerzo. No modifiques aún el juego.
+> Revisa exclusivamente A.5.5.4 en referencias/Refectorio C3 - integrado/Revision.html. Compara la lectura, el servicio y la luz de C3 con la muestra B en Tercia, Sexta y Maitines. Recoge el visto bueno o los ajustes artísticos antes del cierre. No avances a otra estancia.

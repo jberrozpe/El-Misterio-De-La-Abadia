@@ -10,6 +10,10 @@ Aprobado el órgano fijo lateral y el traslado de Beltrán al teclado, incluida 
 
 Elegida la opción B. Los primeros destinos de Lope e Íñigo pasan respectivamente a (58,5 · 27,5) y (62,5 · 27,5), dos losas al sur. Se mantienen sus segundas paradas y la ronda de Sancho. Los pupitres se conservan en su sitio. El 15 de diciembre de 2026 el usuario aprueba el acabado de los puestos y la sala completa con cuatro ventanas, registro encadenado y archivo lateral.
 
+## Refectorio de C3 · 15 de diciembre de 2026
+
+Aprobado el acabado B de la muestra independiente. Conservar la relación entre el púlpito, el leccionario y las bancadas al integrarla en C3. La integración mantiene la separación aprobada entre atril y primera mesa, diez puestos en tres bancadas y las dos puertas funcionales. Pendiente el visto bueno sobre las capturas de C3.
+
 ## Jugabilidad
 
 | Acuerdo | Qué cambia para el jugador | Hito |

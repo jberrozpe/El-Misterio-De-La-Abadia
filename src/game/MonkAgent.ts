@@ -136,6 +136,8 @@ export class MonkAgent {
   private idleGlanceTimer = 2.5 + Math.random() * 3.5;
   private idleGlanceOffset = 0;
   public activeWork: MonkWorkActivity = 'idle';
+  public reading = false;
+  public dining = false;
   public seatedAtDesk = false;
   private lastSeenPos: GridPoint | null = null;
   private investigateTimer = 0;
@@ -1018,6 +1020,7 @@ export class MonkAgent {
   }
 
   public syncVisuals(ctx: MonkWorldContext): void {
+    this.reading = this.dining = false;
     this.seatedAtDesk = false;
     const onPlayerFloor = this.floor === ctx.playerFloor;
     if (!onPlayerFloor) {
@@ -1184,6 +1187,25 @@ export class MonkAgent {
         : `monk_${this.def.visualKey}_${this.facingOctant}_work${workFrame}`;
     }
 
+    const post = this.currentRoutine?.waypoints[0];
+    if (ctx.slotId === 'sexta' && this.floor === 0 && post?.fixedFacing && this.def.id !== 'cocinero' &&
+        this.state === 'RUTINA' && Math.hypot(this.gx-post.gx, this.gy-post.gy) < .3) {
+      const anchor = gridToIso(post.gx,post.gy);
+      sx = anchor.x;
+      sy = anchor.y;
+      poseScaleY = 1;
+      poseAngle = 0;
+      if (this.def.id === 'prior') {
+        this.reading = true;
+        sy -= 22;
+        spriteTex = 'monk_prior_2_0';
+      } else {
+        this.dining = true;
+        if (post.gx < 42) { sx -= 8; sy += 4; }
+        const lift = Math.max(0, Math.sin(performance.now() * .00165 + this.posePhase)) ** 3;
+        spriteTex = 'c3_diner_' + this.def.visualKey + '_' + Math.round(lift * 3);
+      }
+    }
     this.sprite.setPosition(sx, sy);
     this.sprite.setScale(1, poseScaleY);
     this.sprite.setAngle(poseAngle);
