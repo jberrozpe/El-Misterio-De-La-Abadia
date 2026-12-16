@@ -1,0 +1,100 @@
+# Atlas de calidad · Acabados vigentes de C3
+
+**Salamanca, 1310 · Otoño castellano.** Esta selección recoge únicamente acabados aprobados o integrados y cerrados. Abre cada PNG a tamaño nativo para juzgar el píxel. La vista reducida de GitHub sirve para leer la composición. Si trabajas como modelo con visión, abre el archivo de la sección correspondiente con tu visor de imágenes. En local sustituye %20 por espacios. No deduzcas el acabado del nombre del fichero.
+
+Para retomar la planificación abre el [relevo](RELEVO.md). Para producir una estancia aplica el [estándar híbrido](ESTANDAR_VISUAL.md). Las aplicaciones a la Torre que se describen aquí son recomendaciones de diseño pendientes de validar.
+
+## 1. Claustro · Escala y arquitectura
+
+![Patio aprobado, jardín a Sexta](../referencias/Hito%20A.5.5.1%20-%20Claustro/propuestajardinSexta2.png)
+
+**Lectura de conjunto.** Localiza primero el paso cubierto, el espacio abierto y la fuente. Las grandes masas de luz y sombra deben orientar incluso sin nombres de sala. Alterna tramos de detalle con superficies tranquilas alrededor de los pies. Mantén despejado el recorrido principal. Usa las repeticiones de las arcadas para dar ritmo y las variaciones de piedra y vegetación para identificar cada tramo.
+
+**Construcción.** Losa de 64 × 32, diagonales 2 a 1, zoom entero y píxel nítido. Cada columna necesita basa en contacto con el suelo, fuste, capitel y arranque de arco alineados. Sigue con la mirada el canto de una cubierta al doblar la esquina. La hilada debe continuar sin huecos ni cambios arbitrarios de espesor. Evita que el remate de un arco parezca descansar en el vacío.
+
+**Producción.** Usa [materiales en coordenadas del mundo](../src/game/C3Materials.ts) para aparejo, juntas, desgaste y cal. Reserva dibujo por capas para las siluetas únicas. El [atlas de arquería](../assets/arqueria-c3.png) muestra la separación de piezas. Un suelo continuo como el [pavimento](../assets/pavimento-c3.png) permite controlar reflejos y bordes complejos. Evita el damero dominante y las manchas idénticas a intervalos regulares.
+
+## 2. Iglesia · Jerarquía y luz ritual
+
+![Iglesia aprobada con retablo elevado y seis velas](../referencias/Hito%20A.5.5.2%20-%20Iglesia/velas/conjunto.png)
+
+La elevación del retablo, los seis cirios y la distancia de los bancos ordenan la mirada. Distingue la línea procesional de los pasos laterales. El tamaño del mobiliario debe permitir sentarse, avanzar y examinar las pistas. Un objeto litúrgico puede atraer por su forma sin emitir el destello reservado a una pista.
+
+Usa piedra ocre en las caras iluminadas y gris violácea en sombra. Conserva diferencias entre cal, lino y hábito marfil incluso junto a una fuente clara. Sitúa los acentos cálidos donde los justifiquen llama, metal o significado ritual. Las juntas rompen los reflejos. El resplandor pierde intensidad al alejarse del foco. Evita bañar toda la estancia en naranja.
+
+**Aplicación a la Torre.** Una forma arquitectónica reconocible desde el rellano puede indicar el destino de cada nivel. Reserva el mayor contraste para la decisión de recorrido inmediata. Una entrada secreta de M6 que domine la vista durante M2 revelaría demasiado.
+
+## 3. Scriptorium · Oficio, escala humana y pistas
+
+![Scriptorium aprobado en Tercia](../referencias/Scriptorium%20C3%20-%20sala/tercia.png)
+
+Diseña el puesto desde la acción. Cruza [horarios](../data/horarios.json), [diálogos](../data/dialogos.json) y [pistas](../data/pistas.json) con las posiciones efectivas de C3. Define dónde se sitúa el monje, hacia dónde mira, qué puede alcanzar y desde qué lado se acerca Álvar. Conserva el paso al retirarse el trabajador.
+
+En la mesa separa papel, tinta, herramienta y madera por contorno, valor y espacio entre piezas. A escala normal se debe poder nombrar cada objeto relevante. Una veta tan contrastada como la pluma compite con ella. Reduce la veta. Un utensilio decorativo con el mismo brillo que un hallazgo crea una expectativa falsa. Reserva el destello para una interacción real.
+
+Las ventanas dan al exterior. Confirma la cara opuesta del muro en el plano. El marco debe caber entero. Ventanas, crucifijos y adornos se retiran y vuelven con su tramo de pared. No dejes elementos suspendidos.
+
+## 4. Refectorio · Uso colectivo
+
+![Refectorio con acabado B integrado en C3](../referencias/Refectorio%20C3%20-%20integrado/tercia.png)
+
+El púlpito debe explicar la lectura comunitaria aunque la sala esté vacía. Construye el espesor de los tableros, los apoyos y las uniones. Distingue la madera de castaño del pan y de la vajilla. Repite el servicio con pequeñas variaciones sin invadir el lugar del comensal. El espacio entre filas tiene función jugable. En Sexta deben seguir siendo posibles la lectura del Prior, el servicio de Pascual y el acceso al leccionario.
+
+## 5. Cocina · Acabado cercano y profundidad
+
+![Hogar de la sexta muestra aprobada](../referencias/cocina-c3/hogar3.png)
+
+Sigue el peso de la embocadura desde las vigas hasta el pavimento. Basas, jambas, capiteles y arco comparten profundidad. Oculta las caras posteriores que quedarían dentro de la piedra. Alinea cadena, asa, olla y brasas. Ancla muebles y recipientes con sombra de contacto. Distingue hierro oscuro, ladrillo, cal gastada y barro por bordes, porosidad y respuesta al fuego.
+
+El desgaste debe tener causa. Concentra hollín sobre el hogar, rozaduras en cantos y tránsito junto a las puertas. La luz del jardín entra al suelo por el acceso abierto de día. Mantén separados el efecto decorativo y la iluminación que interviene en la detección de Álvar.
+
+**Regla de integración.** Fija huella, apoyo, cara de uso y parte delantera de cada pieza. Ordena la profundidad por el pie. Al pasar detrás, conserva cabeza, pies y suelo inmediato y recupera la pieza al salir. Los muros completan su recorrido en 340 ms y 17 pasos. Al invertir la marcha parten de su altura actual. Preserva colisiones, puestos y rutas. Si el dibujo exige cambiar la planta, consulta el impacto.
+
+## 6. Huerto · La misma escena en dos franjas
+
+![Huerto terminado en Sexta a 3×](../referencias/acceso-a56/conjunto/huerto-sexta3.png)
+
+![Huerto terminado en Maitines a 3×](../referencias/acceso-a56/conjunto/huerto-maitines3.png)
+
+Ambas imágenes corresponden al acabado vigente. Observa qué líneas de los bancales y la tapia siguen guiando de noche. Conserva los doce bancales y los brotes bajos transitables. La altura y la densidad de la vegetación comunican por dónde pasar. El borde sur enlaza con los caminos. Una mata decorativa que parezca cerrar ese paso perjudica la orientación.
+
+En Maitines conserva diferencias entre suelo, silueta, límite y salida. Permite que retrocedan los detalles pequeños. Evita depender de un texto para encontrar el camino. El candil y la penumbra deben conservar su significado jugable según [iluminación](../data/lighting.json) y [sigilo](../data/sigilo.json).
+
+## 7. Cementerio y caminos · Límites del paisaje
+
+![Filas del cementerio aprobado en Sexta](../referencias/cementerio-a56/conjunto/filas-sexta.png)
+
+El eje sobrio organiza las lápidas. Las variaciones deben respetar la alineación y dejar legible el paso. La verja comunica el acceso. El número visible aprobado es 28 lápidas. El recuento narrativo de M4 está pendiente.
+
+![Bajada al camposanto en el conjunto final de caminos](../referencias/caminos-a56/conjunto/bajada-sexta3-despues.png)
+
+El sendero explica el giro. Talud y copas delimitan el espacio sin ocupar la trayectoria. Reparte las huellas en la dirección del tránsito y conserva uniones continuas entre fondos. La vegetación exterior debe seguir más allá del encuadre sin mostrar cortes a 2×. La estación debe coincidir entre paisaje, portada y conversaciones.
+
+## 8. Portada e interfaz
+
+![Portada estacional aprobada](../referencias/titulo-a56/despues.png)
+
+Conserva la relación entre ilustración, título y acciones. La opción de continuar depende de una ranura compatible con el mapa elegido. Evita que una acción de carga se confunda con iniciar una partida. Dentro del juego, el cuaderno y el inventario deben permitir volver al mismo contexto. Mantén legibles los mensajes, el foco de teclado y la zona pulsable al cambiar la escala. El panel discreto de F1 sigue accesible por botón.
+
+## Calidad transversal del juego
+
+Estos criterios orientan las futuras auditorías. Las imágenes acreditan el acabado de los escenarios. La animación, el sonido y el comportamiento requieren observación en juego.
+
+| Área | Criterio y ejemplo de fallo que obliga a revisar |
+|---|---|
+| Personajes | Silueta compacta, hábito, tonsura y rasgos de oficio legibles sobre piedra y tierra. El pie plantado conserva el apoyo durante el paso. Si parece que un monje escribe de espaldas al pupitre, corrige orientación o pose. |
+| Movimiento y cámara | El clic corresponde a la losa visible. El seguimiento conserva el apoyo al cambiar de dirección. En penumbra evita seleccionar anaqueles ocultos. Una transparencia que permanece al alejarse rompe la profundidad. |
+| Investigación | Conserva hallazgos anticipados y distingue observación, hipótesis y prueba. El cirio usado para deducir el sabotaje no vuelve a corroborar la entrada. El avistamiento junto al altar deja abierta la autoría del robo. Consulta [reglas](../data/reglas.json) y [objetivos](../data/objetivos.json). |
+| Rutinas y sigilo | Un personaje debe llegar por un trayecto válido y reconocer al jugador según su estado, visión y luz. Un custodio dormido no debe actuar como si estuviese de ronda. Evita duplicar la penalización al cargar una escolta. |
+| Tiempo y guardado | Mantén el control libre del reloj en F1. Respeta [vigor y ritmo](../data/gameplay.json). Al cargar, el Prior continúa el trayecto y una puerta temporal conserva su tiempo restante. Evita mezclar partidas originales y C3. |
+| Narrativa | Cada respuesta depende de lo que sabe el hablante en esa fase. La identificación del intruso deja abierta la sustracción del folio. No adelantes revelaciones de misiones futuras mediante objetos o rótulos. |
+| Sonido y ambiente | Paso sobre piedra, campana e interacción coinciden con la acción. Evita campanas duplicadas al recuperar una partida. Deja espacio al silencio y a los avisos útiles. La ausencia de un audio opcional debe permitir seguir jugando. |
+| Rendimiento | Mantén el arranque web ágil. Reutiliza materiales y atlas. Si una escena introduce tirones al cruzar el umbral, localiza la actualización o textura responsable. El plan aún reserva la medición prolongada para la auditoría 10. |
+
+## Comprobación mínima según el trabajo
+
+- **Diseño en papel de A.6.1**. Sigue M2 hasta el tratado y de vuelta. Identifica la barrera que reserva la Cámara para M6.
+- **Cambio visual jugable**. Empieza en Chrome a 1366 × 768 y 3× sin rótulos. Recorre el punto modificado, usa la acción afectada y vuelve. Al cerrar una estancia aplica la cobertura de franjas, resoluciones y zoom del estándar visual.
+- **Cambio de sistema**. Reproduce el caso de aceptación afectado del plan. Usa posiciones preparadas solo cuando el resultado no dependa de cómo se llegó allí. Anota qué quedó fuera.
+
+La aprobación artística corresponde al usuario. Una captura bonita por sí sola no acredita el recorrido.
