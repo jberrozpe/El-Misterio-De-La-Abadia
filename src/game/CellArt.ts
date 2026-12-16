@@ -8,18 +8,18 @@ type Design = [
   number,
 ];
 export const cellDesigns: Record<string, Design> = {
-  celda_prior: [-90, 'books', false, 0.85, 1, 0.86],
-  celda_celador: [-40, 'rack', true, 0.87, 0.94, 1.13],
-  celda_copista: [-76, 'shutter', false, 1.14, 0.86, 0.69],
-  celda_boticario: [-51, 'cloth', true, 1.34, 1.27, 1.08],
-  celda_iluminador: [-92, 'plain', false, 1.31, 1.03, 0.62],
-  celda_monaguillo: [-44, 'cloth', true, 1.3, 0.83, 0.57],
-  celda_cocinero: [-44, 'cloth', false, 1.18, 0.82, 0.59],
-  celda_jardinero: [-88, 'plant', true, 0.91, 1.13, 0.77],
-  celda_hortelano: [-66, 'rope', false, 1.03, 0.97, 0.85],
-  celda_organista: [-86, 'plain', true, 0.67, 0.67, 0.76],
-  celda_novicio_1: [-50, 'rope', false, 1.5, 1.35, 1.14],
-  celda_novicio_2: [-70, 'shutter', true, 1.22, 0.93, 0.73],
+  celda_prior: [100, 'books', false, 0.85, 1, 0.86],
+  celda_celador: [62, 'rack', true, 0.87, 0.94, 1.13],
+  celda_copista: [84, 'shutter', false, 1.14, 0.86, 0.69],
+  celda_boticario: [124, 'cloth', true, 1.34, 1.27, 1.08],
+  celda_iluminador: [94, 'plain', false, 1.31, 1.03, 0.62],
+  celda_monaguillo: [124, 'cloth', true, 1.3, 0.83, 0.57],
+  celda_cocinero: [96, 'cloth', false, 1.18, 0.82, 0.59],
+  celda_jardinero: [96, 'plant', true, 0.91, 1.13, 0.77],
+  celda_hortelano: [96, 'rope', false, 1.03, 0.97, 0.85],
+  celda_organista: [-112, 'plain', true, 0.67, 0.67, 0.76],
+  celda_novicio_1: [124, 'rope', false, 1.5, 1.35, 1.14],
+  celda_novicio_2: [84, 'shutter', true, 1.22, 0.93, 0.73],
 };
 export function detail(
   c: CanvasRenderingContext2D,
@@ -170,6 +170,12 @@ export function detail(
       }
       box(23, 30, 17, 12, 4, ['#937047', '#725437', '#573928', dark]);
       box(24, 26, 17, 12, 4, ['#694235', '#492632', '#301928', dark]);
+      for (let i = 1; i < 16; i++) {
+        const y = 33 - Math.ceil(i / 2);
+        p(36 + i, y, '#e8c58a', 1, 2);
+        p(35 + i, y + 4, '#cda972', 1, 2);
+        if (i < 4 || i > 12) p(24 + i, 26 - i / 2, '#c49550');
+      }
     } else if (id === 'celda_celador') {
       for (let [x, y] of [
         [11, 42],
@@ -181,10 +187,31 @@ export function detail(
         p(x + 1, y, '#754029', 2, 15);
       }
       box(7, 37, 30, 24, 5);
-      for (let x of [19, 30]) {
-        box(x, 32, 8, 15, 5, ['#895033', '#633526', '#392022', dark]);
-        box(x, 18, 8, 6, 14, ['#432925', '#83472a', '#502927', dark]);
-        box(x - 1, 17, 9, 7, 3, ['#281921', '#a5653d', '#653924', dark]);
+      // Botas de ronda, paralelas a las tablas y apoyadas sobre sus suelas.
+      for (const [x, y] of [[37, 29], [23, 36]]) {
+        for (let i = -5; i <= 14; i++) {
+          const edge = Math.max(0, -i - 2, i - 11);
+          const base = y + Math.floor(i / 2) - edge;
+          const top = y + Math.floor(i / 2) - 8 + Math.max(0, i - 11);
+          p(x + i, base, '#31182480', 1, 3);
+          p(x + i, top, dark, 1, base - top + 1);
+          p(x + i, top + 1, '#723621', 1, base - top - 2);
+          if (i > 3 && i < 13) p(x + i, top + 1, i < 8 ? '#ae5929' : '#dc9050');
+          if (i > 5 && i < 11) p(x + i, top + 2, '#c47539');
+        }
+        for (let i = -5; i <= 5; i++) {
+          const rim = Math.round(Math.sqrt(25 - i * i) / 2);
+          const h = y - 21;
+          p(x + i, h - rim, dark, 1, 18 + rim + Math.floor(i / 3));
+          if (Math.abs(i) < 5) {
+            p(x + i, h + rim, i < -2 ? '#874222' : i < 0 ? '#b76531' : i < 3 ? '#81381f' : '#532323', 1, 14 - rim);
+            p(x + i, h + rim, '#e99e54');
+            p(x + i, h + rim + 2, '#51231d');
+            p(x + i, h + 11, '#421f1a', 1, 2);
+          }
+        }
+        p(x - 2, y - 11, '#e4ac52', 4, 3);
+        p(x - 1, y - 10, '#61311e', 2);
       }
     } else {
       const stool = ['celda_monaguillo', 'celda_novicio_2', 'celda_jardinero'].includes(id);
@@ -240,7 +267,7 @@ export function detail(
         }
       }
       if (lectern || id === 'celda_copista') {
-        const lift = id === 'celda_organista' ? 14 : 4;
+        const lift = id === 'celda_organista' ? 8 : 4;
         if (lectern) {
           p(33, 31 - lift, dark, 7, lift + 4);
           p(35, 31 - lift, '#955632', 3, lift + 3);
@@ -251,6 +278,18 @@ export function detail(
           p(20 + i, y - 10, i % 6 ? '#945731' : '#6c3925', 1, 12);
           p(20 + i, y - 10, '#c48548');
           p(20 + i, y + 2, '#d39450', 1, 2);
+          if (i >= 3 && i <= 27) {
+            const fold = i === 15;
+            const top = y - 10 + Number(fold);
+            p(20 + i, top, '#572720', 1, 12);
+            p(20 + i, top, fold ? '#ad8051' : i < 15 ? '#ffe4ad' : '#e5c28a', 1, 10);
+            const col = i < 15 ? i - 3 : i - 16;
+            if (col > 1 && col < 10) {
+              for (let row = 2; row <= 7; row += 2)
+                if (row !== 6 || col < 7)
+                  p(20 + i, top + row, row === 2 ? '#9a3924' : '#72503b');
+            }
+          }
         }
         if (id === 'celda_copista') {
           bowl(17, 26, 5);
@@ -259,20 +298,28 @@ export function detail(
           cloth(32, 40, 7, 5, false);
         } else if (id === 'celda_organista') cloth(21, 21, 8, 7, false);
       } else if (id === 'celda_boticario') {
-        bowl(36, 24, 15);
+        bowl(37, 24, 11);
+        for (let i = 0; i < 15; i++) {
+          p(38 + i * .65, 24 - i, '#48302c', 5);
+          p(39 + i * .65, 24 - i, '#dbbd91', 2);
+        }
+        p(47, 9, '#f2d5a5', 5, 2);
         cloth(17, 32, 12, 16, true);
       } else if (id === 'celda_cocinero') {
         bowl(37, 23, 12);
         bowl(37, 19, 10);
       } else if (id === 'celda_iluminador') {
-        for (const [x, y] of [
-          [27, 29],
-          [37, 32],
-          [44, 26],
-        ])
+        for (const [x, y, pigment] of [
+          [25, 30, '#d64422'],
+          [36, 33, '#397bd0'],
+          [46, 27, '#e6ab20'],
+        ] as const) {
           bowl(x, y, 5);
-        box(20, 25, 14, 5, 4, ['#bda17b', '#937056', '#604938', dark]);
-        for (let i = 0; i < 3; i++) p(31, 20 + i, '#432627', 9 - i, 1);
+          p(x - 3, y - 1, pigment, 7, 2);
+          p(x - 2, y - 1, '#ffe7ae', 2);
+        }
+        box(23, 24, 14, 5, 3, ['#ecd399', '#937056', '#604938', dark]);
+        for (let i = 0; i < 13; i++) p(27 + i, 25 - i / 2, i < 4 ? '#482422' : '#a45623', 1, 2);
       } else if (id === 'celda_jardinero') {
         bowl(36, 28, 10);
         for (let i = 0; i < 19; i++) {
@@ -285,9 +332,10 @@ export function detail(
         bowl(36, 17, 15, true);
         p(28, 22, '#674329', 3, 8);
       } else if (id === 'celda_novicio_2') {
-        cloth(17, 30, 17, 22, false);
-        for (let i = -10; i <= 10; i++)
-          p(27 + i, 19 + Math.abs(i), i < 0 ? '#996349' : '#60352b', 1, 15 - Math.abs(i) / 2);
+        cloth(18, 37, 14, 16, false);
+        box(21, 33, 17, 13, 4, ['#975136', '#713927', '#542b20', dark]);
+        box(22, 29, 16, 12, 4, ['#dfc39b', '#b48f68', '#8e674b', dark]);
+        for (let i = 0; i < 12; i++) p(30 + i, 25 + i / 2, '#99563b', 1, 2);
       } else cloth(18, 33, 12, 13, true);
     }
     return;

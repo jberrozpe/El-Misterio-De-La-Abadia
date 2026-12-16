@@ -2874,6 +2874,17 @@ function drawHerbRack(ctx: CanvasRenderingContext2D, variant = 0): void {
   }
 }
 
+// Siluetas a escala nativa para los recipientes pequeños de las mesas.
+function tablePixels(ctx: CanvasRenderingContext2D, x: number, y: number, rows: string[], colors: string[]) {
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      if (row[i] === '.') continue;
+      ctx.fillStyle = colors[Number(row[i])];
+      ctx.fillRect(x + i, y + j, 1, 1);
+    }
+  });
+}
+
 function drawApothecaryTable(ctx: CanvasRenderingContext2D, variant = 0): void {
   // Mesa de trabajo y destilación de Botica (64x52, centro base en (32, 36))
   ctx.fillStyle = 'rgba(16, 12, 8, 0.36)';
@@ -2917,52 +2928,40 @@ function drawApothecaryTable(ctx: CanvasRenderingContext2D, variant = 0): void {
   ctx.closePath();
   ctx.fill();
 
-  // Albarelo cerámico blanco-azul grande
-  ctx.fillStyle = '#f2ede0';
-  ctx.fillRect(15, 14, 6, 9);
-  ctx.fillStyle = '#32678c';
-  ctx.fillRect(16, 17, 4, 3);
-  ctx.fillStyle = '#b5a992';
-  ctx.fillRect(16, 12, 4, 2);
-
-  // Botella alta de vidrio verde esmeralda con brillo
-  ctx.fillStyle = '#1f7a38';
-  ctx.fillRect(23, 13, 5, 9);
-  ctx.fillRect(24, 10, 3, 3);
-  ctx.fillStyle = '#73e88c';
-  ctx.fillRect(24, 15, 1, 4);
-
-  // Alambique de cobre con cúpula y serpentín hacia matraz de vidrio
-  ctx.fillStyle = '#bf6f2c';
-  ctx.fillRect(31, 11, 8, 10);
-  ctx.fillStyle = '#e89e54';
-  ctx.fillRect(32, 12, 3, 6);
-  ctx.fillStyle = '#a35b20';
-  ctx.fillRect(33, 8, 4, 3);
-  ctx.fillRect(37, 9, 6, 2);
-  ctx.fillRect(42, 11, 2, 5);
-  // Matraz receptor de vidrio azulado
-  ctx.fillStyle = '#6da8ba';
-  ctx.fillRect(41, 16, 5, 6);
-  ctx.fillStyle = '#bce6f2';
-  ctx.fillRect(42, 17, 2, 2);
-
+  const ink = '#34202a', ivory = '#fff0c8';
+  // Albarelo con cenefa, botella y alambique de cobre.
+  tablePixels(ctx, 14, 11, [
+    '.000000.', '.122221.', '..3333..', '.122221.', '01222210', '03333330',
+    '01232310', '03333330', '01222210', '.122221.', '.033330.', '..0000..'
+  ], [ink, '#b7a792', ivory, '#345280']);
+  tablePixels(ctx, 23, 7, [
+    '..222..', '..010..', '..313..', '..313..', '.13111.', '0132110', '0322110',
+    '0322110', '0322110', '0122110', '0122110', '0111110', '.00000.'
+  ], [ink, '#195035', '#349552', '#c1ef94']);
+  tablePixels(ctx, 30, 5, [
+    '....00000.......', '...02333200.....', '..02344112200...', '..0111110..120..',
+    '...02220.....12.', '...01210......10', '..0233210.....10', '.023432210....10',
+    '02333222110...10', '01222211110.....', '02343222110.....', '02333222110.....',
+    '02332222110.....', '01222221110.....', '.011111110......', '..0000000.......'
+  ], [ink, '#833919', '#ba5d21', '#e9973b', '#ffdf83']);
+  tablePixels(ctx, 41, 13, [
+    '..0110..', '..0220..', '..0320..', '.032210.', '03222210', '03211110',
+    '02111110', '01111110', '.000000.'
+  ], [ink, '#246186', '#78bbcb', '#e1ffff']);
   if (variant === 0) {
-    // Mortero de piedra gris con mano y balanza de latón
-    ctx.fillStyle = '#8f9499';
-    ctx.fillRect(29, 24, 7, 5);
-    ctx.fillStyle = '#c4c9cf';
-    ctx.fillRect(30, 23, 5, 2);
-    ctx.fillStyle = '#d4c3a3';
-    ctx.fillRect(34, 21, 2, 4);
+    tablePixels(ctx, 26, 18, [
+      '..........22.', '.........231.', '........231..', '.......231...', '..111123100..',
+      '.10002310010.', '1222222222210', '.12333333110.', '.12333333110.', '..133333110..',
+      '...1111110...', '..133333110..', '..000000000..'
+    ], [ink, '#554b49', ivory, '#aca093']);
   } else {
-    // Códice botánico abierto con ilustración verde y frasco ámbar
-    ctx.fillStyle = '#f2e8ce';
-    ctx.fillRect(25, 22, 12, 7);
-    ctx.fillStyle = '#3b7d42';
-    ctx.fillRect(27, 24, 3, 3);
-    ctx.fillStyle = '#9c5624';
-    ctx.fillRect(39, 22, 4, 6);
+    tablePixels(ctx, 23, 21, [
+      '....000.........', '..02222000......', '0122322212000...', '012223212222200.',
+      '.012332122442210', '..0122122442210.', '...01122442210..', '....00122210....',
+      '......0010......'
+    ], [ink, '#b98b59', ivory, '#37703b', '#894128']);
+    tablePixels(ctx, 39, 19, ['..22..','..11..','.1221.','023210','022210','012110','.0000.'],
+      [ink, '#7b3218', '#d48520', ivory]);
   }
 }
 
@@ -6734,10 +6733,15 @@ function drawMedicalTable(ctx: CanvasRenderingContext2D): void {
   isoBox(0.18, 0.26, 0.31, 0.38, 20.5, 22, '#6e492c', '#472d18', '#331f10');
   isoBox(0.20, 0.28, 0.45, 0.52, 20.5, 22, '#6e492c', '#472d18', '#331f10');
 
-  // Vendas enrolladas y frasco rojo con cuello
-  isoBox(0.62, 0.84, 0.28, 0.48, 19, 23, '#f5efe0', '#cfc7b6', '#b5ae9e');
-  isoBox(0.64, 0.82, 0.56, 0.74, 19, 25, '#cf4a44', '#8f2428', '#6b181b');
-  isoBox(0.69, 0.77, 0.61, 0.69, 25, 27, '#e67e78', '#b53a36', '#872420');
+  // Lino enrollado y frasco de vidrio con tapón.
+  tablePixels(ctx, 38, 17, [
+    '....11111...', '..11222221..', '.1222222221.', '12221112221.', '12122221221.',
+    '1212112121..', '121222211...', '.1122211....', '...111......'
+  ], ['#503626', '#ac906e', '#fff4d6']);
+  tablePixels(ctx, 30, 17, [
+    '...4444...', '...0110...', '...3220...', '...3210...', '..332210..', '.03222110.',
+    '0332222110', '0322222110', '0322222110', '0122222110', '0112221110', '.01111110.', '..000000..'
+  ], ['#421923', '#84202a', '#c84032', '#ffb290', '#b87b42']);
 }
 
 /**

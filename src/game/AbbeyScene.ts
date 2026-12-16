@@ -75,6 +75,7 @@ interface TorchVisual {
   color: number;
   flame: Phaser.GameObjects.Image;
   glow: Phaser.GameObjects.Image;
+  wallX: number;
   flickerSeed: number;
   cachedLightPoly?: { x: number; y: number }[];
 }
@@ -368,6 +369,10 @@ export class AbbeyScene extends Phaser.Scene {
       this.load.image('c3-garden', new URL('../../assets/jardin-c3.png', import.meta.url).href);
       this.load.image('c3-access', new URL('../../assets/acceso-c3.png', import.meta.url).href);
       this.load.image('c3-earth', new URL('../../assets/cementerio-tierra.png', import.meta.url).href);
+      this.load.image('c3-plateau', new URL('../../assets/meseta-c3.png', import.meta.url).href);
+      this.load.image('c3-paths', new URL('../../assets/caminos-c3.png', import.meta.url).href);
+      this.load.spritesheet('c3-trees', new URL('../../assets/arboles-c3.png', import.meta.url).href,
+        { frameWidth: 144, frameHeight: 128 });
       this.load.image('c3-stone', new URL('../../assets/cementerio-piedra.png', import.meta.url).href);
       this.load.image('c3-beds', new URL('../../assets/bancales-c3.png', import.meta.url).href);
       this.load.image('c3-cloister', new URL('../../assets/pavimento-c3.png', import.meta.url).href);
@@ -2031,17 +2036,22 @@ export class AbbeyScene extends Phaser.Scene {
         const worldX = pos.x;
         const worldY = pos.y + yOffset;
 
+        // Mantener el origen de luz del juego al apoyar el aplique en el muro vecino.
+        const wallX = fs.art && light.kind === 'torch' && scAtLight === '.' &&
+          fs.data.structureRows[Math.floor(light.gy)]?.[Math.floor(light.gx) - 1] === 'W'
+          ? light.gx - 1 : light.gx;
+        const anchor = gridToIso(wallX, light.gy);
         const flameKey = `${texPrefix}_0`;
         const flame = this.add.image(
-          worldX,
-          isOpenFloorCandle ? pos.y + 4 : worldY,
+          anchor.x,
+          isOpenFloorCandle ? anchor.y + 4 : anchor.y + yOffset,
           flameKey
         );
         flame.setOrigin(0.5, isOpenFloorCandle ? 30 / 34 : 0.7);
-        flame.setDepth(isoDepth(light.gx, light.gy, isOpenFloorCandle ? 8 : 22));
+        flame.setDepth(isoDepth(wallX, light.gy, isOpenFloorCandle ? 8 : 22));
 
         const colorNum = Phaser.Display.Color.HexStringToColor(light.color).color;
-        const glow = this.add.image(worldX, worldY - 2, 'light_glow');
+        const glow = this.add.image(anchor.x, anchor.y + yOffset - 2, 'light_glow');
         glow.setBlendMode(Phaser.BlendModes.ADD);
         glow.setTint(colorNum);
         glow.setScale((light.radius * 2) / 128);
@@ -2061,6 +2071,7 @@ export class AbbeyScene extends Phaser.Scene {
           color: colorNum,
           flame,
           glow,
+          wallX,
           flickerSeed: Math.random() * 100
         });
       }
@@ -3407,9 +3418,10 @@ export class AbbeyScene extends Phaser.Scene {
           Math.cos(time * 0.013 + torch.flickerSeed);
       const flameTex = `${torch.texPrefix}_${this.flameFrame}`;
       torch.flame.setTexture(flameTex);
+      const wallAlpha = torch.kind === 'torch' ? (fs.art?.wallOpacity(torch.wallX, torch.gy) ?? 1) : 1;
       torch.flame.setVisible(this.currentTorchIntensity > 0.12 || torch.kind === 'candle');
       torch.flame.setAlpha(
-        torch.kind === 'candle' ? 0.95 : Phaser.Math.Clamp(this.currentTorchIntensity * 1.4, 0, 1)
+        torch.kind === 'candle' ? 0.95 : wallAlpha * Phaser.Math.Clamp(this.currentTorchIntensity * 1.4, 0, 1)
       );
 
       const isAlwaysWarmFire =
@@ -3430,7 +3442,7 @@ export class AbbeyScene extends Phaser.Scene {
               ? 0.20
               : 0.22;
       const effectiveRadius = torch.id === 'vela_calabozo' ? torch.radius * 0.52 : torch.radius * 0.64;
-      torch.glow.setAlpha(Math.min(0.36, intensity * glowStrength));
+      torch.glow.setAlpha(wallAlpha * Math.min(0.36, intensity * glowStrength));
       torch.glow.setScale(((effectiveRadius * 1.18) / 128) * (0.95 + 0.05 * flicker));
 
       if (intensity > 0.04) {
@@ -3663,11 +3675,11 @@ export class AbbeyScene extends Phaser.Scene {
       if (this.currentTorchIntensity > 0.35 || this.currentFloor === 1) {
         for (let i = 0; i < activeTorches.length; i++) {
           const torch = activeTorches[i];
-          if (torch.kind !== 'torch') continue;
+          if (torch.kind !== 'torch' || !torch.flame.alpha) continue;
           if (this.currentTorchIntensity <= 0.35 && torch.id !== 'hogar_cocina') continue;
           const cycle = (time * 0.0009 + i * 0.37) % 1;
-          const sx = torch.worldX + Math.sin(cycle * 9 + i) * 3;
-          const sy = torch.worldY - 5 - cycle * 16;
+          const sx = torch.flame.x + Math.sin(cycle * 9 + i) * 3;
+          const sy = torch.flame.y - 5 - cycle * 16;
           const alpha = (1 - cycle) * 0.55 * Math.max(0.6, this.currentTorchIntensity);
           this.ambientParticlesGraphics.fillStyle(0xffcb66, alpha);
           this.ambientParticlesGraphics.fillRect(Math.round(sx), Math.round(sy), 1.5, 1.5);

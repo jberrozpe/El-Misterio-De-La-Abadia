@@ -1,4 +1,9 @@
 {
+  "nightMurmurs": [
+    "Qué silencio tan extraño...",
+    "¿Habéis oído pasos?",
+    "Cómo crujen las hojas esta noche..."
+  ],
   "monks": {
     "bibliotecario": {
       "speaker": "Bibliotecario",
@@ -570,7 +575,7 @@
         "murmurs": [
           "Ya huele a lluvia.",
           "El rosal aún resiste.",
-          "Mañana habrá escarcha."
+          "Otra vez el patio lleno de hojas."
         ],
         "greeting": "Buen día, Álvar.",
         "wary": "Pisa con cuidado."
@@ -582,7 +587,7 @@
       "greetings": {
         "default": "Sujeta un momento este cesto, anda.",
         "highSuspicion": "Tantas idas y venidas y ni una mano para la cosecha.",
-        "night": "Como caiga otra helada, perdemos las coles.",
+        "night": "Mira qué rocío. Mañana, al primer surco, ya tendremos los pies calados.",
         "solved": "A ver si ahora me devuelven los cestos."
       },
       "options": [
@@ -600,7 +605,7 @@
       ],
       "ambient": {
         "murmurs": [
-          "Habrá que cavar más.",
+          "A ver si saco los nabos antes de que llueva.",
           "Las coles van tardías.",
           "Otro cesto roto."
         ],

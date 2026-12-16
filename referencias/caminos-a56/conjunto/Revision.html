@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caminos abiertos de la meseta · C3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171615;color:#eee0c7;font:16px/1.5 system-ui}
+main,header{width:94%;margin:auto}h1,h2{font:normal clamp(24px,3vw,42px) Georgia;color:#eabb77;margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:12px;background:#171615f5;position:sticky;top:0;padding:14px 3%;border-bottom:1px solid #554637}
+button{border:1px solid #795f45;color:inherit;background:#26211f;font:inherit;cursor:pointer;padding:5px 12px}
+button[aria-pressed=true]{color:#241914;background:#eabb77}h2{font-size:23px;margin-top:30px}
+section{display:flex;gap:1%}a{width:49.5%;color:#ccba9f;text-decoration:none}
+img{display:block;width:100%;margin:6px 0 18px;image-rendering:pixelated}
+@media(max-width:750px){section{display:block}a{width:100%}}
+</style>
+<header><h1>Caminos abiertos de la meseta</h1><a href="../piloto/Revision.html">Ver piloto aprobado del sur ↗</a><br>
+C3 · Cruce, paso oeste y servicio · Chrome a 1366 × 768 · Sin rótulos ni candil. Pulsa una captura para verla a tamaño real.</header>
+<nav><div><button>Sexta</button><button>Maitines</button></div>
+<div><button>2×</button><button>3×</button><button>4×</button></div></nav>
+<main></main>
+<script>
+const views=[
+ ['cruce','Cruce central',18,25],
+ ['bajada','Bajada al cementerio',17,32],
+ ['enlace','Enlace con el piloto aprobado',16,36],
+ ['tapia','Entre el muro y las caballerizas',9,25],
+ ['oeste','Giro al oeste',1,25],
+ ['paso','Paso exterior',1,19],
+ ['huerto','Límite del huerto',1,12],
+ ['caballerizas','Caballerizas',7,12],
+ ['almacenes','Almacenes',17,12],
+ ['despensa','Despensa',22,14],
+ ['lateral','Acceso lateral de almacenes',22,16],
+ ['botica','Botica',22,21]
+];
+let slot='Sexta',zoom='2×';
+function render(){
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',[slot,zoom].includes(b.textContent)));
+  document.querySelector('main').innerHTML=views.map(([key,title,x,y])=>
+    '<h2>'+title+' · ('+x+', '+y+')</h2><section>'+['Antes','Después'].map((state,i)=>{
+      const url=key+'-'+slot.toLowerCase()+zoom[0]+'-'+(i?'despues':'antes')+'.png';
+      return '<a href="'+url+'" target="_blank">'+state+'<img alt="'+title+' · '+state+' · '+slot+' '+zoom+'" src="'+url+'"></a>';
+    }).join('')+'</section>').join('');
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.textContent.endsWith('×'))zoom=b.textContent;else slot=b.textContent;
+  render();
+});
+render();
+</script></html>
+

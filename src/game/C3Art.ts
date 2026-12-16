@@ -9,15 +9,17 @@ import * as church from './ChurchArt';
 import * as study from './ScriptoriumArt';
 
 type Image = Phaser.GameObjects.Image;
-type WallPart = { sprite: Image; high: string; low: string; frame: (height: number) => string };
+type WallPart = { progress: number; step: number; lowering: boolean; mounts: Image[]; sprite: Image; high: string; low: string; frame: (height: number) => string };
 type Painter = (context: CanvasRenderingContext2D) => void;
 
 export class C3Art {
   private fronts = new Map<ZoneData, WallPart[]>();
-  private moving = new Map<ZoneData, { progress: number; step: number }>();
+  private walls = new Map<string, WallPart>();
+  private moving = new Set<WallPart>();
   private floors = new Map<ZoneData, Image[]>();
   private interiors: Array<{ sprite: Image; zone: ZoneData; level: number }> = [];
-  private doors = new Map<Image, ZoneData>();
+  private cellDoors = new Map<Image, ZoneData>();
+  private doorWalls = new Map<Image, WallPart>();
   private active?: ZoneData;
   private sun: Image[] = [];
   private windows: Image[] = [];
@@ -141,26 +143,65 @@ export class C3Art {
     for (const zone of this.floor.zones) {
       const right = Math.floor(zone.maxGx) + 1,
         front = Math.floor(zone.maxGy) + 1;
-      if (x < zone.minGx - 1 || x > right || y < zone.minGy - 1 || y > front || (x !== right && y !== front))
+      // En las celdas del ala sur la cama queda tras la esquina y el tramo contiguo.
+      const bedBehindCorner = zone.id.startsWith('celda') &&
+        this.floor.structureRows[front - 2]?.[right - 2] === 'B';
+      const bedEnd = bedBehindCorner && y === front && x === right + 1;
+      if (x < zone.minGx - 1 || (x > right && !bedEnd) || y < zone.minGy - 1 || y > front || (x !== right && y !== front))
         continue;
+      // En los extremos, el límite de la zona puede cruzar un muro lateral
+      // continuo (miradores) que no pertenece al frente que se retira.
+      if (!portal && ((mask === 5 && x !== right) || (mask === 10 && y !== front))) continue;
+      // Conservar el apoyo cuando otra rama del muro sigue en alto.
+      const lowerCorner = x === right && y === front &&
+        (mask === 9 || (bedBehindCorner && mask === 11));
+      if (!portal && (mask & 5) && (mask & 10) && !lowerCorner) continue;
+      const tile = x + ',' + y;
+      // Cada tramo conserva una sola altura aunque pertenezca a dos zonas.
+      let part = this.walls.get(tile);
+      if (!part) {
+        part = { sprite, high, low: key(16), frame: key, progress: 0, step: 0, lowering: false, mounts: [] };
+        this.walls.set(tile, part);
+      }
       const list = this.fronts.get(zone) ?? [];
-      list.push({ sprite, high, low: key(16), frame: key });
+      list.push(part);
       this.fronts.set(zone, list);
     }
   }
 
+  wallOpacity(x: number, y: number) {
+    const part = this.walls.get(Math.floor(x) + ',' + Math.floor(y));
+    return part ? Math.max(0, 1 - part.step / 6) : 1;
+  }
+
+  private mount(sprite: Image, x: number, y: number) {
+    const part = this.walls.get(x + ',' + y);
+    if (!part) return;
+    part.mounts.push(sprite);
+    for (const [zone, parts] of this.fronts) {
+      if (!parts.includes(part)) continue;
+      const items = this.dividerArt.get(zone) ?? [];
+      items.push(sprite);
+      this.dividerArt.set(zone, items);
+    }
+  }
+
   door(sprite: Image, x: number, y: number) {
+    const wall = this.walls.get(x + ',' + y);
+    if (wall) this.doorWalls.set(sprite, wall);
     if (this.floor.id === 0 && x === 24 && y === 4) this.gardenDoor = sprite;
     const room = [y - 1, y + 1].map((row) => zoneAt(this.floor, x, row)).find((z) => z?.id.startsWith('celda'));
     if (room?.id.startsWith('celda') && this.floor.id > 0) {
-      this.doors.set(sprite, room);
+      this.cellDoors.set(sprite, room);
       const source = sprite.texture.getSourceImage() as HTMLCanvasElement;
       sprite.setTexture(this.texture('acceso_' + room.id, 64, 116, (c) => detail(c, room.id, 'door', source)));
     }
   }
 
   doorOpacity(sprite: Image) {
-    return this.active && this.doors.get(sprite) === this.active ? 0.28 : 1;
+    if (this.active && this.cellDoors.get(sprite) === this.active) return 0.28;
+    const wall = this.doorWalls.get(sprite);
+    return wall ? Phaser.Math.Linear(1, 0.28, wall.step / 17) : 1;
   }
 
   cemeteryGate(sprite: Image, open: boolean) {
@@ -320,6 +361,17 @@ export class C3Art {
       // Tapia fuera de la fila transitable. Las plantas conservan su propia profundidad.
       objects.push(this.scene.add.image(-704, -256, 'c3-access').setOrigin(0).setDepth(-1500));
       objects.push(this.scene.add.image(-1952, 64, 'c3-earth').setOrigin(0).setDepth(-1500));
+      objects.push(this.scene.add.image(-1568, 704, 'c3-plateau').setOrigin(0).setDepth(-1499));
+      objects.push(this.scene.add.image(-1312, -192, 'c3-paths').setOrigin(0).setDepth(-1498));
+      // Raíces fuera de C3. Las copas terminan antes de la última fila pisable.
+      for (const [u, v, frame] of [
+        [-1.4, 13, 1], [-.65, 17.6, 0], [-1.9, 22.1, 2], [-.7, 26.4, 1],
+        [16, 49.9, 2], [20.7, 48.9, 1], [24.1, 50.2, 0], [30, 49, 1],
+      ]) {
+        const { x, y } = gridToIso(u, v);
+        objects.push(this.scene.add.image(Math.round(x), Math.round(y), 'c3-trees', frame)
+          .setOrigin(.5, 119 / 128).setDepth(-1497));
+      }
       // Franjas estrechas para que el jugador pueda pasar delante de cada tramo del muro.
       const alongWall = (name:string, gx:number, gy:number, left:number, right:number,
                          offset:number, paint:Painter) => {
@@ -499,25 +551,24 @@ export class C3Art {
         96,
         -1000,
       );
-      this.windows.push(
-        place(
-          this.texture('day', 40, 62, (c) => art.windowStone(c, false)),
-          wx,
-          -wx / 2 - 16,
-          51,
-          depth - wx * 3 + 80,
-        ),
-      );
-      // La pared izquierda baja al entrar en la celda contigua.
-      const neighbor = zoneAt(this.floor, room.minGx - 2, room.minGy);
-      const mounted = [this.windows[this.windows.length - 1]];
-      if (neighbor?.id.startsWith('celda')) this.dividerArt.set(neighbor, mounted);
-      const backDoor = this.floor.doors.some(d => d.zoneB === room.id && d.gy < room.minGy);
-      const left = wx < -67 || backDoor;
-      const crossX = wx < -67 ? -38 : backDoor ? -103 : 46;
-      const cross = place('wall_cross', crossX, Math.abs(crossX) / 2 - 26, 24,
-        depth + (crossX === -103 ? 380 : 180)).setFlipX(left);
-      if (left) mounted.push(cross);
+      // Las celdas con acceso al norte tienen la fachada al sur.
+      const south = this.floor.doors.some(d => d.zoneB === room.id && d.gy < room.minGy);
+      const row = south ? Math.floor(room.maxGy) + 1 : room.minGy - 1;
+      const offset = row - (room.minGy - 1);
+      const onFacade = (key: string, x: number, rise: number, base: number) => {
+        const along = Math.abs(x);
+        const sprite = place(key, x - offset * 32, along / 2 + offset * 16 - rise, base,
+          depth + 100 * (offset + Math.ceil((along + 12) / 32)) + 15).setFlipX(x > 0);
+        this.mount(sprite, room.minGx - 1 + Math.round(Math.max(0, x) / 32),
+          row + Math.round(Math.max(0, -x) / 32));
+        return sprite;
+      };
+      this.windows.push(onFacade(this.texture('day', 40, 62, c => art.windowStone(c, false)), wx, 16, 51));
+      // El brazo de la cruz debe quedar por delante de la junta entre tramos.
+      const crossOffset = wx < 0 ? 38 : 80;
+      const cross = place('wall_cross', -crossOffset, crossOffset / 2 - 26, 24,
+        depth + 100 * Math.ceil((crossOffset + 8) / 32) + 15).setFlipX(true);
+      this.mount(cross, room.minGx - 1, room.minGy - 1 + Math.round(crossOffset / 32));
       if (accessory === 'books') place(this.texture('books', 48, 80, art.books), 51, 34, 100, depth + 233);
       if (accessory === 'books' || accessory === 'plant')
         place(
@@ -528,16 +579,17 @@ export class C3Art {
           -998,
         );
       if (accessory === 'rack' || accessory === 'cloth' || accessory === 'rope') {
-        place(
-          this.texture('peg_' + room.id, 58, 80, (c) => detail(c, room.id, 'rack')),
-          backDoor ? 122 : 82,
-          backDoor ? 61 : 41,
-          79,
-          depth + (backDoor ? 470 : 399),
-        );
+        const key = this.texture('peg_' + room.id, 58, 80, (c) => detail(c, room.id, 'rack'));
+        if (accessory === 'rack') {
+          const peg = place(key, -40, 20, 79, depth + 215).setFlipX(true);
+          this.mount(peg, room.minGx - 1, room.minGy);
+        } else {
+          const peg = place(key, south ? 122 : 82, south ? 61 : 41, 79, depth + (south ? 470 : 399));
+          this.mount(peg, room.minGx + (south ? 3 : 2), room.minGy - 1);
+        }
       }
       if (accessory === 'rack' || accessory === 'shutter')
-        mounted.push(place(this.shutter(), wx - 40, -wx / 2 + 20, 100, depth - wx * 3 + 190));
+        onFacade(this.shutter(), wx + 40, 0, 100);
       return;
     }
     place(this.texture('shadow', 480, 320, art.shadow), 0, 0, 96, -1000);
@@ -568,12 +620,9 @@ export class C3Art {
   }
   private transition(zone: ZoneData, entering: boolean) {
     for (const tile of this.floors.get(zone) ?? []) tile.setTint(entering ? 0xffffff : 0x514b5d);
-    if (this.floor.id > 0 && zone.id.startsWith('celda')) {
-      if (!this.moving.has(zone)) {
-        this.moving.set(zone, { progress: entering ? 0 : 1, step: entering ? 0 : 17 });
-      }
-    } else {
-      for (const part of this.fronts.get(zone) ?? []) part.sprite.setTexture(entering ? part.low : part.high);
+    for (const part of this.fronts.get(zone) ?? []) {
+      part.lowering = entering;
+      this.moving.add(part);
     }
   }
 
@@ -593,20 +642,18 @@ export class C3Art {
       if (room) this.transition(room, true);
       this.active = room;
     }
-    // El ensayo recorre 68 píxeles en 340 ms. Al invertir el paso en el umbral,
+    // El recorrido completo dura 340 ms. Al invertir el paso en el umbral,
     // continuar desde la altura actual y reutilizar las texturas de la hilada.
-    for (const [zone, motion] of this.moving) {
-      const delta = Math.min(dt, 0.048) / 0.34;
-      motion.progress = Phaser.Math.Clamp(motion.progress + (zone === room ? delta : -delta), 0, 1);
-      const step = Math.round(motion.progress * 17);
-      if (step !== motion.step) {
-        motion.step = step;
-        for (const sprite of this.dividerArt.get(zone) ?? []) sprite.setAlpha(Math.max(0, 1 - step / 6));
-        for (const part of this.fronts.get(zone) ?? []) {
-          part.sprite.setTexture(step === 0 ? part.high : step === 17 ? part.low : part.frame(84 - 4 * step));
-        }
+    const delta = Math.min(dt, 0.048) / 0.34;
+    for (const part of this.moving) {
+      part.progress = Phaser.Math.Clamp(part.progress + (part.lowering ? delta : -delta), 0, 1);
+      const step = Math.round(part.progress * 17);
+      if (step !== part.step) {
+        part.step = step;
+        for (const sprite of part.mounts) sprite.setAlpha(Math.max(0, 1 - step / 6));
+        part.sprite.setTexture(step === 0 ? part.high : step === 17 ? part.low : part.frame(84 - 4 * step));
       }
-      if (motion.progress === (zone === room ? 1 : 0)) this.moving.delete(zone);
+      if (part.progress === (part.lowering ? 1 : 0)) this.moving.delete(part);
     }
     if (night !== this.night) {
       for (const window of this.studyGlass) window.setTexture(night ? 'c3_study_night' : 'c3_study_day');

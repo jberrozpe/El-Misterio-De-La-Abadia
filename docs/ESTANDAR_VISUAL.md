@@ -24,6 +24,16 @@ La lámina marca la ambición. Las dos escenas aprobadas fijan el mínimo de aca
 
 **Escala.** Losa de 64 × 32, diagonales 2 a 1, píxeles nítidos y zoom entero. Fijar en cada pieza la huella, el punto de apoyo, la cara de uso y qué parte pasa por delante de Álvar. Conservar las rutas y colisiones. Si la pieza exige otra planta o mover un puesto, presentar las dos opciones y su impacto antes de cambiarlo.
 
+## Ventanas, mesas y adornos de pared
+
+- Todas las ventanas deben dar al exterior. Comprueba en el plano qué hay al otro lado del muro y reserva espacio suficiente para el marco completo.
+- Cada objeto sobre una mesa debe poder reconocerse y distinguirse de los demás y del tablero a la escala normal de juego.
+- Las ventanas, los crucifijos y los demás adornos de pared deben verse completos, sin recortes. Deben ocultarse al retraerse el tramo de muro que los sostiene y reaparecer al levantarse, sin quedar suspendidos en el aire.
+
+## Movimiento de los muros
+
+En todas las plantas, los muros retráctiles bajan y suben con la misma transición que en las celdas. Cada recorrido completo dura 340 ms y pasa por 17 pasos de altura. Si el jugador vuelve a cruzar el umbral a mitad del movimiento, el muro invierte el sentido desde su altura actual, sin saltos.
+
 ## Ficha mínima por estancia
 
 Antes de producir, completar estas cinco líneas en el chat. Usar solo los datos de la dependencia y los pasajes pertinentes del guion.

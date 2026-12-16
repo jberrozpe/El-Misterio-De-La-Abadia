@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**16 de diciembre de 2026 · A.5.6 en curso · Cementerio aprobado · Siguen caminos y paisaje exterior**
+**16 de diciembre de 2026 · A.5.6 aprobado y cerrado · Siguiente hito A.6.1 · Torre de la Biblioteca**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -111,7 +111,7 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | A.5.5.3 · Aprobado | Scriptorium de C3. | Reconocer los puestos de copia e iluminación, conservar las pistas y los cinco accesos. |
 | A.5.5.4 · Cerrado | Refectorio de C3. | Reconocer el púlpito sin monjes y comprobar la lectura del prior, el servicio de Pascual y el acceso al leccionario en Sexta. |
 | A.5.5.5 · Aprobado | Cocina de C3. | Reconocer el hogar y la preparación de alimentos sin rótulos. Conservar los tres pasos y el servicio al refectorio. |
-| A.5.6 · En curso, jardín, huerto y cementerio aprobados | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
+| A.5.6 · Aprobado y cerrado | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
 
 ### A.5.3.1 · Proporciones aprobadas en ensayo independiente
@@ -391,6 +391,22 @@ Con estados preparados se repitieron los cruces y las llaves del piloto y se rec
 **Corrección de la verja.** [Detalle exterior, lateral e interior](../referencias/cementerio-a56/conjunto/detalle.png). El muro delantero tapa la hoja sur. Se retiró en C3 la transparencia por proximidad a la verja y se conservó el recorte de Álvar. Galería ampliada a ocho parejas. Repetidos cruces, llaves y siete filas en Chrome, con opacidad máxima de 13/255 en 168 muestras de Sexta y 210 de Maitines. Compilación y 19 pruebas de lógica correctas.
 
 **Aprobación artística del usuario.** Se acepta «Eje sobrio» con las 28 lápidas y la verja corregida. El recuento de M4 sigue abierto. Quedan los demás caminos y el paisaje exterior, el título y los textos estacionales.
+
+### A.5.6 · Caminos abiertos de la meseta · Piloto aprobado · 16 de diciembre
+
+Alternativa A aprobada como dirección. [36 parejas antes y después](../referencias/caminos-a56/piloto/Revision.html) en Chrome a 1366 × 768, Sexta y Maitines, 2×, 3× y 4×, sin candil ni rótulos. Seis posiciones preparadas entre la verja (12, 36), la puerta (24, 39) y el límite sur. El sendero gira ante la capilla. El talud y las copas quedan fuera del paso. Al norte se ve el pavimento pendiente. En Maitines se atenúan especialmente las huellas.
+
+Con tools/caminos-a56.mjs se recorrió el tramo en ambos sentidos y la última fila en ambas franjas. Comprobados los dos accesos, el bloqueo nocturno de la verja sin llave y los cruces con ambas llaves por separado. Fila 45 libre y 46 sólida de X 13 a 23. Opacidad máxima de 13/255 sobre Álvar en 94 muestras de solapamiento en Sexta y 136 en Maitines. Compilación y 19 pruebas correctas. Sin partida completa. El usuario aprobó el piloto y autorizó extenderlo al resto de caminos.
+
+**Conjunto aprobado.** [72 parejas en Chrome](../referencias/caminos-a56/conjunto/Revision.html) con las mismas franjas, resolución y aumentos en doce posiciones. El cruce enlaza con la bajada al camposanto. Se ha cubierto el hueco visible a 2× entre los fondos del huerto y del cementerio. El paso oeste sigue estrecho. En Maitines cuesta más distinguir los surcos y las pisadas.
+
+Con posiciones preparadas se recorrió el circuito en ambos sentidos, las entradas de caballerizas, almacenes por ambos lados y despensa, y la botica con y sin llave. Se repitieron los cruces del piloto y se comprobaron los límites oeste y sur. Sin cambios de mapa, horarios, iluminación de sigilo ni permisos. El usuario aprobó el conjunto.
+
+### A.5.6 · Título y textos estacionales · Aprobados · 16 de diciembre
+
+[Antes](../referencias/titulo-a56/antes.png) · [Portada de C3](../referencias/titulo-a56/despues.png) · [Con partida guardada](../referencias/titulo-a56/continuar-1366.png). La fecha ya indicaba otoño de 1310. El claustro en Sexta acompaña la presentación de Álvar y el encargo del pupitre. Hojas, rocío y cosecha en los murmullos y el saludo nocturno del hortelano. Sin cambios de pistas, testimonios ni horarios. El mapa histórico conserva sus efectos de invierno.
+
+Chrome con partidas de prueba. Menú a 1366 × 768, 1024 × 600 y 390 × 844. Nueva partida, sonido, apertura y cierre de carga, guardado y continuación tras recargar. Corregida la visibilidad de «Continuar partida» sin ranura compatible y repetida la prueba de cambio de mapa. Saludo del hortelano verificado en Maitines con estado preparado. Compilación y 19 pruebas de lógica correctas. El usuario aprobó la portada y los textos estacionales. A.5.6 queda cerrado. El recuento de tumbas de M4 sigue abierto.
 
 ## 4. Torre de la Biblioteca
 

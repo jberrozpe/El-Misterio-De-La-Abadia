@@ -90,12 +90,6 @@ export type MonkWorkActivity =
   | 'apothecary'
   | 'idle';
 
-const NIGHT_MURMURS = [
-  'Qué silencio tan extraño...',
-  '¿Habéis oído pasos?',
-  'La noche está helada...'
-];
-
 export class MonkAgent {
   public readonly def: MonkDefinition;
   public floor: FloorId = 0;
@@ -956,7 +950,7 @@ export class MonkAgent {
       }
 
       const pool = ctx.isNight
-        ? NIGHT_MURMURS
+        ? dialogues.nightMurmurs
         : voice.murmurs;
       this.sayBrief(pool[Math.floor(Math.random() * pool.length)], 2.9);
     }

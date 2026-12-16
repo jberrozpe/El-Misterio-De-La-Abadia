@@ -191,8 +191,8 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
     if (btnTitleAudio) {
       btnTitleAudio.textContent = scene.audio.isMuted()
-        ? '🔇 Sonido: Silenciado'
-        : '🔊 Sonido: Activo';
+        ? 'Sonido silenciado'
+        : 'Sonido activo';
     }
   };
 

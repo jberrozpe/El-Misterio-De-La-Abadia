@@ -40,10 +40,14 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 
 ## Arte y arquitectura
 
+- 16 de diciembre de 2026. Se establecen para toda la abadía los [criterios de ventanas, mesas y adornos de pared](ESTANDAR_VISUAL.md#ventanas-mesas-y-adornos-de-pared). Las ventanas siempre dan al exterior, los objetos de mesa deben distinguirse a escala de juego y los adornos deben verse completos y ocultarse con su muro.
+
+- 16 de diciembre de 2026. Se adopta la transición suave de las celdas para la bajada y la subida de todos los muros retráctiles de la abadía. Véase el [estándar visual](ESTANDAR_VISUAL.md#movimiento-de-los-muros).
+
 **A.5.5.5 · Cocina de C3.** El 16 de diciembre de 2026 se aprueba la [sexta muestra integrada](../referencias/cocina-c3/index.html). El hogar va en el muro de fondo próximo al primer puesto de Pascual. Se conserva libre su espacio de trabajo. La estancia debe distinguirse por su alacena con provisiones, los jamones colgados, verduras y alimentos castellanos y una mesa larga de cocina. La alacena va en la pared del jardín, entre la esquina y la puerta. Debe quedar separación visible entre alacena, mesa larga y utensilios colgados. El jugador aprueba la opción A. El resplandor del hogar es exclusivamente decorativo, sin emisor ni cambios en la exposición o la detección de Álvar.
 
 1. Mantener el pixel art isométrico y aumentar la calidad del detalle.
-2. Ambientar la aventura en el otoño castellano. El título invernal actual queda pendiente de A.5.6. Para el acceso jardín–huerto se elige [B, cierre vegetal próximo](../referencias/acceso-a56/cierre.png), por su integración más natural con el jardín. El usuario aprueba la [muestra jugable B](../referencias/acceso-a56/piloto/Revision.html) el 16 de diciembre. El usuario da por terminados el [jardín y el huerto completos](../referencias/acceso-a56/conjunto/Revision.html) con el mismo cierre vegetal.
+2. Ambientar la aventura en el otoño castellano. El usuario aprobó la [portada con el claustro en Sexta](../referencias/titulo-a56/despues.png) y los textos estacionales de A.5.6. Para el acceso jardín–huerto se elige [B, cierre vegetal próximo](../referencias/acceso-a56/cierre.png), por su integración más natural con el jardín. El usuario aprueba la [muestra jugable B](../referencias/acceso-a56/piloto/Revision.html) el 16 de diciembre. El usuario da por terminados el [jardín y el huerto completos](../referencias/acceso-a56/conjunto/Revision.html) con el mismo cierre vegetal.
 3. Personalizar cada celda según oficio y personalidad.
 4. Conservar habitaciones individuales por su papel en la investigación y el sigilo.
 5. Extender visualmente el paisaje más allá del recinto transitable.
@@ -89,3 +93,7 @@ El jugador puede girar la vista isométrica en pasos de 90° en ambos sentidos, 
 ## Cementerio de C3 · 16 de diciembre de 2026
 
 Aprobado el [Eje sobrio](../referencias/cementerio-a56/conjunto/Revision.html) con 28 lápidas sin inscripciones, camino de tierra y verja oriental oculta parcialmente por el muro. Se conserva el recorte de Álvar. Queda para M4 conciliar las 31 tumbas y el cenotafio previstos en el guion.
+
+## Caminos y paisaje de C3 · 16 de diciembre de 2026
+
+Se aprueba la dirección A, «Caminos abiertos de la meseta». Tierra compactada y vegetación otoñal enlazan con el cementerio. El paisaje se prolonga visualmente fuera del límite jugable. El usuario aprobó el [piloto entre el cementerio y la capilla](../referencias/caminos-a56/piloto/Revision.html) y su extensión a los demás caminos. El usuario aprobó también el [conjunto de caminos y paisaje exterior](../referencias/caminos-a56/conjunto/Revision.html).
