@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**15 de diciembre de 2026 · A.5.5.4 · Refectorio, acabado B integrado en C3**
+**16 de diciembre de 2026 · A.5.6 en curso · Cementerio aprobado · Siguen caminos y paisaje exterior**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -95,7 +95,7 @@ Partida nueva automatizada con teclado, clics, cuaderno y menú de pausa. El con
 
 ## 3. Renovación visual
 
-Prioridad acordada el 14 de diciembre de 2026. Completar primero el estilo de los escenarios según el [estándar visual híbrido](ESTANDAR_VISUAL.md). [Modelos, esfuerzo y prompt del siguiente paso](DIRECCION_DE_HITOS.md). Iglesia y scriptorium aprobados. El acabado B del refectorio está integrado y pendiente del visto bueno artístico.
+Prioridad acordada el 14 de diciembre de 2026. Completar primero el estilo de los escenarios según el [estándar visual híbrido](ESTANDAR_VISUAL.md). [Modelos, esfuerzo y prompt del siguiente paso](DIRECCION_DE_HITOS.md). Iglesia y scriptorium aprobados. El acabado B del refectorio está integrado. Cocina aprobada y cerrada. Jardín y huerto terminados. Cementerio aprobado. Siguen los caminos y el paisaje exterior.
 
 Validar una estancia piloto antes de extender cada cambio. Usar las mismas posiciones, horas y resoluciones para comparar.
 
@@ -109,8 +109,9 @@ Validar una estancia piloto antes de extender cada cambio. Usar las mismas posic
 | A.5.5.1 · Aprobado | Claustro y patio central de C3. | Distinguir pasos, borduras y apoyos tras la lluvia. Seguir a Álvar detrás de la piedra y del árbol. |
 | A.5.5.2 · Aprobado | Iglesia de C3. | Contrastar la nave en Vísperas con la lámina, comprobar el órgano y la posición de Beltrán, seguir el rojo hasta el altar, ver a Álvar tras cada pilar y conservar ambas inspecciones. |
 | A.5.5.3 · Aprobado | Scriptorium de C3. | Reconocer los puestos de copia e iluminación, conservar las pistas y los cinco accesos. |
-| A.5.5.4 · Integrado, en revisión | Refectorio de C3. | Reconocer el púlpito sin monjes y comprobar la lectura del prior, el servicio de Pascual y el acceso al leccionario en Sexta. |
-| A.5.6 | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
+| A.5.5.4 · Cerrado | Refectorio de C3. | Reconocer el púlpito sin monjes y comprobar la lectura del prior, el servicio de Pascual y el acceso al leccionario en Sexta. |
+| A.5.5.5 · Aprobado | Cocina de C3. | Reconocer el hogar y la preparación de alimentos sin rótulos. Conservar los tres pasos y el servicio al refectorio. |
+| A.5.6 · En curso, jardín, huerto y cementerio aprobados | Otoño castellano, huerto, jardín, cementerio y paisaje exterior. | Revisar desde la entrada y el borde del mapa. Actualizar también título y textos estacionales. |
 | A.5.7 | Plano general de la abadía. | Localizar el destino y cambiar de planta sin revelar la solución de la Torre. |
 
 ### A.5.3.1 · Proporciones aprobadas en ensayo independiente
@@ -292,7 +293,38 @@ Sala de 17 × 5 losas en planta baja, identificada como comedor. Las seis mesas 
 
 **Revisión visual.** [comparativa en Chrome](../referencias/Refectorio%20C3%20-%20integrado/Revision.html) sin rótulos ni interfaz, con posición, hora y encuadre preparados a 1366 × 768 y 3×. Tercia, Sexta y Maitines. También Sexta y Maitines a 2× y 4× y en 1920 × 1080 y 2560 × 1440 a 4×. La cámara habitual centra más al novicio. C3 conserva los muros compartidos, puertas automáticas y estancias contiguas. La luz global suaviza el contraste diurno y oscurece más las mesas en Maitines. Se probó el candil. Pascual lleva la bandeja del juego y las posturas de los comensales se animan en cuatro fotogramas.
 
-**Pruebas.** Recorrido de ida y vuelta entre galería y cocina por el pasillo sur durante Sexta. Tres jornadas simuladas sin recolocación entre franjas, 14 monjes sin destinos omitidos y separación mínima de 0,62 losas. Pruebas específicas de puestos, colisiones, lectura con teclado y ratón, diálogo con Gonzalo y carga de una partida anterior simulada. Compilación correcta con aviso de tamaño de paquete y 19 pruebas de lógica superadas. En Chrome pasaron 42 de 46 en la primera ejecución. Cuatro comprobaciones temporales se adaptaron al reloj vigente de 60 s por hora y pasaron al repetirlas por grupos. Pasaron también las tres nuevas del refectorio. Queda abierta únicamente la aprobación artística de la integración.
+**Pruebas.** Recorrido de ida y vuelta entre galería y cocina por el pasillo sur durante Sexta. Tres jornadas simuladas sin recolocación entre franjas, 14 monjes sin destinos omitidos y separación mínima de 0,62 losas. Pruebas específicas de puestos, colisiones, lectura con teclado y ratón, diálogo con Gonzalo y carga de una partida anterior simulada. Compilación correcta con aviso de tamaño de paquete y 19 pruebas de lógica superadas. En Chrome pasaron 42 de 46 en la primera ejecución. Cuatro comprobaciones temporales se adaptaron al reloj vigente de 60 s por hora y pasaron al repetirlas por grupos. Pasaron también las tres nuevas del refectorio.
+
+**Cierre.** Tras aprobar el acabado B, el usuario confirma la integración e indica continuar. Al cierre se repitieron con éxito las tres pruebas específicas en Chrome.
+
+### A.5.5.5 · Cocina de C3 · Aprobada y cerrada
+
+Planta baja, 11 × 5 losas. El mapa incluye dos mesas de cocina, dos conjuntos de barriles y cajas, un pilar central y una antorcha. No aparece la pieza de hogar en la rejilla de la cocina. Verificarlo en Chrome. Observar a Pascual en Laudes y Vísperas y el servicio de Sexta. Mantener los pasos al jardín, la galería baja y el refectorio. Usar el acabado B integrado como referencia de escala, carpintería y vajilla.
+
+**Diagnóstico parcial en Chrome · 15 de diciembre.** En una partida aislada se observó la cocina en Laudes: Pascual estaba junto al pilar y no se reconocía un hogar. Tras saltar a Vísperas se le vio desplazarse por la cocina y el indicador de Álvar señalaba sombra en el punto observado. Son observaciones puntuales, no una verificación de recorridos completos. Pendientes: seguir los recorridos de Laudes y Vísperas, observar las cinco paradas de Sexta, cruzar los tres accesos en ambos sentidos, realizar el acabado visual y preparar capturas comparables sin rótulos a 1366 × 768 y 3× junto a la lámina y el refectorio. El hogar se ubicará en el muro de fondo próximo al primer puesto de Pascual, según la indicación del usuario. No se han modificado rutas, colisiones, horarios ni luz de sigilo.
+
+**15 de diciembre · Muestra integrada en C3.** [Comparativa con Concepto 01 y el refectorio](../referencias/cocina-c3/index.html). Hogar empotrado en el muro del fondo, frente al primer puesto de Pascual. Caldero de hierro, utensilios suspendidos, mesa de hortalizas y mesa de pan sobre las huellas existentes. Enlosado y sillería de C3Materials. Brasas estáticas sin emisor de luz. Sin cambios de mapa, horarios, rutas, colisiones ni sigilo.
+
+**Chrome antes y después.** En partida aislada, con salto al inicio de cada franja, se siguieron las esperas reales de Pascual avanzando la simulación en pasos de 50 ms. Coordenadas redondeadas al centro de losa. Desde (31,5 / 3,5) fue hasta (29,5 / 5,5) en Laudes y (25,5 / 5,5) en Vísperas y regresó en ambas. En Sexta sirvió en (39,5 / 2,5), (45,5 / 2,5), (51,5 / 2,5), (52,5 / 3,5), (46,5 / 2,5) y volvió al inicio. Álvar cruzó en ambos sentidos por (24 / 4), (30 / 7) y (36 / 4) con movimiento por ruta y puertas automáticas en pasos de 25 ms. Repetir con node tools/cocina.mjs. Capturas de 1366 × 768 sin HUD, textos ni conos. La vista 1× usa una cámara de prueba, 3× es el zoom habitual. Compilación con aviso de tamaño y 19 pruebas de lógica superadas.
+
+**Revisión del jugador · 15 de diciembre.** Cruces y transiciones aceptados. Solapamientos aceptados provisionalmente, reabrir si aparece un fallo. La [primera muestra](../referencias/cocina-c3/inicial.png) queda descartada por acabado insuficiente del hogar, caldero, mesas, utensilios, atmósfera e iluminación. Los materiales mejoraron, pero siguen por debajo del estándar.
+
+**[Segunda muestra](../referencias/cocina-c3/segunda.png) · descartada.** Opción A aprobada para la iluminación. Reflejo pintado en la piedra y el suelo sin fuente de luz jugable. Campana encalada, cornisa, arco y caldero con asa y vapor dibujado. Sartén de cobre, ristras y hierbas, mesas con travesaños, paños y jarra. Se repitieron los recorridos y cruces automatizados en Chrome. El jugador señala falta de personalidad, volumen, detalle, provisiones y superficie para cocinar. La aceptación del jugador no implica una prueba automatizada continua de las transiciones.
+
+**[Tercera muestra](../referencias/cocina-c3/tercera.png) · revisión solicitada.** [Galería](../referencias/cocina-c3/index.html). Alacena abierta en la huella del barril y cesta de mimbre en la de las cajas. Mesa adosada de 2,6 losas, con tabla de cortar, queso, garbanzos y verduras. Tres jamones junto a los ajos, berzas y puerros. Pilar de la misma familia que el del refectorio. Se mantienen los dos puestos centrales, la planta y la luz de sigilo. El jugador señala que la alacena toca la mesa y que el extremo de esta coincide con los utensilios. Pide mayor volumen y detalle.
+
+**Cuarta muestra · distribución mejorada, acabado sin aprobar.** [Conjunto y despensa antes y después, referencias y pasos](../referencias/cocina-c3/index.html). Alacena girada al muro del jardín entre la esquina y la puerta, con lateral de cuarterones y herrajes. Se desplaza ligeramente el tablero hacia la esquina y se sube la barra de utensilios. Nueva capa para jambas, arco, molduras y base del hogar. Detalle en el caldero, cobre, madera, paños, cortezas y alimentos. Se conserva la planta y la luz decorativa.
+
+**Chrome.** En partida aislada pasaron los tres ciclos de Pascual y los seis cruces. Álvar recorrió por ruta desde (25,5 / 3,5) hasta (32,5 / 2,5) y volvió pasando por delante de la mesa y del hogar. Revisados ambos puntos a 3×. El pilar se vuelve translúcido al interponerse. Compilación con aviso de tamaño y 19 pruebas de lógica correctas. Quedan la valoración visual de esta muestra, el roce manual junto al mueble girado y la comparación numérica de sigilo. No se repitió la jornada continua.
+
+**16 de diciembre · Quinta muestra de cocina · sin aprobar.** [Vista anterior del hogar](../referencias/cocina-c3/quinta-hogar.png). Se conserva la distribución. La lámina orienta la cal desgastada, los cantos iluminados y el apoyo de los muebles. El refectorio sirve para contrastar juntas, carpintería y vajilla a 3×. Se corrigieron los tres píxeles de desfase de la olla con un eje común para clave, cadena, asa, boca y brasas. Fondo de ladrillo, intradós y hierro a contraluz. Columna propia a resolución nativa con cinco tambores, basa escalonada y capitel tallado. Mesas con faldones, ensambles, vetas y paños. Más contraste entre quesos, vajilla, pan, hojas y barro.
+
+**Pruebas de la quinta muestra.** En Chrome se repitieron los ciclos de Pascual por franja, los accesos en ambos sentidos y el paso por la mesa y el hogar. Se comprobaron cuatro pares de capturas a 3× y la galería a 1× y 3×. Compilación correcta con aviso de tamaño y 19 pruebas de lógica superadas. Se mantiene la transparencia del pilar al acercarse Álvar. No se repitieron la jornada continua ni el roce manual junto a la alacena. En esta pasada no se midió el sigilo. Sin cambios en la luz jugable, los horarios, la planta o las rutas.
+
+**16 de diciembre · Sexta muestra · aprobada por el jugador.** [Alternar quinta y sexta con cámara fija](../referencias/cocina-c3/index.html). La revisión señala apoyos suspendidos y caras posteriores visibles sobre la piedra. Se ha reconstruido la embocadura con profundidad común para basas, jambas, capiteles, arco y vigas. [Diagnóstico de ambas bases](../referencias/cocina-c3/apoyos.png) con la cesta oculta y su sombra visible solo para la inspección. La distribución jugable se mantiene. Se trabajan la cal, las vetas, la porosidad de las losas, el reflejo del hogar y las sombras de pilar y muebles. La luz decorativa del jardín se proyecta en el suelo de cocina solo al abrir el acceso de día.
+
+**Comprobación en Chrome.** Antes y después de la sexta muestra, sin candil y con los monjes en sus puestos iniciales, se comparó el indicador de luz de Álvar en el centro de las 50 losas transitables de cocina en seis franjas. Coincidieron los 300 estados. Las tres franjas diurnas dieron 50 centros iluminados por franja. Vísperas, Completas y Maitines dieron ocho cada una. Se conserva la comprobación en tools/cocina.mjs, junto a los estados del reflejo de la puerta, los ciclos de Pascual, los seis cruces y el recorrido en ambos sentidos frente a la mesa y el hogar. Compilación con aviso de tamaño y 19 pruebas de lógica superadas. Hito cerrado el 16 de diciembre de 2026. Queda sin comprobar el roce manual junto a la alacena. Esta medición no cubre todas las posiciones intermedias ni una jornada continua con los monjes en movimiento.
+
 
 ### A.5.1 · Visibilidad del protagonista · 13 de diciembre de 2026
 
@@ -317,6 +349,48 @@ Sala de 17 × 5 losas en planta baja, identificada como comedor. Las seis mesas 
 - **Comparativas.** Carpeta externa `Hito A.5.2 - Comparativas`, junto a A.5.1. `Comparativas.html` permite alternar resolución, hora y estancia y abrir los originales. Son 168 capturas de Chrome de celda, claustro, iglesia, Biblioteca, jardín, pasillo y escaleras en Sexta y Maitines con candil nocturno. Se usaron posiciones preparadas sin etiquetas, sin completar una partida.
 - **Seguimiento.** En las doce combinaciones se hizo clic desde (71,5 · 2,5) hacia (71,5 · 3,5), se invirtió la marcha con W y se volvió con S hasta los anaqueles. En 1394 fotogramas el centro coincidió con el punto de referencia situado 12 píxeles de mundo por encima de los pies. Se mantuvo el recorte de ambos anaqueles.
 - **Regresión.** Se probaron la rueda, los botones, el teclado, F1, el cuaderno, la pausa, la recarga y el cambio de tamaño. Pasaron 18 pruebas de lógica, 28 de Chrome, TypeScript y la compilación. Vite mantiene el aviso por tamaño del paquete.
+
+### A.5.6 · Acceso jardín–huerto · 16 de diciembre · Muestra aprobada
+
+[Comparativa en navegador](../referencias/acceso-a56/Revision.html) con las capturas del diagnóstico, la lámina y el patio aprobado. Maquetas fijas del jardín en (12,5 · 3,5) a 1366 × 768 y 3×, Sexta sin candil ni rótulos. Bancales bajos, surcos húmedos y tierra pisada que se pierde antes de la tapia. El usuario elige [B, cierre vegetal próximo](../referencias/acceso-a56/cierre.png) por su aspecto más natural e integrado. Las [lomas de A](../referencias/acceso-a56/lomas.png) quedan como comparación.
+
+Antes de integrar B, en Chrome y con posiciones iniciales preparadas, se cruzó la línea gy = 6 por clic en ambos sentidos en gx = 10,5, 12,5 y 14,5.
+
+**Primera muestra jugable B · Aprobada por el usuario.** [Comparativa en Chrome](../referencias/acceso-a56/piloto/Revision.html) con ocho capturas a 1366 × 768 y 3×, sin rótulos ni candil. Misma posición preparada en cada pareja de Sexta y Maitines, desde el jardín (12,5 · 3,5) y el huerto (12,5 · 8,5). Tapia y vegetación fuera de la primera fila, hojas al pie de los árboles, surcos con reflejos estáticos y cuatro variantes de cultivo sobre las casillas bloqueadas existentes. La tierra pisada se desvanece antes del muro. En Maitines cuesta más distinguir los surcos fuera del entorno inmediato de Álvar.
+
+**Pruebas del acceso.** F1 y salto al jardín, ida y vuelta central con teclado en ambas franjas, cruces laterales por clic en Sexta, bloqueo contra la tapia, recorte de la copa y recuperación al salir. En una simulación acelerada de Tercia en Chrome, Pelayo y Domingo entraron en sus animaciones de trabajo en el jardín y el huerto. Sin cambios en planta, colisiones, cámara, horarios ni luz de sigilo. Pasaron la compilación, 19 pruebas de lógica y 49 de navegador. Pendientes los encuentros con el terreno provisional a otras escalas, los demás exteriores, el título y los textos estacionales.
+
+### A.5.6 · Jardín y huerto completos · 16 de diciembre · Aprobados
+
+[Galería de Chrome](../referencias/acceso-a56/conjunto/Revision.html). Se extiende B a las dos zonas. Tapia en ángulo, matorral continuo, brotes bajos transitables al oeste, doce bancales en sus posiciones originales y desgaste junto a los pasos de cocina y galería. El borde sur queda abierto hacia los caminos. El recorte alrededor de Pelayo y Domingo permite distinguir el hábito en las últimas paradas sin hacer desaparecer todo un tramo de muro.
+
+**Comparación visual.** Seis posiciones preparadas a 1366 × 768, Sexta y Maitines a 2×, 3× y 4×. Panoramas adicionales a 1920 × 1080 y 3× y a 2560 × 1440 y 4×. Sin candil ni rótulos. Cuatro parejas de antes y después de la ampliación a 2× en Sexta. En Maitines los surcos y brotes alejados tienen poco contraste. Sin cambios en la cámara ni en la luz de sigilo.
+
+**Jugabilidad.** Coinciden con el piloto las rejillas de paso, solidez y bloqueo de visión de la zona y el estado de iluminación de las 215 casillas transitables en seis franjas. Se probó el bloqueo con teclado en cuatro puntos del perímetro y F1. Con movimiento y puertas simulados por pasos en Chrome se cruzaron en ambos sentidos cocina, galería, jardín–huerto y tres salidas al camino sur. En Tercia se adelantó la rutina hasta cada parada y se situó a Álvar a dos casillas para observar las cuatro de Pelayo y las tres de Domingo, todas con su animación de oficio. No se hizo una partida completa.
+
+**Verificación.** Compilación y 19 pruebas de lógica correctas. Pasaron 49 pruebas de Chrome durante la integración. Tras ajustar el recorte se repitieron nueve pruebas de cámara y oclusión y las comprobaciones específicas de las dos zonas. El usuario da ambas zonas por terminadas. Al cierre se repitieron en Chrome las comprobaciones de rejillas y luz, cruces, siete paradas de oficio, F1 y zoom con posiciones preparadas.
+
+### A.5.6 · Cementerio de C3 · Aprobado · 16 de diciembre
+
+La planta actual tiene 28 lápidas en siete filas y una verja al este en la casilla (12, 36). Comprobar desde el camino exterior si se distingue su estado en Sexta y Maitines. Probar la entrada y el regreso, el cierre nocturno con y sin llave, la visibilidad de Álvar entre lápidas y la lectura del perímetro sin rótulos ni colisiones visibles. Mantener la luz de sigilo y los permisos existentes.
+
+**[Ocho capturas de partida preparada](../referencias/cementerio-a56/diagnostico/Revision.html).** Chrome a 1366 × 768 y 3×, sin candil ni rótulos. Camino, verja, filas y extremo suroeste en Sexta y Maitines. La verja se distingue abierta y cerrada. El pavimento exterior domina el acceso. Las lápidas se repiten y pierden contraste de noche. Al oeste y al sur el suelo acaba en el vacío, aunque los cuatro bordes ensayados impiden el paso.
+
+**Pruebas con estados preparados.** Movimiento por pasos en la escena. En Sexta se entró y salió sin llave. En Maitines se comprobó el bloqueo sin llave y la entrada con la propia y con la maestra por separado. Tras cerrar desde dentro se salió sin llave. Ida y vuelta entre filas en ambas franjas. En un segundo recorrido junto a cuatro lápidas, 180 pasos de simulación por franja, se muestrearon cabeza, torso y pies. En los 14 solapamientos por franja la opacidad máxima de la piedra fue 6/255. Sin partida completa ni recorrido de obtención de llaves.
+
+**Propuesta para el piloto.** Eje sobrio, con tierra pisada, apoyos de piedra y remate vegetal bajo en los límites. El umbral recogido ofrece más intimidad, con mayor riesgo de ocultar la verja. Conservar las 28 posiciones de C3 durante el ensayo. M4 prevé 31 tumbas y un cenotafio. Pendiente acordar cómo conciliar el recuento antes del acabado definitivo. Sin pistas, nombres ni marcas singulares en el piloto.
+
+**Eje sobrio · Piloto aprobado.** [Comparativa en Chrome](../referencias/cementerio-a56/piloto/Revision.html) con los cuatro encuadres del diagnóstico en Sexta y Maitines a 1366 × 768 y 3×. Tierra pisada, verja y jambas, cuatro estelas de la fila gy = 36 y remate suroeste. Las otras 24 conservan su dibujo provisional. En Maitines cuesta apreciar el desgaste a distancia. Pendientes las transiciones con el pavimento provisional.
+
+Con posiciones y llaves preparadas, tools/cementerio-a56.mjs comprobó entrada y regreso en Sexta, bloqueo nocturno, cruce con cada llave y salida por pestillo sin llave. Ida y vuelta junto a la fila en ambas franjas. Opacidad máxima de 13/255 en los solapamientos muestreados sobre cabeza, torso y pies. Compilación y 19 pruebas de lógica correctas. Sin partida completa ni cambios de mapa, permisos, horarios o luz de sigilo.
+
+**Eje sobrio · Conjunto aprobado tras corregir la verja.** [Seis parejas en Chrome](../referencias/cementerio-a56/conjunto/Revision.html) a 1366 × 768 y 3×, sin candil ni rótulos. Tras el visto bueno al piloto se extendieron las cuatro variantes de talla a las 28 posiciones, con cantos claros, remate de piedra a la altura de las jambas y matorral exterior. Se revisaron las esquinas noroeste y sureste tras cubrir el vacío. En Maitines se distinguen mejor los cantos que la talla del frente.
+
+Con estados preparados se repitieron los cruces y las llaves del piloto y se recorrieron las siete filas en ambos sentidos. Máximo de 13/255 de opacidad en 197 muestras de solapamiento en Sexta y 268 en Maitines. Compilación y 19 pruebas de lógica correctas. Pendientes otras escalas y resoluciones y la decisión narrativa de M4. Sin partida completa.
+
+**Corrección de la verja.** [Detalle exterior, lateral e interior](../referencias/cementerio-a56/conjunto/detalle.png). El muro delantero tapa la hoja sur. Se retiró en C3 la transparencia por proximidad a la verja y se conservó el recorte de Álvar. Galería ampliada a ocho parejas. Repetidos cruces, llaves y siete filas en Chrome, con opacidad máxima de 13/255 en 168 muestras de Sexta y 210 de Maitines. Compilación y 19 pruebas de lógica correctas.
+
+**Aprobación artística del usuario.** Se acepta «Eje sobrio» con las 28 lápidas y la verja corregida. El recuento de M4 sigue abierto. Quedan los demás caminos y el paisaje exterior, el título y los textos estacionales.
 
 ## 4. Torre de la Biblioteca
 

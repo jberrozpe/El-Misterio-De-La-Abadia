@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eje sobrio · Cementerio C3</title>
+<style>
+body{background:#1b191b;color:#e5d6bd;font:16px system-ui;margin:3vw auto;width:94%;max-width:1800px}
+h1,h2{font:36px Georgia;margin:.4em 0}h2{font-size:23px;margin-top:1.6em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px}img{width:100%;display:block;margin-top:8px}
+a,small{color:#d8b27e;text-decoration:none}button{background:#39302b;border:1px solid #aa906d;color:inherit;padding:.6em 1em;font:inherit;cursor:pointer}
+nav{position:sticky;top:0;background:#1b191bef;padding:10px 0}
+@media(max-width:700px){section{grid-template-columns:1fr}}
+</style>
+<small>EL MISTERIO DE LA ABADÍA　 /　 C3　 /　 A.5.6</small>
+<h1>Eje sobrio · Cementerio</h1>
+<p>Chrome · 1366 × 768 · 3× · Sin candil ni rótulos · Posiciones preparadas. Pulsa una captura para verla a tamaño real.</p>
+<nav><button>Ver diagnóstico</button>　<span>Muestra jugable</span></nav>
+<main></main>
+<script>
+let before=false;
+function render(){
+document.querySelector('main').innerHTML=['Camino exterior','Verja oriental','Cuarta fila · cuatro estelas','Límite suroeste'].map((title,i)=>
+'<h2>'+title+'</h2><section>'+['Sexta','Maitines'].map(hour=>{
+const path=(before?'../diagnostico/':'')+['acceso','verja','filas','borde'][i]+'-'+hour.toLowerCase()+'.png';
+return '<a href="'+path+'" target="_blank">'+hour+'<img alt="'+title+' · '+hour+'" src="'+path+'"></a>'
+}).join('')+'</section>').join('');
+}
+document.querySelector('button').onclick=function(){before=!before;this.textContent=before?'Ver muestra':'Ver diagnóstico';document.querySelector('span').textContent=before?'Diagnóstico original':'Muestra jugable';render()};
+render();
+</script></html>

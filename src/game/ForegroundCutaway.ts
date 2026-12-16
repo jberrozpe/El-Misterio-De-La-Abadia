@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import type { GameplayConfig } from '../types';
+import type { GameplayConfig, ScreenPoint } from '../types';
 
 type Image = Phaser.GameObjects.Image;
 type Canvas = Phaser.Textures.CanvasTexture;
-type Cut = { original: Phaser.Textures.Texture; canvas: Canvas; x: number; y: number; strength: number; gate: number };
+type Cut = { original: Phaser.Textures.Texture; canvas: Canvas; x: number; y: number; strength: number; gate: number; worker?: ScreenPoint };
 
 // Una ventana común en coordenadas isométricas. Cada pieza conserva su orden,
 // su tinte y el alfa independiente que indica la proximidad de otros monjes.
@@ -18,7 +18,8 @@ export class ForegroundCutaway {
     this.active.delete(sprite);
   }
 
-  update(objects: Image[], player: Image, gate: Image | undefined, config: GameplayConfig['occlusion']): void {
+  update(objects: Image[], player: Image, gate: Image | undefined, config: GameplayConfig['occlusion'],
+         workers?: ReadonlyMap<Image, ScreenPoint>): void {
     const { screenMarginX: rx, screenMarginTop: top, screenMarginBottom: bottom, fadedAlpha } = config;
     const ry = (top + bottom) / 2;
     const px = Math.round(player.x);
@@ -26,11 +27,12 @@ export class ForegroundCutaway {
     const reveal = gate ? Math.min(1, Math.max(0, (100 - Math.hypot(px - gate.x, player.y - gate.y)) / 54)) : 0;
     const minDepth = reveal && gate ? Math.min(player.depth - 70, gate.depth) : player.depth - 70;
     for (const [sprite, cut] of this.active) {
-      if (!sprite.visible || sprite.texture !== cut.canvas || sprite.depth < minDepth) this.release(sprite, cut);
+      if (!sprite.visible || sprite.texture !== cut.canvas || (sprite.depth < minDepth && !workers?.has(sprite))) this.release(sprite, cut);
     }
 
     for (const sprite of objects) {
-      if (!sprite.visible || sprite.depth < minDepth) continue;
+      const worker = workers?.get(sprite);
+      if (!sprite.visible || (sprite.depth < minDepth && !worker)) continue;
       const x = px - Math.round(sprite.x - sprite.displayOriginX);
       const y = py - Math.round(sprite.y - sprite.displayOriginY);
       const { width, height } = sprite;
@@ -41,7 +43,7 @@ export class ForegroundCutaway {
         Math.abs(gate.x - sprite.x) < width / 2 + 44 &&
         Math.abs(gate.y - 14 - sprite.y) < height + 36 ? reveal : 0;
       let cut = this.active.get(sprite);
-      if (!body && !entrance) {
+      if (!body && !entrance && !worker) {
         if (cut) this.release(sprite, cut);
         continue;
       }
@@ -55,7 +57,9 @@ export class ForegroundCutaway {
         this.active.set(sprite, cut);
         sprite.setTexture(canvas.key);
       }
-      if (cut.x === x && cut.y === y && cut.gate === entrance && cut.strength === strength) continue;
+      if (cut.x === x && cut.y === y && cut.gate === entrance && cut.strength === strength &&
+          cut.worker?.x === worker?.x && cut.worker?.y === worker?.y) continue;
+      cut.worker = worker;
       cut.strength = strength;
       cut.x = x;
       cut.y = y;
@@ -63,9 +67,12 @@ export class ForegroundCutaway {
       const ctx = cut.canvas.context;
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(cut.original.getSourceImage() as HTMLCanvasElement, 0, 0);
+      if (worker) {
+        this.clearOval(ctx, x + Math.round(worker.x) - px, y + Math.round(worker.y) - 16 - py, 15, 26, 0.8);
+      }
       if (body) {
         // En el vano estrecho se mantienen las dos jambas como referencia.
-        const doorway = cut.original.key.startsWith('cemetery_gate_');
+        const doorway = cut.original.key.startsWith('cemetery_gate_') || cut.original.key.startsWith('c3_c3-stone_') && width === 96;
         const altar = cut.original.key === 'c3_retablo';
         this.clearOval(ctx, x, y, doorway ? 18 : altar ? 28 : rx,
           doorway ? 33 : altar ? 35 : ry, strength * (1 - fadedAlpha));

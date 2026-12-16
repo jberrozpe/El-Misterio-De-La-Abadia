@@ -32,7 +32,7 @@ function surface(ctx: Canvas) {
   return {put, finish: () => ctx.putImageData(image, 0, 0)};
 }
 
-function field(x: number, y: number, scale: number): number {
+export function field(x: number, y: number, scale: number): number {
   const u = x / scale, v = y / scale;
   const i = Math.floor(u), j = Math.floor(v);
   const sample = (a: number, b: number) => {
@@ -99,7 +99,7 @@ function plaster(t:number,z:number,dark:boolean,plane:number){
 
 // Proyección 2:1. Cada bloque conserva la huella y los 84 píxeles de
 // altura del muro original. Los brazos se solapan únicamente en el nudo.
-export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal = false, height = 84, masonry = false, gallery = false) {
+export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal = false, height = 84, masonry = false, gallery = false, coping = false) {
   const {put, finish} = surface(ctx);
   function block(u: number, v: number, endU: number, endV: number) {
     for (let x = u - endV; x < endU - v; x++) {
@@ -164,6 +164,12 @@ export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal =
         const uWorld = gx * 32 + y + x / 2;
         const vWorld = gy * 32 + y - x / 2;
         const along = mask === 5 ? vWorld : uWorld;
+        if (coping) {
+          const joint = mod(Math.floor(along + height - 84), 16);
+          const cap = ['#766354', '#a28c71', '#b69e80', '#c4ae90', '#d2bc9e'];
+          put(32 + x, y, cap[!joint ? 0 : y === base - height ? 4 : 1 + Math.floor(field(along, y, 2) * 3)]);
+          continue;
+        }
         const across = mask === 5 ? uWorld : vWorld;
         const grain = field(along / 6, across, 1.65);
         put(32 + x, y, y === base - height ? oak[4] : oak[Math.floor(1.45 + grain * 3.2)]);

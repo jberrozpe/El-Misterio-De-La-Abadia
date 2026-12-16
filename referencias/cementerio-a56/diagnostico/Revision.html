@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cementerio · Diagnóstico C3</title>
+<style>body{background:#1d191b;color:#f1dec1;font:16px system-ui;margin:2vw}h1{font:30px Georgia}section{display:grid;grid-template-columns:1fr 1fr;gap:8px}img{width:100%;display:block}h2{grid-column:1/-1;font:20px Georgia;margin:.6em 0 0}a{color:#d7ac73;text-decoration:none}@media(max-width:680px){section{grid-template-columns:1fr}}</style>
+<h1>Cementerio de C3 · Antes del piloto</h1>
+<p>Chrome · 1366 × 768 · 3× · Sin candil ni rótulos · Posiciones preparadas. Pulsa una imagen para ampliarla.</p>
+<section></section>
+<script>
+for(const [id,title] of [['acceso','Camino exterior'],['verja','Verja oriental'],['filas','Entre las lápidas'],['borde','Extremo suroeste']]){
+const section=document.querySelector('section');
+const h=document.createElement('h2');h.textContent=title;section.append(h);
+for(const hour of ['Sexta','Maitines']){
+const a=document.createElement('a');a.textContent=hour;a.href=id+'-'+hour.toLowerCase()+'.png';const img=new Image();img.src=a.href;img.alt=title+' · '+hour;a.append(img);section.append(a)
+}}
+</script></html>

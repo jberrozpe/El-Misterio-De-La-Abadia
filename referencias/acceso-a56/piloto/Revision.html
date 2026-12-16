@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A.5.6 · Paso del jardín al huerto</title>
+<style>
+*{box-sizing:border-box}body{background:#1b1b1a;color:#ebe1d1;margin:24px auto;width:min(96%,1366px);font:16px/1.5 system-ui}h1{font:normal clamp(26px,4vw,40px) Georgia;margin:.2em 0 .45em}
+small,a{color:#ddb77b}nav,section{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}button{color:inherit;background:#302f2b;border:1px solid #62584b;font:inherit;padding:.45em 1em;cursor:pointer}button[aria-pressed=true]{color:#1b1b1a;background:#ddb77b}
+figure{margin:14px 0;position:relative;aspect-ratio:1366/768;background:#111}img{position:absolute;width:100%;image-rendering:pixelated}input{flex:1;accent-color:#ddb77b}figure:fullscreen{display:grid;place-items:center;background:#111}figure:fullscreen img{width:min(100vw,177.8646vh)}p{max-width:90ch}
+</style>
+<small>EL MISTERIO DE LA ABADÍA　 /　 A.5.6　 /　 PRIMERA MUESTRA JUGABLE · B</small>
+<h1>El paso del jardín al huerto</h1>
+<nav><div><button id="jardin">Jardín</button><button id="huerto">Huerto</button></div>
+<div><button id="sexta">Sexta</button><button id="maitines">Maitines</button></div>
+<div><button id="antes">Antes</button><button id="despues">Después</button></div>
+<button onclick="document.querySelector('figure').requestFullscreen()">Ampliar</button></nav>
+<figure><img alt="Antes"><img alt="Después"></figure>
+<section>Antes<input type="range" min="0" max="100" value="100" aria-label="Porcentaje de la muestra nueva">Después</section>
+<p><small id="info"></small></p>
+<p>Usa las flechas izquierda y derecha para alternar el antes y el después, incluso en pantalla completa. El deslizador permite superponer las capturas. Con Esc vuelves a esta vista.</p>
+<p>Desde el jardín, sigue la tierra pisada hacia abajo a la izquierda. Desde el huerto, busca el claro entre los árboles. En Maitines fíjate en el espacio entre las hojas de las coles y los pies de Álvar.</p>
+<a href="../Revision.html">Composición B y lámina de referencia</a>
+<script>
+let room='jardin',hour='sexta'
+const [oldView,newView]=document.images,slider=document.querySelector('input')
+function render(){
+ const name=room+'-'+hour+'-'
+ oldView.src=name+'antes.png'
+ newView.src=name+'despues.png'
+ newView.style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'
+ for(const button of document.querySelectorAll('button[id]'))button.setAttribute('aria-pressed',[room,hour,slider.value==='100'?'despues':slider.value==='0'?'antes':null].includes(button.id))
+ document.querySelector('#info').textContent='Chrome · 1366 × 768 · 3× · Sin candil ni rótulos · Posición preparada (12,5 · '+(room==='jardin'?'3,5':'8,5')+')'
+}
+for(const button of document.querySelectorAll('button[id]'))button.onclick=()=>{
+ const id=button.id
+ if(['jardin','huerto'].includes(id))room=id
+ else if(['sexta','maitines'].includes(id))hour=id
+ else slider.value=id==='antes'?0:100
+ render()
+}
+slider.oninput=render
+document.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ slider.value=e.key==='ArrowLeft'?0:100
+ render()
+}
+render()
+</script></html>

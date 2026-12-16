@@ -1,3 +1,4 @@
+import * as kitchen from './KitchenArt';
 import { cellDesigns, detail } from './CellArt';
 import Phaser from 'phaser';
 import type { FloorMapData, ZoneData } from '../types';
@@ -21,6 +22,8 @@ export class C3Art {
   private sun: Image[] = [];
   private windows: Image[] = [];
   private dividerArt = new Map<ZoneData, Image[]>();
+  private gardenDoor?: Image;
+  private kitchenDaylight?: Image;
   private night = false;
   private eveningGlass?: Image;
   private reflections: Image[] = [];
@@ -86,8 +89,12 @@ export class C3Art {
   }
 
   pavement(x: number, y: number, code: string, fallback: string) {
-    if (this.floor.id === 0 && code === 'I' && zoneAt(this.floor,x+.5,y+.5)?.id === 'scriptorium')
-      code = 'S';
+    const room = this.floor.id === 0 ? zoneAt(this.floor,x+.5,y+.5)?.id : undefined;
+    if (room === 'cocina') return this.texture('kfloor_'+x+'_'+y,64,36,c=>{
+      art.pavement(c,x,y,false);
+      kitchen.reflection(c,x,y);
+    });
+    if (room === 'scriptorium' && code === 'I') code = 'S';
     if (code !== 'C' && code !== 'S') return fallback;
     const clay = code === 'C';
     const u = x % 6,
@@ -105,17 +112,28 @@ export class C3Art {
 
   wall(sprite: Image, x: number, y: number, mask: number, portal = false) {
     const stone = this.floor.id === 0;
+    const cemetery = stone && !portal && (
+      (x === 12 && y >= 27 && y <= 45) || (y === 27 && x >= 1 && x < 12)
+    );
     const gallery = stone && !portal && (
       (x === 36 && y >= 17 && y <= 32) || (y === 17 && x >= 37 && x <= 53)
     );
     const u = x % 6,
       v = (y + 5) % 6;
     const key = (height: number) =>
-      this.texture([gallery ? 'gallery' : stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
-        art.wall(c, u, v, mask, portal, height, stone, gallery),
+      this.texture([cemetery ? 'cemetery' : gallery ? 'gallery' : stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
+        art.wall(c, u, v, mask, portal, cemetery ? Math.round(16 + (height - 16) * 32 / 68) : height, stone, gallery || cemetery, cemetery),
       );
     const lancet = stone && !portal && y === 33 && church.lights.includes(x);
-    const high = lancet ? this.texture('lancet_' + x, 64, 116, c => {
+    // La chimenea comparte profundidad, recorte y retirada con cada sillar.
+    const fire = stone && !portal && y === 1 && x >= 25 && x <= 35;
+    const high = fire ? this.texture('fire_'+x,64,116,c=>{
+      art.wall(c,u,v,mask,false,84,true);
+      c.globalCompositeOperation = 'source-atop';
+      c.translate(32-32*(x-31),103-16*(x-31));
+      kitchen.hearth(c);
+      kitchen.hams(c);
+    }) : lancet ? this.texture('lancet_' + x, 64, 116, c => {
       art.wall(c, u, v, mask, false, 84, true);
       church.lancet(c, x % 6);
     }) : portal && (stone || mask !== 10) ? sprite.texture.key : key(84);
@@ -132,6 +150,7 @@ export class C3Art {
   }
 
   door(sprite: Image, x: number, y: number) {
+    if (this.floor.id === 0 && x === 24 && y === 4) this.gardenDoor = sprite;
     const room = [y - 1, y + 1].map((row) => zoneAt(this.floor, x, row)).find((z) => z?.id.startsWith('celda'));
     if (room?.id.startsWith('celda') && this.floor.id > 0) {
       this.doors.set(sprite, room);
@@ -144,7 +163,44 @@ export class C3Art {
     return this.active && this.doors.get(sprite) === this.active ? 0.28 : 1;
   }
 
+  cemeteryGate(sprite: Image, open: boolean) {
+    sprite.setTexture(this.piece('c3-stone', open ? 144 : 48, 64, 96, 96)).setOrigin(0.5, 72 / 96);
+  }
+
   furniture(sprite: Image, x: number, y: number, code: string, extended: boolean) {
+    if (this.floor.id === 0 && code === 'v' && x >= 3 && x <= 9 && y >= 30 && y <= 42) {
+      const variant = ((x - 3) / 2 + [1, 3, 2, 0, 3, 1, 2][(y - 30) / 2]) % 4;
+      sprite.setTexture(this.piece('c3-stone', 24 + 48 * variant, 0, 48, 56));
+      return;
+    }
+    if (this.floor.id === 0 && x >= 1 && x < 24 && y >= 1 && y < 11) {
+      if (code === 'j') {
+        sprite.setTexture(this.piece('c3-garden', 72, 0, 144, 160)).setOrigin(0.5, 136 / 160);
+      } else if (code === 'p') {
+        sprite.setTexture(this.piece('c3-garden', 216, 96, 64, 64)).setOrigin(0.5, 44 / 64);
+      } else if (code === 'c') {
+        const variant = (x + y) % 4;
+        sprite.setTexture(this.piece('c3-beds', 36 + 72 * variant, 0, 72, 56)).setOrigin(0.5, 34 / 56);
+      }
+      return;
+    }
+    if (this.floor.id === 0 && code === 'V' && x === 30 && y === 4) {
+      sprite.setTexture(this.texture('kitchenPier',72,116,kitchen.pier));
+      return;
+    }
+    if (this.floor.id === 0 && code === 'b' && y === 2 && (x === 25 || x === 33)) {
+      if (x === 25) {
+        // Frente hacia el este. El fondo queda pegado al muro del jardín.
+        sprite.setTexture(this.texture('pantry',72,112,kitchen.cupboard)).setOrigin(57/72,87/112)
+          .setPosition(sprite.x+4,sprite.y+2);
+      }
+      else sprite.setTexture(this.texture('harvest',68,80,kitchen.basket)).setOrigin(28/68,58/80);
+      return;
+    }
+    if (this.floor.id === 0 && code === 'w' && zoneAt(this.floor,x+.5,y+.5)?.id === 'cocina') {
+      sprite.setTexture(this.texture('prep_'+x,72,68,c=>kitchen.table(c,x===33))).setOrigin(.5,48/68);
+      return;
+    }
     if (this.floor.id === 0 && zoneAt(this.floor,x+.5,y+.5)?.id === 'scriptorium') {
       const desk = study.deskAt(x,y);
       if (code === 'H') {
@@ -261,6 +317,35 @@ export class C3Art {
 
   decorate(objects: Image[]) {
     if (this.floor.id === 0) {
+      // Tapia fuera de la fila transitable. Las plantas conservan su propia profundidad.
+      objects.push(this.scene.add.image(-704, -256, 'c3-access').setOrigin(0).setDepth(-1500));
+      objects.push(this.scene.add.image(-1952, 64, 'c3-earth').setOrigin(0).setDepth(-1500));
+      // Franjas estrechas para que el jugador pueda pasar delante de cada tramo del muro.
+      const alongWall = (name:string, gx:number, gy:number, left:number, right:number,
+                         offset:number, paint:Painter) => {
+        const pos = gridToIso(gx,gy);
+        // Resolver una sola vez el volumen íntegro antes de separar las franjas de profundidad.
+        const panel = document.createElement('canvas');
+        panel.width = right-left;
+        panel.height = 192;
+        const context = panel.getContext('2d')!;
+        context.translate(-left,120);
+        paint(context);
+        for (let dx=left; dx<right; dx+=8) {
+          const key = this.texture(name+dx,8,192,c=>{
+            c.drawImage(panel,dx-left,0,8,192,0,0,8,192);
+          });
+          objects.push(this.scene.add.image(pos.x+dx,pos.y+offset,key).setOrigin(0,120/192)
+            .setDepth(isoDepth(gx+dx/32,2.85,0)));
+        }
+      };
+      alongWall('workbench_',25.875,1.66,-24,88,0,kitchen.workbench);
+      alongWall('arch_',31.5,1.5,-64,56,3,kitchen.surround);
+      const threshold = gridToIso(25,4.5);
+      this.kitchenDaylight = this.scene.add.image(threshold.x,threshold.y,
+        this.texture('gardenBounce',160,112,kitchen.gardenLight))
+        .setOrigin(32/160,16/112).setDepth(-1510).setAlpha(0);
+      objects.push(this.kitchenDaylight);
       this.decorateStudy(objects);
       this.decorateRefectory(objects);
       this.texture('copy_hand',24,32,c => study.writingHand(c,false));
@@ -498,6 +583,8 @@ export class C3Art {
       const key = keys[lectern ? Number(reading) : night ? 2 : Number(meal)];
       if (image.texture.key !== key) image.setTexture(key);
     }
+    if (this.gardenDoor && this.kitchenDaylight)
+      this.kitchenDaylight.setAlpha(!night && !this.gardenDoor.visible ? (meal ? 1 : .65) : 0);
     this.eveningGlass?.setAlpha(vespers ? 1 : 0);
     const room = zoneAt(this.floor, x, y);
     for (const window of this.studyGlass) window.setVisible(room?.id !== 'claustro');

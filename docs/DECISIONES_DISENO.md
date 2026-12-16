@@ -1,6 +1,6 @@
 # Decisiones de diseño · A.4.4
 
-**Corte del 15 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+**Corte del 16 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
 
 ## Iglesia de C3 · 15 de diciembre de 2026
 
@@ -12,7 +12,7 @@ Elegida la opción B. Los primeros destinos de Lope e Íñigo pasan respectivame
 
 ## Refectorio de C3 · 15 de diciembre de 2026
 
-Aprobado el acabado B de la muestra independiente. Conservar la relación entre el púlpito, el leccionario y las bancadas al integrarla en C3. La integración mantiene la separación aprobada entre atril y primera mesa, diez puestos en tres bancadas y las dos puertas funcionales. Pendiente el visto bueno sobre las capturas de C3.
+Aprobado el acabado B de la muestra independiente. Conservar la relación entre el púlpito, el leccionario y las bancadas al integrarla en C3. La integración mantiene la separación aprobada entre atril y primera mesa, diez puestos en tres bancadas y las dos puertas funcionales. Con el acabado aprobado y la integración confirmada, se continúa con la cocina.
 
 ## Jugabilidad
 
@@ -40,8 +40,10 @@ Desde A.4.3, los guardados nuevos conservan los trayectos, la vigilancia y las p
 
 ## Arte y arquitectura
 
+**A.5.5.5 · Cocina de C3.** El 16 de diciembre de 2026 se aprueba la [sexta muestra integrada](../referencias/cocina-c3/index.html). El hogar va en el muro de fondo próximo al primer puesto de Pascual. Se conserva libre su espacio de trabajo. La estancia debe distinguirse por su alacena con provisiones, los jamones colgados, verduras y alimentos castellanos y una mesa larga de cocina. La alacena va en la pared del jardín, entre la esquina y la puerta. Debe quedar separación visible entre alacena, mesa larga y utensilios colgados. El jugador aprueba la opción A. El resplandor del hogar es exclusivamente decorativo, sin emisor ni cambios en la exposición o la detección de Álvar.
+
 1. Mantener el pixel art isométrico y aumentar la calidad del detalle.
-2. Ambientar la aventura en el otoño castellano. El título invernal actual queda pendiente de A.5.6.
+2. Ambientar la aventura en el otoño castellano. El título invernal actual queda pendiente de A.5.6. Para el acceso jardín–huerto se elige [B, cierre vegetal próximo](../referencias/acceso-a56/cierre.png), por su integración más natural con el jardín. El usuario aprueba la [muestra jugable B](../referencias/acceso-a56/piloto/Revision.html) el 16 de diciembre. El usuario da por terminados el [jardín y el huerto completos](../referencias/acceso-a56/conjunto/Revision.html) con el mismo cierre vegetal.
 3. Personalizar cada celda según oficio y personalidad.
 4. Conservar habitaciones individuales por su papel en la investigación y el sigilo.
 5. Extender visualmente el paisaje más allá del recinto transitable.
@@ -83,3 +85,7 @@ El jugador puede girar la vista isométrica en pasos de 90° en ambos sentidos, 
 | Antes de B | ¿Quién traicionó a Gerardo, por qué eligió a esos testigos, qué sobrevivió y quién lo sabía? ¿Qué desea alterar Raniero? ¿Cómo se transmite la Paleta y qué cuesta restituir los nombres? ¿Cómo se recupera el texto del folio? |
 
 **Criterio editorial de A.4.0.** Se mantienen S1, I1, P2, P3 y P6 como requisitos del guion previo y se protegen frente al archivado. P1, P4, P5 e I2 siguen siendo opcionales. Revisar la disponibilidad de sus fuentes antes de implementar B. La identidad del traidor sigue sin asignarse.
+
+## Cementerio de C3 · 16 de diciembre de 2026
+
+Aprobado el [Eje sobrio](../referencias/cementerio-a56/conjunto/Revision.html) con 28 lápidas sin inscripciones, camino de tierra y verja oriental oculta parcialmente por el muro. Se conserva el recorte de Álvar. Queda para M4 conciliar las 31 tumbas y el cenotafio previstos en el guion.

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>C3 · Cocina y refectorio</title>
+<style>
+body{background:#1d191b;color:#eddfca;margin:2.5vw;font:16px system-ui}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:22px}
+h1{font:32px Georgia;margin-bottom:12px}
+img{width:100%;display:block;margin-top:8px;image-rendering:pixelated}
+button{color:inherit;background:#403333;padding:10px 18px;border:1px solid #84644e;cursor:pointer;font:inherit}
+[aria-pressed=true]{background:#e5b678;color:#211918}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:18px}
+a{color:inherit}p{color:#d7bda0}
+#pair{max-width:1366px;margin:0 auto 30px}
+#pair img{cursor:ew-resize}
+#pair a{float:right}#pair strong{color:#ffcb8b}
+</style>
+<h1>La cocina de C3 · Sexta muestra</h1>
+<section id="pair">
+<p>Comparación a 3× · Pulsa sobre la imagen para cambiar de versión sin mover la cámara.</p>
+<nav id="angles"></nav>
+<a id="full" target="_blank">Abrir original</a>
+<strong id="version"></strong>
+<img id="slide" tabindex="0" role="button" alt="Alternar quinta y sexta muestra">
+</section>
+<details><summary>Diagnóstico a 3× · Ambos apoyos sin la cesta</summary>
+<p>Se oculta la cesta solo en esta captura. Su sombra permanece en el enlosado.</p>
+<a href="apoyos.png"><img alt="Detalle de los dos zócalos" src="apoyos.png"></a></details>
+<h1>Galería de la sexta muestra</h1>
+<nav id="zoom"><button onclick="show(1)">1×</button><button onclick="show(3)">3×</button>　1366 × 768 · Pulsa para abrir cada captura.</nav>
+<main></main>
+<p><a href="inicial.png">Primera muestra</a> · <a href="segunda.png">Segunda muestra</a> · <a href="tercera.png">Tercera muestra</a> · <a href="cuarta-conjunto.png">Cuarta muestra</a></p>
+<script>
+const slide=document.querySelector('#slide')
+const views={conjunto:'Conjunto',hogar:'Hogar y olla',sexta:'Columna y mesas',despensa:'Alacena y mesa larga',visperas:'Vísperas'}
+let current='hogar',previous=false
+function render(){
+  document.querySelectorAll('#angles button').forEach(b=>b.setAttribute('aria-pressed',b.value===current))
+  document.querySelector('#version').textContent=(previous?'Quinta':'Sexta')+' muestra · '+views[current]
+  document.querySelector('#full').href=slide.src=previous?'quinta-'+current+'.png':current+'3.png'
+}
+for(const [id,title] of Object.entries(views)){
+ const b=document.createElement('button')
+ b.textContent=title;b.value=id;b.onclick=()=>{current=id;previous=false;render()}
+ document.querySelector('#angles').appendChild(b)
+}
+slide.onclick=()=>{previous=!previous;render()}
+slide.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slide.click()}}
+render()
+function show(z){
+ document.querySelectorAll('#zoom button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===z+'×'))
+ document.querySelector('main').replaceChildren()
+ for(const [name,file] of [
+  ['Cocina · Sexta','sexta'],['Refectorio integrado · Sexta','comedor'],
+  ['Alacena y mesa larga','despensa'],['Concepto 01 · Otoño castellano','../../docs/referencias/concepto-01-otono-castellano.png'],
+  ['Conjunto','conjunto'],['Desde la puerta del jardín','jardin'],
+  ['Hogar y caldero','hogar'],['Paso junto al hogar','paso'],
+  ['Paso junto a la mesa','mesa'],['Cocina · Laudes','cocina'],['Cocina · Vísperas','visperas']
+ ]){
+ const url=file.endsWith('.png')?file:file+z+'.png'
+ document.querySelector('main').insertAdjacentHTML('beforeend','<section>'+name+'<a href="'+url+'"><img alt="'+name+'" src="'+url+'"></a></section>')
+ }}
+show(3)
+</script></html>

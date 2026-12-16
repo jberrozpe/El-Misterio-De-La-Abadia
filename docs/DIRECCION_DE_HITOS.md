@@ -1,6 +1,6 @@
 # Dirección de hitos y uso de modelos
 
-**Orden acordado.** Completar el estilo visual de los escenarios antes de reanudar las demás auditorías. Iglesia y scriptorium aprobados. El refectorio ya incorpora el acabado B y queda pendiente de revisión artística. El [plan](PLAN_DESARROLLO.md) mantiene la secuencia de A.5, la Torre A.6 y las auditorías 4 a 10. Consultar objetos, personajes y luz necesarios para que cada estancia funcione forma parte de su diseño.
+**Orden acordado.** Completar el estilo visual de los escenarios antes de reanudar las demás auditorías. Iglesia y scriptorium aprobados. Refectorio integrado y cerrado. Cocina aprobada y cerrada. Jardín y huerto terminados. Cementerio aprobado. Siguen los caminos y el paisaje exterior de A.5.6. El [plan](PLAN_DESARROLLO.md) mantiene la secuencia de A.5, la Torre A.6 y las auditorías 4 a 10. Consultar objetos, personajes y luz necesarios para que cada estancia funcione forma parte de su diseño.
 
 ## Cómo repartir el trabajo
 
@@ -33,8 +33,8 @@ Orientación inicial para el diagnóstico cuando toque cada una. Presentar los h
 | 9 | Música y ambiente | GPT-6.2 Sol · medio |
 | 10 | Rendimiento y estabilidad | GPT-6.2 Sol · alto si hay que aislar fallos intermitentes, medio para mediciones |
 
-## Siguiente paso · A.5.5.4 · Revisar el refectorio integrado
+## Siguiente paso · A.5.6 · Caminos y paisaje exterior de C3
 
-**Mismo chat del refectorio · GPT-6.2 Sol · esfuerzo medio.**
+**Chat nuevo · GPT-6.1 Terra · esfuerzo medio.**
 
-> Revisa exclusivamente A.5.5.4 en referencias/Refectorio C3 - integrado/Revision.html. Compara la lectura, el servicio y la luz de C3 con la muestra B en Tercia, Sexta y Maitines. Recoge el visto bueno o los ajustes artísticos antes del cierre. No avances a otra estancia.
+> Diagnostica los caminos y el paisaje exterior pendientes de C3 en A.5.6. Consulta el plan, el estándar visual híbrido y las referencias aprobadas del jardín, huerto y cementerio. En Chrome, compara Sexta y Maitines desde los accesos, cruces y bordes del mapa. Identifica cortes del terreno, problemas de orientación y obstáculos que oculten a Álvar. Propón un tramo piloto y dos composiciones con una recomendación. Presenta capturas sin modificar el juego.

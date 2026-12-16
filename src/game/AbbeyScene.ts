@@ -366,6 +366,10 @@ export class AbbeyScene extends Phaser.Scene {
       this.load.image('c3-furniture', new URL('../../assets/muebles-c3.png', import.meta.url).href);
       this.load.image('c3-arcade', new URL('../../assets/arqueria-c3.png', import.meta.url).href);
       this.load.image('c3-garden', new URL('../../assets/jardin-c3.png', import.meta.url).href);
+      this.load.image('c3-access', new URL('../../assets/acceso-c3.png', import.meta.url).href);
+      this.load.image('c3-earth', new URL('../../assets/cementerio-tierra.png', import.meta.url).href);
+      this.load.image('c3-stone', new URL('../../assets/cementerio-piedra.png', import.meta.url).href);
+      this.load.image('c3-beds', new URL('../../assets/bancales-c3.png', import.meta.url).href);
       this.load.image('c3-cloister', new URL('../../assets/pavimento-c3.png', import.meta.url).href);
     }
   }
@@ -1029,14 +1033,15 @@ export class AbbeyScene extends Phaser.Scene {
                 });
               }
               if (sc === 'j') {
+                const gardenTree = art && !art.inCloister(gx, gy) && spr.height === 160;
                 occludables.push({
                   sprite: spr,
                   gx: targetGx,
                   gy: targetGy,
                   screenX: targetPos.x,
                   screenY: targetPos.y,
-                  occludeHeight: 68,
-                  occludeHalfWidth: 26,
+                  occludeHeight: gardenTree ? 128 : 68,
+                  occludeHalfWidth: gardenTree ? 62 : 26,
                   currentAlpha: 1
                 });
               }
@@ -1823,6 +1828,7 @@ export class AbbeyScene extends Phaser.Scene {
 
       // 2c. Configurar puertas con cerradura (en ambas plantas, incluyendo puertas de hierro y verjas nocturnas)
       const grouped = new Map<string, DoorLockGroup>();
+      let gate: Phaser.GameObjects.Image | undefined;
       for (const door of floorData.doors ?? []) {
         if (!door.lockGroupId || (!door.startsLocked && !door.nightOnlyLock) || !door.requiredKeyId) {
           continue;
@@ -1861,6 +1867,9 @@ export class AbbeyScene extends Phaser.Scene {
           if (door.doorStyle === 'gate') {
             const closedGate = this.add.image(dPos.x, dPos.y, 'cemetery_gate_closed');
             closedGate.setOrigin(0.5, 62 / 80);
+            // Solo el mapa original necesita abrir una ventana en el muro para ver el vano.
+            if (!art) gate = closedGate;
+            art?.cemeteryGate(closedGate, false);
             closedGate.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 10));
             closedGate.setVisible(!grp.isOpen);
             displayObjects.push(closedGate);
@@ -1868,7 +1877,8 @@ export class AbbeyScene extends Phaser.Scene {
 
             const openGate = this.add.image(dPos.x, dPos.y, 'cemetery_gate_open');
             openGate.setOrigin(0.5, 62 / 80);
-            openGate.setDepth(isoDepth(door.gx + 0.5, door.gy + 0.5, 10));
+            art?.cemeteryGate(openGate, true);
+            openGate.setDepth(closedGate.depth);
             openGate.setVisible(grp.isOpen);
             displayObjects.push(openGate);
             grp.openSprites?.push(openGate);
@@ -1934,7 +1944,7 @@ export class AbbeyScene extends Phaser.Scene {
         displayObjects,
         occludables,
         foreground: displayObjects.filter(obj => obj.depth >= 0),
-        gate: displayObjects.find(obj => obj.texture.key === 'cemetery_gate_closed'),
+        gate,
         zoneLabels,
         torches: []
       });
@@ -3155,11 +3165,16 @@ export class AbbeyScene extends Phaser.Scene {
     const slot = this.lightingData.slots[this.slotIndex].id;
     fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt, slot === 'visperas',
       slot === 'sexta', this.monks.some(m => m.reading));
-    this.cutaway.update(fs.foreground, this.playerSprite, fs.gate, this.gameplay.occlusion);
-
+    const inGardens = fs.art && this.currentFloor === 0 &&
+      (this.currentZoneId === 'jardin' || this.currentZoneId === 'huerto');
+    const workers = inGardens ? new Map<Phaser.GameObjects.Image, {x: number; y: number}>() : undefined;
     const visibleMonks = this.monks
       .filter((m) => m.floor === this.currentFloor)
-      .map((m) => ({ depthKey: m.gx + m.gy, iso: gridToIso(m.gx, m.gy) }));
+      .map((m) => ({
+        depthKey: m.gx + m.gy, iso: gridToIso(m.gx, m.gy),
+        tending: inGardens && m.gx < 24 && m.gy < 11 &&
+          (m.activeWork === 'gardening' || m.activeWork === 'farming')
+      }));
 
     for (const item of fs.occludables) {
       const itemDepthKey = item.gx + item.gy;
@@ -3171,6 +3186,9 @@ export class AbbeyScene extends Phaser.Scene {
         const maxDx = item.occludeHalfWidth + 8;
         if (dx < maxDx && dy > -4 && dy < item.occludeHeight) {
           const t = 1 - dx / maxDx;
+          // Los puestos junto a cocina y galería quedan detrás del siguiente tramo de muro.
+          if (m.tending && item.gx >= 24 && item.occludeHeight === 98)
+            workers?.set(item.sprite, m.iso);
           const base = Math.max(0.6, item.minAlpha ?? 0.6);
           targetAlpha = Math.min(targetAlpha, Phaser.Math.Linear(1, base, t * t * (3 - 2 * t)));
         }
@@ -3182,6 +3200,7 @@ export class AbbeyScene extends Phaser.Scene {
       );
       item.sprite.setAlpha(item.currentAlpha * (fs.art?.doorOpacity(item.sprite) ?? 1));
     }
+    this.cutaway.update(fs.foreground, this.playerSprite, fs.gate, this.gameplay.occlusion, workers);
   }
 
   private getCurrentSlotDurationSeconds(): number {

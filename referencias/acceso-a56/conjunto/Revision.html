@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardín y huerto · A.5.6</title>
+<style>
+*{box-sizing:border-box}body{max-width:1640px;margin:2.5vw auto;padding:0 3vw;background:#1a1b19;color:#eee4d3;font:16px/1.5 system-ui}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,a,figcaption{color:#d5b686}h1{font:normal clamp(30px,4vw,48px) Georgia;margin:.18em 0 .4em}button,select{font:inherit;color:inherit;background:#302f2b;border:1px solid #62584b;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{color:#1b1b19;background:#e0bb82}nav{padding:16px 0;border-block:1px solid #524738}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:16px}figure{margin:0}img{width:100%;display:block;cursor:zoom-in;image-rendering:pixelated;background:#111}figcaption{margin:16px 0 7px}dialog{border:none;background:#101110;padding:0;max-width:100vw;max-height:100vh}dialog::backdrop{background:#111e}dialog img{width:min(100vw,177.8646vh);cursor:zoom-out}p{max-width:92ch;margin:1.3em 0}footer{border-top:1px solid #524738;padding-top:1em}button:focus-visible,select:focus-visible,img:focus-visible{outline:2px solid white}
+</style>
+<header><div><small>A.5.6　/　OTOÑO CASTELLANO　 ·　 REVISIÓN EN CHROME</small><h1>Jardín y huerto</h1></div><a href="../piloto/Revision.html">Ver la muestra B aprobada</a></header>
+<nav><div><button id="luz">Sexta y Maitines</button><button id="oficio">Tercia</button><button id="antes">Antes y después</button></div><select aria-label="Encuadre"></select><div id="zoom"></div></nav>
+<main class="pair"></main>
+<p id="note"></p>
+<footer><small>Sin rótulos ni candil · Posiciones preparadas · Pulsa una imagen para ampliarla. Usa las flechas para alternar las tomas y Esc para volver.</small><a href="../Revision.html">Lámina y composición</a></footer>
+<dialog><img alt=""></dialog>
+<script>
+const places={
+ esquina:['Esquina del jardín','La tapia gira en el límite del mapa. Las hierbas crecen al pie de la piedra y el centro queda libre.'],
+ huerto:['Bancales del oeste','Los brotes bajos dejan pasar a Álvar. Las coles ocupan las casillas bloqueadas de siempre.'],
+ cocina:['Puerta de la cocina','La tierra pisada se ensancha ante la puerta. Sigue el desgaste desde el jardín hacia la cocina.'],
+ galeria:['Galería baja','El suelo trabajado deja una zona despejada ante la puerta automática de la galería.'],
+ jardin:['Paso central','La tierra pisada pierde intensidad antes del muro, como en la muestra B.'],
+ sur:['Salida del huerto','Desde el huerto se puede volver al jardín o salir hacia los caminos por el borde inferior.'],
+ panorama:['Vista amplia','Comparación adicional con la cámara alejada en pantallas grandes.']
+}
+const main=document.querySelector('main'),select=document.querySelector('select'),dialog=document.querySelector('dialog'),zoom=document.querySelector('#zoom')
+let mode='luz',z=2,wide=1920,current=0
+function enlarge(i){
+ const list=main.querySelectorAll('img')
+ current=(i+list.length)%list.length
+ const big=dialog.querySelector('img')
+ big.src=list[current].src
+ big.alt=list[current].alt
+ if(!dialog.open)dialog.showModal()
+}
+dialog.onclick=()=>dialog.close()
+document.onkeydown=e=>{
+ if(dialog.open && ['ArrowLeft','ArrowRight'].includes(e.key))enlarge(current+(e.key==='ArrowRight'?1:-1))
+}
+function frame(src,label){
+ const f=document.createElement('figure'),cap=document.createElement('figcaption'),img=document.createElement('img'),i=main.children.length
+ cap.textContent=label
+ img.alt=label
+ img.src=src+'.png'
+ img.tabIndex=0
+ img.onclick=()=>enlarge(i)
+ img.onkeydown=e=>{if(e.key==='Enter')enlarge(i)}
+ f.append(cap,img);main.append(f)
+}
+function render(){
+ main.replaceChildren();zoom.replaceChildren()
+ const key=select.value,pan=key==='panorama'
+ let text=''
+ if(mode==='oficio'){
+  const pelayo=key==='jardinero'
+  const posts=pelayo?['11,5 · 4,5','17,5 · 4,5','5,5 · 4,5','23,5 · 5,5']:['12,5 · 10,5','17,5 · 8,5','22,5 · 10,5']
+  posts.forEach((point,i)=>frame(key+i,(pelayo?'Pelayo':'Domingo')+'　/　Parada '+(i+1)+'　·　('+point+')'))
+  text='Tercia a 3×. Se adelantó la rutina hasta cada parada y se situó a Álvar a dos casillas para observarla. En la última, el muro se recorta alrededor del hábito.'
+ }else{
+  text=places[key][1]
+  if(mode==='antes'){
+   frame(key+'-base','Muestra B antes de completar los extremos · Sexta · 2×')
+   frame(key+'-sexta2','Acabado actual · Sexta · 2×')
+  }else{
+   const value=pan?wide:z
+   for(const v of (pan?[1920,2560]:[2,3,4])){
+    const b=document.createElement('button')
+    b.textContent=pan?v+' px':v+'×'
+    b.setAttribute('aria-pressed',v===value)
+    b.onclick=()=>{if(pan)wide=v;else z=v;render()}
+    zoom.append(b)
+   }
+   const size=pan?(wide===1920?'1920 × 1080 · 3×':'2560 × 1440 · 4×'):'1366 × 768 · '+z+'×'
+   for(const hour of ['Sexta','Maitines'])frame(key+'-'+hour.toLowerCase()+value,hour+'　·　'+size)
+  }
+ }
+ document.querySelector('#note').textContent=text
+}
+function change(m){
+ mode=m
+ const last=select.value
+ for(const b of document.querySelectorAll('nav button[id]'))b.setAttribute('aria-pressed',m===b.id)
+ select.replaceChildren()
+ if(m==='oficio')select.append(new Option('Fray Pelayo · Jardín','jardinero'),new Option('Fray Domingo · Huerto','hortelano'))
+ else for(const key of Object.keys(places).slice(0,m==='antes'?4:7))select.append(new Option(places[key][0],key))
+ if([...select.options].some(o=>o.value===last))select.value=last
+ render()
+}
+for(const b of document.querySelectorAll('nav button[id]'))b.onclick=()=>change(b.id)
+select.onchange=render
+change('luz')
+</script></html>

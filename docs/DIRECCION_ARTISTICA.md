@@ -25,6 +25,7 @@ La composición es una referencia de ambiente, materiales y contraste. Para el j
 - **Desgaste.** Cantos pulidos en umbrales, humedad en zócalos, hollín sobre hogares y roces junto a cerraduras. Variar juntas y manchas. Reducir el contraste del damero bajo muebles y personajes.
 - **Color.** Madera de castaño, barro cocido, cal, oliva y ocre. Reservar los brillos para el metal, los objetos de culto y las pistas relevantes. Los lomos corrientes no deben competir con un manuscrito abierto.
 - **Personajes.** El hábito marfil y el cinturón oscuro recortan la figura del novicio. Mantener legibles rostro, manos y orientación en sombra. El reparto y las animaciones se revisarán en la auditoría 4.
+- **Acceso jardín–huerto · A.5.6.** [Muestra jugable B aprobada](../referencias/acceso-a56/piloto/Revision.html). Tras la tapia continua, usar matorral próximo de tonos apagados. Mantener el contraste de los bancales húmedos y dejar que la tierra pisada se pierda en la hierba antes del muro. Reservar las lomas para otros encuadres donde aporten distancia. Tomar el [conjunto terminado](../referencias/acceso-a56/conjunto/Revision.html) como referencia para los bordes y la tierra pisada.
 - **Otoño.** Hojas secas, tierra húmeda, surcos, paja, huellas y cielo frío. Probar niebla y lluvia sin perder las rutas. Prolongar el mundo exterior con lomas y árboles de bajo contraste sin sugerir salidas falsas. Sustituir nieve y referencias invernales en A.5.6.
 
 ## Identidad de las estancias
@@ -49,7 +50,7 @@ Las juntas interrumpen los reflejos del pavimento húmedo. Las hojas cobrizas se
 
 **Refectorio · A.5.5.4.** [Acabado B aprobado](../referencias/Refectorio%20C3%20-%20acabado%20B/Revision.html). En la [comparativa en Chrome](../referencias/Refectorio%20C3%20-%20integrado/Revision.html) se distingue el púlpito incluso vacío. Mantener el leccionario abierto, las manos solo durante la lectura y la luz rasante de Sexta. Conservar la penumbra funcional y el candil de C3. El atlas se exporta con node tools/refectorio.mjs desde la muestra B.
 
-En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En el huerto, los bancales guían hacia la verja. Dos losas gastadas pueden anunciar el acceso al cementerio. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
+En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas rodean la mesa de trabajo. En C3, los bancales conducen a los caminos del sur. La verja del cementerio se aborda desde el camino exterior por el este. En el [Eje sobrio aprobado](../referencias/cementerio-a56/conjunto/Revision.html), la tierra pisada lleva al umbral y el muro delantero oculta la hoja sur. El recorte sigue a Álvar. En el Calabozo, reservar suelo visible entre la reja y el muro delantero.
 
 **Iglesia · A.5.5.2 aprobada.** Comparar la nave en Vísperas con la escena inferior izquierda de la lámina. Revisar la altura y continuidad de las arcadas, la profundidad de las sombras y el contraste de cirios y vidrieras. Órgano fijo junto al muro oeste y Beltrán al teclado. El retablo debe quedar detrás de la mesa desde los bancos, en el lado de la sacristía. Conservar visible el libro a través de los apoyos. Conservar el [ajuste aprobado de velas y bancos](../referencias/Hito%20A.5.5.2%20-%20Iglesia/tercera/Revision.html).
 
