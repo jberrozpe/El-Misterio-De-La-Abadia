@@ -1,0 +1,1771 @@
+{
+  "milestone": "A.6.2",
+  "date": "2026-12-16T23:20:55.403Z",
+  "node": "v24.22.3",
+  "browser": "159.0.8154.59",
+  "viewport": "1366x768",
+  "baseUrl": "http://127.0.0.1:5173",
+  "total": 56,
+  "passed": 56,
+  "checks": [
+    {
+      "name": "C3 carga cinco plantas: 0–2 de la abadía y 3–4 de la Torre",
+      "ok": true,
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "La Torre tiene dos plantas propias de 18×18",
+      "ok": true,
+      "detail": [
+        {
+          "id": 3,
+          "name": "Torre · Planta baja",
+          "width": 18,
+          "height": 18,
+          "building": "torre",
+          "style": "tower",
+          "originGx": 73,
+          "originGy": 1
+        },
+        {
+          "id": 4,
+          "name": "Torre · Aula de lectura",
+          "width": 18,
+          "height": 18,
+          "building": "torre",
+          "style": "tower",
+          "originGx": 73,
+          "originGy": 1
+        }
+      ]
+    },
+    {
+      "name": "Hay 14 agentes narrativos y un único monje técnico",
+      "ok": true,
+      "detail": {
+        "narrative": 14,
+        "pilots": 1
+      }
+    },
+    {
+      "name": "Los cuatro enlaces nuevos distinguen puerta y escalera",
+      "ok": true,
+      "detail": [
+        {
+          "id": "galeria_torre_entrada",
+          "kind": "doorway",
+          "direction": "level"
+        },
+        {
+          "id": "galeria_torre_salida",
+          "kind": "doorway",
+          "direction": "level"
+        },
+        {
+          "id": "torre_escalera_subir",
+          "kind": "stairs",
+          "direction": "up"
+        },
+        {
+          "id": "torre_escalera_bajar",
+          "kind": "stairs",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "F1 ofrece un botón por planta, incluidas las dos de la Torre",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F1 cambia a Sexta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F1 activa visión y colisiones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "El botón de F1 lleva al Vestíbulo y oculta las demás plantas",
+      "ok": true,
+      "detail": {
+        "zone": "torre_vestibulo",
+        "visibility": true
+      }
+    },
+    {
+      "name": "Cambiar la hora en el Aula no cambia planta, posición ni duplica agentes",
+      "ok": true,
+      "detail": {
+        "beforeHour": {
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "pilotFloor": 0
+        },
+        "afterHour": {
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "pilotFloor": 0,
+          "pilots": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "name": "La prueba de estructura y F1 no registra errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "La puerta oriental se abre con E y la llave preparada",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "Ida a pie: Scriptorium → pasaje → Galería",
+      "ok": true,
+      "detail": [
+        {
+          "label": "scriptorium",
+          "floor": 0,
+          "gx": 64.5,
+          "gy": 30.5,
+          "zone": "scriptorium"
+        },
+        {
+          "label": "pasaje-norte",
+          "floor": 0,
+          "gx": 69.46,
+          "gy": 30.5,
+          "zone": "pasaje_oriental"
+        },
+        {
+          "label": "galeria",
+          "floor": 0,
+          "gx": 72.48,
+          "gy": 30.5,
+          "zone": "galeria_enlace"
+        }
+      ]
+    },
+    {
+      "name": "Ida a pie: el umbral entra al Vestíbulo de la Torre",
+      "ok": true,
+      "detail": {
+        "label": "vestibulo",
+        "floor": 3,
+        "gx": 1.5,
+        "gy": 9.5,
+        "zone": "torre_vestibulo"
+      }
+    },
+    {
+      "name": "Ida a pie: la escalera lleva al rellano y al Aula",
+      "ok": true,
+      "detail": [
+        {
+          "label": "aula-rellano",
+          "floor": 4,
+          "gx": 12.5,
+          "gy": 12.5,
+          "zone": "torre_rellano"
+        },
+        {
+          "label": "aula-lectura",
+          "floor": 4,
+          "gx": 7.52,
+          "gy": 12.5,
+          "zone": "aula_lectura"
+        }
+      ]
+    },
+    {
+      "name": "Vuelta a pie por el mismo camino hasta el Scriptorium",
+      "ok": true,
+      "detail": [
+        {
+          "label": "vuelta-escalera",
+          "floor": 3,
+          "gx": 12.5,
+          "gy": 12.5,
+          "zone": "torre_escalera"
+        },
+        {
+          "label": "vuelta-vestibulo",
+          "floor": 0,
+          "gx": 72.5,
+          "gy": 10.5,
+          "zone": "galeria_enlace"
+        },
+        {
+          "label": "vuelta-pasaje",
+          "floor": 0,
+          "gx": 69.42,
+          "gy": 30.45,
+          "zone": "pasaje_oriental"
+        },
+        {
+          "label": "vuelta-scriptorium",
+          "floor": 0,
+          "gx": 64.55,
+          "gy": 30.45,
+          "zone": "scriptorium"
+        }
+      ]
+    },
+    {
+      "name": "El recorrido a pie no registra errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "El muro norte del Vestíbulo detiene a Álvar",
+      "ok": true,
+      "detail": {
+        "floor": 3,
+        "gx": 4.5,
+        "gy": 1.27,
+        "zone": "torre_vestibulo"
+      }
+    },
+    {
+      "name": "El muro de la caja de escalera detiene a Álvar en el Aula",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "gx": 9.73,
+        "gy": 14.5
+      }
+    },
+    {
+      "name": "El muro oeste del Aula detiene a Álvar",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "gx": 1.27,
+        "gy": 14.5
+      }
+    },
+    {
+      "name": "Las colisiones no registran errores",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "El monje técnico recorre ida y vuelta las cuatro conexiones",
+      "ok": true,
+      "detail": [
+        {
+          "tick": 0,
+          "floor": 0,
+          "gx": 64.5,
+          "gy": 30.5,
+          "waypointIndex": 0
+        },
+        {
+          "tick": 476,
+          "floor": 3,
+          "gx": 1.5,
+          "gy": 9.5,
+          "waypointIndex": 4
+        },
+        {
+          "tick": 730,
+          "floor": 4,
+          "gx": 12.5,
+          "gy": 12.5,
+          "waypointIndex": 7
+        },
+        {
+          "tick": 1190,
+          "floor": 3,
+          "gx": 12.5,
+          "gy": 12.5,
+          "waypointIndex": 12
+        },
+        {
+          "tick": 1484,
+          "floor": 0,
+          "gx": 72.5,
+          "gy": 10.5,
+          "waypointIndex": 16
+        },
+        {
+          "tick": 2439,
+          "floor": 3,
+          "gx": 1.5,
+          "gy": 9.5,
+          "waypointIndex": 4
+        },
+        {
+          "tick": 2693,
+          "floor": 4,
+          "gx": 12.5,
+          "gy": 12.5,
+          "waypointIndex": 7
+        },
+        {
+          "tick": 3153,
+          "floor": 3,
+          "gx": 12.5,
+          "gy": 12.5,
+          "waypointIndex": 12
+        },
+        {
+          "tick": 3447,
+          "floor": 0,
+          "gx": 72.5,
+          "gy": 10.5,
+          "waypointIndex": 16
+        }
+      ]
+    },
+    {
+      "name": "El monje técnico no se atasca ni se duplica",
+      "ok": true,
+      "detail": {
+        "blocked": [],
+        "duplicate": 1,
+        "final": {
+          "floor": 0,
+          "gx": 64.5,
+          "gy": 30.5,
+          "waypointIndex": 0,
+          "state": "RUTINA"
+        }
+      }
+    },
+    {
+      "name": "El sprite del monje sigue visible al seguirlo entre plantas",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "La ruta técnica se dibuja desde F1 en el Aula",
+      "ok": true,
+      "detail": {
+        "tick": 772,
+        "floor": 4,
+        "gx": 12.400549999999999,
+        "gy": 12.5,
+        "pathLength": 5,
+        "visible": true
+      }
+    },
+    {
+      "name": "En PB y Aula el monje ve al jugador restringido en la misma planta",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 3,
+          "seen": true,
+          "suspicion": {
+            "state": "ALERTA",
+            "meter": 1
+          },
+          "openState": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "otherState": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        },
+        {
+          "floor": 4,
+          "seen": true,
+          "suspicion": {
+            "state": "ALERTA",
+            "meter": 1
+          },
+          "openState": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "otherState": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Una zona permitida o estar en otra planta no generan sospecha",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 3,
+          "open": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "other": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        },
+        {
+          "floor": 4,
+          "open": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "other": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cada planta nueva tiene celdas iluminadas y en sombra a Completas",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 3,
+          "lit": 60,
+          "dark": 128,
+          "firstLit": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "firstDark": {
+            "gx": 3.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 4,
+          "lit": 51,
+          "dark": 184,
+          "firstLit": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "firstDark": {
+            "gx": 6.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        }
+      ]
+    },
+    {
+      "name": "A Completas la sombra reduce el alcance de detección en ambas plantas",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 3,
+          "lit": 60,
+          "dark": 128,
+          "firstLit": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "firstDark": {
+            "gx": 3.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 4,
+          "lit": 51,
+          "dark": 184,
+          "firstLit": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "firstDark": {
+            "gx": 6.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        }
+      ]
+    },
+    {
+      "name": "La captura del monje en el Aula muestra un único agente visible",
+      "ok": true,
+      "detail": {
+        "visible": true,
+        "floor": 4,
+        "duplicate": 1
+      }
+    },
+    {
+      "name": "Las pruebas de percepción y ruta no registran errores",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Las tres partidas preparadas se validan y guardan con la foto del monje técnico",
+      "ok": true,
+      "detail": {
+        "ticks": 478,
+        "expected": [
+          {
+            "slot": "slot1",
+            "floor": 0,
+            "gx": 60.5,
+            "gy": 25.5,
+            "zone": "scriptorium",
+            "clues": [
+              "folio_iglesia",
+              "mapa_biblioteca",
+              "tratado_prohibido"
+            ],
+            "keys": [
+              "llave_botica",
+              "llave_scriptorium"
+            ],
+            "suspicion": 25,
+            "rest": 73,
+            "lantern": true,
+            "slotIndex": 2,
+            "slotElapsed": 321.25,
+            "objective": "leer_encargo",
+            "pilot": {
+              "floor": 3,
+              "gx": 1.5975,
+              "gy": 9.5,
+              "waypointIndex": 4,
+              "pathLength": 3,
+              "state": "RUTINA",
+              "alertMeter": 0
+            },
+            "prior": {
+              "floor": 0,
+              "gx": 49.99865121317865,
+              "gy": 8.499999941263956,
+              "waypointIndex": 1,
+              "pathLength": 12,
+              "state": "RUTINA"
+            },
+            "door": {
+              "open": true,
+              "timer": 7.5
+            }
+          },
+          {
+            "slot": "slot2",
+            "floor": 3,
+            "gx": 4.5,
+            "gy": 9.5,
+            "zone": "torre_vestibulo",
+            "clues": [
+              "folio_iglesia",
+              "mapa_biblioteca",
+              "tratado_prohibido"
+            ],
+            "keys": [
+              "llave_botica",
+              "llave_scriptorium"
+            ],
+            "suspicion": 25,
+            "rest": 73,
+            "lantern": true,
+            "slotIndex": 2,
+            "slotElapsed": 321.25,
+            "objective": "leer_encargo",
+            "pilot": {
+              "floor": 3,
+              "gx": 1.5975,
+              "gy": 9.5,
+              "waypointIndex": 4,
+              "pathLength": 3,
+              "state": "RUTINA",
+              "alertMeter": 0
+            },
+            "prior": {
+              "floor": 0,
+              "gx": 49.99865121317865,
+              "gy": 8.499999941263956,
+              "waypointIndex": 1,
+              "pathLength": 12,
+              "state": "RUTINA"
+            },
+            "door": {
+              "open": true,
+              "timer": 7.5
+            }
+          },
+          {
+            "slot": "slot3",
+            "floor": 4,
+            "gx": 7.5,
+            "gy": 12.5,
+            "zone": "aula_lectura",
+            "clues": [
+              "folio_iglesia",
+              "mapa_biblioteca",
+              "tratado_prohibido"
+            ],
+            "keys": [
+              "llave_botica",
+              "llave_scriptorium"
+            ],
+            "suspicion": 25,
+            "rest": 73,
+            "lantern": true,
+            "slotIndex": 2,
+            "slotElapsed": 321.25,
+            "objective": "leer_encargo",
+            "pilot": {
+              "floor": 3,
+              "gx": 1.5975,
+              "gy": 9.5,
+              "waypointIndex": 4,
+              "pathLength": 3,
+              "state": "RUTINA",
+              "alertMeter": 0
+            },
+            "prior": {
+              "floor": 0,
+              "gx": 49.99865121317865,
+              "gy": 8.499999941263956,
+              "waypointIndex": 1,
+              "pathLength": 12,
+              "state": "RUTINA"
+            },
+            "door": {
+              "open": true,
+              "timer": 7.5
+            }
+          }
+        ],
+        "hasPilotSnapshot": true,
+        "priorPathLengthAtSave": 12,
+        "pilotPathLengthAtSave": 3
+      }
+    },
+    {
+      "name": "El Prior y el monje técnico estaban en trayecto al guardar",
+      "ok": true,
+      "detail": {
+        "ticks": 478,
+        "expected": [
+          {
+            "slot": "slot1",
+            "floor": 0,
+            "gx": 60.5,
+            "gy": 25.5,
+            "zone": "scriptorium",
+            "clues": [
+              "folio_iglesia",
+              "mapa_biblioteca",
+              "tratado_prohibido"
+            ],
+            "keys": [
+              "llave_botica",
+              "llave_scriptorium"
+            ],
+            "suspicion": 25,
+            "rest": 73,
+            "lantern": true,
+            "slotIndex": 2,
+            "slotElapsed": 321.25,
+            "objective": "leer_encargo",
+            "pilot": {
+              "floor": 3,
+              "gx": 1.5975,
+              "gy": 9.5,
+              "waypointIndex": 4,
+              "pathLength": 3,
+              "state": "RUTINA",
+              "alertMeter": 0
+            },
+            "prior": {
+              "floor": 0,
+              "gx": 49.99865121317865,
+              "gy": 8.499999941263956,
+              "waypointIndex": 1,
+              "pathLength": 12,
+              "state": "RUTINA"
+            },
+            "door": {
+              "open": true,
+              "timer": 7.5
+            }
+          },
+          {
+            "slot": "slot2",
+            "floor": 3,
+            "gx": 4.5,
+            "gy": 9.5,
+            "zone": "torre_vestibulo",
+            "clues": [
+              "folio_iglesia",
+              "mapa_biblioteca",
+              "tratado_prohibido"
+            ],
+            "keys": [
+              "llave_botica",
+              "llave_scriptorium"
+            ],
+            "suspicion": 25,
+            "rest": 73,
+            "lantern": true,
+            "slotIndex": 2,
+            "slotElapsed": 321.25,
+            "objective": "leer_encargo",
+            "pilot": {
+              "floor": 3,
+              "gx": 1.5975,
+              "gy": 9.5,
+              "waypointIndex": 4,
+              "pathLength": 3,
+              "state": "RUTINA",
+              "alertMeter": 0
+            },
+            "prior": {
+              "floor": 0,
+              "gx": 49.99865121317865,
+              "gy": 8.499999941263956,
+              "waypointIndex": 1,
+              "pathLength": 12,
+              "state": "RUTINA"
+            },
+            "door": {
+              "open": true,
+              "timer": 7.5
+            }
+          },
+          {
+            "slot": "slot3",
+            "floor": 4,
+            "gx": 7.5,
+            "gy": 12.5,
+            "zone": "aula_lectura",
+            "clues": [
+              "folio_iglesia",
+              "mapa_biblioteca",
+              "tratado_prohibido"
+            ],
+            "keys": [
+              "llave_botica",
+              "llave_scriptorium"
+            ],
+            "suspicion": 25,
+            "rest": 73,
+            "lantern": true,
+            "slotIndex": 2,
+            "slotElapsed": 321.25,
+            "objective": "leer_encargo",
+            "pilot": {
+              "floor": 3,
+              "gx": 1.5975,
+              "gy": 9.5,
+              "waypointIndex": 4,
+              "pathLength": 3,
+              "state": "RUTINA",
+              "alertMeter": 0
+            },
+            "prior": {
+              "floor": 0,
+              "gx": 49.99865121317865,
+              "gy": 8.499999941263956,
+              "waypointIndex": 1,
+              "pathLength": 12,
+              "state": "RUTINA"
+            },
+            "door": {
+              "open": true,
+              "timer": 7.5
+            }
+          }
+        ],
+        "hasPilotSnapshot": true,
+        "priorPathLengthAtSave": 12,
+        "pilotPathLengthAtSave": 3
+      }
+    },
+    {
+      "name": "Recarga real en slot1: recupera planta, posición y zona",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "slot": "slot1",
+          "floor": 0,
+          "gx": 60.5,
+          "gy": 25.5,
+          "zone": "scriptorium",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "floor": 0,
+          "gx": 60.5,
+          "gy": 25.5,
+          "zone": "scriptorium",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.3507284666667,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.7939205100000002,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.14974391317863,
+            "gy": 8.499999958965379,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.399271533333334
+          }
+        }
+      }
+    },
+    {
+      "name": "Recarga real en slot1: conserva misión, pruebas, inventario, sospecha, vigor y reloj",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "slot": "slot1",
+          "floor": 0,
+          "gx": 60.5,
+          "gy": 25.5,
+          "zone": "scriptorium",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "floor": 0,
+          "gx": 60.5,
+          "gy": 25.5,
+          "zone": "scriptorium",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.3507284666667,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.7939205100000002,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.14974391317863,
+            "gy": 8.499999958965379,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.399271533333334
+          }
+        }
+      }
+    },
+    {
+      "name": "Recarga real en slot1: conserva la vigilancia y las puertas temporales",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "pilot": {
+            "floor": 3,
+            "gx": 1.7939205100000002,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.14974391317863,
+            "gy": 8.499999958965379,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.399271533333334
+          }
+        }
+      }
+    },
+    {
+      "name": "Tras cargar en slot1, Prior y monje técnico siguen caminando",
+      "ok": true,
+      "detail": {
+        "pilotMoved": 2.632500000000003,
+        "priorMoved": 2.775000000000105
+      }
+    },
+    {
+      "name": "Tras cargar en slot1, la puerta temporal descuenta su tiempo y se cierra",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "timer": 0
+      }
+    },
+    {
+      "name": "Recarga real en slot2: recupera planta, posición y zona",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "slot": "slot2",
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.3199533333334,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.733909,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.10358121317865,
+            "gy": 8.499999953557143,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.430046666666667
+          }
+        }
+      }
+    },
+    {
+      "name": "Recarga real en slot2: conserva misión, pruebas, inventario, sospecha, vigor y reloj",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "slot": "slot2",
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.3199533333334,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.733909,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.10358121317865,
+            "gy": 8.499999953557143,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.430046666666667
+          }
+        }
+      }
+    },
+    {
+      "name": "Recarga real en slot2: conserva la vigilancia y las puertas temporales",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "pilot": {
+            "floor": 3,
+            "gx": 1.733909,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.10358121317865,
+            "gy": 8.499999953557143,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.430046666666667
+          }
+        }
+      }
+    },
+    {
+      "name": "Tras cargar en slot2, Prior y monje técnico siguen caminando",
+      "ok": true,
+      "detail": {
+        "pilotMoved": 2.632500000000003,
+        "priorMoved": 2.775000000000105
+      }
+    },
+    {
+      "name": "Tras cargar en slot2, la puerta temporal descuenta su tiempo y se cierra",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "timer": 0
+      }
+    },
+    {
+      "name": "Recarga real en slot3: recupera planta, posición y zona",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "slot": "slot3",
+          "floor": 4,
+          "gx": 7.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "floor": 4,
+          "gx": 7.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.34907000000004,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.7906864999999996,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.14725621317866,
+            "gy": 8.499999958673932,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.40093
+          }
+        }
+      }
+    },
+    {
+      "name": "Recarga real en slot3: conserva misión, pruebas, inventario, sospecha, vigor y reloj",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "slot": "slot3",
+          "floor": 4,
+          "gx": 7.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "floor": 4,
+          "gx": 7.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_botica",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.34907000000004,
+          "objective": "leer_encargo",
+          "pilot": {
+            "floor": 3,
+            "gx": 1.7906864999999996,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.14725621317866,
+            "gy": 8.499999958673932,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.40093
+          }
+        }
+      }
+    },
+    {
+      "name": "Recarga real en slot3: conserva la vigilancia y las puertas temporales",
+      "ok": true,
+      "detail": {
+        "expected": {
+          "pilot": {
+            "floor": 3,
+            "gx": 1.5975,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 49.99865121317865,
+            "gy": 8.499999941263956,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.5
+          }
+        },
+        "loaded": {
+          "pilot": {
+            "floor": 3,
+            "gx": 1.7906864999999996,
+            "gy": 9.5,
+            "waypointIndex": 4,
+            "pathLength": 3,
+            "state": "RUTINA",
+            "alertMeter": 0
+          },
+          "prior": {
+            "floor": 0,
+            "gx": 50.14725621317866,
+            "gy": 8.499999958673932,
+            "waypointIndex": 1,
+            "pathLength": 12,
+            "state": "RUTINA"
+          },
+          "door": {
+            "open": true,
+            "timer": 7.40093
+          }
+        }
+      }
+    },
+    {
+      "name": "Tras cargar en slot3, Prior y monje técnico siguen caminando",
+      "ok": true,
+      "detail": {
+        "pilotMoved": 2.632500000000003,
+        "priorMoved": 2.775000000000105
+      }
+    },
+    {
+      "name": "Tras cargar en slot3, la puerta temporal descuenta su tiempo y se cierra",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "timer": 0
+      }
+    },
+    {
+      "name": "Las tres recargas reales no registran errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Una partida C3 v2 anterior sin foto del monje técnico se carga",
+      "ok": true,
+      "detail": {
+        "floor": 0,
+        "gx": 64.5,
+        "gy": 30.5,
+        "waypointIndex": 0,
+        "state": "RUTINA"
+      }
+    },
+    {
+      "name": "Una foto del monje técnico inválida se rechaza sin sustituir la partida",
+      "ok": true,
+      "detail": {
+        "legacyLoaded": true,
+        "legacyPilot": {
+          "floor": 0,
+          "gx": 64.5,
+          "gy": 30.5,
+          "waypointIndex": 0,
+          "state": "RUTINA"
+        },
+        "rejected": false,
+        "stateUnchanged": true,
+        "badStored": true,
+        "savedDoor": true,
+        "loadedDoor": true,
+        "timerAfterLoad": 7.5,
+        "timerAfterCountdown": {
+          "open": true,
+          "timer": 5.500000000000007
+        },
+        "timerAfterExpiry": {
+          "open": false,
+          "timer": 0
+        },
+        "escortSaved": true,
+        "escortLoaded": true,
+        "escortBefore": {
+          "phase": "to_stairs",
+          "path": 6,
+          "suspicion": 25,
+          "floor": 4,
+          "state": "ESCOLTA"
+        },
+        "escortAfter": {
+          "phase": "to_stairs",
+          "path": 6,
+          "suspicion": 25,
+          "floor": 4,
+          "state": "ESCOLTA",
+          "id": "monje_prueba_a62"
+        },
+        "escortFloors": [
+          4,
+          3,
+          0,
+          1
+        ],
+        "escortEnded": true,
+        "finalFloor": 1,
+        "annexDoors": [
+          {
+            "id": "biblioteca",
+            "floor": 0,
+            "tiles": 1
+          },
+          {
+            "id": "sala_secreta",
+            "floor": 0,
+            "tiles": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "La puerta temporal conserva y descuenta su tiempo tras cargar",
+      "ok": true,
+      "detail": {
+        "legacyLoaded": true,
+        "legacyPilot": {
+          "floor": 0,
+          "gx": 64.5,
+          "gy": 30.5,
+          "waypointIndex": 0,
+          "state": "RUTINA"
+        },
+        "rejected": false,
+        "stateUnchanged": true,
+        "badStored": true,
+        "savedDoor": true,
+        "loadedDoor": true,
+        "timerAfterLoad": 7.5,
+        "timerAfterCountdown": {
+          "open": true,
+          "timer": 5.500000000000007
+        },
+        "timerAfterExpiry": {
+          "open": false,
+          "timer": 0
+        },
+        "escortSaved": true,
+        "escortLoaded": true,
+        "escortBefore": {
+          "phase": "to_stairs",
+          "path": 6,
+          "suspicion": 25,
+          "floor": 4,
+          "state": "ESCOLTA"
+        },
+        "escortAfter": {
+          "phase": "to_stairs",
+          "path": 6,
+          "suspicion": 25,
+          "floor": 4,
+          "state": "ESCOLTA",
+          "id": "monje_prueba_a62"
+        },
+        "escortFloors": [
+          4,
+          3,
+          0,
+          1
+        ],
+        "escortEnded": true,
+        "finalFloor": 1,
+        "annexDoors": [
+          {
+            "id": "biblioteca",
+            "floor": 0,
+            "tiles": 1
+          },
+          {
+            "id": "sala_secreta",
+            "floor": 0,
+            "tiles": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "La escolta del monje técnico se guarda y retoma su trayecto desde el Aula",
+      "ok": true,
+      "detail": {
+        "before": {
+          "phase": "to_stairs",
+          "path": 6,
+          "suspicion": 25,
+          "floor": 4,
+          "state": "ESCOLTA"
+        },
+        "after": {
+          "phase": "to_stairs",
+          "path": 6,
+          "suspicion": 25,
+          "floor": 4,
+          "state": "ESCOLTA",
+          "id": "monje_prueba_a62"
+        },
+        "floors": [
+          4,
+          3,
+          0,
+          1
+        ],
+        "ended": true,
+        "finalFloor": 1
+      }
+    },
+    {
+      "name": "El anexo provisional conserva sus puertas de Biblioteca y Sala Secreta",
+      "ok": true,
+      "detail": [
+        {
+          "id": "biblioteca",
+          "floor": 0,
+          "tiles": 1
+        },
+        {
+          "id": "sala_secreta",
+          "floor": 0,
+          "tiles": 2
+        }
+      ]
+    },
+    {
+      "name": "El mapa original conserva dos plantas, sus enlaces y ninguna ruta técnica de C3",
+      "ok": true,
+      "detail": {
+        "floors": 2,
+        "pilot": false,
+        "floor": 1,
+        "originalAuto": true,
+        "c3Auto": false,
+        "links": 2
+      }
+    },
+    {
+      "name": "El mapa original usa su propia ranura de autoguardado",
+      "ok": true,
+      "detail": {
+        "floors": 2,
+        "pilot": false,
+        "floor": 1,
+        "originalAuto": true,
+        "c3Auto": false,
+        "links": 2
+      }
+    },
+    {
+      "name": "El mapa original no registra errores",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

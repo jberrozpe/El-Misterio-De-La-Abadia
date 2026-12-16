@@ -132,13 +132,23 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   if (original) {
     switchMap.href = '?mapa=c3';
     switchMap.textContent = 'C3 · otras partidas';
-    document.getElementById('btn-floor-1')!.textContent = '2ª Planta';
   }
-  const btnFloor2 = document.getElementById('btn-floor-2');
-  if (original) btnFloor2?.remove();
-  btnFloor2?.addEventListener('click', () => scene.setFloorDebug(2));
-  const btnFloor0 = document.getElementById('btn-floor-0');
-  const btnFloor1 = document.getElementById('btn-floor-1');
+  const floorGrid = document.getElementById('debug-floor-grid');
+  if (floorGrid) {
+    floorGrid.innerHTML = '';
+    for (const floor of map.floors) {
+      const btn = document.createElement('button');
+      btn.id = `btn-floor-${floor.id}`;
+      btn.type = 'button';
+      btn.className = 'ui-btn debug-hour-btn';
+      btn.textContent = floor.shortName ?? floor.name;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        scene.setFloorDebug(floor.id);
+      });
+      floorGrid.appendChild(btn);
+    }
+  }
 
   const btnTpCelda = document.getElementById('btn-tp-celda');
   const btnTpDormitorio = document.getElementById('btn-tp-dormitorio');
@@ -601,15 +611,6 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   });
 
   // --- Controles de movimiento y panel de pruebas ---
-  btnFloor0?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    scene.setFloorDebug(0);
-  });
-  btnFloor1?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    scene.setFloorDebug(1);
-  });
-
   btnTpCelda?.addEventListener('click', (e) => {
     e.stopPropagation();
     scene.teleportTo('celda');
@@ -943,9 +944,9 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     if (zoneText !== lastZone) {
       lastZone = zoneText;
       if (zoneBannerEl) zoneBannerEl.textContent = zoneText;
-      btnFloor2?.classList.toggle('active', snap.currentFloor === 2);
-      btnFloor0?.classList.toggle('active', snap.currentFloor === 0);
-      btnFloor1?.classList.toggle('active', snap.currentFloor === 1);
+      floorGrid?.querySelectorAll<HTMLButtonElement>('[id^="btn-floor-"]').forEach((button) => {
+        button.classList.toggle('active', button.id === `btn-floor-${snap.currentFloor}`);
+      });
     }
     // Selección musical por prioridad: 1) Descubierto/Escolta, 2) Iglesia, 3) Biblioteca, 4) Franja horaria litúrgica
     const isChurchZone = snap.zoneId === 'iglesia';
@@ -1074,4 +1075,3 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
 
   scene.setHudListener(updateHud);
 }
-

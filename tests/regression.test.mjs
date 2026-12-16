@@ -326,9 +326,10 @@ test('A.5.2 · escalas enteras, tres pasos y amplitud acotada', async () => {
   }
 });
 
-test('C3 · enlaces recíprocos, viaje entre baja y coro y reserva libre', () => {
+test('C3 · enlaces recíprocos, coro intacto y reserva ocupada sólo por el enlace provisional', () => {
   const {stairs, floors, reserve} = readData('abbey_c3');
-  assert.equal(stairs.length,6);
+  assert.equal(stairs.length,10);
+  assert.equal(stairs.filter(link => !link.kind).length,6);
   for (const a of stairs) {
     assert(stairs.some(b => b.toFloor===a.fromFloor && b.fromFloor===a.toFloor &&
       b.fromGx===a.toGx && b.fromGy===a.toGy && b.toGx===a.fromGx && b.toGy===a.fromGy));
@@ -338,8 +339,12 @@ test('C3 · enlaces recíprocos, viaje entre baja y coro y reserva libre', () =>
     assert.equal(nextStair(stairs,1,to).toFloor,to);
   }
   assert.equal(nextStair(stairs,0,9),undefined);
+  assert.equal(nextStair(stairs,0,4).toFloor,3);
+  assert.equal(nextStair(stairs,4,0).toFloor,3);
+  assert.equal(nextStair(stairs,3,4).toFloor,4);
   const base = floors.find(f => f.id===reserve.floor);
   for (let y=reserve.minGy; y<=reserve.maxGy; y++)
     for (let x=reserve.minGx; x<=reserve.maxGx; x++)
-      assert.equal(base.floorRows[y][x],'.');
+      if (base.floorRows[y][x] !== '.' || base.structureRows[y][x] !== '.')
+        assert(x >= 72 && x <= 74 && y >= 9 && y <= 31);
 });

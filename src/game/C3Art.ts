@@ -91,7 +91,8 @@ export class C3Art {
   }
 
   pavement(x: number, y: number, code: string, fallback: string) {
-    const room = this.floor.id === 0 ? zoneAt(this.floor,x+.5,y+.5)?.id : undefined;
+    const room = this.floor.id === 0 && (this.floor.style ?? 'abbey') === 'abbey'
+      ? zoneAt(this.floor,x+.5,y+.5)?.id : undefined;
     if (room === 'cocina') return this.texture('kfloor_'+x+'_'+y,64,36,c=>{
       art.pavement(c,x,y,false);
       kitchen.reflection(c,x,y);
@@ -113,7 +114,7 @@ export class C3Art {
   }
 
   wall(sprite: Image, x: number, y: number, mask: number, portal = false) {
-    const stone = this.floor.id === 0;
+    const stone = this.floor.id === 0 || this.floor.style === 'tower';
     const cemetery = stone && !portal && (
       (x === 12 && y >= 27 && y <= 45) || (y === 27 && x >= 1 && x < 12)
     );
@@ -454,6 +455,10 @@ export class C3Art {
       const center = gridToIso(45.5, 25.5);
       objects.push(this.scene.add.image(center.x, center.y, 'c3-cloister').setDepth(-1500));
     }
+    if (this.floor.style === 'tower') {
+      this.decorateTower(objects);
+      return;
+    }
     const room = this.floor.zones.find((z) => z.id === 'celda');
     // Compartir los tonos de la sillería con las arcadas, jambas y pilares.
     for (const sprite of objects) {
@@ -502,6 +507,25 @@ export class C3Art {
       if (!design && cell !== room) continue;
       this.decorateCell(cell, objects);
     }
+  }
+
+  // Muestra técnica de A.6.2: piedra, paso y lectura bastan para reconocer la Torre.
+  // El detalle definitivo de las alturas corresponde a A.6.5.
+  private decorateTower(objects: Image[]) {
+    if (this.floor.id !== 4) return;
+    const day = this.texture('study_day', 64, 116, (c) => study.lancet(c, false));
+    this.texture('study_night', 64, 116, (c) => study.lancet(c, true));
+    const window = (gx: number, gy: number) => {
+      const p = gridToIso(gx, gy);
+      const image = this.scene.add.image(p.x, p.y, day)
+        .setOrigin(0.5, 100 / 116)
+        .setDepth(isoDepth(gx, gy, 14));
+      objects.push(image);
+      this.studyGlass.push(image);
+    };
+    // Lancetas geminadas al norte y al este, siempre en el muro exterior.
+    for (const x of [2.5, 3.5, 6.5, 7.5]) window(x, 0.5);
+    for (const y of [2.5, 3.5, 6.5, 7.5]) window(17.5, y);
   }
   private decorateStudy(objects: Image[]) {
     const room = this.floor.zones.find(z => z.id === 'scriptorium');

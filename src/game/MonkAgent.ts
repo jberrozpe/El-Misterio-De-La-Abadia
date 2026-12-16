@@ -898,7 +898,8 @@ export class MonkAgent {
     if (this.floor !== ctx.playerFloor || this.state !== 'RUTINA' || this.isSleeping) return;
     const distToPlayer = Math.hypot(ctx.playerGx - this.gx, ctx.playerGy - this.gy);
 
-    const voice = dialogues.monks[this.def.id as keyof typeof dialogues.monks].ambient;
+    const voice = dialogues.monks[this.def.id as keyof typeof dialogues.monks]?.ambient;
+    if (!voice) return;
 
     // 1. Saludo o mirada recelosa cuando el protagonista pasa cerca de día en zona permitida
     if (!ctx.isNight && !ctx.playerRestricted && distToPlayer < 2.5 && this.playerGreetCooldown <= 0 && this.speechTimer <= 0) {

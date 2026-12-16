@@ -93,9 +93,21 @@ export interface StairLink {
   toFloor: FloorId;
   toGx: number;
   toGy: number;
+  /** Una escalera cambia de cota; un doorway cruza un umbral entre edificios. */
+  kind?: 'stairs' | 'doorway';
+  direction?: 'up' | 'down' | 'level';
 }
 
 export interface FloorMapData {
+  buildingId?: string;
+  buildingName?: string;
+  elevation?: number;
+  shortName?: string;
+  /** Posición de la celda local (0,0) dentro de la retícula C3 de la planta baja. */
+  originGx?: number;
+  originGy?: number;
+  /** El acabado provisional de la Torre usa sillería; no autoriza el arte de A.6.5. */
+  style?: 'abbey' | 'tower';
   debugEntry?: string;
   accessLike?: Record<string, string>;
   id: FloorId;
@@ -136,6 +148,7 @@ export interface DeductionAccessData {
 }
 
 export interface AbbeyMapData {
+  buildings?: { id: string; name: string }[];
   sleepKeys?: Record<string, string[]>;
   name: string;
   spawn: { floor: FloorId; gx: number; gy: number };

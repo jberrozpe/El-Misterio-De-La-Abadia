@@ -1,0 +1,33 @@
+{
+  "id": "ruta_prueba_a62",
+  "monkId": "monje_prueba_a62",
+  "name": "Monje de ruta A.6.2",
+  "role": "Prueba técnica de conexiones; sin agenda narrativa",
+  "notice": "Ruta de prueba A.6.2: Scriptorium → Galería de enlace → Vestíbulo → Aula de lectura → vuelta. Trayecto técnico, no narrativo.",
+  "technical": true,
+  "visualKey": "librarian",
+  "speed": 1.95,
+  "carriesLanternAtNight": true,
+  "waypoints": [
+    { "floor": 0, "gx": 64.5, "gy": 30.5, "waitSeconds": 3, "facing": 0, "fixedFacing": true },
+    { "floor": 0, "gx": 69.5, "gy": 30.5, "waitSeconds": 2, "facing": 0 },
+    { "floor": 0, "gx": 72.5, "gy": 20.5, "waitSeconds": 2, "facing": 6 },
+    { "floor": 0, "gx": 72.5, "gy": 10.5, "waitSeconds": 2, "facing": 0 },
+    { "floor": 3, "gx": 4.5, "gy": 9.5, "waitSeconds": 3, "facing": 2 },
+    { "floor": 3, "gx": 9.5, "gy": 12.5, "waitSeconds": 1, "facing": 0 },
+    { "floor": 3, "gx": 12.5, "gy": 12.5, "waitSeconds": 2, "facing": 2 },
+    { "floor": 4, "gx": 12.5, "gy": 12.5, "waitSeconds": 2, "facing": 6 },
+    { "floor": 4, "gx": 7.5, "gy": 12.5, "waitSeconds": 4, "facing": 4 },
+    { "floor": 4, "gx": 4.5, "gy": 9.5, "waitSeconds": 3, "facing": 6 },
+    { "floor": 4, "gx": 7.5, "gy": 12.5, "waitSeconds": 2, "facing": 0 },
+    { "floor": 4, "gx": 12.5, "gy": 12.5, "waitSeconds": 2, "facing": 0 },
+    { "floor": 3, "gx": 12.5, "gy": 12.5, "waitSeconds": 2, "facing": 4 },
+    { "floor": 3, "gx": 9.5, "gy": 12.5, "waitSeconds": 1, "facing": 4 },
+    { "floor": 3, "gx": 4.5, "gy": 9.5, "waitSeconds": 3, "facing": 4 },
+    { "floor": 3, "gx": 1.5, "gy": 9.5, "waitSeconds": 2, "facing": 4 },
+    { "floor": 0, "gx": 72.5, "gy": 10.5, "waitSeconds": 2, "facing": 6 },
+    { "floor": 0, "gx": 72.5, "gy": 20.5, "waitSeconds": 2, "facing": 2 },
+    { "floor": 0, "gx": 69.5, "gy": 30.5, "waitSeconds": 2, "facing": 4 },
+    { "floor": 0, "gx": 64.5, "gy": 30.5, "waitSeconds": 3, "facing": 4, "fixedFacing": true }
+  ]
+}

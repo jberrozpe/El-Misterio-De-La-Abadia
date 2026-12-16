@@ -1,0 +1,416 @@
+[
+  {
+    "slot": "slot1",
+    "expected": {
+      "slot": "slot1",
+      "floor": 0,
+      "gx": 60.5,
+      "gy": 25.5,
+      "zone": "scriptorium",
+      "clues": [
+        "folio_iglesia",
+        "mapa_biblioteca",
+        "tratado_prohibido"
+      ],
+      "keys": [
+        "llave_botica",
+        "llave_scriptorium"
+      ],
+      "suspicion": 25,
+      "rest": 73,
+      "lantern": true,
+      "slotIndex": 2,
+      "slotElapsed": 321.25,
+      "objective": "leer_encargo",
+      "pilot": {
+        "floor": 3,
+        "gx": 1.5975,
+        "gy": 9.5,
+        "waypointIndex": 4,
+        "pathLength": 3,
+        "state": "RUTINA",
+        "alertMeter": 0
+      },
+      "prior": {
+        "floor": 0,
+        "gx": 49.99865121317865,
+        "gy": 8.499999941263956,
+        "waypointIndex": 1,
+        "pathLength": 12,
+        "state": "RUTINA"
+      },
+      "door": {
+        "open": true,
+        "timer": 7.5
+      }
+    },
+    "loaded": {
+      "before": {
+        "floor": 0,
+        "gx": 60.5,
+        "gy": 25.5,
+        "zone": "scriptorium",
+        "clues": [
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_botica",
+          "llave_scriptorium"
+        ],
+        "suspicion": 25,
+        "rest": 73,
+        "lantern": true,
+        "slotIndex": 2,
+        "slotElapsed": 321.3507284666667,
+        "objective": "leer_encargo",
+        "pilot": {
+          "floor": 3,
+          "gx": 1.7939205100000002,
+          "gy": 9.5,
+          "waypointIndex": 4,
+          "pathLength": 3,
+          "state": "RUTINA",
+          "alertMeter": 0
+        },
+        "prior": {
+          "floor": 0,
+          "gx": 50.14974391317863,
+          "gy": 8.499999958965379,
+          "waypointIndex": 1,
+          "pathLength": 12,
+          "state": "RUTINA"
+        },
+        "door": {
+          "open": true,
+          "timer": 7.399271533333334
+        }
+      },
+      "pilotMoved": 2.632500000000003,
+      "priorMoved": 2.775000000000105,
+      "after": {
+        "floor": 0,
+        "gx": 60.5,
+        "gy": 25.5,
+        "zone": "scriptorium",
+        "clues": [
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_botica",
+          "llave_scriptorium"
+        ],
+        "suspicion": 25,
+        "rest": 73,
+        "lantern": true,
+        "slotIndex": 2,
+        "slotElapsed": 321.3507284666667,
+        "objective": "leer_encargo",
+        "pilot": {
+          "floor": 3,
+          "gx": 4.426420510000003,
+          "gy": 9.5,
+          "waypointIndex": 4,
+          "pathLength": 0,
+          "state": "RUTINA",
+          "alertMeter": 0
+        },
+        "prior": {
+          "floor": 0,
+          "gx": 52.92474391317874,
+          "gy": 8.499999999994438,
+          "waypointIndex": 1,
+          "pathLength": 9,
+          "state": "RUTINA"
+        },
+        "door": {
+          "open": true,
+          "timer": 5.399271533333341
+        }
+      },
+      "finalDoor": {
+        "open": false,
+        "timer": 0
+      }
+    }
+  },
+  {
+    "slot": "slot2",
+    "expected": {
+      "slot": "slot2",
+      "floor": 3,
+      "gx": 4.5,
+      "gy": 9.5,
+      "zone": "torre_vestibulo",
+      "clues": [
+        "folio_iglesia",
+        "mapa_biblioteca",
+        "tratado_prohibido"
+      ],
+      "keys": [
+        "llave_botica",
+        "llave_scriptorium"
+      ],
+      "suspicion": 25,
+      "rest": 73,
+      "lantern": true,
+      "slotIndex": 2,
+      "slotElapsed": 321.25,
+      "objective": "leer_encargo",
+      "pilot": {
+        "floor": 3,
+        "gx": 1.5975,
+        "gy": 9.5,
+        "waypointIndex": 4,
+        "pathLength": 3,
+        "state": "RUTINA",
+        "alertMeter": 0
+      },
+      "prior": {
+        "floor": 0,
+        "gx": 49.99865121317865,
+        "gy": 8.499999941263956,
+        "waypointIndex": 1,
+        "pathLength": 12,
+        "state": "RUTINA"
+      },
+      "door": {
+        "open": true,
+        "timer": 7.5
+      }
+    },
+    "loaded": {
+      "before": {
+        "floor": 3,
+        "gx": 4.5,
+        "gy": 9.5,
+        "zone": "torre_vestibulo",
+        "clues": [
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_botica",
+          "llave_scriptorium"
+        ],
+        "suspicion": 25,
+        "rest": 73,
+        "lantern": true,
+        "slotIndex": 2,
+        "slotElapsed": 321.3199533333334,
+        "objective": "leer_encargo",
+        "pilot": {
+          "floor": 3,
+          "gx": 1.733909,
+          "gy": 9.5,
+          "waypointIndex": 4,
+          "pathLength": 3,
+          "state": "RUTINA",
+          "alertMeter": 0
+        },
+        "prior": {
+          "floor": 0,
+          "gx": 50.10358121317865,
+          "gy": 8.499999953557143,
+          "waypointIndex": 1,
+          "pathLength": 12,
+          "state": "RUTINA"
+        },
+        "door": {
+          "open": true,
+          "timer": 7.430046666666667
+        }
+      },
+      "pilotMoved": 2.632500000000003,
+      "priorMoved": 2.775000000000105,
+      "after": {
+        "floor": 3,
+        "gx": 4.5,
+        "gy": 9.5,
+        "zone": "torre_vestibulo",
+        "clues": [
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_botica",
+          "llave_scriptorium"
+        ],
+        "suspicion": 25,
+        "rest": 73,
+        "lantern": true,
+        "slotIndex": 2,
+        "slotElapsed": 321.3199533333334,
+        "objective": "leer_encargo",
+        "pilot": {
+          "floor": 3,
+          "gx": 4.366409000000003,
+          "gy": 9.5,
+          "waypointIndex": 4,
+          "pathLength": 0,
+          "state": "RUTINA",
+          "alertMeter": 0
+        },
+        "prior": {
+          "floor": 0,
+          "gx": 52.878581213178755,
+          "gy": 8.499999999981066,
+          "waypointIndex": 1,
+          "pathLength": 9,
+          "state": "RUTINA"
+        },
+        "door": {
+          "open": true,
+          "timer": 5.430046666666674
+        }
+      },
+      "finalDoor": {
+        "open": false,
+        "timer": 0
+      }
+    }
+  },
+  {
+    "slot": "slot3",
+    "expected": {
+      "slot": "slot3",
+      "floor": 4,
+      "gx": 7.5,
+      "gy": 12.5,
+      "zone": "aula_lectura",
+      "clues": [
+        "folio_iglesia",
+        "mapa_biblioteca",
+        "tratado_prohibido"
+      ],
+      "keys": [
+        "llave_botica",
+        "llave_scriptorium"
+      ],
+      "suspicion": 25,
+      "rest": 73,
+      "lantern": true,
+      "slotIndex": 2,
+      "slotElapsed": 321.25,
+      "objective": "leer_encargo",
+      "pilot": {
+        "floor": 3,
+        "gx": 1.5975,
+        "gy": 9.5,
+        "waypointIndex": 4,
+        "pathLength": 3,
+        "state": "RUTINA",
+        "alertMeter": 0
+      },
+      "prior": {
+        "floor": 0,
+        "gx": 49.99865121317865,
+        "gy": 8.499999941263956,
+        "waypointIndex": 1,
+        "pathLength": 12,
+        "state": "RUTINA"
+      },
+      "door": {
+        "open": true,
+        "timer": 7.5
+      }
+    },
+    "loaded": {
+      "before": {
+        "floor": 4,
+        "gx": 7.5,
+        "gy": 12.5,
+        "zone": "aula_lectura",
+        "clues": [
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_botica",
+          "llave_scriptorium"
+        ],
+        "suspicion": 25,
+        "rest": 73,
+        "lantern": true,
+        "slotIndex": 2,
+        "slotElapsed": 321.34907000000004,
+        "objective": "leer_encargo",
+        "pilot": {
+          "floor": 3,
+          "gx": 1.7906864999999996,
+          "gy": 9.5,
+          "waypointIndex": 4,
+          "pathLength": 3,
+          "state": "RUTINA",
+          "alertMeter": 0
+        },
+        "prior": {
+          "floor": 0,
+          "gx": 50.14725621317866,
+          "gy": 8.499999958673932,
+          "waypointIndex": 1,
+          "pathLength": 12,
+          "state": "RUTINA"
+        },
+        "door": {
+          "open": true,
+          "timer": 7.40093
+        }
+      },
+      "pilotMoved": 2.632500000000003,
+      "priorMoved": 2.775000000000105,
+      "after": {
+        "floor": 4,
+        "gx": 7.5,
+        "gy": 12.5,
+        "zone": "aula_lectura",
+        "clues": [
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_botica",
+          "llave_scriptorium"
+        ],
+        "suspicion": 25,
+        "rest": 73,
+        "lantern": true,
+        "slotIndex": 2,
+        "slotElapsed": 321.34907000000004,
+        "objective": "leer_encargo",
+        "pilot": {
+          "floor": 3,
+          "gx": 4.423186500000003,
+          "gy": 9.5,
+          "waypointIndex": 4,
+          "pathLength": 0,
+          "state": "RUTINA",
+          "alertMeter": 0
+        },
+        "prior": {
+          "floor": 0,
+          "gx": 52.92225621317876,
+          "gy": 8.499999999993397,
+          "waypointIndex": 1,
+          "pathLength": 9,
+          "state": "RUTINA"
+        },
+        "door": {
+          "open": true,
+          "timer": 5.400930000000007
+        }
+      },
+      "finalDoor": {
+        "open": false,
+        "timer": 0
+      }
+    }
+  }
+]

@@ -1,6 +1,18 @@
-# Decisiones de diseño · corte de A.6.1
+# Decisiones de diseño · corte de A.6.2
 
-**Corte del 16 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+**Corte del 17 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Conexiones entre edificios y plantas · A.6.2 · 17 de diciembre de 2026
+
+El usuario aprueba A.6.2 sin ajustes tras revisar el piloto y sus pruebas. Se aprueba como infraestructura provisional, no como acabado artístico de la Torre.
+
+- **Plantas propias de la Torre.** La Torre piloto ocupa las plantas C3 3 (Torre · Planta baja) y 4 (Torre · Aula de lectura), ambas de 18 × 18 con origen C3 (73,1). La abadía conserva las plantas 0–2. La Galería de enlace permanece en la planta 0 (x71–72 / y10–30), con el umbral oeste de la Torre en (73,10) y el pasaje abierto en y29–30. La envolvente global de la Torre cabe en la reserva x72–91 / y1–34.
+- **Puertas y escaleras.** Las conexiones se declaran en `stairs` con `kind: "doorway"` o `"stairs"` y `direction`. Los umbrales entre edificios no reproducen la animación de una escalera. Los cuatro enlaces nuevos son recíprocos: `galeria_torre_entrada`, `galeria_torre_salida`, `torre_escalera_subir` y `torre_escalera_bajar`.
+- **Dependencias del piloto.** El Vestíbulo es el espacio de 8 × 16 del oeste de la planta 3. Al nordeste queda el recinto del Archivo reservado tapiado, sin suelo ni mobiliario, como límite de obra. El Aula ocupa el resto libre de la planta 4 alrededor de la caja de la escalera mayor (7 × 7 al sudeste). No se construyen todavía el atril del plano, el Archivo ni su atril del sur.
+- **Ruta técnica, no agenda.** El `Monje de ruta A.6.2` (`monje_prueba_a62`) es un agente de prueba separado de los 14 monjes narrativos. Su recorrido de 20 puntos cruza Scriptorium, pasaje, Galería, Vestíbulo, escalera y Aula, y vuelve. No pertenece a horarios narrativos ni a diálogos, cuaderno u objetivos. Se conserva la puerta oriental existente con su llave; el monje técnico está autorizado a abrirla sin ampliar permisos de los demás.
+- **Accesos.** Las zonas de la Torre están abiertas de día y son restringidas en Completas y Maitines. La sospecha, la visión y la luz se evalúan por planta; en sombra nocturna el alcance es de 2 losas frente a 4,5 en luz.
+- **Guardado.** Se mantiene la versión 2, layout C3 `c3-v1` y las claves de almacenamiento. La instantánea `simulation.routeTestMonk` es opcional; las partidas v2 anteriores se leen sin ella y una instantánea inválida se rechaza sin sustituir la partida en curso. Se guardan también la escolta, el Prior, las puertas temporales, la misión, el inventario y la vigilancia.
+- **Cierre del hito.** La infraestructura queda preparada para nuevas plantas y conexiones mediante datos y metadatos de edificio/origen/estilo, sin duplicar lógica por planta. El arte definitivo de las alturas y del Observatorio corresponde a A.6.5. El Archivo y el plano de uso pasan a A.6.3; no se adelanta M3–M6.
 
 ## Torre de la Biblioteca · A.6.1 · 16 de diciembre de 2026
 

@@ -1,0 +1,79 @@
+[
+  {
+    "label": "scriptorium",
+    "floor": 0,
+    "gx": 64.5,
+    "gy": 30.5,
+    "zone": "scriptorium"
+  },
+  {
+    "label": "pasaje-norte",
+    "floor": 0,
+    "gx": 69.46,
+    "gy": 30.5,
+    "zone": "pasaje_oriental"
+  },
+  {
+    "label": "galeria",
+    "floor": 0,
+    "gx": 72.48,
+    "gy": 30.5,
+    "zone": "galeria_enlace"
+  },
+  {
+    "label": "vestibulo",
+    "floor": 3,
+    "gx": 1.5,
+    "gy": 9.5,
+    "zone": "torre_vestibulo"
+  },
+  {
+    "label": "paso-escalera",
+    "floor": 3,
+    "gx": 9.45,
+    "gy": 12.47,
+    "zone": "torre_paso"
+  },
+  {
+    "label": "aula-rellano",
+    "floor": 4,
+    "gx": 12.5,
+    "gy": 12.5,
+    "zone": "torre_rellano"
+  },
+  {
+    "label": "aula-lectura",
+    "floor": 4,
+    "gx": 7.52,
+    "gy": 12.5,
+    "zone": "aula_lectura"
+  },
+  {
+    "label": "vuelta-escalera",
+    "floor": 3,
+    "gx": 12.5,
+    "gy": 12.5,
+    "zone": "torre_escalera"
+  },
+  {
+    "label": "vuelta-vestibulo",
+    "floor": 0,
+    "gx": 72.5,
+    "gy": 10.5,
+    "zone": "galeria_enlace"
+  },
+  {
+    "label": "vuelta-pasaje",
+    "floor": 0,
+    "gx": 69.42,
+    "gy": 30.45,
+    "zone": "pasaje_oriental"
+  },
+  {
+    "label": "vuelta-scriptorium",
+    "floor": 0,
+    "gx": 64.55,
+    "gy": 30.45,
+    "zone": "scriptorium"
+  }
+]

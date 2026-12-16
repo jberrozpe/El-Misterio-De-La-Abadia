@@ -90,7 +90,13 @@
       "celda_cardenal": "restricted",
       "celda_inquisidor": "restricted",
       "cementerio": "open",
-      "calabozo": "restricted"
+      "calabozo": "restricted",
+      "galeria_enlace": "open",
+      "torre_vestibulo": "open",
+      "torre_paso": "open",
+      "torre_escalera": "open",
+      "torre_rellano": "open",
+      "aula_lectura": "open"
     },
     "tercia": {
       "celda": "open",
@@ -128,7 +134,13 @@
       "celda_cardenal": "restricted",
       "celda_inquisidor": "restricted",
       "cementerio": "open",
-      "calabozo": "restricted"
+      "calabozo": "restricted",
+      "galeria_enlace": "open",
+      "torre_vestibulo": "open",
+      "torre_paso": "open",
+      "torre_escalera": "open",
+      "torre_rellano": "open",
+      "aula_lectura": "open"
     },
     "sexta": {
       "celda": "open",
@@ -166,7 +178,13 @@
       "celda_cardenal": "restricted",
       "celda_inquisidor": "restricted",
       "cementerio": "open",
-      "calabozo": "restricted"
+      "calabozo": "restricted",
+      "galeria_enlace": "open",
+      "torre_vestibulo": "open",
+      "torre_paso": "open",
+      "torre_escalera": "open",
+      "torre_rellano": "open",
+      "aula_lectura": "open"
     },
     "visperas": {
       "celda": "open",
@@ -204,7 +222,13 @@
       "celda_cardenal": "restricted",
       "celda_inquisidor": "restricted",
       "cementerio": "open",
-      "calabozo": "restricted"
+      "calabozo": "restricted",
+      "galeria_enlace": "open",
+      "torre_vestibulo": "open",
+      "torre_paso": "open",
+      "torre_escalera": "open",
+      "torre_rellano": "open",
+      "aula_lectura": "open"
     },
     "completas": {
       "celda": "open",
@@ -242,7 +266,13 @@
       "celda_cardenal": "restricted",
       "celda_inquisidor": "restricted",
       "cementerio": "restricted",
-      "calabozo": "restricted"
+      "calabozo": "restricted",
+      "galeria_enlace": "restricted",
+      "torre_vestibulo": "restricted",
+      "torre_paso": "restricted",
+      "torre_escalera": "restricted",
+      "torre_rellano": "restricted",
+      "aula_lectura": "restricted"
     },
     "maitines": {
       "celda": "open",
@@ -280,7 +310,13 @@
       "celda_cardenal": "restricted",
       "celda_inquisidor": "restricted",
       "cementerio": "restricted",
-      "calabozo": "restricted"
+      "calabozo": "restricted",
+      "galeria_enlace": "restricted",
+      "torre_vestibulo": "restricted",
+      "torre_paso": "restricted",
+      "torre_escalera": "restricted",
+      "torre_rellano": "restricted",
+      "aula_lectura": "restricted"
     }
   },
   "monks": [

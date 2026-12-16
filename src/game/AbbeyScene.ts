@@ -19,6 +19,7 @@ import stealthRaw from '../../data/sigilo.json';
 import cluesRaw from '../../data/pistas.json';
 import dialoguesRaw from '../../data/dialogos.json';
 import objectivesRaw from '../../data/objetivos.json';
+import pilotRouteRaw from '../../data/rutas_a62.json';
 import type {
   AbbeyMapData,
   CluesConfig,
@@ -33,6 +34,8 @@ import type {
   KeyboardMoveMode,
   LightingConfig,
   LiturgicalSlot,
+  MonkDefinition,
+  MonkWaypoint,
   SchedulesConfig,
   StairLink,
   StealthConfig,
@@ -49,6 +52,18 @@ import { getJournalHistory, getJournalObjective, type JournalConfig } from './In
 
 const content = locateContent(schedulesRaw as SchedulesConfig, cluesRaw as CluesConfig);
 const journalConfig: JournalConfig = objectivesRaw as JournalConfig;
+const pilotRoute = pilotRouteRaw as {
+  id: string;
+  monkId: string;
+  name: string;
+  role: string;
+  notice: string;
+  technical: boolean;
+  visualKey: MonkDefinition['visualKey'];
+  speed: number;
+  carriesLanternAtNight: boolean;
+  waypoints: MonkWaypoint[];
+};
 
 interface OccludableProp {
   sprite: Phaser.GameObjects.Image;
@@ -178,6 +193,7 @@ export class AbbeyScene extends Phaser.Scene {
   private floorStates = new Map<FloorId, FloorRuntimeState>();
   private currentFloor: FloorId = 1;
   private monks: MonkAgent[] = [];
+  private pilotMonk: MonkAgent | null = null;
   private clueMarkers: ClueMarkerVisual[] = [];
   private libraryDebugUnlocked = false;
   private wasLibraryUnlocked = false;
@@ -361,6 +377,18 @@ export class AbbeyScene extends Phaser.Scene {
     return state;
   }
 
+  private communityMonks(): MonkAgent[] {
+    return this.pilotMonk ? [...this.monks, this.pilotMonk] : this.monks;
+  }
+
+  private findMonk(monkId: string): MonkAgent | undefined {
+    return this.communityMonks().find((monk) => monk.def.id === monkId);
+  }
+
+  private findZoneFloor(zoneId: string): FloorId | undefined {
+    return this.mapData.floors.find((floor) => floor.zones.some((zone) => zone.id === zoneId))?.id;
+  }
+
   public preload(): void {
     if (useC3) {
       this.load.image('c3-refectory', new URL('../../assets/refectorio-c3.png', import.meta.url).href);
@@ -395,7 +423,8 @@ export class AbbeyScene extends Phaser.Scene {
     this.buildPlayer();
     this.buildMonks();
     this.buildLightingOverlay();
-    const library = this.getFloorState(0).data.zones.find(zone => zone.id === 'biblioteca')!;
+    const library = this.getFloorState(this.findZoneFloor('biblioteca') ?? 0).data.zones
+      .find(zone => zone.id === 'biblioteca')!;
     this.libraryShade = new LibraryShade(this, library.minGx, this.gameplay.camera.libraryRadius);
     this.buildDebugTools();
     this.setupInput();
@@ -714,7 +743,9 @@ export class AbbeyScene extends Phaser.Scene {
 
           if (sc === 'W' || visualBridge) {
             // Muros finos altos auto-tiling (64x116): en 2ª planta, celdas/galerías encaladas y Refectorio/Cocinas en sillería 100% homogénea
-            const isPlasteredWall = useC3 ? floorData.id > 0 : floorData.id === 1 && (gy <= 9 || gx <= 14);
+            const isPlasteredWall = useC3
+              ? floorData.id > 0 && floorData.style !== 'tower'
+              : floorData.id === 1 && (gy <= 9 || gx <= 14);
             const mask = getWallMask(gx, gy);
             const variant = this.tileVariantHash(gx, gy, 2);
             const wallKey = isPlasteredWall
@@ -1061,7 +1092,9 @@ export class AbbeyScene extends Phaser.Scene {
         const gx = Number(gxStr);
         const gy = Number(gyStr);
         const pos = gridToIso(gx + 0.5, gy + 0.5);
-        const isPlasteredDoor = useC3 ? floorData.id > 0 : floorData.id === 1 && (gy <= 9 || gx <= 14);
+        const isPlasteredDoor = useC3
+          ? floorData.id > 0 && floorData.style !== 'tower'
+          : floorData.id === 1 && (gy <= 9 || gx <= 14);
         const prefix = isPlasteredDoor ? 'door_plaster' : 'door';
         const doorKey = `${prefix}_${portal.axis}_${portal.mode}`;
         const scAtPortal = structureRows[gy]?.[gx] ?? '.';
@@ -2114,6 +2147,23 @@ export class AbbeyScene extends Phaser.Scene {
     this.monks = this.schedules.monks.map(
       (def) => new MonkAgent(this, def, initialSlot, this.stealth, initialHour)
     );
+    this.pilotMonk = null;
+    if (!useC3) return;
+    const routine = {
+      room: 'scriptorium',
+      activity: 'patrullar' as const,
+      waypoints: pilotRoute.waypoints
+    };
+    const def: MonkDefinition = {
+      id: pilotRoute.monkId,
+      name: pilotRoute.name,
+      role: pilotRoute.role,
+      visualKey: pilotRoute.visualKey,
+      speed: pilotRoute.speed,
+      carriesLanternAtNight: pilotRoute.carriesLanternAtNight,
+      schedule: Object.fromEntries(this.lightingData.slots.map((slot) => [slot.id, routine]))
+    };
+    this.pilotMonk = new MonkAgent(this, def, initialSlot, this.stealth, initialHour);
   }
 
   private buildClueMarkers(): void {
@@ -2158,24 +2208,68 @@ export class AbbeyScene extends Phaser.Scene {
     }
   }
 
-  private startStairTransition(stair: {
-    fromFloor: FloorId;
-    fromGx: number;
-    fromGy: number;
-    toFloor: FloorId;
-    toGx: number;
-    toGy: number;
-  }): void {
+  private startStairTransition(stair: StairLink): void {
     if (this.stairTransitionActive) return;
     this.stairTransitionActive = true;
     this.activePath = [];
     this.targetMarkerPos = null;
     this.pendingClickInteraction = null;
 
-    const goingUp = stair.toFloor > stair.fromFloor;
+    const crossingDoorway = stair.kind === 'doorway' || stair.direction === 'level';
+    const goingUp = stair.direction ? stair.direction === 'up' : stair.toFloor > stair.fromFloor;
     const stairBaseIso = gridToIso(stair.fromGx, stair.fromGy);
-    this.playerDir = goingUp ? 7 : 3;
+    this.playerDir = crossingDoorway ? 2 : goingUp ? 7 : 3;
     this.playerSprite.setTexture(`player_${this.playerDir}_${this.walkFrame}`);
+
+    const finish = () => {
+      this.stairStepTimer?.remove(false);
+      this.stairStepTimer = undefined;
+      this.walkFrame = 0;
+      this.playerSprite.setAlpha(1);
+      this.stairTransitionActive = false;
+      this.stairAutoRearmNeeded = true;
+      this.syncPlayerSprite();
+      this.flushPendingSaves();
+    };
+
+    const finishCrossing = () => {
+      this.switchFloor(stair.toFloor, stair.toGx, stair.toGy, false);
+      const destIso = gridToIso(stair.toGx, stair.toGy);
+      this.playerSprite.setPosition(Math.round(destIso.x) - 8, Math.round(destIso.y));
+      this.playerSprite.setAlpha(0.35);
+      this.tweens.add({
+        targets: this.playerSprite,
+        x: Math.round(destIso.x),
+        y: Math.round(destIso.y),
+        alpha: 1,
+        duration: 190,
+        ease: 'Sine.easeOut',
+        onUpdate: () => {
+          this.lanternSprite.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+          this.lanternGlow.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+        },
+        onComplete: finish
+      });
+    };
+
+    if (crossingDoorway) {
+      // Un umbral entre edificios no finge una subida: se cruza con un paso breve.
+      this.audio.play('puerta_madera');
+      this.tweens.add({
+        targets: this.playerSprite,
+        x: Math.round(stairBaseIso.x) + 8,
+        y: Math.round(stairBaseIso.y),
+        alpha: 0.35,
+        duration: 190,
+        ease: 'Sine.easeIn',
+        onUpdate: () => {
+          this.lanternSprite.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+          this.lanternGlow.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
+        },
+        onComplete: finishCrossing
+      });
+      return;
+    }
 
     let stepTick = 0;
     this.stairStepTimer = this.time.addEvent({
@@ -2223,16 +2317,7 @@ export class AbbeyScene extends Phaser.Scene {
             this.lanternSprite.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
             this.lanternGlow.setPosition(this.playerSprite.x + 6, this.playerSprite.y - 14);
           },
-          onComplete: () => {
-            this.stairStepTimer?.remove(false);
-            this.stairStepTimer = undefined;
-            this.walkFrame = 0;
-            this.playerSprite.setAlpha(1);
-            this.stairTransitionActive = false;
-            this.stairAutoRearmNeeded = true;
-            this.syncPlayerSprite();
-            this.flushPendingSaves();
-          }
+          onComplete: finish
         });
       }
     });
@@ -2933,7 +3018,7 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
 
-    for (const monk of this.monks) {
+    for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor || !monk.carriesActiveLantern) continue;
       const lp = monk.getLanternWorldPos();
       const d = Math.hypot(pIso.x - lp.x, pIso.y - 14 - lp.y);
@@ -2974,7 +3059,7 @@ export class AbbeyScene extends Phaser.Scene {
   private buildMonkContext(time: number): MonkWorldContext {
     const slotId = this.lightingData.slots[this.slotIndex].id;
     return {
-      peers: useC3 ? this.monks : undefined,
+      peers: useC3 ? this.communityMonks() : undefined,
       playerFloor: this.currentFloor,
       stairs: this.mapData.stairs,
       roomAt: (floor, x, y) => useC3 ? zoneAt(this.getFloorState(floor).data, x, y)?.id ?? '' : undefined,
@@ -3010,7 +3095,8 @@ export class AbbeyScene extends Phaser.Scene {
 
   private updateMonks(dt: number, deltaMs: number, time: number): void {
     const ctx = this.buildMonkContext(time);
-    for (const monk of this.monks) {
+    const monks = this.communityMonks();
+    for (const monk of monks) {
       // En el desembarco, dejar un paso entre el novicio y su acompañante.
       if (useC3 && monk === this.escortMonk && this.escortPlayerPath.length &&
           monk.path.length && Math.hypot(monk.gx - this.playerGx, monk.gy - this.playerGy) < .8) {
@@ -3025,11 +3111,11 @@ export class AbbeyScene extends Phaser.Scene {
       this.peerGreetCheckTimer += dt;
       if (this.peerGreetCheckTimer >= 0.45) {
         this.peerGreetCheckTimer = 0;
-        for (let i = 0; i < this.monks.length; i++) {
-          const a = this.monks[i];
+        for (let i = 0; i < monks.length; i++) {
+          const a = monks[i];
           if (a.floor !== this.currentFloor || !a.canGreetPeer()) continue;
-          for (let j = i + 1; j < this.monks.length; j++) {
-            const b = this.monks[j];
+          for (let j = i + 1; j < monks.length; j++) {
+            const b = monks[j];
             if (b.floor !== this.currentFloor || !b.canGreetPeer()) continue;
             const d = Math.hypot(a.gx - b.gx, a.gy - b.gy);
             if (d < 1.85 && (a.path.length > 0 || b.path.length > 0)) {
@@ -3053,7 +3139,7 @@ export class AbbeyScene extends Phaser.Scene {
     const slotId = this.lightingData.slots[this.slotIndex].id;
     if (!this.showVisionDebug) {
       const isNightSlot = slotId === 'visperas' || this.isNightSlot(slotId);
-      const anyAlert = this.monks.some(
+      const anyAlert = this.communityMonks().some(
         (m) => m.floor === this.currentFloor && m.state !== 'RUTINA'
       );
       const isRestricted = this.getCurrentZoneAccess() === 'restricted';
@@ -3063,7 +3149,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
     const ctx = this.buildMonkContext(0);
 
-    for (const monk of this.monks) {
+    for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor) continue;
       const poly = monk.computeVisionPolygon(ctx, 16);
       if (poly.length < 3) continue;
@@ -3175,11 +3261,11 @@ export class AbbeyScene extends Phaser.Scene {
     const fs = this.getFloorState(this.currentFloor);
     const slot = this.lightingData.slots[this.slotIndex].id;
     fs.art?.update(this.playerGx, this.playerGy, this.isNightSlot(slot) || slot === 'visperas', dt, slot === 'visperas',
-      slot === 'sexta', this.monks.some(m => m.reading));
+      slot === 'sexta', this.communityMonks().some(m => m.reading));
     const inGardens = fs.art && this.currentFloor === 0 &&
       (this.currentZoneId === 'jardin' || this.currentZoneId === 'huerto');
     const workers = inGardens ? new Map<Phaser.GameObjects.Image, {x: number; y: number}>() : undefined;
-    const visibleMonks = this.monks
+    const visibleMonks = this.communityMonks()
       .filter((m) => m.floor === this.currentFloor)
       .map((m) => ({
         depthKey: m.gx + m.gy, iso: gridToIso(m.gx, m.gy),
@@ -3470,7 +3556,7 @@ export class AbbeyScene extends Phaser.Scene {
     // 2. Faroles nocturnos de los monjes en esta planta (respetan muros y anaqueles)
     if (this.currentTorchIntensity > 0.2) {
       const npcRadius = this.stealth.npcLantern.radius * 0.68;
-      for (const monk of this.monks) {
+      for (const monk of this.communityMonks()) {
         if (monk.floor !== this.currentFloor || !monk.carriesActiveLantern) continue;
         const lp = monk.getLanternWorldPos();
         const monkPoly = this.computeLightClipPoly(
@@ -3794,8 +3880,9 @@ export class AbbeyScene extends Phaser.Scene {
       }
 
       // Micro-efectos de trabajo activo de los monjes (Jardinero, Hortelano, Mozo, Boticario, Iglesia)
-      for (let mIdx = 0; mIdx < this.monks.length; mIdx++) {
-        const monk = this.monks[mIdx];
+      const monks = this.communityMonks();
+      for (let mIdx = 0; mIdx < monks.length; mIdx++) {
+        const monk = monks[mIdx];
         if (monk.floor !== this.currentFloor || monk.activeWork === 'idle') continue;
         const mIso = gridToIso(monk.gx, monk.gy);
 
@@ -4035,6 +4122,8 @@ export class AbbeyScene extends Phaser.Scene {
       // Durante una escolta cambia la agenda, pero se conserva el camino en curso.
       monk.setSlot(slotId, instantPlaceMonks && monk !== this.escortMonk, currentHour);
     }
+    // La ruta técnica no pertenece a ninguna agenda narrativa: conserva su tramo al cambiar la hora.
+    this.pilotMonk?.resetAlert();
     this.updateDoorLocks(0);
     if (playBell) {
       this.audio.play('campana_hora');
@@ -4070,7 +4159,7 @@ export class AbbeyScene extends Phaser.Scene {
         label.setVisible(active && this.showLabels);
       }
     }
-    for (const monk of this.monks) {
+    for (const monk of this.communityMonks()) {
       monk.setLabelsVisible(this.showLabels);
     }
   }
@@ -4123,13 +4212,18 @@ export class AbbeyScene extends Phaser.Scene {
 
   public setFloorDebug(floor: FloorId): void {
     if (this.currentFloor === floor) return;
-    const entry = this.floorStates.get(floor)?.data.debugEntry;
-    if (entry) {
+    const fs = this.floorStates.get(floor);
+    if (!fs) return;
+    const entry = fs.data.debugEntry ?? fs.data.zones.find((zone) => this.mapData.teleports[zone.id])?.id;
+    if (entry && this.mapData.teleports[entry]) {
       this.teleportTo(entry);
-    } else if (floor === 0) {
-      this.teleportTo('claustro');
-    } else {
-      this.teleportTo('dormitorio');
+      return;
+    }
+    const { width, height } = fs.data;
+    for (let gy = 0; gy < height; gy++) for (let gx = 0; gx < width; gx++) {
+      if (!this.isTileWalkable(floor, gx, gy)) continue;
+      this.switchFloor(floor, gx + 0.5, gy + 0.5, false);
+      return;
     }
   }
 
@@ -4147,7 +4241,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.escortCooldown = 0;
     this.alertMessage = '';
     this.alertMessageTimer = 0;
-    for (const monk of this.monks) {
+    for (const monk of this.communityMonks()) {
       monk.resetAlert();
     }
     this.audio.play('interaccion');
@@ -4291,7 +4385,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private interactWithMonk(id: string): void {
-    const monk = this.monks.find((m) => m.def.id === id);
+    const monk = this.findMonk(id);
     if (!monk || !this.canReach(monk, 1.9, 'furniture')) return;
     if (monk.isSleeping) {
       const keys = (this.monkSleepKeys[id] ?? []).filter((key) => !this.playerKeys.has(key));
@@ -4360,7 +4454,7 @@ export class AbbeyScene extends Phaser.Scene {
         );
       }
     }
-    for (const monk of this.monks) {
+    for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor) continue;
       const onSeatedMonk = (monk.seatedAtDesk || monk.reading || monk.dining) && monk.sprite.visible &&
         Math.abs(cursor.x - monk.sprite.x) <= 9 && cursor.y >= monk.sprite.y - (monk.reading ? 39 : 32) && cursor.y <= monk.sprite.y;
@@ -4485,7 +4579,14 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private openMonkDialogue(monkId: string): void {
-    const monk = this.monks.find((m) => m.def.id === monkId);
+    const monk = this.findMonk(monkId);
+    if (monkId === pilotRoute.monkId) {
+      this.audio.play('interaccion');
+      this.alertMessage = pilotRoute.notice;
+      this.alertMessageTimer = 5.5;
+      this.emitHudSnapshot();
+      return;
+    }
     if (monk?.isSleeping) {
       this.audio.play('interaccion');
       this.alertMessage = `${monk.def.name} duerme profundamente. Apaga el candil si no quieres despertarlo.`;
@@ -4607,7 +4708,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.activeDialogue = null;
     this.setModalOpen(false);
     if (this.pendingNightEscortMonkId) {
-      const monk = this.monks.find((m) => m.def.id === this.pendingNightEscortMonkId);
+      const monk = this.findMonk(this.pendingNightEscortMonkId);
       this.pendingNightEscortMonkId = null;
       if (monk && !this.escortMonk) {
         this.triggerEscort(monk);
@@ -4672,7 +4773,7 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
 
-    for (const monk of this.monks) {
+    for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor) continue;
       const d = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
       if (d < bestDist && this.canReach(monk, 1.9, 'furniture')) {
@@ -4768,7 +4869,7 @@ export class AbbeyScene extends Phaser.Scene {
     if (group.isOpen && group.autoCloseTimer === null) return;
     const playerNear = group.automatic && group.floor === this.currentFloor &&
       group.tiles.some(tile => this.canReachDoorFrom(group, tile, { gx: this.playerGx, gy: this.playerGy }));
-    const canOpen = playerNear || this.monks.some((monk) => monk.floor === group.floor && !monk.isSleeping &&
+    const canOpen = playerNear || this.communityMonks().some((monk) => monk.floor === group.floor && !monk.isSleeping &&
       (group.automatic || group.allowedMonkIds.includes(monk.def.id)) && group.tiles.some((tile) =>
         this.canReachDoorFrom(group, tile, monk)));
     if (canOpen) {
@@ -4792,7 +4893,7 @@ export class AbbeyScene extends Phaser.Scene {
     return group.tiles.some((tile) => {
       const near = (gx: number, gy: number) => Math.hypot(gx - tile.gx - 0.5, gy - tile.gy - 0.5) < 0.95;
       return (group.floor === this.currentFloor && near(this.playerGx, this.playerGy)) ||
-        this.monks.some((monk) => monk.floor === group.floor && near(monk.gx, monk.gy));
+        this.communityMonks().some((monk) => monk.floor === group.floor && near(monk.gx, monk.gy));
     });
   }
 
@@ -4878,6 +4979,7 @@ export class AbbeyScene extends Phaser.Scene {
         escortCooldown: this.escortCooldown,
         peerGreetCheckTimer: this.peerGreetCheckTimer,
         monks: this.monks.map(m => m.capture()),
+        routeTestMonk: this.pilotMonk?.capture() ?? null,
         doors: this.doorLockGroups.map(d => ({ id: d.id, open: d.isOpen, timer: d.autoCloseTimer })),
         escort: this.escortMonk ? {
           id: this.escortMonk.def.id,
@@ -4992,13 +5094,18 @@ export class AbbeyScene extends Phaser.Scene {
       }
       if (sim.escort) {
         const escort = sim.escort;
-        this.escortMonk = this.monks.find(m => m.def.id === escort.id)!;
+        this.escortMonk = this.findMonk(escort.id)!;
         this.escortPhase = escort.phase;
         this.escortElapsed = escort.elapsed;
         this.escortPlayerPath = escort.path;
       }
     } else {
       this.setLiturgicalSlot(targetSlot, false, true, true, data.world.slotElapsed);
+    }
+    if (this.pilotMonk) {
+      const slotId = this.lightingData.slots[targetSlot].id;
+      if (sim?.routeTestMonk) this.pilotMonk.restore(sim.routeTestMonk, slotId);
+      else this.pilotMonk.setSlot(slotId, true, this.getCurrentGameHour());
     }
     this.wasLibraryUnlocked = this.doorLockGroups.some(group => this.hasDeductionAccess(group));
 
@@ -5014,7 +5121,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.switchFloor('floor' in destination ? destination.floor : floor, destination.gx, destination.gy, false);
     this.stairAutoRearmNeeded = sim?.stairAutoRearmNeeded ?? true;
     const ctx = this.buildMonkContext(this.time.now);
-    for (const monk of this.monks) monk.syncVisuals(ctx);
+    for (const monk of this.communityMonks()) monk.syncVisuals(ctx);
     this.updatePlayerIlluminationState();
     this.updateNearbyInteraction();
     this.renderVisionCones();
@@ -5040,6 +5147,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.slotElapsed = 0;
     this.setLiturgicalSlot(0, false, true, true);
     this.applyLightingImmediate(0);
+    this.pilotMonk?.setSlot(this.lightingData.slots[0].id, true, this.getCurrentGameHour());
     this.switchFloor(
       this.mapData.spawn.floor,
       this.mapData.spawn.gx,
@@ -5070,7 +5178,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.walkFrame = 0;
     this.walkAnimTimer = 0;
     this.peerGreetCheckTimer = 0;
-    for (const monk of this.monks) monk.resetForRun();
+    for (const monk of this.communityMonks()) monk.resetForRun();
     for (const group of this.doorLockGroups) {
       group.autoCloseTimer = 0;
       this.setDoorGroupOpen(group, false, false);
@@ -5115,4 +5223,3 @@ export class AbbeyScene extends Phaser.Scene {
     });
   }
 }
-

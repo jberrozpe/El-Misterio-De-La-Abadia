@@ -1,0 +1,156 @@
+{
+  "routeReport": {
+    "ticks": 3975,
+    "seconds": 198.8,
+    "seq": [
+      {
+        "tick": 0,
+        "floor": 0,
+        "gx": 64.5,
+        "gy": 30.5,
+        "waypointIndex": 0
+      },
+      {
+        "tick": 476,
+        "floor": 3,
+        "gx": 1.5,
+        "gy": 9.5,
+        "waypointIndex": 4
+      },
+      {
+        "tick": 730,
+        "floor": 4,
+        "gx": 12.5,
+        "gy": 12.5,
+        "waypointIndex": 7
+      },
+      {
+        "tick": 1190,
+        "floor": 3,
+        "gx": 12.5,
+        "gy": 12.5,
+        "waypointIndex": 12
+      },
+      {
+        "tick": 1484,
+        "floor": 0,
+        "gx": 72.5,
+        "gy": 10.5,
+        "waypointIndex": 16
+      },
+      {
+        "tick": 2439,
+        "floor": 3,
+        "gx": 1.5,
+        "gy": 9.5,
+        "waypointIndex": 4
+      },
+      {
+        "tick": 2693,
+        "floor": 4,
+        "gx": 12.5,
+        "gy": 12.5,
+        "waypointIndex": 7
+      },
+      {
+        "tick": 3153,
+        "floor": 3,
+        "gx": 12.5,
+        "gy": 12.5,
+        "waypointIndex": 12
+      },
+      {
+        "tick": 3447,
+        "floor": 0,
+        "gx": 72.5,
+        "gy": 10.5,
+        "waypointIndex": 16
+      }
+    ],
+    "blocked": [],
+    "visibleAtCrossing": true,
+    "duplicate": 1,
+    "waypoints": 20,
+    "maxSameWaypoint": 170,
+    "final": {
+      "floor": 0,
+      "gx": 64.5,
+      "gy": 30.5,
+      "waypointIndex": 0,
+      "state": "RUTINA"
+    }
+  },
+  "perception": {
+    "results": [
+      {
+        "floor": 3,
+        "seen": true,
+        "suspicion": {
+          "state": "ALERTA",
+          "meter": 1
+        },
+        "openState": {
+          "state": "RUTINA",
+          "meter": 0
+        },
+        "otherState": {
+          "state": "RUTINA",
+          "meter": 0
+        }
+      },
+      {
+        "floor": 4,
+        "seen": true,
+        "suspicion": {
+          "state": "ALERTA",
+          "meter": 1
+        },
+        "openState": {
+          "state": "RUTINA",
+          "meter": 0
+        },
+        "otherState": {
+          "state": "RUTINA",
+          "meter": 0
+        }
+      }
+    ],
+    "light": [
+      {
+        "floor": 3,
+        "lit": 60,
+        "dark": 128,
+        "firstLit": {
+          "gx": 1.5,
+          "gy": 1.5
+        },
+        "firstDark": {
+          "gx": 3.5,
+          "gy": 1.5
+        },
+        "rangeLit": 4.5,
+        "rangeDark": 2
+      },
+      {
+        "floor": 4,
+        "lit": 51,
+        "dark": 184,
+        "firstLit": {
+          "gx": 1.5,
+          "gy": 1.5
+        },
+        "firstDark": {
+          "gx": 6.5,
+          "gy": 1.5
+        },
+        "rangeLit": 4.5,
+        "rangeDark": 2
+      }
+    ]
+  },
+  "pilotShot": {
+    "visible": true,
+    "floor": 4,
+    "duplicate": 1
+  }
+}

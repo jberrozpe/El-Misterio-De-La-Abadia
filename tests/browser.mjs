@@ -1374,6 +1374,7 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
           cells++;
         }
         const target = s.mapData.teleports[z.id];
+        if (!target) continue;
         const path = findGridPath({gx:start.fromGx,gy:start.fromGy},target,f.width,f.height,walk);
         if (!path.length || !visited.has(Math.floor(target.gy)*f.width+Math.floor(target.gx))) throw Error(z.id);
         s.switchFloor(f.id,start.fromGx,start.fromGy,false);
@@ -1389,7 +1390,7 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     s.audio.playFootstep = playStep;
     return {doors, rooms, cells, counts};
   });
-  assert.deepEqual(report,{doors:55,rooms:52,cells:13,counts:[2751,465,196]});
+  assert.deepEqual(report,{doors:55,rooms:55,cells:13,counts:[2794,466,196,188,235]});
   await page.reload();
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await page.locator('#save-confirm-action').click();
