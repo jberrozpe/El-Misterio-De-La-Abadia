@@ -1,10 +1,10 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**16 de diciembre de 2026 · A.5.6 aprobado y cerrado · Siguiente hito A.6.1 · Torre de la Biblioteca**
+**16 de diciembre de 2026 · A.6.1 aprobado y cerrado · Siguiente hito A.6.2 · Conexiones entre edificios y plantas**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
-[Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
+[Decisiones aprobadas](DECISIONES_DISENO.md) · [Guion con desenlaces](GUION_Y_MISIONES.md) · [Dirección artística](DIRECCION_ARTISTICA.md) · [Diseño de la Torre A.6.1](A.6.1_TORRE_BIBLIOTECA.md) · [Pruebas de A.1](PRUEBAS_HITO_A1.md)
 
 ## 1. Punto de partida
 
@@ -412,13 +412,25 @@ Chrome con partidas de prueba. Menú a 1366 × 768, 1024 × 600 y 390 × 844. Nu
 
 | Hito | Alcance y validación |
 |---|---|
-| A.6.1 | Acordar plantas, recorridos y referencias. Trazar en papel la ruta de M2 y el secreto de M6. |
+| **A.6.1 · Aprobado y cerrado** | Acordar plantas, recorridos y referencias. Trazadas en papel la ruta de M2 y la separación de M6. Diseño completo en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md). |
 | A.6.2 | Generalizar plantas y conexiones entre edificios. Probar ida, vuelta, seguimiento de monjes y carga a ambos lados. |
 | A.6.3 | Conectar Scriptorium, vestíbulo y archivo reservado. Resolver M2 en un recorrido corto que requiera leer el plano. |
 | A.6.4 | Ampliar el laberinto. Ensayar orientarse por marcas y regresar sin perder al protagonista tras los muebles. |
-| A.6.5 | Construir las plantas superiores acordadas. El observatorio depende de aprobación. |
+| A.6.5 | Construir las alturas acordadas, incluido el Observatorio austero aprobado en A.6.1, y aplicar el estándar visual. |
 | A.6.6 | Preparar el sótano y la Cámara de Seshat. Comprobar que M2 conserva su propio destino. |
 | A.6.7 | Integrar planos, accesos y mecanismos. Repetir M1 y M2 completas y probar el acceso final en una situación de ensayo. La resolución narrativa de M6 llegará más adelante. |
+
+### A.6.1 · Torre de la Biblioteca · Aprobado y cerrado · 16 de diciembre
+
+**Acuerdo.** El usuario aprueba en bloque la opción recomendada. La Torre tendrá cuatro niveles: planta baja, primera y segunda alturas de 18 × 18 losas exteriores, y sótano de 16 × 16. En la planta baja, Vestíbulo de 8 × 16, Archivo reservado de 7 × 8 y caja de escalera de 7 × 7. El plano de uso se lee en el Vestíbulo; el arco bajo a la izquierda de la escalera mayor lleva al Archivo, y el tratado está en el atril del sur. M2 se resuelve entero en planta baja, sin conocer M6, y vuelve por el mismo camino. El acceso restringido sigue siendo una barrera real: el plano no abre la cerradura.
+
+**M6 separado de M2.** La primera altura es el Aula de lectura, con lancetas geminadas al norte y al este. En la segunda, el Observatorio lleva óculo, Mesa de las horas y estante sur. El folio y la cifra se interpretan en la mesa; el estante sur, ordinario y sin destello en M2, acciona una hoja encajada en el muro. Detrás baja una escalera secreta por una caja sellada, sin hueco en planta baja ni en la primera altura, hasta la Cámara de Seshat. El retorno usa el pestillo interior. La Cámara es un espacio nuevo; la actual Sala Secreta del anexo provisional no se identifica con ella.
+
+**Dos planos.** El de uso, disponible en M2, muestra tres alturas sobre rasante y dibuja macizo bajo el muro sur del Observatorio. Un plano de fábrica antiguo, posterior y ausente en M2, añade el tramo oculto y el nivel −1. Se descubre la diferencia por el contorno, la caja de escalera y el muro sur, confirmados por una junta antigua o un espesor inesperado en el pie del estante. El medallón solar tallado en el arranque de la escalera mayor sirve de referencia recurrente, no de marca secreta.
+
+**Verificación.** Leídos los documentos pertinentes y observadas las referencias visuales; contrastado el presente con C3. Seguidos en papel ida y vuelta de M2: Scriptorium → Galería de enlace → Vestíbulo → Archivo reservado → atril del sur, y de vuelta al Prior pasando por el Scriptorium. Seguido M6: Scriptorium → Galería → Vestíbulo → rellano 1.ª → rellano 2.ª → Observatorio → Mesa de las horas → estante sur → escalera secreta → Cámara. Con el estante sellado, la Cámara no es alcanzable; M2 no usa ningún nodo propio de M6. Límite: prueba de papel; no hubo cambios de juego, ni compilación, ni prueba en navegador. No están verificados colisiones, Álvar, monjes, guardado, duración ni acabado artístico.
+
+**Pendiente.** Sigue abierto cómo recupera el jugador el texto que el Prior guarda bajo llave; no se presupone que conserve el folio material. Quedan para la integración el identificador concreto de la llave del Archivo, el texto y la operación exactos de la cifra, la procedencia del segundo plano y la producción artística. [Registro completo](A.6.1_TORRE_BIBLIOTECA.md).
 
 ## 5. Auditorías aplazadas
 

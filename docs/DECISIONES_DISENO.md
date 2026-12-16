@@ -1,6 +1,18 @@
-# Decisiones de diseño · A.4.4
+# Decisiones de diseño · corte de A.6.1
 
 **Corte del 16 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Torre de la Biblioteca · A.6.1 · 16 de diciembre de 2026
+
+El usuario aprueba en bloque la opción recomendada para A.6.1. El acuerdo está detallado en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md). Se trata de diseño en papel: no cambia todavía el prototipo ni la aventura jugable.
+
+- **Niveles y medida.** Cuatro niveles: planta baja, primera y segunda alturas de 18 × 18 losas exteriores, más sótano de 16 × 16. La planta baja tiene Vestíbulo de 8 × 16, Archivo reservado de 7 × 8 y caja de escalera de 7 × 7. Sobre rasante se conserva la misma envolvente.
+- **Planta baja.** El Vestíbulo recibe desde una nueva Galería de enlace cubierta con el Scriptorium. El plano de uso está antes de cualquier puerta reservada. Un arco bajo a la izquierda de la escalera mayor lleva al Archivo reservado; dentro, el tratado está en el atril del sur. El acceso sigue siendo restringido: el plano no abre la cerradura. M2 se resuelve entero en planta baja y vuelve por el mismo camino.
+- **Alturas.** La primera es un Aula de lectura con lancetas geminadas al norte y al este, mesas de castaño y capitel vegetal. La segunda es un Observatorio austero: óculo, cerchas de castaño, Mesa de las horas bajo el óculo y estante sur en el muro sur. Se aprueba expresamente el observatorio.
+- **M6 y barreras.** El folio y la cifra se interpretan en la Mesa de las horas del Observatorio. El estante sur, ordinario y sin destello durante M2, acciona una hoja encajada en el muro sólo cuando se ha interpretado la indicación. Detrás baja una escalera secreta por una caja sellada hasta la Cámara de Seshat, sin hueco en planta baja ni en la primera altura. El pestillo de retorno está en el hueco de la escalera. La Cámara es un espacio nuevo; la actual Sala Secreta del anexo provisional no se identifica con ella.
+- **Dos planos.** El plano de uso de M2 muestra tres alturas sobre rasante y dibuja macizo bajo el muro sur del Observatorio. Un plano de fábrica antiguo, posterior y no disponible en M2, añade el tramo oculto y el nivel −1. La comparación por contorno, caja de escalera y muro sur, junto con la junta o el espesor inesperado del pie del estante, permite descubrir la discrepancia. Su procedencia concreta queda fuera de A.6.1.
+- **Orientación.** Se repite un medallón solar tallado en el arranque de la escalera mayor, con remate distinto por planta, como referencia reconocible desde ambos sentidos. No es señal inequívoca de la Cámara ni objeto con destello. El contraste se reserva para la decisión inmediata: el atril del plano y el atril del sur en M2; el estante sur no domina la vista. El acabado artístico se decidirá al construir cada planta.
+- **Pendiente, sin dar por acordado.** Cómo recupera el jugador el texto que el Prior guarda bajo llave, el texto y la operación exactos de la cifra, la procedencia del segundo plano y el identificador concreto de la llave del Archivo.
 
 ## Iglesia de C3 · 15 de diciembre de 2026
 
@@ -85,7 +97,7 @@ El jugador puede girar la vista isométrica en pasos de 90° en ambos sentidos, 
 | A.4.1 | ¿Qué huella o testimonio independiente demuestra cada acusación? ¿Cómo se rectifica una hipótesis? |
 | A.4.2 | ¿Qué cerraduras quedan excluidas de la llave maestra? ¿Qué otras oportunidades hay para entrar y salir? ¿Cómo se perciben cansancio y sospecha? |
 | A.5 | ¿Qué escalas funcionan en cada resolución? ¿Cómo se representan el barro, la lluvia y los reflejos sin ocultar pistas? |
-| A.6.1 | ¿Cuántas plantas, qué tamaño y qué conexiones tendrá la Torre? ¿Se incluye el observatorio? ¿Se usan dos planos discrepantes? |
+| Antes de implementar M6 | ¿Cómo recupera el jugador el texto que el Prior guarda bajo llave? ¿Qué operación exacta libera el estante sur y de dónde procede el plano de fábrica antiguo? |
 | Antes de B | ¿Quién traicionó a Gerardo, por qué eligió a esos testigos, qué sobrevivió y quién lo sabía? ¿Qué desea alterar Raniero? ¿Cómo se transmite la Paleta y qué cuesta restituir los nombres? ¿Cómo se recupera el texto del folio? |
 
 **Criterio editorial de A.4.0.** Se mantienen S1, I1, P2, P3 y P6 como requisitos del guion previo y se protegen frente al archivado. P1, P4, P5 e I2 siguen siendo opcionales. Revisar la disponibilidad de sus fuentes antes de implementar B. La identidad del traidor sigue sin asignarse.

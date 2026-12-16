@@ -1,6 +1,6 @@
 # La Paleta de Seshat · Guion y continuidad
 
-**Documento interno con revelaciones del desenlace · A.4.4 · 13 de diciembre de 2026**
+**Documento interno con revelaciones del desenlace · corte documental de A.6.1 · 16 de diciembre de 2026**
 
 Salamanca, otoño de 1310. El monasterio benedictino de San Millán de las Peñas se prepara para el concilio que examinará la causa de los templarios. Quien pueda cambiar lo que queda escrito en las actas tendrá poder sobre lo que se recordará.
 
@@ -213,6 +213,14 @@ El mapa actual tiene dos plantas y 36 zonas. Estas dependencias ya existen, aunq
 
 En A.4.4, el juego llama «Sala Secreta» al lugar que contiene el tratado. En la nueva Torre ese destino de M2 será el **archivo reservado**. La **Cámara de Seshat** del sótano secreto se reserva para M6. Mantener esta distinción en objetivos, planos y diálogos cuando cambie el mapa.
 
-Recorrido narrativo propuesto para validar en A.6.1. En M1 se reconoce la conexión con el Scriptorium. En M2 el jugador interpreta el plano para llegar al archivo. M3 permite contrastar itinerarios. En M4 dos planos pueden revelar un volumen omitido. M5 aporta la cifra. Solo en M6 se interpreta el acceso al sótano. La geometría y los pisos concretos siguen abiertos.
+**Diseño aprobado en A.6.1, pendiente de implementación.** El acuerdo completo está en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md); no altera todavía el mapa ni los textos jugables.
+
+- **M1.** Se reconoce la conexión con el Scriptorium.
+- **M2.** En el Vestíbulo de la planta baja se lee el plano de uso. Indica que el Archivo reservado está en planta baja, tras el arco bajo a la izquierda de la escalera mayor, y que el tratado está en el atril del sur. El jugador que sube al Aula de lectura rectifica bajando; dentro del Archivo, el pasillo y el atril permiten corregir un desvío. El plano no abre la puerta restringida ni menciona ningún sótano.
+- **M3 y M4.** El diseño aprobado prevé contrastar itinerarios en M3 y, más adelante, dos planos. El segundo es un plano de fábrica antiguo que añade el tramo oculto bajo el muro sur del Observatorio; su procedencia queda por concretar.
+- **M5.** Aporta la cifra de P6.
+- **M6.** El folio y la cifra se interpretan en la Mesa de las horas del Observatorio, bajo el óculo. El estante sur, ordinario y sin destello durante M2, es el operador del mecanismo. La escalera secreta baja por una caja sellada hasta la Cámara de Seshat; no tiene hueco en planta baja ni en la primera altura. La actual Sala Secreta no es la Cámara.
+
+**Sigue abierto cómo recupera el jugador el texto que el Prior guarda bajo llave.** El diseño de la Torre no lo resuelve ni presupone que el folio material esté en la mano. Debe concretarse antes de llevar M6 al juego. Tampoco quedan fijados aún el texto exacto de la cifra ni la operación concreta del estante.
 
 Ver [dirección artística](DIRECCION_ARTISTICA.md) para el aspecto de cada nivel y [plan de desarrollo](PLAN_DESARROLLO.md) para el orden de construcción.
