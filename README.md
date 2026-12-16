@@ -1,6 +1,6 @@
 # El misterio de la abadía
 
-**Para retomar el proyecto** abre el [relevo del 16 de diciembre](docs/RELEVO.md) y el [atlas visual comentado](docs/ATLAS_CALIDAD.md). A.5.6 está cerrado. El siguiente paso es diseñar la Torre de la Biblioteca en A.6.1.
+**Para retomar el proyecto** abre el [relevo del 17 de diciembre](docs/RELEVO.md) y el [atlas visual comentado](docs/ATLAS_CALIDAD.md). A.6.2 está aprobado y cerrado. El siguiente paso es A.6.3: conectar Scriptorium, Vestíbulo y Archivo reservado con el plano de uso.
 
 Prototipo web de investigación ambientado en una abadía castellana en 1310. El estado de los hitos, las decisiones aprobadas y sus pruebas están en [el plan de desarrollo](docs/PLAN_DESARROLLO.md). Lee también [las instrucciones de trabajo](AGENTS.MD) al retomar el proyecto.
 
@@ -8,7 +8,7 @@ Prototipo web de investigación ambientado en una abadía castellana en 1310. El
 
 1. Instala Git, Node.js LTS (con npm) y Google Chrome. En GitHub Desktop, clona `jberrozpe/El-Misterio-De-La-Abadia` y abre la carpeta del proyecto.
 2. Desde una terminal en esa carpeta, ejecuta `npm ci` y después `npm run dev`. Abre la dirección local que indique Vite en el navegador.
-3. Para comprobar los cambios, ejecuta `npm test` y `npm run build`. Las pruebas de navegador se ejecutan con `npm run test:browser`; usan Chrome instalado o la ruta indicada en la variable `ABBEY_BROWSER_PATH`.
+3. Para comprobar los cambios, ejecuta `npm test` y `npm run build`. Las pruebas de navegador se ejecutan con `npm run test:browser`; usan Chrome instalado o la ruta indicada en la variable `ABBEY_BROWSER_PATH`. La verificación específica de A.6.2 se ejecuta con `node tools/verificar-a62.mjs`.
 4. Consulta el [atlas de acabados aprobados](docs/ATLAS_CALIDAD.md) para valorar una estancia.
 
 El panel de pruebas se abre con F1 o con su botón. Las partidas se guardan en el navegador de cada ordenador y origen: clonar el repositorio no las traslada automáticamente. El menú ofrece el mapa original para recuperar sus partidas; C3 usa ranuras separadas.
