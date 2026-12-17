@@ -75,22 +75,23 @@ test('A.6.6 · zonas, soportes, plinto vacío y caja de la escalera sellada', ()
   assert.equal(count, 180);
 });
 
-test('A.6.6 · enlace sellado fuera de stairs; F1 es la única entrada de pruebas', () => {
+test('A.6.6 · enlaces del acceso fuera de stairs; en A.6.7 pasan a gobernados por el mecanismo', () => {
   assert.equal(c3.stairs.length, 12);
   assert(!c3.stairs.some((link) => link.fromFloor === 6 || link.toFloor === 6));
-  const down = c3.sealedLinks.find((link) => link.id === 'torre_escalera_secreta_bajar');
-  const up = c3.sealedLinks.find((link) => link.id === 'torre_escalera_secreta_subir');
+  const down = c3.gatedLinks.find((link) => link.id === 'torre_escalera_secreta_bajar');
+  const up = c3.gatedLinks.find((link) => link.id === 'torre_escalera_secreta_subir');
   assert.deepEqual({ ...down, label: undefined }, {
     id: 'torre_escalera_secreta_bajar', label: undefined,
     fromFloor: 5, fromGx: 3.5, fromGy: 16.5, toFloor: 6, toGx: 2.5, toGy: 13.5,
-    kind: 'stairs', direction: 'down', state: 'sealed',
+    kind: 'stairs', direction: 'down', state: 'gated', requires: 'mecanismo_estante_sur',
   });
   assert.deepEqual({ ...up, label: undefined }, {
     id: 'torre_escalera_secreta_subir', label: undefined,
     fromFloor: 6, fromGx: 2.5, fromGy: 13.5, toFloor: 5, toGx: 3.5, toGy: 16.5,
-    kind: 'stairs', direction: 'up', state: 'sealed',
+    kind: 'stairs', direction: 'up', state: 'gated', requires: 'mecanismo_estante_sur',
   });
-  assert.equal(c3.sealedLinks.filter((link) => link.state === 'sealed').length, 2);
+  assert.equal(c3.gatedLinks.filter((link) => link.state === 'gated').length, 2);
+  assert.equal(c3.sealedLinks, undefined);
   assert.equal(nextStair(c3.stairs, 5, 6), undefined);
   assert.equal(nextStair(c3.stairs, 6, 5), undefined);
   assert.equal(nextStair(c3.stairs, 5, 4)?.id, 'torre_escalera_alta_bajar');

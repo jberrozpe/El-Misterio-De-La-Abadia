@@ -2,6 +2,9 @@ import rules from '../../data/reglas.json';
 import type { AbbeyScene } from '../game/AbbeyScene';
 import type { NotebookEntry } from '../types';
 import { createPlanUso } from './PlanUso';
+import { createPlanFabrica } from './PlanFabrica';
+
+const TRIAL_PLAN_ID = 'ensayo_plano_fabrica_antiguo';
 
 type NotebookTab = 'clues' | 'deductions' | 'objectives' | 'inventory' | 'rules';
 
@@ -41,6 +44,7 @@ export function bindNotebook(scene: AbbeyScene, requestClose: () => void) {
   let selected: string[] = [];
   let inspectedId: string | null = null;
   let returnFocus: HTMLElement | null = null;
+  let trialPlanShown = false;
 
   const isOpen = () => !modal.classList.contains('hidden');
 
@@ -97,6 +101,28 @@ export function bindNotebook(scene: AbbeyScene, requestClose: () => void) {
     for (const button of entryList.querySelectorAll('button[data-entry]')) {
       button.setAttribute('aria-expanded', String((button as HTMLButtonElement).dataset.entry === id));
     }
+    if (id === TRIAL_PLAN_ID) {
+      // Documento de prueba de A.6.7: no es una pista, no se combina ni se guarda.
+      detail.hidden = false;
+      detail.replaceChildren();
+      const heading = element('span', 'notebook-entry-top');
+      heading.append(
+        element('span', 'notebook-entry-title', 'Plano de fábrica antiguo'),
+        element('span', 'entry-kind-tag tag-deduccion', 'Ensayo A.6.7')
+      );
+      detail.append(
+        heading,
+        element('p', 'notebook-entry-summary',
+          'Documento de prueba. Mismo contorno de 18 × 18, misma escalera mayor al este y mismo muro sur que el plano de uso; añade el tramo que baja desde el extremo sur de la segunda altura hasta una estancia abovedada en el nivel −1.'),
+        element('p', 'notebook-entry-summary',
+          'Sólo se expone con el estado de ensayo armado o desde F1. Mirarlo no abre el acceso ni cambia estado. Su procedencia y forma de obtención siguen abiertas para D.')
+      );
+      const planHost = element('div', 'notebook-plan-host');
+      planHost.append(createPlanFabrica());
+      detail.append(planHost);
+      detail.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     const entry = entries.find((item) => item.id === id);
     detail.replaceChildren();
     detail.hidden = !entry;
@@ -124,31 +150,48 @@ export function bindNotebook(scene: AbbeyScene, requestClose: () => void) {
     if (entries.length === 0) {
       entryList.append(element('p', 'empty-notebook', 'Examina objetos con E o habla con los monjes de día para tomar notas.'));
       pickList.append(element('p', 'empty-notebook', 'Todavía no hay entradas para combinar.'));
-      return;
-    }
-    const sections = [
-      { title: 'Pistas y testimonios', items: entries.filter((entry) => entry.kind !== 'deduccion') },
-      { title: 'Deducciones anotadas', items: entries.filter((entry) => entry.kind === 'deduccion') }
-    ];
-    for (const { title, items } of sections) {
-      if (items.length) entryList.append(element('h3', 'notebook-section-title', title));
-      for (const entry of items) {
-        const note = element('button', 'notebook-entry notebook-row selectable');
-        note.type = 'button';
-        note.dataset.entry = entry.id;
-        note.setAttribute('aria-controls', detail.id);
-        note.append(entryHeading(entry));
-        note.addEventListener('click', () => showDetail(inspectedId === entry.id ? null : entry.id));
-        entryList.append(note);
+    } else {
+      const sections = [
+        { title: 'Pistas y testimonios', items: entries.filter((entry) => entry.kind !== 'deduccion') },
+        { title: 'Deducciones anotadas', items: entries.filter((entry) => entry.kind === 'deduccion') }
+      ];
+      for (const { title, items } of sections) {
+        if (items.length) entryList.append(element('h3', 'notebook-section-title', title));
+        for (const entry of items) {
+          const note = element('button', 'notebook-entry notebook-row selectable');
+          note.type = 'button';
+          note.dataset.entry = entry.id;
+          note.setAttribute('aria-controls', detail.id);
+          note.append(entryHeading(entry));
+          note.addEventListener('click', () => showDetail(inspectedId === entry.id ? null : entry.id));
+          entryList.append(note);
 
-        const pick = element('button', 'notebook-entry notebook-row selectable');
-        pick.type = 'button';
-        pick.dataset.entry = entry.id;
-        pick.append(entryHeading(entry), element('span', 'notebook-entry-summary', entry.summary),
-          element('span', 'entry-selection'));
-        pick.addEventListener('click', () => select(entry.id));
-        pickList.append(pick);
+          const pick = element('button', 'notebook-entry notebook-row selectable');
+          pick.type = 'button';
+          pick.dataset.entry = entry.id;
+          pick.append(entryHeading(entry), element('span', 'notebook-entry-summary', entry.summary),
+            element('span', 'entry-selection'));
+          pick.addEventListener('click', () => select(entry.id));
+          pickList.append(pick);
+        }
       }
+    }
+    if (scene.isTrialPlanVisible() || trialPlanShown) {
+      entryList.append(element('h3', 'notebook-section-title', 'Documento de ensayo · A.6.7'));
+      const note = element('button', 'notebook-entry notebook-row selectable');
+      note.type = 'button';
+      note.dataset.entry = TRIAL_PLAN_ID;
+      note.setAttribute('aria-controls', detail.id);
+      note.setAttribute('aria-expanded', String(inspectedId === TRIAL_PLAN_ID));
+      const top = element('span', 'notebook-entry-top');
+      top.append(
+        element('span', 'notebook-entry-title', 'Plano de fábrica antiguo'),
+        element('span', 'entry-kind-tag tag-deduccion', 'Documento de prueba')
+      );
+      note.append(top, element('span', 'notebook-entry-summary',
+        'El tramo omitido bajo el muro sur. Sólo visible en ensayo; no abre nada.'));
+      note.addEventListener('click', () => showDetail(inspectedId === TRIAL_PLAN_ID ? null : TRIAL_PLAN_ID));
+      entryList.append(note);
     }
   };
 
@@ -272,8 +315,9 @@ export function bindNotebook(scene: AbbeyScene, requestClose: () => void) {
   return {
     isOpen,
     render,
-    open(tab: NotebookTab) {
+    open(tab: NotebookTab, options?: { trialPlan?: boolean }) {
       returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      trialPlanShown = options?.trialPlan === true;
       modal.classList.remove('hidden');
       feedback.classList.add('hidden');
       render();
@@ -281,6 +325,7 @@ export function bindNotebook(scene: AbbeyScene, requestClose: () => void) {
     },
     close(restoreFocus = true) {
       modal.classList.add('hidden');
+      trialPlanShown = false;
       if (restoreFocus) {
         if (returnFocus && returnFocus !== document.body && returnFocus.getClientRects().length > 0) returnFocus.focus();
         else document.getElementById('btn-open-notebook')?.focus();

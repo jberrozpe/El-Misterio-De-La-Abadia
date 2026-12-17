@@ -6,6 +6,7 @@ import lighting from '../../data/lighting.json' with { type: 'json' };
 import gameplay from '../../data/gameplay.json' with { type: 'json' };
 import stealth from '../../data/sigilo.json' with { type: 'json' };
 import pilotRoute from '../../data/rutas_a62.json' with { type: 'json' };
+import { validMechanism, type MechanismState } from './Mechanism.ts';
 
 export type SaveSlotKey = 'auto' | 'slot1' | 'slot2' | 'slot3';
 
@@ -28,6 +29,8 @@ interface Simulation {
   /** Opcional para seguir leyendo las partidas C3 v2 anteriores a A.6.2. */
   routeTestMonk?: MonkSnapshot | null;
   doors: { id: string; open: boolean; timer: number | null }[];
+  /** A.6.7 · Opcional: las partidas anteriores lo omiten y el sello queda cerrado. */
+  mechanism?: MechanismState;
   escort: {
     id: string;
     phase: 'to_stairs' | 'to_cell';
@@ -42,7 +45,7 @@ export type GameSaveData = (
 ) & {
   layout?: 'c3-v1';
   /** Marca no destructiva de la disposición de la Torre. Las partidas previas carecen de ella. */
-  revision?: 'a64-v1' | 'a65-v1';
+  revision?: 'a64-v1' | 'a65-v1' | 'a67-v1';
   savedAt: number;
   slotLabel: string;
   meta: {
@@ -167,7 +170,7 @@ function migrateA63Save(data: GameSaveData): void {
   // A.6.4 y A.6.5 comparten el recorrido técnico de 35 paradas. Solo las
   // partidas anteriores a A.6.4 (sin marca) necesitan desplazar el índice
   // técnico; las marcas a64-v1 y a65-v1 ya lo traen aplicado y no se tocan.
-  const routeRevisionApplied = data.revision === 'a64-v1' || data.revision === 'a65-v1';
+  const routeRevisionApplied = data.revision === 'a64-v1' || data.revision === 'a65-v1' || data.revision === 'a67-v1';
   if (!routeRevisionApplied && sim.routeTestMonk) {
     const oldIndex = sim.routeTestMonk.waypointIndex;
     if (Number.isInteger(oldIndex) && oldIndex >= 5) {
@@ -234,7 +237,8 @@ function validSimulation({ simulation: s, world, player }: GameSaveData): boolea
       new Set(s.doors.map(d => d.id)).size !== doorIds.size ||
       !s.doors.every(d => doorIds.has(d.id) && typeof d.open === 'boolean' &&
         (d.open ? d.timer === null || within(d.timer, Math.max(gameplay.doors.holdSeconds,
-          gameplay.doors.secretHoldSeconds)) : d.timer === 0))) return false;
+          gameplay.doors.secretHoldSeconds)) : d.timer === 0)) ||
+      !validMechanism(s.mechanism)) return false;
   const guards = [...s.monks, ...(s.routeTestMonk ? [s.routeTestMonk] : [])]
     .filter(m => m.state === 'ESCOLTA');
   const e = s.escort;

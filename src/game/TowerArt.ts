@@ -1536,7 +1536,7 @@ export function cryptStairs(c: Canvas) {
  * Cancela de hierro cerrada al fondo del tramo. 72 × 116; el ancla de apoyo
  * es (36, 108). Es arte inerte y no tiene interacción ni colisión propias.
  */
-export function cryptGate(c: Canvas) {
+export function cryptGate(c: Canvas, open = false) {
   // Arco de piedra que cobija la reja.
   for (let y = 14; y <= 108; y++) {
     const inset = y < 36 ? Math.round((36 - y) * 0.82) : 0;
@@ -1551,13 +1551,34 @@ export function cryptGate(c: Canvas) {
       px(c, x, y, col);
     }
   }
-  // Fondo de oscuridad de la caja; el enlace sigue sellado.
+  // Fondo de la caja. Cerrada es un pozo negro; abierta deja ver el umbral frío.
   for (let y = 37; y < 108; y++) {
     for (let x = 17; x <= 54; x++) {
       const archTop = 36 + Math.round(Math.pow(Math.abs(x - 35.5) / 18.5, 2) * 14);
       if (y < archTop) continue;
-      px(c, x, y, y < 54 ? '#080c11' : y < 78 ? '#0d1319' : '#121a20');
+      if (open) {
+        const band = Math.floor((y - 37) / 16);
+        px(c, x, y, band === 0 ? '#0c1319' : band === 1 ? '#111b22' : band === 2 ? '#17242a' : '#1d2c31');
+        if (y > 96 && (x + y) % 9 < 4) px(c, x, y, '#25353a');
+      } else {
+        px(c, x, y, y < 54 ? '#080c11' : y < 78 ? '#0d1319' : '#121a20');
+      }
     }
+  }
+  if (open) {
+    // Hoja recogida contra la jamba izquierda: sólo quedan sus barrotes y
+    // travesaños vistos de canto, sin cerrar el paso.
+    for (const bx of [19, 23, 27]) {
+      px(c, bx, 50, cryptIron[2], 2, 58);
+      px(c, bx, 50, cryptIron[4], 1, 58);
+      for (const y of [64, 82, 100]) px(c, bx - 1, y, cryptIron[1], 4, 3);
+    }
+    for (const y of [60, 84, 102]) {
+      px(c, 18, y, cryptIron[1], 11, 3);
+      px(c, 18, y, cryptIron[3], 11, 1);
+    }
+    for (const y of [58, 82, 102]) px(c, 17, y, cryptIron[4], 3, 2);
+    return;
   }
   // Hoja de cancela: dos paños, barrotes, travesaños y bisagras.
   for (const bx of [23, 29, 35, 41, 47, 53]) {
@@ -1618,4 +1639,110 @@ export function cryptLatch(c: Canvas) {
     const rad = a * Math.PI / 180;
     px(c, 31 + Math.cos(rad) * 5, 30 + Math.sin(rad) * 5, a % 45 === 0 ? cryptIron[4] : cryptIron[2]);
   }
+}
+
+/**
+ * A.6.7 · Boca de la escalera secreta tras accionar la hoja encajada en el
+ * muro. Mismo anclaje que el estante sur (36, 76 en un lienzo de 72 × 92).
+ * Es la huella de la losa (3,16): dintel y jambas de piedra fría, pozo oscuro
+ * y tramos que descienden. Sin haz, sin brasa y sin destello.
+ */
+export function southShelfOpening(c: Canvas) {
+  const stone = ['#080f15', '#111c25', '#1d2c36', '#2d3e48', '#40535b', '#586b6f', '#748482', '#909c96'];
+  disc(c, 36, 80, 32, 7, 'rgba(7,10,16,.5)');
+  // Dintel de piedra fría con dovelas y jambas que enmarcan la boca.
+  for (let y = 16; y <= 82; y++) {
+    for (let x = 4; x <= 67; x++) {
+      const inside = x >= 14 && x <= 57 && y >= 31;
+      if (inside) continue;
+      // Arco adintelado: las esquinas superiores se rebajan un punto.
+      if (y < 16 + Math.abs(x - 35.5) * 0.35) continue;
+      if (x > 44 && x < 60 && y < 24) continue;
+      let col = stone[3];
+      if (y < 29) col = (x + y) % 7 < 3 ? stone[5] : stone[4];
+      else if (x < 14) col = x < 7 ? stone[5] : stone[3];
+      else if (x > 57) col = x > 64 ? stone[1] : stone[2];
+      if (y === 29 || (y - 29) % 13 === 0) col = stone[1];
+      if (x === 14 || x === 57) col = stone[1];
+      if (hash(x + 7, y + 3) > 0.9) col = stone[2];
+      px(c, x, y, col);
+    }
+  }
+  // Ojo de la escalera: un pozo que se estrecha en profundidad.
+  for (let y = 31; y <= 81; y++) {
+    const depth = (y - 31) / 50;
+    const half = Math.round(21 - depth * 4);
+    for (let x = 36 - half; x <= 36 + half; x++) {
+      const edge = Math.abs(x - 36);
+      let col = depth < 0.18 ? '#070c12' : depth < 0.42 ? '#0a1118' : '#0d161d';
+      if (edge > half - 2) col = depth < 0.5 ? '#0c141b' : '#131f27';
+      // Vetas verticales muy contenidas en la pared del pozo.
+      if (edge > half - 5 && hash(x * 3, y * 2) > 0.82) col = '#1a2730';
+      px(c, x, y, col);
+    }
+  }
+  // Cinco peldaños que descienden hacia el fondo; sólo se leen por sus cantos.
+  for (let i = 0; i < 5; i++) {
+    const y = 42 + i * 8;
+    const inset = Math.round(i * 1.2);
+    for (let x = 16 + inset; x <= 55 - inset; x++) {
+      const n = materials.field(x * 0.18, y * 0.4 + i, 0.4);
+      px(c, x, y, n > 0.58 ? stone[4] : stone[3], 1, 2);
+      px(c, x, y + 2, i < 3 ? stone[1] : stone[2], 1, 3);
+      px(c, x, y + 5, '#080d13', 1, 2);
+    }
+    for (let x = 20 + inset; x < 52 - inset; x += 6) px(c, x, y, stone[5], 2, 1);
+  }
+  // Boca inferior: masa oscura que impide leer el final del tramo.
+  disc(c, 36, 77, 13, 5, '#05090e');
+  // Desgaste del umbral, sin luz añadida.
+  for (let x = 15; x <= 56; x++) {
+    if (hash(x, 83) > 0.55) px(c, x, 82, 'rgba(132,150,148,.28)');
+    if (hash(x, 84) > 0.7) px(c, x, 83, 'rgba(112,130,132,.2)');
+  }
+}
+
+/**
+ * A.6.7 · La hoja de castaño que estaba encajada en el muro, ya liberada y
+ * abatida hacia la izquierda de la boca. 48 × 88; apoyo en (40, 78).
+ */
+export function southShelfLeaf(c: Canvas) {
+  disc(c, 24, 80, 22, 5, 'rgba(8,10,16,.46)');
+  // Canto de la hoja y bisagras de hierro.
+  for (let y = 17; y <= 79; y++) {
+    const lean = Math.round((79 - y) * 0.06);
+    for (let x = 3; x <= 40; x++) {
+      const gx = x - lean;
+      let col = chestnut[3];
+      if (y < 22) col = y < 19 ? chestnut[6] : chestnut[5];
+      else if (x < 7 || x > 36) col = x < 7 ? darkwood[1] : chestnut[2];
+      else if ((y >= 36 && y <= 39) || (y >= 62 && y <= 65)) col = chestnut[4];
+      else {
+        const shelf = y < 36 ? 0 : y < 62 ? 1 : 2;
+        const colIdx = Math.floor((gx - 8) / 4);
+        const spine = (gx - 8) % 4;
+        const bind = ['#35414b', '#5a2f26', '#6a5a3c', '#42595b'][(colIdx + shelf * 3 + 16) % 4];
+        if (shelf < 2 && (gx + shelf * 7) % 11 < 7 && y > 23 + shelf * 26 + ((colIdx * 3 + shelf) % 5)) {
+          col = bind;
+          if (spine === 2) col = 'rgba(0,0,0,.24)';
+          if (spine === 0) col = 'rgba(255,224,180,.13)';
+        } else col = y < 27 || y < 53 ? '#181117' : chestnut[2];
+        if (shelf === 2) col = (y - 65) % 5 === 2 ? chestnut[4] : chestnut[2];
+      }
+      px(c, gx, y, col);
+    }
+  }
+  // Herrajes de bisagra y una manilla sencilla, sin resalte.
+  for (const y of [30, 60]) {
+    px(c, 5, y, iron[1], 7, 3);
+    px(c, 6, y, iron[3], 5, 1);
+    px(c, 8, y + 1, iron[4], 1, 1);
+  }
+  for (let a = 0; a < 360; a += 12) {
+    const r = a * Math.PI / 180;
+    px(c, 31 + Math.cos(r) * 2.5, 52 + Math.sin(r) * 2.5, iron[2]);
+  }
+  px(c, 29, 49, iron[4], 5, 1);
+  // Polvo en el canto inferior: la hoja estuvo encajada en el muro.
+  for (let x = 4; x <= 36; x++) if (hash(x, 11) > 0.6) px(c, x - 0, 78, 'rgba(168,178,170,.35)');
 }

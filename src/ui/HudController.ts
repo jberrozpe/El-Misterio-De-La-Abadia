@@ -4,6 +4,7 @@ import { ALL_MUSIC_TRACKS, ALL_SOUND_EVENTS, type MusicTrackId } from '../game/A
 import type { InspectableClueData } from '../types';
 import { bindNotebook } from './NotebookController';
 import { createPlanUso } from './PlanUso';
+import { createPlanFabrica } from './PlanFabrica';
 import { renderLiturgicalHourIcon, renderMonkPortrait } from './PortraitRenderer';
 import {
   ALL_SAVE_SLOTS,
@@ -112,6 +113,10 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const btnMasterKey = document.getElementById('btn-master-key');
   const btnUnlockClues = document.getElementById('btn-unlock-clues');
   const btnResetCase = document.getElementById('btn-reset-case');
+  const btnMechanismArm = document.getElementById('btn-mechanism-arm');
+  const btnMechanismReset = document.getElementById('btn-mechanism-reset');
+  const btnTrialPlan = document.getElementById('btn-trial-plan');
+  const debugMechanismStatus = document.getElementById('debug-mechanism-status');
 
 
   const original = !useC3;
@@ -486,7 +491,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   scene.setModalOpen(true);
   syncContextualMusic();
 
-  const openNotebook = (tab: 'clues' | 'deductions' | 'objectives' = 'clues') => {
+  const openNotebook = (tab: 'clues' | 'deductions' | 'objectives' = 'clues', trialPlan = false) => {
     if (titleOpen || pauseOpen || saveLoadMode || scene.isEscortInProgress()) return;
     clueModal?.classList.add('hidden');
     if (dialogueModal && !dialogueModal.classList.contains('hidden')) {
@@ -495,7 +500,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
     if (scene.isEscortInProgress()) return;
     scene.setModalOpen(true);
-    notebook.open(tab);
+    notebook.open(tab, { trialPlan });
     scene.audio.play('pagina_pergamino');
   };
 
@@ -522,6 +527,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     if (clueModalDetail) clueModalDetail.textContent = clue.detail;
     const isPlan = clue.id === 'mapa_biblioteca';
     clueModal?.classList.toggle('plan-open', isPlan);
+    clueModal?.classList.remove('trial-plan-open');
     if (!clueModalPlan) {
       clueModalPlan = document.createElement('div');
       clueModalPlan.id = 'clue-modal-plan';
@@ -536,15 +542,39 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
 
   const closeClueModal = () => {
     clueModal?.classList.add('hidden');
+    clueModal?.classList.remove('trial-plan-open');
     scene.setModalOpen(false);
+  };
+
+  // A.6.7 · Documento de prueba desde F1. No toca pistas, estado ni misión.
+  const showTrialPlanModal = () => {
+    scene.revealTrialPlan();
+    if (clueModalKicker) clueModalKicker.textContent = 'DOCUMENTO DE ENSAYO · A.6.7 · NO DISPONIBLE EN M2';
+    if (clueModalTitle) clueModalTitle.textContent = 'Plano de fábrica antiguo';
+    if (clueModalDetail) {
+      clueModalDetail.textContent = 'El mismo contorno de 18 × 18, la escalera mayor al este y el muro sur del plano de uso; añade el tramo que baja desde el extremo sur de la segunda altura hasta la estancia abovedada del nivel −1. Es sólo un documento de prueba: mirarlo no abre nada ni cambia estado.';
+    }
+    clueModal?.classList.add('plan-open');
+    clueModal?.classList.add('trial-plan-open');
+    if (!clueModalPlan) {
+      clueModalPlan = document.createElement('div');
+      clueModalPlan.id = 'clue-modal-plan';
+      clueModalPlan.className = 'clue-plan-host';
+      clueModalDetail?.after(clueModalPlan);
+    }
+    clueModalPlan.replaceChildren(createPlanFabrica());
+    clueModalPlan.hidden = false;
+    clueModal?.classList.remove('hidden');
+    scene.setModalOpen(true);
   };
 
   btnCloseClue?.addEventListener('click', closeClueModal);
   btnClueOk?.addEventListener('click', closeClueModal);
   btnClueOpenNotebook?.addEventListener('click', () => {
     const openPlanNotes = clueModal?.classList.contains('plan-open') ?? false;
+    const trialPlanNotes = clueModal?.classList.contains('trial-plan-open') ?? false;
     clueModal?.classList.add('hidden');
-    openNotebook(openPlanNotes ? 'clues' : 'deductions');
+    openNotebook(openPlanNotes || trialPlanNotes ? 'clues' : 'deductions', trialPlanNotes);
   });
 
   const showDialogueModal = (view: ActiveDialogueView) => {
@@ -889,6 +919,22 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     if (notebook.isOpen()) notebook.render();
   });
 
+  // A.6.7 · Bloque discreto de ensayo: armar/desarmar, reiniciar sello y plano de prueba.
+  btnMechanismArm?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.setMechanismTrialArmed(!scene.isMechanismArmed());
+    if (notebook.isOpen()) notebook.render();
+  });
+  btnMechanismReset?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.resetMechanismSeal();
+    if (notebook.isOpen()) notebook.render();
+  });
+  btnTrialPlan?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showTrialPlanModal();
+  });
+
   const stopCanvasClick = (el: HTMLElement | null) => {
     el?.addEventListener('pointerdown', (e) => e.stopPropagation());
   };
@@ -917,6 +963,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   let lastInteractKey = '';
   let lastNotebookCount = -1;
   let lastObjectiveHint = '';
+  let lastMechanismKey = '';
 
   const updateHud = (snap: HudSnapshot) => {
     const hasMasterKey = scene.hasMasterKey();
@@ -929,6 +976,18 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       lastEscort = snap.escortInProgress;
       for (const button of [btnNextHour, btnToggleClock, btnToggleLantern, btnOpenNotebook, btnOpenObjectives, btnOpenPause]) {
         if (button instanceof HTMLButtonElement) button.disabled = lastEscort;
+      }
+    }
+    const mechanismKey = `${Boolean(snap.mechanismArmed)}|${Boolean(snap.mechanismShelfOpen)}|${Boolean(snap.mechanismGateOpen)}`;
+    if (mechanismKey !== lastMechanismKey) {
+      lastMechanismKey = mechanismKey;
+      if (btnMechanismArm) {
+        btnMechanismArm.textContent = snap.mechanismArmed ? 'Desarmar mecanismo: ON' : 'Armar mecanismo: OFF';
+        btnMechanismArm.classList.toggle('active', Boolean(snap.mechanismArmed));
+      }
+      if (debugMechanismStatus) {
+        debugMechanismStatus.textContent =
+          `Ensayo: ${snap.mechanismArmed ? 'armado' : 'desarmado'} · boca ${snap.mechanismShelfOpen ? 'abierta' : 'cerrada'} · cancela ${snap.mechanismGateOpen ? 'abierta' : 'cerrada'}.`;
       }
     }
     if (progressBarEl) {

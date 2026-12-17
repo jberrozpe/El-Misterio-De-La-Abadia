@@ -228,9 +228,10 @@ test('A.6.5 · se conservan rutas, reparto, barrera y plan original; el Aula gan
 
 test('A.6.5 · la revisión de guardado a65-v1 no reaplica la migración técnica de A.6.4', () => {
   const source = readFileSync(new URL('../src/game/SaveManager.ts', import.meta.url), 'utf8');
-  assert(source.includes("revision?: 'a64-v1' | 'a65-v1'"));
-  assert(source.includes("data.revision === 'a64-v1' || data.revision === 'a65-v1'"));
+  // A.6.7 amplía la unión y la lista de revisiones ya migradas; a65-v1 sigue sin reaplicar nada.
+  assert(source.includes("'a64-v1'") && source.includes("'a65-v1'") && source.includes("'a67-v1'"));
+  assert(source.includes("data.revision === 'a64-v1' || data.revision === 'a65-v1' || data.revision === 'a67-v1'"));
   assert(source.includes("data.layout === 'c3-v1' && data.version === 2"));
   assert.equal((readFileSync(new URL('../src/game/AbbeyScene.ts', import.meta.url), 'utf8').match(/revision: useC3 \?/g) ?? []).length, 1);
-  assert(readFileSync(new URL('../src/game/AbbeyScene.ts', import.meta.url), 'utf8').includes("revision: useC3 ? 'a65-v1' : undefined"));
+  assert(readFileSync(new URL('../src/game/AbbeyScene.ts', import.meta.url), 'utf8').includes("revision: useC3 ? 'a67-v1' : undefined"));
 });

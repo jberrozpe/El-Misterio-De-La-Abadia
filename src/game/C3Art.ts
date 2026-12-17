@@ -31,6 +31,13 @@ export class C3Art {
   private eveningGlass?: Image;
   private reflections: Image[] = [];
   private studyGlass: Image[] = [];
+  // A.6.7 · Piezas del mecanismo del estante sur y de la cancela de la Cámara.
+  public shelfClosed?: Image;
+  public shelfOpening?: Image;
+  public shelfLeaf?: Image;
+  public cryptGate?: Image;
+  public cryptGateOpen?: Image;
+  public cryptLatch?: Image;
 
   constructor(
     private scene: Phaser.Scene,
@@ -720,6 +727,23 @@ export class C3Art {
     objects.push(this.scene.add.image(-16, 298,
       this.texture('torre_oculo_charco', 150, 76, (c) => tower.coldPool(c, 73, 35)))
       .setOrigin(0.5, 0.5).setDepth(-1680));
+
+    // A.6.7 · Estante sur (3,16): la pieza cerrada es la aprobada en A.6.5.
+    // La boca y la hoja liberada se construyen ya, ocultas, para que el
+    // mecanismo pueda abrirse y restaurarse sin reconstruir la planta.
+    const shelf = objects.find((item) => item.texture.key === 'c3_torre_estante_sur');
+    if (shelf) {
+      this.shelfClosed = shelf;
+      const p = gridToIso(3.5, 16.5);
+      this.shelfOpening = this.scene.add.image(p.x, p.y,
+        this.texture('torre_estante_sur_abierto', 72, 92, tower.southShelfOpening))
+        .setOrigin(0.5, 76 / 92).setDepth(Math.max(0, shelf.depth - 12)).setVisible(false);
+      objects.push(this.shelfOpening);
+      this.shelfLeaf = this.scene.add.image(p.x, p.y,
+        this.texture('torre_estante_sur_hoja', 48, 88, tower.southShelfLeaf))
+        .setOrigin(40 / 48, 78 / 88).setDepth(Math.max(1, shelf.depth - 4)).setVisible(false);
+      objects.push(this.shelfLeaf);
+    }
   }
 
   // A.6.6 · Cámara de Seshat: bóveda baja, nervios, arco de salida de la
@@ -744,12 +768,19 @@ export class C3Art {
       .setOrigin(0.5, 108 / 116).setDepth(isoDepth(5.5, 13.5, 18));
     objects.push(gate);
     this.mount(gate, 5, 13);
+    this.cryptGate = gate;
+    const gateOpen = this.scene.add.image(gate.x, gate.y,
+      this.texture('camara_cancela_abierta', 72, 116, (c) => tower.cryptGate(c, true)))
+      .setOrigin(0.5, 108 / 116).setDepth(gate.depth).setVisible(false);
+    objects.push(gateOpen);
+    this.cryptGateOpen = gateOpen;
 
     const latch = this.scene.add.image(gridToIso(5.42, 12.15).x, gridToIso(5.42, 12.15).y,
       this.texture('camara_pestillo', 42, 42, tower.cryptLatch))
       .setOrigin(0.5, 0.5).setDepth(isoDepth(5.42, 12.15, 18));
     objects.push(latch);
     this.mount(latch, 5, 12);
+    this.cryptLatch = latch;
 
     // La escalera comparte los paños exteriores que ya bajan en la Cámara,
     // pero no retira el muro interior x5 que sostiene cancela y pestillo.

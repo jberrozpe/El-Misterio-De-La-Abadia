@@ -50,6 +50,21 @@ import { AudioManager } from './AudioManager';
 import { MonkAgent, type MonkWorldContext } from './MonkAgent';
 import { MysteryManager, type CombineResult } from './MysteryManager';
 import { getJournalHistory, getJournalObjective, type JournalConfig } from './InvestigationJournal';
+import {
+  abrirCancelaDesdeDescanso,
+  accionarEstante,
+  armMechanism,
+  canAccionarEstante,
+  cerrarCancela,
+  closedMechanism,
+  correrPestilloInterior,
+  debeCerrarseCancela,
+  enlacesSecretosActivos,
+  normalizeMechanism,
+  sealMechanism,
+  soltarPestilloEnEscalera,
+  type MechanismState,
+} from './Mechanism';
 
 const content = locateContent(schedulesRaw as SchedulesConfig, cluesRaw as CluesConfig);
 const journalConfig: JournalConfig = objectivesRaw as JournalConfig;
@@ -119,7 +134,8 @@ interface FloorRuntimeState {
 }
 
 export interface NearbyInteraction {
-  kind: 'clue' | 'monk' | 'door_lock' | 'stairs' | 'bed' | 'readable';
+  kind: 'clue' | 'monk' | 'door_lock' | 'stairs' | 'bed' | 'readable'
+    | 'mechanism_shelf' | 'mechanism_gate' | 'mechanism_latch';
   id: string;
   label: string;
 }
@@ -179,6 +195,9 @@ export interface HudSnapshot {
   objectiveHint: string;
   libraryDebugUnlocked: boolean;
   escortInProgress: boolean;
+  mechanismArmed?: boolean;
+  mechanismShelfOpen?: boolean;
+  mechanismGateOpen?: boolean;
 }
 
 export class AbbeyScene extends Phaser.Scene {
@@ -349,6 +368,8 @@ export class AbbeyScene extends Phaser.Scene {
   private currentZoneId = 'celda';
   private currentZoneLabel = 'Celda del novicio';
   private onHudUpdate?: (snapshot: HudSnapshot) => void;
+  // A.6.7 · Estado persistente del mecanismo del estante sur (sólo ensayo).
+  private mechanism: MechanismState = closedMechanism();
 
   constructor() {
     super('AbbeyScene');
@@ -429,6 +450,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.cameras.main.roundPixels = true;
 
     this.buildGridsAndMap();
+    this.applyMechanismState(false);
     this.syncLibraryDoorState(false);
     this.buildLights();
     this.buildClueMarkers();
@@ -2221,6 +2243,8 @@ export class AbbeyScene extends Phaser.Scene {
       const discovered = this.mystery.isDiscovered(marker.data.id);
       marker.sprite.setVisible(marker.floor === this.currentFloor && !discovered);
     }
+    // A.6.7 · Las piezas del mecanismo se deciden por estado, no sólo por planta.
+    this.applyMechanismVisuals();
   }
 
   private startStairTransition(stair: StairLink): void {
@@ -2719,6 +2743,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
 
     this.updateZoneDetection(true);
+    this.updateMechanism();
     this.updatePlayerIlluminationState();
     this.updateClueMarkers(time);
     if (!this.modalOpen) this.updateDoorLocks(dt);
@@ -2837,7 +2862,7 @@ export class AbbeyScene extends Phaser.Scene {
         const clue = this.mystery.getInspectables().find((c) => c.id === pending.id);
         if (clue) this.inspectClue(clue);
       } else if (pending.kind === 'stairs') {
-        const stair = this.mapData.stairs.find((s) => s.id === pending.id);
+        const stair = this.playerStairLinks().find((s) => s.id === pending.id);
         if (stair) this.interactWithStair(stair);
       } else if (pending.kind === 'bed') {
         this.restInBed();
@@ -2871,7 +2896,7 @@ export class AbbeyScene extends Phaser.Scene {
   private checkAutoStairTransition(isMoving: boolean): void {
     if (this.stairTransitionActive || this.escortMonk || this.modalOpen) return;
 
-    const floorStairs = this.mapData.stairs.filter((s) => s.fromFloor === this.currentFloor);
+    const floorStairs = this.playerStairLinks().filter((s) => s.fromFloor === this.currentFloor);
     if (floorStairs.length === 0) return;
 
     const triggerDist = useC3 ? 0.45 : 1.05;
@@ -4406,10 +4431,242 @@ export class AbbeyScene extends Phaser.Scene {
     this.wasLibraryUnlocked = unlocked;
   }
 
+  // ───────────────────────── A.6.7 · Mecanismo del estante sur ─────────────────────────
+  public isMechanismArmed(): boolean {
+    return this.mechanism.armed;
+  }
+
+  public getMechanismState(): MechanismState {
+    return { ...this.mechanism };
+  }
+
+  public isTrialPlanVisible(): boolean {
+    return this.mechanism.armed;
+  }
+
+  /** El plano de fábrica sólo se expone desde F1 o con el estado de ensayo; mirarlo no toca el estado. */
+  public revealTrialPlan(): void {
+    // La exposición desde F1 vive en el modal y en su paso al cuaderno; no se persiste.
+  }
+
+  /** Enlaces que el jugador puede recorrer ahora: públicos + secretos sólo si la boca está abierta. */
+  private playerStairLinks(): StairLink[] {
+    const secret = enlacesSecretosActivos(this.mechanism) ? (this.mapData.gatedLinks ?? []) : [];
+    return [...this.mapData.stairs, ...secret];
+  }
+
+  private gateWallSprite(): Phaser.GameObjects.Image | undefined {
+    const cfg = this.mapData.mechanism;
+    if (!cfg) return undefined;
+    const fs = this.getFloorState(cfg.gate.floor);
+    return fs.occludables.find((item) => Math.abs(item.gx - (cfg.gate.gx + 0.5)) < 1e-6 &&
+      Math.abs(item.gy - (cfg.gate.gy + 0.5)) < 1e-6 && item.sprite.texture.key !== 'c3_camara_cancela')?.sprite;
+  }
+
+  /** Sincroniza rejillas y visibilidad con el estado lógico. Sin estado no hay mecanismo. */
+  private applyMechanismState(animate: boolean): void {
+    const cfg = this.mapData.mechanism;
+    if (!cfg) return;
+    const shelfOpen = enlacesSecretosActivos(this.mechanism);
+    const gateOpen = this.mechanism.shelfOpen && this.mechanism.gateOpen;
+    const fs5 = this.getFloorState(cfg.shelf.floor);
+    fs5.walkableGrid[cfg.shelf.gy][cfg.shelf.gx] = shelfOpen;
+    fs5.solidGrid[cfg.shelf.gy][cfg.shelf.gx] = !shelfOpen;
+    const fs6 = this.getFloorState(cfg.gate.floor);
+    fs6.walkableGrid[cfg.gate.gy][cfg.gate.gx] = gateOpen;
+    fs6.solidGrid[cfg.gate.gy][cfg.gate.gx] = !gateOpen;
+    const art5 = fs5.art;
+    if (art5?.shelfLeaf) {
+      const p = gridToIso(cfg.shelf.anchorGx, cfg.shelf.anchorGy);
+      art5.shelfLeaf.setX(p.x - 34).setAlpha(1);
+      art5.shelfOpening?.setAlpha(1);
+    }
+    this.applyMechanismVisuals();
+    if (animate && shelfOpen && art5?.shelfLeaf) {
+      const p = gridToIso(cfg.shelf.anchorGx, cfg.shelf.anchorGy);
+      art5.shelfLeaf.setX(p.x).setAlpha(0.25);
+      if (art5.shelfOpening) art5.shelfOpening.setAlpha(0.35);
+      this.tweens.add({
+        targets: art5.shelfLeaf, x: p.x - 34, alpha: 1, duration: 420, ease: 'Sine.easeOut'
+      });
+      if (art5.shelfOpening) {
+        this.tweens.add({ targets: art5.shelfOpening, alpha: 1, duration: 300, ease: 'Sine.easeOut' });
+      }
+    }
+  }
+
+  /** Oculta o muestra las piezas del mecanismo sin estropear el estado aprobado en reposo. */
+  private applyMechanismVisuals(): void {
+    const cfg = this.mapData.mechanism;
+    if (!cfg) return;
+    const shelfOpen = enlacesSecretosActivos(this.mechanism);
+    const gateOpen = this.mechanism.shelfOpen && this.mechanism.gateOpen;
+    const on5 = this.currentFloor === cfg.shelf.floor;
+    const art5 = this.getFloorState(cfg.shelf.floor).art;
+    art5?.shelfClosed?.setVisible(on5 && !shelfOpen);
+    art5?.shelfOpening?.setVisible(on5 && shelfOpen);
+    art5?.shelfLeaf?.setVisible(on5 && shelfOpen);
+    const on6 = this.currentFloor === cfg.gate.floor;
+    const art6 = this.getFloorState(cfg.gate.floor).art;
+    art6?.cryptGate?.setVisible(on6 && !gateOpen);
+    art6?.cryptGateOpen?.setVisible(on6 && gateOpen);
+    art6?.cryptLatch?.setVisible(on6);
+    this.gateWallSprite()?.setVisible(on6 && !gateOpen);
+  }
+
+  private sealMechanismAndEvacuate(): boolean {
+    this.mechanism = sealMechanism();
+    this.applyMechanismState(false);
+    const cfg = this.mapData.mechanism;
+    let evacuated = false;
+    if (cfg) {
+      const onChamber = this.currentFloor === cfg.gate.floor;
+      const onShelfTile = this.currentFloor === cfg.shelf.floor &&
+        Math.floor(this.playerGx) === cfg.shelf.gx && Math.floor(this.playerGy) === cfg.shelf.gy;
+      if (onChamber || onShelfTile) {
+        // Nunca dejar al jugador dentro de una pieza que acaba de sellarse.
+        this.switchFloor(cfg.shelf.floor, cfg.shelf.anchorGx, cfg.shelf.anchorGy - 1, false);
+        this.stairAutoRearmNeeded = true;
+        evacuated = true;
+      }
+    }
+    return evacuated;
+  }
+
+  /** F1 · arma o desarma el estado explícito de ensayo. Desarmar reinicia el sello. */
+  public setMechanismTrialArmed(armed: boolean): void {
+    if (armed) {
+      this.mechanism = armMechanism(this.mechanism);
+      this.applyMechanismState(false);
+      this.alertMessage = 'Ensayo: mecanismo armado (folio y cifra interpretados). El estante sur admite ya el gesto provisional.';
+    } else {
+      const evacuated = this.sealMechanismAndEvacuate();
+      this.alertMessage = evacuated
+        ? 'Ensayo: mecanismo desarmado. El sello vuelve a estar cerrado y recuperas el Observatorio.'
+        : 'Ensayo: mecanismo desarmado. El sello vuelve a estar cerrado.';
+    }
+    this.alertMessageTimer = 5.0;
+    this.audio.play('interaccion');
+    this.stairAutoRearmNeeded = true;
+    this.saveToSlot('auto', false);
+    this.emitHudSnapshot();
+  }
+
+  /** F1 · reinicia el sello por completo (estado de ensayo desarmado). */
+  public resetMechanismSeal(): void {
+    const evacuated = this.sealMechanismAndEvacuate();
+    this.alertMessage = evacuated
+      ? 'Ensayo: sello reiniciado. El mecanismo queda desarmado y recuperas el Observatorio.'
+      : 'Ensayo: sello reiniciado. El mecanismo queda desarmado y cerrado.';
+    this.alertMessageTimer = 4.6;
+    this.audio.play('interaccion');
+    this.stairAutoRearmNeeded = true;
+    this.saveToSlot('auto', false);
+    this.emitHudSnapshot();
+  }
+
+  /** Gesto provisional de ensayo: E ante el estante sur cuando el mecanismo está armado. */
+  private accionarEstanteSur(): void {
+    if (!canAccionarEstante(this.mechanism)) return;
+    this.mechanism = accionarEstante(this.mechanism);
+    this.applyMechanismState(true);
+    this.audio.play('puerta_madera');
+    this.alertMessage = 'Ensayo (gesto provisional): la hoja encajada en el muro cede y deja a la vista la boca de la escalera.';
+    this.alertMessageTimer = 5.4;
+    this.saveToSlot('auto', false);
+    this.emitHudSnapshot();
+  }
+
+  private abrirCancelaDeHierro(): void {
+    if (!this.mechanism.shelfOpen || this.mechanism.gateOpen) return;
+    this.mechanism = abrirCancelaDesdeDescanso(this.mechanism);
+    this.applyMechanismState(false);
+    this.audio.play('puerta_madera');
+    this.alertMessage = 'Corres la cancela de hierro desde el descanso de la escalera.';
+    this.alertMessageTimer = 4.0;
+    this.saveToSlot('auto', false);
+    this.emitHudSnapshot();
+  }
+
+  private correrPestilloInterior(): void {
+    if (!this.mechanism.shelfOpen) return;
+    const already = this.mechanism.gateOpen && this.mechanism.gateLatched;
+    this.mechanism = correrPestilloInterior(this.mechanism);
+    this.applyMechanismState(false);
+    this.audio.play('puerta_madera');
+    this.alertMessage = already
+      ? 'El pestillo interior ya está corrido: la cancela sigue abierta.'
+      : 'Corres el pestillo interior: la cancela de hierro queda abierta para volver.';
+    this.alertMessageTimer = 4.0;
+    this.saveToSlot('auto', false);
+    this.emitHudSnapshot();
+  }
+
+  /** La cancela abierta desde el descanso se cierra al entrar en la nave; el pestillo la libera. */
+  private updateMechanism(): void {
+    const cfg = this.mapData.mechanism;
+    if (!cfg || !this.mechanism.shelfOpen) return;
+    if (this.currentFloor !== cfg.gate.floor) return;
+    const gateX = cfg.gate.gx + 0.5, gateY = cfg.gate.gy + 0.5;
+    const dist = Math.hypot(this.playerGx - gateX, this.playerGy - gateY);
+    if (debeCerrarseCancela(this.mechanism, this.currentZoneId === 'torre_camara_seshat', dist)) {
+      this.mechanism = cerrarCancela(this.mechanism);
+      this.applyMechanismState(false);
+      this.audio.play('puerta_madera');
+      this.alertMessage = 'La cancela se cierra a tu espalda. Para volver, corre el pestillo interior del muro.';
+      this.alertMessageTimer = 4.6;
+      this.saveToSlot('auto', false);
+    } else if (this.currentZoneId === 'torre_escalera_secreta' && this.mechanism.gateLatched) {
+      this.mechanism = soltarPestilloEnEscalera(this.mechanism);
+    }
+  }
+
+  /** Candidatos de ensayo alcanzables, con la misma regla de distancia que el resto. */
+  private nearbyMechanismCandidates(): Array<{ interaction: NearbyInteraction; distance: number }> {
+    const cfg = this.mapData.mechanism;
+    if (!cfg || !useC3) return [];
+    const found: Array<{ interaction: NearbyInteraction; distance: number }> = [];
+    if (this.currentFloor === cfg.shelf.floor && canAccionarEstante(this.mechanism)) {
+      const d = Math.hypot(this.playerGx - cfg.shelf.anchorGx, this.playerGy - cfg.shelf.anchorGy);
+      if (d < 1.9 && this.canReach({ floor: cfg.shelf.floor, gx: cfg.shelf.anchorGx, gy: cfg.shelf.anchorGy }, 1.9, 'stair')) {
+        found.push({
+          interaction: { kind: 'mechanism_shelf', id: 'mecanismo_estante_sur', label: 'Accionar el estante sur · ensayo (gesto provisional)' },
+          distance: d
+        });
+      }
+    }
+    if (this.currentFloor === cfg.gate.floor && this.mechanism.shelfOpen) {
+      const gx = cfg.gate.gx + 0.5, gy = cfg.gate.gy + 0.5;
+      if (!this.mechanism.gateOpen && this.currentZoneId === 'torre_escalera_secreta') {
+        const d = Math.hypot(this.playerGx - gx, this.playerGy - gy);
+        if (d < 1.9 && this.canReach({ floor: cfg.gate.floor, gx, gy }, 1.9, 'stair')) {
+          found.push({
+            interaction: { kind: 'mechanism_gate', id: 'mecanismo_cancela_camara', label: 'Correr la cancela de hierro' },
+            distance: d
+          });
+        }
+      }
+      if (this.currentZoneId === 'torre_camara_seshat') {
+        const d = Math.hypot(this.playerGx - cfg.latch.gx, this.playerGy - cfg.latch.gy);
+        if (d < 1.9 && this.canReach({ floor: cfg.latch.floor, gx: cfg.latch.gx, gy: cfg.latch.gy }, 1.9, 'stair')) {
+          const label = this.mechanism.gateOpen && this.mechanism.gateLatched
+            ? 'Pestillo interior · ya corrido'
+            : this.mechanism.gateOpen ? 'Pestillo interior' : 'Correr el pestillo interior';
+          found.push({
+            interaction: { kind: 'mechanism_latch', id: 'mecanismo_pestillo_camara', label },
+            distance: d
+          });
+        }
+      }
+    }
+    return found;
+  }
+
   public resetCase(): void {
     this.mystery.resetCase();
     this.libraryDebugUnlocked = false;
     this.playerRest = 100;
+    this.sealMechanismAndEvacuate();
     this.syncLibraryDoorState(false);
     this.resetSuspicion();
     this.alertMessage = 'Caso reiniciado: cuaderno vacío, Archivo reservado sellado y sospecha al 0%.';
@@ -4436,7 +4693,7 @@ export class AbbeyScene extends Phaser.Scene {
     if (!this.nearbyInteraction) return;
 
     if (this.nearbyInteraction.kind === 'stairs') {
-      const stair = this.mapData.stairs.find((s) => s.id === this.nearbyInteraction?.id);
+      const stair = this.playerStairLinks().find((s) => s.id === this.nearbyInteraction?.id);
       if (stair) {
         this.interactWithStair(stair);
       }
@@ -4451,6 +4708,19 @@ export class AbbeyScene extends Phaser.Scene {
     if (this.nearbyInteraction.kind === 'door_lock') {
       const grp = this.doorLockGroups.find((g) => g.id === this.nearbyInteraction?.id);
       if (grp) this.interactWithDoor(grp);
+      return;
+    }
+
+    if (this.nearbyInteraction.kind === 'mechanism_shelf') {
+      this.accionarEstanteSur();
+      return;
+    }
+    if (this.nearbyInteraction.kind === 'mechanism_gate') {
+      this.abrirCancelaDeHierro();
+      return;
+    }
+    if (this.nearbyInteraction.kind === 'mechanism_latch') {
+      this.correrPestilloInterior();
       return;
     }
 
@@ -4555,7 +4825,7 @@ export class AbbeyScene extends Phaser.Scene {
   private getNearbyStair(gridPt: GridPoint, maxDist: number): StairLink | null {
     let best: StairLink | null = null;
     let bestD = maxDist;
-    for (const st of this.mapData.stairs) {
+    for (const st of this.playerStairLinks()) {
       if (st.fromFloor !== this.currentFloor) continue;
       const d = Math.hypot(gridPt.gx - st.fromGx, gridPt.gy - st.fromGy);
       if (d < bestD) {
@@ -4986,6 +5256,13 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
 
+    for (const candidate of this.nearbyMechanismCandidates()) {
+      if (candidate.distance < bestDist) {
+        bestDist = candidate.distance;
+        best = candidate.interaction;
+      }
+    }
+
     if (useC3 && !best) {
       const stair = this.getNearbyStair({ gx: this.playerGx, gy: this.playerGy }, 1.4);
       if (stair && this.canReach({ floor: stair.fromFloor, gx: stair.fromGx, gy: stair.fromGy }, 1.4, 'stair')) {
@@ -5097,6 +5374,10 @@ export class AbbeyScene extends Phaser.Scene {
               : grp.deductionAccess?.lockedLabel ?? `${grp.label} (cerrada con llave)`
         }, d);
       }
+    }
+
+    for (const candidate of this.nearbyMechanismCandidates()) {
+      if (candidate.distance < 1.9) add(candidate.interaction, candidate.distance);
     }
 
     if (useC3) {
@@ -5259,7 +5540,7 @@ export class AbbeyScene extends Phaser.Scene {
     const slotMeta = ALL_SAVE_SLOTS.find((s) => s.key === slotKey);
     return {
       layout: useC3 ? 'c3-v1' : undefined,
-      revision: useC3 ? 'a65-v1' : undefined,
+      revision: useC3 ? 'a67-v1' : undefined,
       version: 2,
       simulation: {
         clockPace: 'slow',
@@ -5271,6 +5552,7 @@ export class AbbeyScene extends Phaser.Scene {
         monks: this.monks.map(m => m.capture()),
         routeTestMonk: this.pilotMonk?.capture() ?? null,
         doors: this.doorLockGroups.map(d => ({ id: d.id, open: d.isOpen, timer: d.autoCloseTimer })),
+        mechanism: { ...this.mechanism },
         escort: this.escortMonk ? {
           id: this.escortMonk.def.id,
           phase: this.escortPhase,
@@ -5424,6 +5706,10 @@ export class AbbeyScene extends Phaser.Scene {
         this.setDoorGroupOpen(group, door.open, false);
         group.autoCloseTimer = door.timer;
       }
+      // A.6.7 · El estado del mecanismo es opcional: las partidas anteriores
+      // (a65-v1, sin marca o sin este campo) lo dejan cerrado y desarmado.
+      this.mechanism = normalizeMechanism(sim.mechanism);
+      this.applyMechanismState(false);
       if (sim.escort && !legacyAnnex) {
         const escort = sim.escort;
         this.escortMonk = this.findMonk(escort.id)!;
@@ -5540,6 +5826,9 @@ export class AbbeyScene extends Phaser.Scene {
       group.autoCloseTimer = 0;
       this.setDoorGroupOpen(group, false, false);
     }
+    // A.6.7 · El sello de ensayo nunca sobrevive a un reinicio de partida.
+    this.mechanism = closedMechanism();
+    this.applyMechanismState(false);
   }
 
   public getInvestigationJournal() {
@@ -5578,7 +5867,10 @@ export class AbbeyScene extends Phaser.Scene {
       caseSolved: this.mystery.isCaseSolved(),
       objectiveHint: getJournalObjective(journalConfig, this.mystery)?.title ?? '',
       libraryDebugUnlocked: this.libraryDebugUnlocked,
-      escortInProgress: this.escortMonk !== null
+      escortInProgress: this.escortMonk !== null,
+      mechanismArmed: this.mechanism.armed,
+      mechanismShelfOpen: this.mechanism.shelfOpen,
+      mechanismGateOpen: this.mechanism.gateOpen
     });
   }
 }

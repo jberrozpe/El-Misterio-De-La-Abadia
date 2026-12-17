@@ -185,11 +185,26 @@ export interface AbbeyMapData {
   name: string;
   spawn: { floor: FloorId; gx: number; gy: number };
   stairs: StairLink[];
-  /** Enlaces preparados pero aún sellados; nunca se recorren en partida. */
-  sealedLinks?: (StairLink & { state: 'sealed' })[];
+  /**
+   * Enlaces del acceso secreto. Nunca forman parte de `stairs`: nextStair, el
+   * reparto y las rutas públicas no los ven. Solo el jugador los recorre cuando
+   * el mecanismo del estante sur está armado y la boca abierta.
+   */
+  gatedLinks?: (StairLink & { state: 'gated'; requires: string })[];
+  /** A.6.7 · Piezas del mecanismo del estante sur y de la cancela de la Cámara. */
+  mechanism?: MechanismConfig;
   teleports: Record<string, TeleportPoint>;
   legend: Record<string, string>;
   floors: FloorMapData[];
+}
+
+export interface MechanismConfig {
+  id: string;
+  /** Identificador explícito del estado persistente de ensayo. */
+  stateId: string;
+  shelf: { floor: FloorId; gx: number; gy: number; anchorGx: number; anchorGy: number };
+  gate: { floor: FloorId; gx: number; gy: number };
+  latch: { floor: FloorId; gx: number; gy: number };
 }
 
 export type ZoneAccessState = 'open' | 'restricted';

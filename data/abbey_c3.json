@@ -3232,7 +3232,7 @@
       "name": "Torre de la Biblioteca"
     }
   ],
-  "sealedLinks": [
+  "gatedLinks": [
     {
       "id": "torre_escalera_secreta_bajar",
       "label": "Descender a la Cámara de Seshat",
@@ -3244,7 +3244,8 @@
       "toGy": 13.5,
       "kind": "stairs",
       "direction": "down",
-      "state": "sealed"
+      "state": "gated",
+      "requires": "mecanismo_estante_sur"
     },
     {
       "id": "torre_escalera_secreta_subir",
@@ -3257,7 +3258,29 @@
       "toGy": 16.5,
       "kind": "stairs",
       "direction": "up",
-      "state": "sealed"
+      "state": "gated",
+      "requires": "mecanismo_estante_sur"
     }
-  ]
+  ],
+  "mechanism": {
+    "id": "mecanismo_estante_sur",
+    "stateId": "folio_y_cifra_interpretados",
+    "shelf": {
+      "floor": 5,
+      "gx": 3,
+      "gy": 16,
+      "anchorGx": 3.5,
+      "anchorGy": 16.5
+    },
+    "gate": {
+      "floor": 6,
+      "gx": 5,
+      "gy": 13
+    },
+    "latch": {
+      "floor": 6,
+      "gx": 5.42,
+      "gy": 12.15
+    }
+  }
 }
