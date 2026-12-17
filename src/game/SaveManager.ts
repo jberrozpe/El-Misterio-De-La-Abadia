@@ -41,6 +41,8 @@ export type GameSaveData = (
   | { version: 2; simulation: Simulation }
 ) & {
   layout?: 'c3-v1';
+  /** Marca no destructiva de la disposición del Archivo. Las partidas previas carecen de ella. */
+  revision?: 'a64-v1';
   savedAt: number;
   slotLabel: string;
   meta: {
@@ -138,10 +140,12 @@ const doorIds = new Set(map.floors.flatMap(f => f.doors
 const monks = (schedules as SchedulesConfig).monks;
 const pilot = pilotRoute as { monkId: string; waypoints: unknown[] };
 
-// A.6.3 no cambia versión, layout ni ranuras. Una partida C3 v2 anterior trae
-// las 54 puertas de A.6.2: se le añade en memoria la nueva puerta del Archivo
+// A.6.3/A.6.4 no cambian versión, layout ni ranuras. Una partida C3 v2 anterior
+// trae las puertas de A.6.2: se le añade en memoria la puerta del Archivo
 // (cerrada) y se corrige sólo la etiqueta informativa si el jugador estaba en
-// el anexo. El guardado original no se sobrescribe al leerlo.
+// el anexo. A.6.4 inserta quince paradas técnicas tras el Vestíbulo: los
+// índices antiguos desde 5 se desplazan para que el monje técnico continúe su
+// ruta. El guardado original no se sobrescribe al leerlo.
 function migrateA63Save(data: GameSaveData): void {
   if (!useC3 || data.version !== 2 || data.layout !== 'c3-v1') return;
   const sim = data.simulation;
@@ -159,6 +163,12 @@ function migrateA63Save(data: GameSaveData): void {
   if (floor === 0 && zone && ['biblioteca', 'biblioteca_galeria', 'biblioteca_prohibida'].includes(zone.id)) {
     data.meta.zoneLabel = 'Vestíbulo de la Torre';
     data.meta.floorName = 'Torre · Planta baja';
+  }
+  if (data.revision !== 'a64-v1' && sim.routeTestMonk) {
+    const oldIndex = sim.routeTestMonk.waypointIndex;
+    if (Number.isInteger(oldIndex) && oldIndex >= 5) {
+      sim.routeTestMonk.waypointIndex = oldIndex + 15;
+    }
   }
 }
 

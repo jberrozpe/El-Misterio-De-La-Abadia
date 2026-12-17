@@ -1,0 +1,647 @@
+{
+  "preparedEvidence": {
+    "slot": "Sexta",
+    "startFloor": 3,
+    "start": [
+      4.5,
+      9.5
+    ],
+    "keys": [
+      "llave_biblioteca"
+    ],
+    "clues": [],
+    "agentsParked": true,
+    "zoom": 3,
+    "labels": false,
+    "note": "Partida C3 nueva en Sexta, llave_biblioteca ya en inventario, cero pistas de la Torre y agentes apartados como estado preparado. El plano, la puerta, los atriles y el tratado se prueban con input real."
+  },
+  "trace": [
+    {
+      "label": "vestibulo-inicio",
+      "method": "",
+      "floor": 3,
+      "gx": 4.5,
+      "gy": 9.5,
+      "zone": "torre_vestibulo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vestibulo-atril-del-plano",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 3.532,
+      "gy": 9.5,
+      "zone": "torre_vestibulo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vestibulo-puerta-cerrada",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 9.48,
+      "gy": 5.523,
+      "zone": "torre_paso",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "archivo-entrada",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 11.451,
+      "gy": 5.523,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "desvio-oeste-atril-corriente",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 12.454,
+      "gy": 6.457,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "desvio-oeste-rectificado",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 11.52,
+      "gy": 5.482,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-11-4",
+      "method": "clic",
+      "floor": 3,
+      "gx": 11.501,
+      "gy": 4.549,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-11-3",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 11.501,
+      "gy": 3.511,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-11-2",
+      "method": "teclado (pieza visible: lectern)",
+      "floor": 3,
+      "gx": 11.501,
+      "gy": 2.508,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-12-2",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 12.504,
+      "gy": 2.508,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-13-2",
+      "method": "teclado (pieza visible: lectern)",
+      "floor": 3,
+      "gx": 13.472,
+      "gy": 2.508,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-14-2",
+      "method": "clic",
+      "floor": 3,
+      "gx": 14.44,
+      "gy": 2.5,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-15-2",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 15.477,
+      "gy": 2.5,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-15-3",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 15.477,
+      "gy": 3.503,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-15-4",
+      "method": "clic",
+      "floor": 3,
+      "gx": 15.499,
+      "gy": 4.437,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-15-5",
+      "method": "teclado (pieza visible: lectern)",
+      "floor": 3,
+      "gx": 15.499,
+      "gy": 5.474,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "desvio-este-bahia",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 16.432,
+      "gy": 5.474,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "desvio-este-rectificado",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 15.554,
+      "gy": 5.474,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-15-6",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 15.554,
+      "gy": 6.477,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-15-7",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 15.554,
+      "gy": 7.48,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-14-7",
+      "method": "teclado (pieza visible: shelf)",
+      "floor": 3,
+      "gx": 14.517,
+      "gy": 7.48,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "calle-14-8",
+      "method": "clic",
+      "floor": 3,
+      "gx": 14.501,
+      "gy": 8.448,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "archivo-atril-del-sur",
+      "method": "clic",
+      "floor": 3,
+      "gx": 14.501,
+      "gy": 8.448,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vuelta-giro-mediodia",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 15.504,
+      "gy": 2.534,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vuelta-calle-norte",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 11.527,
+      "gy": 2.534,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vuelta-entrada-archivo",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 11.527,
+      "gy": 5.474,
+      "zone": "torre_archivo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vuelta-paso-archivo",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 9.417,
+      "gy": 5.474,
+      "zone": "torre_paso",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "vuelta-vestibulo",
+      "method": "teclado",
+      "floor": 3,
+      "gx": 4.541,
+      "gy": 9.451,
+      "zone": "torre_vestibulo",
+      "zoom": 3,
+      "labels": false,
+      "collisions": false,
+      "vision": false
+    },
+    {
+      "label": "resumen-recorrido",
+      "clicks": 4,
+      "keyboardSteps": 10,
+      "branches": [
+        "rincon_oeste",
+        "bahia_este"
+      ]
+    }
+  ],
+  "walkLog": [
+    {
+      "cell": [
+        11,
+        4
+      ],
+      "method": "clic",
+      "clicked": {
+        "ok": true,
+        "x": 776,
+        "y": 372,
+        "hit": null
+      },
+      "at": [
+        11.501,
+        4.549
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        11,
+        3
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 785,
+        "y": 369,
+        "hit": "shelf"
+      },
+      "at": [
+        11.501,
+        3.511
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        11,
+        2
+      ],
+      "method": "teclado (pieza visible: lectern)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: lectern",
+        "x": 779,
+        "y": 372,
+        "hit": "lectern"
+      },
+      "at": [
+        11.501,
+        2.508
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        12,
+        2
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 779,
+        "y": 468,
+        "hit": "shelf"
+      },
+      "at": [
+        12.504,
+        2.508
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        13,
+        2
+      ],
+      "method": "teclado (pieza visible: lectern)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: lectern",
+        "x": 779,
+        "y": 468,
+        "hit": "lectern"
+      },
+      "at": [
+        13.472,
+        2.508
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        14,
+        2
+      ],
+      "method": "clic",
+      "clicked": {
+        "ok": true,
+        "x": 782,
+        "y": 468,
+        "hit": null
+      },
+      "at": [
+        14.44,
+        2.5
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        15,
+        2
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 785,
+        "y": 471,
+        "hit": "shelf"
+      },
+      "at": [
+        15.477,
+        2.5
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        15,
+        3
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 590,
+        "y": 468,
+        "hit": "shelf"
+      },
+      "at": [
+        15.477,
+        3.503
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        15,
+        4
+      ],
+      "method": "clic",
+      "clicked": {
+        "ok": true,
+        "x": 590,
+        "y": 468,
+        "hit": null
+      },
+      "at": [
+        15.499,
+        4.437
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        15,
+        5
+      ],
+      "method": "teclado (pieza visible: lectern)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: lectern",
+        "x": 581,
+        "y": 471,
+        "hit": "lectern"
+      },
+      "at": [
+        15.499,
+        5.474
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        15,
+        6
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 578,
+        "y": 468,
+        "hit": "shelf"
+      },
+      "at": [
+        15.554,
+        6.477
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        15,
+        7
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 581,
+        "y": 465,
+        "hit": "shelf"
+      },
+      "at": [
+        15.554,
+        7.48
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        14,
+        7
+      ],
+      "method": "teclado (pieza visible: shelf)",
+      "clicked": {
+        "ok": false,
+        "reason": "pieza visible: shelf",
+        "x": 581,
+        "y": 369,
+        "hit": "shelf"
+      },
+      "at": [
+        14.517,
+        7.48
+      ],
+      "zone": "torre_archivo"
+    },
+    {
+      "cell": [
+        14,
+        8
+      ],
+      "method": "clic",
+      "clicked": {
+        "ok": true,
+        "x": 584,
+        "y": 468,
+        "hit": null
+      },
+      "at": [
+        14.501,
+        8.448
+      ],
+      "zone": "torre_archivo"
+    }
+  ],
+  "returned": {
+    "floor": 3,
+    "gx": 4.54069318461286,
+    "gy": 9.451074763447334,
+    "zone": "torre_vestibulo",
+    "clues": [
+      "mapa_biblioteca",
+      "tratado_prohibido"
+    ],
+    "master": false,
+    "keys": [
+      "llave_biblioteca"
+    ],
+    "labels": false,
+    "collisions": false,
+    "vision": false,
+    "zoneLabelsVisible": false
+  }
+}

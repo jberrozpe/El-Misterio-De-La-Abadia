@@ -1,0 +1,1261 @@
+{
+  "survey": [
+    {
+      "cell": [
+        11,
+        5
+      ],
+      "tile": [
+        11,
+        5
+      ],
+      "activeCount": 8,
+      "targetActiveCount": 8,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        11,
+        4
+      ],
+      "tile": [
+        11,
+        4
+      ],
+      "activeCount": 9,
+      "targetActiveCount": 9,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        11,
+        3
+      ],
+      "tile": [
+        11,
+        3
+      ],
+      "activeCount": 10,
+      "targetActiveCount": 10,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        11,
+        2
+      ],
+      "tile": [
+        11,
+        2
+      ],
+      "activeCount": 10,
+      "targetActiveCount": 10,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        12,
+        2
+      ],
+      "tile": [
+        12,
+        2
+      ],
+      "activeCount": 11,
+      "targetActiveCount": 11,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        13,
+        2
+      ],
+      "tile": [
+        13,
+        2
+      ],
+      "activeCount": 9,
+      "targetActiveCount": 9,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        14,
+        2
+      ],
+      "tile": [
+        14,
+        2
+      ],
+      "activeCount": 7,
+      "targetActiveCount": 7,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        15,
+        2
+      ],
+      "tile": [
+        15,
+        2
+      ],
+      "activeCount": 5,
+      "targetActiveCount": 5,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        15,
+        3
+      ],
+      "tile": [
+        15,
+        3
+      ],
+      "activeCount": 5,
+      "targetActiveCount": 5,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        15,
+        4
+      ],
+      "tile": [
+        15,
+        4
+      ],
+      "activeCount": 5,
+      "targetActiveCount": 5,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        15,
+        5
+      ],
+      "tile": [
+        15,
+        5
+      ],
+      "activeCount": 5,
+      "targetActiveCount": 5,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        15,
+        6
+      ],
+      "tile": [
+        15,
+        6
+      ],
+      "activeCount": 4,
+      "targetActiveCount": 4,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        15,
+        7
+      ],
+      "tile": [
+        15,
+        7
+      ],
+      "activeCount": 4,
+      "targetActiveCount": 4,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        14,
+        7
+      ],
+      "tile": [
+        14,
+        7
+      ],
+      "activeCount": 4,
+      "targetActiveCount": 4,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        14,
+        8
+      ],
+      "tile": [
+        14,
+        8
+      ],
+      "activeCount": 2,
+      "targetActiveCount": 2,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        12,
+        5
+      ],
+      "tile": [
+        12,
+        5
+      ],
+      "activeCount": 10,
+      "targetActiveCount": 10,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        12,
+        6
+      ],
+      "tile": [
+        12,
+        6
+      ],
+      "activeCount": 8,
+      "targetActiveCount": 8,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        12,
+        7
+      ],
+      "tile": [
+        12,
+        7
+      ],
+      "activeCount": 6,
+      "targetActiveCount": 6,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    },
+    {
+      "cell": [
+        16,
+        5
+      ],
+      "tile": [
+        16,
+        5
+      ],
+      "activeCount": 2,
+      "targetActiveCount": 2,
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0,
+      "originalTargets": []
+    }
+  ],
+  "realSurvey": [
+    {
+      "cell": [
+        11,
+        5
+      ],
+      "targets": [],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        11,
+        4
+      ],
+      "targets": [],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        11,
+        3
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_12_4",
+          "cell": [
+            12,
+            4
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        11,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_ordinary_0",
+          "cell": [
+            12,
+            3
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        12,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_13_3",
+          "cell": [
+            13,
+            3
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        13,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_ordinary_0",
+          "cell": [
+            14,
+            3
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        14,
+        2
+      ],
+      "targets": [],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        15,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_3",
+          "cell": [
+            16,
+            3
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        15,
+        3
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_4",
+          "cell": [
+            16,
+            4
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        15,
+        4
+      ],
+      "targets": [],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        15,
+        5
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_ordinary_0",
+          "cell": [
+            16,
+            6
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        15,
+        6
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_7",
+          "cell": [
+            16,
+            7
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        15,
+        7
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_8",
+          "cell": [
+            16,
+            8
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        14,
+        7
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_15_8",
+          "cell": [
+            15,
+            8
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        14,
+        8
+      ],
+      "targets": [],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        12,
+        5
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_13_6",
+          "cell": [
+            13,
+            6
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        12,
+        6
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_13_7",
+          "cell": [
+            13,
+            7
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        12,
+        7
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_south_2",
+          "cell": [
+            13,
+            8
+          ]
+        }
+      ],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    },
+    {
+      "cell": [
+        16,
+        5
+      ],
+      "targets": [],
+      "silhouetteTotal": 140,
+      "silhouetteHidden": 0,
+      "groundHidden": 0
+    }
+  ],
+  "occlusionEvidence": [
+    {
+      "tile": [
+        11,
+        3
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_12_4",
+          "cell": [
+            12,
+            4
+          ]
+        }
+      ],
+      "restA": [
+        13,
+        2
+      ],
+      "restB": [
+        12,
+        5
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        11,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_ordinary_0",
+          "cell": [
+            12,
+            3
+          ]
+        }
+      ],
+      "restA": [
+        11,
+        5
+      ],
+      "restB": [
+        14,
+        2
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        12,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_13_3",
+          "cell": [
+            13,
+            3
+          ]
+        }
+      ],
+      "restA": [
+        11,
+        4
+      ],
+      "restB": [
+        15,
+        2
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        13,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_ordinary_0",
+          "cell": [
+            14,
+            3
+          ]
+        }
+      ],
+      "restA": [
+        11,
+        3
+      ],
+      "restB": [
+        15,
+        3
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        15,
+        2
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_3",
+          "cell": [
+            16,
+            3
+          ]
+        }
+      ],
+      "restA": [
+        12,
+        2
+      ],
+      "restB": [
+        15,
+        5
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        15,
+        3
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_4",
+          "cell": [
+            16,
+            4
+          ]
+        }
+      ],
+      "restA": [
+        16,
+        5
+      ],
+      "restB": [
+        15,
+        6
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        15,
+        5
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_ordinary_0",
+          "cell": [
+            16,
+            6
+          ]
+        }
+      ],
+      "restA": [
+        14,
+        7
+      ],
+      "restB": [
+        15,
+        2
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        15,
+        6
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_7",
+          "cell": [
+            16,
+            7
+          ]
+        }
+      ],
+      "restA": [
+        14,
+        8
+      ],
+      "restB": [
+        15,
+        3
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        15,
+        7
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_16_8",
+          "cell": [
+            16,
+            8
+          ]
+        }
+      ],
+      "restA": [
+        16,
+        5
+      ],
+      "restB": [
+        15,
+        4
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        14,
+        7
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_15_8",
+          "cell": [
+            15,
+            8
+          ]
+        }
+      ],
+      "restA": [
+        15,
+        5
+      ],
+      "restB": [
+        16,
+        5
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        12,
+        5
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_13_6",
+          "cell": [
+            13,
+            6
+          ]
+        }
+      ],
+      "restA": [
+        14,
+        7
+      ],
+      "restB": [
+        12,
+        2
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        12,
+        6
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_estante_13_7",
+          "cell": [
+            13,
+            7
+          ]
+        }
+      ],
+      "restA": [
+        14,
+        7
+      ],
+      "restB": [
+        14,
+        8
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    },
+    {
+      "tile": [
+        12,
+        7
+      ],
+      "targets": [
+        {
+          "key": "c3_torre_atril_south_2",
+          "cell": [
+            13,
+            8
+          ]
+        }
+      ],
+      "restA": [
+        14,
+        8
+      ],
+      "restB": [
+        15,
+        7
+      ],
+      "beforeA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0
+      },
+      "forward": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterB": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      },
+      "reverse": {
+        "active": 1,
+        "hidden": 0,
+        "ground": 0
+      },
+      "afterA": {
+        "active": 0,
+        "hidden": 0,
+        "ground": 0,
+        "restored": true
+      }
+    }
+  ],
+  "farState": {
+    "cutActive": 0,
+    "changed": 0,
+    "total": 28
+  }
+}

@@ -50,7 +50,7 @@ test('A.6.3 · la puerta del Archivo es barrera real: llave de la Biblioteca, de
   assert.equal(door.startsLocked, true);
   assert.equal(door.masterGroup, 'archivo_reservado');
   assert.equal(gameplay.doors.masterGroups.includes(door.masterGroup), false);
-  assert.deepEqual(door.allowedMonkIds, ['bibliotecario', 'prior']);
+  assert.deepEqual(door.allowedMonkIds, ['bibliotecario', 'prior', 'monje_prueba_a62']);
   assert.deepEqual(door.deductionAccess.requiredAnyClueIds, ['ded_acceso_saboteado', 'ded_culpable_copista']);
   assert.equal(door.deductionAccess.requiredAnyClueIds.includes('mapa_biblioteca'), false);
   assert.equal(door.deductionAccess.requiredAnyClueIds.includes('tratado_prohibido'), false);
@@ -103,9 +103,9 @@ test('A.6.3 · el plano dibuja las tres alturas sobre rasante, el macizo y una �
 test('A.6.3 · solo el atril del sur entrega el tratado; los otros cuatro son volúmenes corrientes', () => {
   assert.deepEqual(pb.readables.map((item) => [item.id, item.gx, item.gy]), [
     ['atril_oeste_alto', 12.5, 3.5],
-    ['atril_este_alto', 15.5, 3.5],
-    ['atril_oeste_bajo', 12.5, 6.5],
-    ['atril_este_bajo', 15.5, 6.5],
+    ['atril_este_alto', 14.5, 3.5],
+    ['atril_oeste_bajo', 11.5, 6.5],
+    ['atril_este_bajo', 16.5, 6.5],
   ]);
   for (const item of pb.readables) {
     assert.equal(pb.structureRows[Math.floor(item.gy)][Math.floor(item.gx)], 'L');
@@ -138,7 +138,7 @@ test('A.6.3 · las 14 jornadas se conservan y Sancho recorre Galería, Vestíbul
     assert.equal(override.activity.length > 0, true);
     assert(override.posts.every(([x, y, , floor]) => floor === undefined || floor === 0 || floor === 3));
   }
-  assert.deepEqual(schedules.c3.bibliotecario.sexta.posts, [[72, 29, 6, 0], [4, 9, 0, 3], [14, 5, 0, 3], [14, 7, 2, 3]]);
+  assert.deepEqual(schedules.c3.bibliotecario.sexta.posts, [[72, 29, 6, 0], [4, 9, 0, 3], [15, 5, 0, 3], [14, 7, 2, 3]]);
   assert.deepEqual(schedules.c3Sleep.bibliotecario, { floor: 3, gx: 12.5, gy: 7.5, room: 'torre_archivo', facing: 4 });
   for (const [slotId, access] of Object.entries(schedules.zoneAccessBySlot)) {
     assert.equal(access.torre_archivo, ['completas', 'maitines'].includes(slotId) ? 'restricted' : 'open');

@@ -14,11 +14,9 @@ const SVG = `
   <path d="M184 194h36M184 204h36M184 214h36M184 224h36M184 234h36M184 244h36" stroke="#806b51" stroke-width="1" opacity=".8"/>
   <path d="M194 188l16 0M194 192l16 0" stroke="#704936" stroke-width="1.3"/>
 
-  <!-- Pasillo central de la planta y recorrido de uso -->
-  <rect x="175" y="85" width="24" height="78" fill="#8e5a3f" opacity=".2"/>
-  <rect x="175" y="163" width="14" height="12" fill="#e4bd70" opacity=".66"/>
-  <path d="M27 166H56M56 166V152H84V166H148V118H206V154L201 160" fill="none" stroke="#923d2d" stroke-width="2.2" stroke-dasharray="5 4"/>
-  <path d="M195 156l6 4 6-4" fill="none" stroke="#923d2d" stroke-width="2"/>
+  <!-- Acceso desde el Vestíbulo hasta el arco. El plano no traza el interior del Archivo. -->
+  <path d="M27 166H56M56 166V152H84V166H148V118H156" fill="none" stroke="#923d2d" stroke-width="2.2" stroke-dasharray="5 4"/>
+  <path d="M151 113l7 5-7 5" fill="none" stroke="#923d2d" stroke-width="2"/>
 
   <!-- Atril del plano -->
   <rect x="76" y="153" width="8" height="8" rx="1" fill="#5c3827" stroke="#2f211a"/>
@@ -49,7 +47,7 @@ const SVG = `
 
   <text x="30" y="290" class="pu-ink" font-size="9.5">1 · Atril del plano, recién pasado el umbral oeste</text>
   <text x="30" y="304" class="pu-ink" font-size="9.5">2 · Arco bajo a la izquierda de la escalera mayor</text>
-  <text x="30" y="318" class="pu-ink" font-size="9.5">3 · Atril del sur, al fondo del pasillo central</text>
+  <text x="30" y="318" class="pu-ink" font-size="9.5">3 · Atril del sur, en el muro meridional</text>
 
   <!-- Corte vertical esquemático: tres alturas sobre rasante -->
   <rect x="327" y="12" width="359" height="314" rx="5" fill="#1b252e" stroke="#8f714b" stroke-width="2"/>
@@ -65,7 +63,7 @@ const SVG = `
   <rect x="349" y="208" width="238" height="66" fill="#293236" stroke="#bf9d67" stroke-width="1.5"/>
   <text x="360" y="229" class="pu-gold" font-size="11" font-weight="700">PB · VESTÍBULO → ARCHIVO RESERVADO</text>
   <text x="360" y="247" class="pu-pale" font-size="9.5">entrada oeste · atril del plano · arco bajo</text>
-  <text x="360" y="263" class="pu-pale" font-size="9.5">pasillo central · atril del sur</text>
+  <text x="360" y="263" class="pu-pale" font-size="9.5">calles de consulta · atril del sur</text>
 
   <!-- Escalera mayor pública -->
   <path d="M558 266v-9h8v-9h8v-9h8v-9h8v-9h8v-9h8v-9h8V70" fill="none" stroke="#e4c485" stroke-width="2" stroke-linejoin="miter"/>

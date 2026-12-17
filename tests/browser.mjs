@@ -1390,7 +1390,7 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     s.audio.playFootstep = playStep;
     return {doors, rooms, cells, counts};
   });
-  assert.deepEqual(report,{doors:56,rooms:53,cells:13,counts:[2794,466,196,211,235]});
+  assert.deepEqual(report,{doors:56,rooms:53,cells:13,counts:[2794,466,196,208,235]});
   await page.reload();
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await page.locator('#save-confirm-action').click();
@@ -1801,23 +1801,23 @@ test('A.5.3.4.c · C3, Archivo reservado, recorte, luz, seguimiento y despertar'
     };
     // Muro oeste del Archivo entre el Vestíbulo y fray Sancho.
     position(8.5, 3.5);
-    Object.assign(m, { floor: 3, gx: 13.5, gy: 3.5, facingAngle: Math.PI });
+    Object.assign(m, { floor: 3, gx: 11.5, gy: 3.5, facingAngle: Math.PI });
     const visible = () => m.canSeePoint(s.playerGx, s.playerGy, m.getDetectionRange(ctx()), ctx());
     const wall = visible();
     s.updateOcclusion(.1);
     const cut = s.cutaway.active.size;
     const after = visible();
     // En el pasillo central: de espaldas no ve; al girar, sí.
-    position(14.5, 5.5);
-    Object.assign(m, { floor: 3, gx: 14.5, gy: 4.5, facingAngle: -Math.PI / 2, state: 'RUTINA', alertMeter: 0, path: [] });
+    position(15.5, 5.5);
+    Object.assign(m, { floor: 3, gx: 15.5, gy: 4.5, facingAngle: -Math.PI / 2, state: 'RUTINA', alertMeter: 0, path: [] });
     const behind = visible();
     m.facingAngle = Math.PI / 2;
     const day = visible() && ctx().playerRestricted;
     step(12);
     const partial = m.state === 'SOSPECHA' && Math.abs(m.alertMeter - .4) < .001;
-    position(11.5, 5.5);
+    position(16.5, 5.5);
     step(20);
-    const follow = m.gy > 4.8 && m.investigatingPos?.gx === 14.5 && m.investigatingPos?.gy === 5.5;
+    const follow = m.gy > 4.8 && m.investigatingPos?.gx === 15.5 && m.investigatingPos?.gy === 5.5;
     position(8.5, 3.5);
     step(105);
     const recovered = m.state === 'RUTINA';
@@ -1833,13 +1833,13 @@ test('A.5.3.4.c · C3, Archivo reservado, recorte, luz, seguimiento y despertar'
       light.add(m.getDetectionRange(ctx()));
     }
     const ranges = [...light].sort();
-    position(14.5, 5.5);
+    position(15.5, 5.5);
     s.lanternOn = true;
     s.updatePlayerIlluminationState();
     ranges.push(m.getDetectionRange(ctx()));
     s.setLiturgicalSlot(5, false);
     const bed = m.def.sleepWindow;
-    position(bed.gx + 1, bed.gy);
+    position(bed.gx, bed.gy - 1);
     s.lanternOn = false;
     step(2);
     const asleep = m.isSleeping;
@@ -1848,8 +1848,8 @@ test('A.5.3.4.c · C3, Archivo reservado, recorte, luz, seguimiento y despertar'
     const woke = !m.isSleeping && m.state === 'SOSPECHA';
     s.startNewGame();
     s.setLiturgicalSlot(4, false);
-    position(14.5, 5.5);
-    Object.assign(m, { floor: 3, gx: 14.5, gy: 4.5, facingAngle: Math.PI / 2 });
+    position(15.5, 5.5);
+    Object.assign(m, { floor: 3, gx: 15.5, gy: 4.5, facingAngle: Math.PI / 2 });
     step(29);
     const margin = m.state === 'SOSPECHA';
     step(2);

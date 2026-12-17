@@ -1,4 +1,5 @@
 import * as study from './ScriptoriumArt';
+import * as materials from './C3Materials';
 
 type Canvas = CanvasRenderingContext2D;
 
@@ -117,7 +118,7 @@ export function lectern(c: Canvas, kind: 'plan' | 'ordinary' | 'south', variant 
  * Scriptorium para que el pasillo y los atriles no queden ocultos tras techos
  * de madera en el encuadre isométrico.
  */
-export function archiveShelf(c: Canvas, gx: number, gy: number) {
+export function archiveShelf(c: Canvas, gx: number, gy: number, gilded = false) {
   const cx = 36, cy = 76, half = 29, height = 55;
   const bindings = ['#7e3b2c', '#633126', '#486163', '#73603f', '#5a2f3b', '#8d5d37', '#39424e'];
   const seed = gx * 11 + gy * 7;
@@ -169,25 +170,76 @@ export function archiveShelf(c: Canvas, gx: number, gy: number) {
     pixel(c, cx + u, cy - Math.floor(u / 2) - 28, '#a04d38', 2, 9);
     pixel(c, cx + u - 1, cy - Math.floor(u / 2) - 20, '#6f2e2b', 3, 2);
   }
+  // Remate de latón apagado: las estanterías que lindan con la calle de
+  // consulta comparten el sol de paso. Es ornamento fijo, no un destello.
+  if (gilded) {
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -5; dx <= 5; dx++) {
+        const d = Math.abs(dx) / 5 + Math.abs(dy) / 3;
+        if (d > 1) continue;
+        const color = d > 0.76 ? '#3b2928' : dy <= -1 ? '#d2a966' : dy === 0 ? '#ae8248' : '#775534';
+        pixel(c, cx + dx, 21 + dy, color);
+      }
+    }
+    pixel(c, cx - 1, 20, '#f0d491', 2, 1);
+    pixel(c, cx, 19, '#f0d491');
+  }
 }
 
-/** Loseta de alfombra del pasillo central, con un dibujo discreto y repetible. */
-export function runner(c: Canvas, variant: number) {
-  const tones = ['#42252b', '#4d2a2e', '#5b3332', '#6f4439'];
-  for (let y = 0; y < 36; y++) {
-    const span = y <= 18 ? ((y - 2) * 30) / 16 : ((34 - y) * 30) / 16;
-    if (span < 0) continue;
-    const half = Math.floor(span);
-    for (let x = 32 - half; x <= 32 + half; x++) {
-      const d = Math.abs(x - 32) / 30 + Math.abs(y - 18) / 16;
-      if (d > 1) continue;
-      let tone = tones[1];
-      if (((x + variant * 7) >> 2) + ((y + variant * 3) >> 2)) tone = tones[(x + y + variant) % 5 < 2 ? 0 : 1];
-      if (d < 0.12) tone = tones[3];
-      else if ((x + 2 * y + variant) % 19 === 0) tone = tones[2];
-      pixel(c, x, y, tone);
+function fillEllipse(c: Canvas, cx: number, cy: number, rx: number, ry: number, color: string) {
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      const nx = (x + 0.5 - cx) / rx;
+      const ny = (y + 0.5 - cy) / ry;
+      if (nx * nx + ny * ny <= 1) pixel(c, x, y, color);
     }
   }
+}
+
+/** Sol de paso embutido en la calle de consulta, en escorzo 2:1. */
+function sunInlay(c: Canvas, rays: number) {
+  const cx = 32, cy = 16;
+  const rx = rays <= 4 ? 13 : rays <= 8 ? 15 : rays <= 12 ? 16.5 : 18;
+  const ry = rx * 0.5;
+  fillEllipse(c, cx + 1, cy + 1.3, rx + 1, ry + 1, 'rgba(25,17,23,.42)');
+  fillEllipse(c, cx, cy, rx, ry, '#342629');
+  fillEllipse(c, cx, cy, rx - 1.2, ry - 0.8, '#ae8750');
+  fillEllipse(c, cx, cy, rx - 3.1, ry - 2.1, '#3c2c2e');
+  for (let i = 0; i < rays; i++) {
+    const angle = -Math.PI / 2 + (i * Math.PI * 2) / rays;
+    const long = rays < 16 || i % 2 === 0;
+    const r0 = 0.22;
+    const r1 = long ? 0.82 : 0.61;
+    const color = i % 4 === 0 ? '#f0d393' : i % 2 === 0 ? '#d3a760' : '#b88a4d';
+    line(c,
+      cx + Math.cos(angle) * rx * r0, cy + Math.sin(angle) * ry * r0,
+      cx + Math.cos(angle) * rx * r1, cy + Math.sin(angle) * ry * r1,
+      color, 1);
+  }
+  fillEllipse(c, cx, cy, rx * 0.29, ry * 0.34, '#dbb16b');
+  fillEllipse(c, cx - 0.3, cy - 0.4, rx * 0.16, ry * 0.20, '#f6dfa4');
+}
+
+/**
+ * Loseta de la calle de consulta: el mismo pavimento de C3 recibe un encintado
+ * cálido y un sol embutido en los hitos. Sin brillo ni animación.
+ */
+export function archiveWayTile(c: Canvas, gx: number, gy: number, rays = 0) {
+  materials.pavement(c, gx % 6, (gy + 5) % 6, false);
+  c.save();
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = 'rgba(202,146,82,.46)';
+  c.fillRect(0, 0, 64, 36);
+  c.restore();
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 64; x++) {
+      const d = Math.abs(x + 0.5 - 32) / 32 + Math.abs(y + 0.5 - 16) / 16;
+      if (d >= 0.77 && d < 0.83) pixel(c, x, y, 'rgba(63,40,38,.56)');
+      else if (d >= 0.83 && d < 0.875) pixel(c, x, y, 'rgba(247,218,163,.34)');
+      else if (d >= 0.90 && d < 0.94 && (x + 3 * y) % 17 === 0) pixel(c, x, y, 'rgba(70,43,38,.35)');
+    }
+  }
+  if (rays > 0) sunInlay(c, rays);
 }
 
 /** Marco de madera del arco bajo que sustituye al dintel de piedra en el Archivo. */

@@ -121,6 +121,8 @@ export interface FloorMapData {
   doors: DoorTransition[];
   /** Atriles y otros objetos que responden con un texto breve sin ser pistas. */
   readables?: ReadableProp[];
+  /** Pavimento y hitos de orientación del Archivo (A.6.4). Solo son arte y pruebas. */
+  wayfinding?: ArchiveWayfindingData;
 }
 
 export interface ReadableProp {
@@ -130,6 +132,23 @@ export interface ReadableProp {
   detail: string;
   gx: number;
   gy: number;
+}
+
+export interface ArchiveWayfindingData {
+  zoneId: string;
+  /** Calle de consulta principal, de la losa de entrada a la aproximación al atril del sur. */
+  route: [number, number][];
+  sunStations: {
+    name: 'umbral' | 'mediodia' | 'vesperas' | 'sur';
+    gx: number;
+    gy: number;
+    rays: number;
+  }[];
+  branches: {
+    id: string;
+    cells: [number, number][];
+    lecternId: string;
+  }[];
 }
 
 export interface DoorTransition {

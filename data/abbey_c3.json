@@ -436,7 +436,7 @@
     },
     "torre_archivo": {
       "floor": 3,
-      "gx": 14.5,
+      "gx": 15.5,
       "gy": 5.5,
       "label": "Archivo reservado"
     }
@@ -2418,13 +2418,13 @@
       "structureRows": [
         "WWWWWWWWWWWWWWWWWW",
         "W.........WHHHHHHW",
-        "W.........WH....HW",
-        "W.........WHL..LHW",
-        "W.........WH....HW",
-        "W................W",
-        "W.........WHL..LHW",
-        "W.........WB....HW",
-        "W..L......WHHL.HHW",
+        "W.........W.....HW",
+        "W.........W.LHL.HW",
+        "W.........W.HHH.HW",
+        "W............HH..W",
+        "W.........WL.HH.LW",
+        "W.........WB.H..HW",
+        "W.........WHHL.HHW",
         "..........WWWWWWWW",
         "W.........W......W",
         "W.........W......W",
@@ -2551,7 +2551,8 @@
           "requiredKeyId": "llave_biblioteca",
           "allowedMonkIds": [
             "bibliotecario",
-            "prior"
+            "prior",
+            "monje_prueba_a62"
           ],
           "startsLocked": true,
           "label": "Puerta del Archivo reservado",
@@ -2580,7 +2581,7 @@
           "label": "Atril este alto",
           "title": "Crónica de los abades",
           "detail": "Un cartulario corriente del scriptorium. Sus cuadernillos están cosidos y completos.",
-          "gx": 15.5,
+          "gx": 14.5,
           "gy": 3.5
         },
         {
@@ -2588,7 +2589,7 @@
           "label": "Atril oeste bajo",
           "title": "Arte de contar las horas",
           "detail": "Un tratado de cómputo eclesiástico. La encuadernación es nueva y el lacre sigue intacto.",
-          "gx": 12.5,
+          "gx": 11.5,
           "gy": 6.5
         },
         {
@@ -2596,10 +2597,131 @@
           "label": "Atril este bajo",
           "title": "Vidas de los Padres",
           "detail": "Un volumen de lectura diaria. No le falta ninguna hoja ni tiene señales de fuerza en el cosido.",
-          "gx": 15.5,
+          "gx": 16.5,
           "gy": 6.5
         }
-      ]
+      ],
+      "wayfinding": {
+        "zoneId": "torre_archivo",
+        "route": [
+          [
+            11,
+            5
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            11,
+            3
+          ],
+          [
+            11,
+            2
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            13,
+            2
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            15,
+            2
+          ],
+          [
+            15,
+            3
+          ],
+          [
+            15,
+            4
+          ],
+          [
+            15,
+            5
+          ],
+          [
+            15,
+            6
+          ],
+          [
+            15,
+            7
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            14,
+            8
+          ]
+        ],
+        "sunStations": [
+          {
+            "name": "umbral",
+            "gx": 11,
+            "gy": 5,
+            "rays": 4
+          },
+          {
+            "name": "mediodia",
+            "gx": 15,
+            "gy": 2,
+            "rays": 8
+          },
+          {
+            "name": "vesperas",
+            "gx": 15,
+            "gy": 7,
+            "rays": 12
+          },
+          {
+            "name": "sur",
+            "gx": 14,
+            "gy": 8,
+            "rays": 16
+          }
+        ],
+        "branches": [
+          {
+            "id": "rincon_oeste",
+            "cells": [
+              [
+                12,
+                5
+              ],
+              [
+                12,
+                6
+              ],
+              [
+                12,
+                7
+              ]
+            ],
+            "lecternId": "atril_oeste_bajo"
+          },
+          {
+            "id": "bahia_este",
+            "cells": [
+              [
+                16,
+                5
+              ]
+            ],
+            "lecternId": "atril_este_bajo"
+          }
+        ]
+      }
     },
     {
       "id": 4,
@@ -2810,7 +2932,7 @@
       "slot": "sexta",
       "index": 2,
       "floor": 3,
-      "gx": 14.5,
+      "gx": 15.5,
       "gy": 5.5
     },
     {

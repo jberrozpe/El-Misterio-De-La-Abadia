@@ -70,7 +70,7 @@ test('A.6.3 · la Torre ocupa dos plantas de 18×18 y abre el Archivo reservado 
   assert.equal(door?.gx, 10);
   assert.equal(door?.gy, 5);
   assert.equal(door?.requiredKeyId, 'llave_biblioteca');
-  assert.deepEqual(door?.allowedMonkIds, ['bibliotecario', 'prior']);
+  assert.deepEqual(door?.allowedMonkIds, ['bibliotecario', 'prior', 'monje_prueba_a62']);
   assert.deepEqual(door?.deductionAccess.requiredAnyClueIds, ['ded_acceso_saboteado', 'ded_culpable_copista']);
   assert.equal(gameplay.doors.masterGroups.includes(door.masterGroup), false);
   assert.deepEqual(pb.readables.map((item) => item.id), [
@@ -89,12 +89,20 @@ test('A.6.3 · la Torre ocupa dos plantas de 18×18 y abre el Archivo reservado 
   assert.equal(c3.teleports.torre_archivo.floor, 3);
   assert.equal(c3.floors[0].doors.find((item) => item.lockGroupId === 'biblioteca')?.legacySealed, true);
   assert(c3.floors[0].doors.filter((item) => item.lockGroupId === 'sala_secreta').every((item) => item.legacySealed));
-  // El pasillo central enlaza el umbral con el atril del sur sin atravesar mobiliario.
+  // La calle de consulta enlaza el umbral con la aproximación al atril del sur.
   const openCorridor = (x, y) => {
     const cell = floors.get(3).structureRows[y]?.[x];
     return cell !== undefined && cell !== 'W' && !blocked.has(cell) && cell !== 'H' && 'BL'.includes(cell) === false;
   };
-  for (const [x, y] of [[11, 5], [12, 5], [13, 5], [13, 6], [13, 7], [14, 7]]) assert(openCorridor(x, y), `${x},${y}`);
+  const archiveWay = pb.wayfinding.route;
+  assert.deepEqual(archiveWay[0], [11, 5]);
+  assert.deepEqual(archiveWay.at(-1), [14, 8]);
+  for (let i = 0; i < archiveWay.length; i++) {
+    const [x, y] = archiveWay[i];
+    assert(openCorridor(x, y), `${x},${y}`);
+    if (i) assert.equal(Math.abs(x - archiveWay[i - 1][0]) + Math.abs(y - archiveWay[i - 1][1]), 1);
+  }
+  assert.equal(pb.structureRows[8][13], 'L');
 });
 
 test('A.6.2 · puerta de edificio y escalera mayor son conexiones recíprocas y la Torre no sustituye el coro', () => {
@@ -122,7 +130,7 @@ test('A.6.2 · puerta de edificio y escalera mayor son conexiones recíprocas y 
 
 test('A.6.2 · la ruta técnica cruza Scriptorium, Galería, Vestíbulo y Aula sin atajos', () => {
   assert.equal(route.technical, true);
-  assert.equal(route.waypoints.length, 20);
+  assert.equal(route.waypoints.length, 35);
   assert.deepEqual([...new Set(route.waypoints.map((point) => point.floor))].sort(), [0, 3, 4]);
   for (const point of route.waypoints) {
     assert(passable(point.floor, Math.floor(point.gx), Math.floor(point.gy)), `${point.floor}:${point.gx},${point.gy}`);
@@ -145,6 +153,10 @@ test('A.6.2 · la ruta técnica cruza Scriptorium, Galería, Vestíbulo y Aula s
   assert.deepEqual(transitions, [
     'galeria_torre_entrada', 'torre_escalera_subir', 'torre_escalera_bajar', 'galeria_torre_salida'
   ]);
+  const archiveStops = route.waypoints.filter((point) => point.floor === 3 &&
+    point.gx >= 10 && point.gx < 17 && point.gy >= 1 && point.gy < 9);
+  assert(archiveStops.some((point) => point.gx === 14.5 && point.gy === 8.5), 'La ruta técnica no llega al atril del sur');
+  assert(archiveStops.some((point) => point.gx === 11.5 && point.gy === 5.5), 'La ruta técnica no cruza el arco del Archivo');
   const groundDoor = floors.get(0).doors.find((door) => door.id === 'paso_0_33');
   assert(groundDoor.allowedMonkIds.includes(pilotId));
   assert.deepEqual(groundDoor.allowedMonkIds.slice(0, 4), ['copista', 'bibliotecario', 'iluminador', 'prior']);
@@ -163,7 +175,7 @@ test('A.6.2 · las agendas narrativas y los accesos anteriores quedan separados 
   const bib = schedules.monks.find((monk) => monk.id === 'bibliotecario');
   assert(bib);
   for (const slot of Object.keys(bib.schedule)) assert(Array.isArray(bib.schedule[slot].waypoints) && bib.schedule[slot].waypoints.length > 0, slot);
-  assert.deepEqual(schedules.c3.bibliotecario.sexta.posts, [[72, 29, 6, 0], [4, 9, 0, 3], [14, 5, 0, 3], [14, 7, 2, 3]]);
+  assert.deepEqual(schedules.c3.bibliotecario.sexta.posts, [[72, 29, 6, 0], [4, 9, 0, 3], [15, 5, 0, 3], [14, 7, 2, 3]]);
   for (const slot of ['sexta', 'visperas', 'completas', 'maitines']) assert.equal(schedules.c3.bibliotecario[slot].room, 'torre_archivo');
   assert.equal(bib.schedule.sexta.room, 'biblioteca');
   assert.equal(schedules.c3Sleep.bibliotecario.room, 'torre_archivo');

@@ -242,7 +242,11 @@ export class AbbeyScene extends Phaser.Scene {
     }
   }
   private activeDialogue: ActiveDialogueView | null = null;
-  public lastLoadMigration: { legacyAnnex: boolean; relocatedMonks: string[] } | null = null;
+  public lastLoadMigration: {
+    legacyAnnex: boolean;
+    relocatedMonks: string[];
+    relocatedPlayer: { from: GridPoint; to: GridPoint } | null;
+  } | null = null;
   private pendingNightEscortMonkId: string | null = null;
   private onInspectClue?: (clue: InspectableClueData, isNew: boolean) => void;
   private onOpenDialogue?: (view: ActiveDialogueView) => void;
@@ -2460,11 +2464,64 @@ export class AbbeyScene extends Phaser.Scene {
       if (this.libraryShade.hides(worldPoint.x, worldPoint.y)) return;
       const gridPos = isoToGrid(worldPoint.x, worldPoint.y);
 
+      if (useC3 && this.currentFloor === 3) {
+        // Un destello de pista se pulsa donde se ve, aunque flote sobre el atril.
+        const marker = this.clueMarkers.find((item) =>
+          item.floor === this.currentFloor && item.sprite.visible &&
+          !this.mystery.isDiscovered(item.data.id) &&
+          item.sprite.getBounds().contains(worldPoint.x, worldPoint.y));
+        if (marker && this.tryDirectClickInteraction({ gx: marker.data.gx, gy: marker.data.gy })) return;
+
+        // En el Archivo y su arco, una estantería opaca tapa la losa que el
+        // proyector isométrico pondría detrás. No se camina a través de ella.
+        const hit = this.archiveForegroundAt(worldPoint.x, worldPoint.y);
+        if (hit?.kind === 'shelf') return;
+        if (hit?.kind === 'lectern') {
+          if (this.tryDirectClickInteraction(hit.center)) return;
+          return;
+        }
+      }
+
       if (this.tryDirectClickInteraction(gridPos)) {
         return;
       }
       this.handleGroundClick(gridPos);
     });
+  }
+
+  private spriteHasOpaquePixelAt(sprite: Phaser.GameObjects.Image, worldX: number, worldY: number): boolean {
+    if (!sprite.getBounds().contains(worldX, worldY)) return false;
+    const scaleX = sprite.scaleX || 1, scaleY = sprite.scaleY || 1;
+    let px = Math.floor((worldX - (sprite.x - sprite.displayOriginX * scaleX)) / scaleX);
+    let py = Math.floor((worldY - (sprite.y - sprite.displayOriginY * scaleY)) / scaleY);
+    if (px < 0 || py < 0 || px >= sprite.width || py >= sprite.height) return false;
+    if (sprite.flipX) px = sprite.width - 1 - px;
+    if (sprite.flipY) py = sprite.height - 1 - py;
+    try {
+      const source = sprite.texture.getSourceImage() as HTMLCanvasElement | HTMLImageElement;
+      const context = (source as HTMLCanvasElement).getContext?.('2d', { willReadFrequently: true });
+      if (!context) return true;
+      return context.getImageData(px, py, 1, 1).data[3] > 24;
+    } catch {
+      return true;
+    }
+  }
+
+  /** Pieza opaca de la Torre bajo el puntero y celda que representa su rostro de uso. */
+  private archiveForegroundAt(worldX: number, worldY: number):
+    { kind: 'shelf' | 'lectern'; center: GridPoint } | null {
+    const fs = this.getFloorState(3);
+    let found: { kind: 'shelf' | 'lectern'; center: GridPoint; depth: number } | null = null;
+    for (const sprite of fs.foreground) {
+      if (!sprite.visible || sprite.alpha < 0.08) continue;
+      const originalKey = this.cutaway.originalKey(sprite);
+      const kind = originalKey.startsWith('c3_torre_estante_') ? 'shelf'
+        : originalKey.startsWith('c3_torre_atril_') ? 'lectern' : null;
+      if (!kind || (found && sprite.depth < found.depth)) continue;
+      if (!this.spriteHasOpaquePixelAt(sprite, worldX, worldY)) continue;
+      found = { kind, center: isoToGrid(sprite.x, sprite.y), depth: sprite.depth };
+    }
+    return found ? { kind: found.kind, center: found.center } : null;
   }
 
   private handleGroundClick(rawTarget: GridPoint): void {
@@ -2516,6 +2573,38 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
     return bestDist <= 1.25 ? best : null;
+  }
+
+  /**
+   * Losa transitable más próxima de toda la planta. Se usa al migrar una
+   * partida cuyo punto quedó dentro de mobiliario nuevo: conserva la planta
+   * y devuelve el centro de la losa, nunca un punto dentro de una pieza.
+   */
+  private findNearestWalkableTile(
+    floor: FloorId,
+    pt: GridPoint,
+    accept: (tx: number, ty: number) => boolean = (tx, ty) => this.isTileWalkable(floor, tx, ty)
+  ): GridPoint | null {
+    const fs = this.getFloorState(floor);
+    let best: GridPoint | null = null;
+    let bestDistance = Infinity;
+    let bestCenter = Infinity;
+    for (let ty = 0; ty < fs.data.height; ty++) {
+      for (let tx = 0; tx < fs.data.width; tx++) {
+        if (!accept(tx, ty)) continue;
+        const dx = pt.gx < tx ? tx - pt.gx : pt.gx > tx + 1 ? pt.gx - tx - 1 : 0;
+        const dy = pt.gy < ty ? ty - pt.gy : pt.gy > ty + 1 ? pt.gy - ty - 1 : 0;
+        const distance = dx * dx + dy * dy;
+        const center = (pt.gx - tx - 0.5) ** 2 + (pt.gy - ty - 0.5) ** 2;
+        if (distance < bestDistance - 1e-9 ||
+            (Math.abs(distance - bestDistance) <= 1e-9 && center < bestCenter)) {
+          best = { gx: tx + 0.5, gy: ty + 0.5 };
+          bestDistance = distance;
+          bestCenter = center;
+        }
+      }
+    }
+    return best;
   }
 
   private isTileWalkable(floor: FloorId, tx: number, ty: number): boolean {
@@ -5019,6 +5108,7 @@ export class AbbeyScene extends Phaser.Scene {
     const slotMeta = ALL_SAVE_SLOTS.find((s) => s.key === slotKey);
     return {
       layout: useC3 ? 'c3-v1' : undefined,
+      revision: useC3 ? 'a64-v1' : undefined,
       version: 2,
       simulation: {
         clockPace: 'slow',
@@ -5120,7 +5210,8 @@ export class AbbeyScene extends Phaser.Scene {
       data.player.floor, data.player.gx, data.player.gy
     );
     const relocatedMonks: string[] = [];
-    this.lastLoadMigration = { legacyAnnex, relocatedMonks };
+    let relocatedPlayer: { from: GridPoint; to: GridPoint } | null = null;
+    this.lastLoadMigration = { legacyAnnex, relocatedMonks, relocatedPlayer };
     const sim = data.simulation;
     this.applyLightingImmediate(targetSlot);
     if (sim) {
@@ -5141,6 +5232,18 @@ export class AbbeyScene extends Phaser.Scene {
             if (free) Object.assign(monk,free);
             monk.path = [];
           } else if (monk.path.some(onTable)) monk.path = [];
+        } else if (useC3 && monk.floor === 3 &&
+          zoneAt(this.getFloorState(3).data, monk.gx, monk.gy)?.id === 'torre_archivo' &&
+          !this.isTileWalkableForMonk(monk.floor, Math.floor(monk.gx), Math.floor(monk.gy), monk)) {
+          // El mobiliario del Archivo cambió en A.6.4: un agente guardado
+          // dentro de una pieza nueva pasa a la losa válida más cercana.
+          const free = this.findNearestWalkableTile(monk.floor, monk,
+            (tx, ty) => this.isTileWalkableForMonk(monk.floor, tx, ty, monk));
+          if (free) {
+            Object.assign(monk, free);
+            monk.path = [];
+            relocatedMonks.push(monk.def.id);
+          }
         }
       }
       if (useC3) {
@@ -5192,11 +5295,17 @@ export class AbbeyScene extends Phaser.Scene {
     const { floor, gx, gy } = data.player;
     const fs = this.getFloorState(floor);
     const inBounds = gx >= 0 && gy >= 0 && gx < fs.data.width && gy < fs.data.height;
+    const needsFloorRelocation = inBounds && !legacyAnnex &&
+      !this.isTileWalkable(floor, Math.floor(gx), Math.floor(gy));
     let destination: { floor: FloorId; gx: number; gy: number };
     if (legacyAnnex) destination = { floor: 3, gx: 4.5, gy: 9.5 };
     else if (inBounds && this.isTileWalkable(floor, Math.floor(gx), Math.floor(gy))) destination = { floor, gx, gy };
     else {
-      const nearest = inBounds ? this.findNearestWalkablePoint({ gx, gy }, floor) : null;
+      const nearest = inBounds ? this.findNearestWalkableTile(floor, { gx, gy }) : null;
+      if (needsFloorRelocation && nearest) {
+        relocatedPlayer = { from: { gx, gy }, to: { ...nearest } };
+        this.lastLoadMigration = { legacyAnnex, relocatedMonks, relocatedPlayer };
+      }
       destination = nearest ? { floor, ...nearest } : this.mapData.spawn;
     }
     this.switchFloor(destination.floor, destination.gx, destination.gy, false);
@@ -5210,6 +5319,9 @@ export class AbbeyScene extends Phaser.Scene {
     this.alertMessage = `Partida cargada (${data.slotLabel}).`;
     if (legacyAnnex) {
       this.alertMessage += ' El anexo antiguo queda clausurado: te has recolocado en el Vestíbulo de la Torre.';
+      this.alertMessageTimer = 5.2;
+    } else if (relocatedPlayer) {
+      this.alertMessage += ' El mobiliario del Archivo ha cambiado: te has recolocado en la losa transitable más próxima.';
       this.alertMessageTimer = 5.2;
     } else {
       this.alertMessageTimer = 2.6;

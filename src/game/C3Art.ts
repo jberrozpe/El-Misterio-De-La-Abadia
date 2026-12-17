@@ -270,8 +270,10 @@ export class C3Art {
       }
       if (zone === 'torre_archivo') {
         if (code === 'H') {
+          const route = this.floor.wayfinding?.route ?? [];
+          const gilded = route.some(([rx, ry]) => Math.abs(rx - x) + Math.abs(ry - y) === 1);
           sprite.setTexture(this.texture('torre_estante_' + x + '_' + y, 72, 92,
-            (c) => tower.archiveShelf(c, x, y))).setOrigin(0.5, 76 / 92);
+            (c) => tower.archiveShelf(c, x, y, gilded))).setOrigin(0.5, 76 / 92);
           return;
         }
         if (code === 'L') {
@@ -546,26 +548,26 @@ export class C3Art {
         .setDepth(isoDepth(10.5, 5.5, 12));
       objects.push(arch);
 
-      // Alfombra de pasillo: une el arco con el atril del sur y hace legible
-      // la rectificación sin añadir rótulos ni cambiar colisiones.
-      const runnerCells: Array<[number, number]> = [];
-      for (let y = 2; y <= 8; y++) runnerCells.push([13, y], [14, y]);
-      runnerCells.push([11, 5], [12, 5]);
-      for (const [x, y] of runnerCells) {
+      // Calle de consulta (A.6.4): pavimento cálido con sol de paso en los
+      // hitos. Las ramas de servicio conservan la piedra gris. Son capas
+      // estáticas: no cambian colisiones, luces, horarios ni interacción.
+      const wayfinding = this.floor.wayfinding;
+      const suns = new Map((wayfinding?.sunStations ?? []).map((sun) => [`${sun.gx},${sun.gy}`, sun]));
+      for (const [x, y] of wayfinding?.route ?? []) {
         const p = gridToIso(x + 0.5, y + 0.5);
-        const variant = (x + y) % 3;
+        const rays = suns.get(`${x},${y}`)?.rays ?? 0;
         const tile = this.scene.add.image(p.x, p.y,
-          this.texture('torre_pasillo_' + variant, 64, 36, (c) => tower.runner(c, variant)))
+          this.texture('torre_calle_' + x + '_' + y, 64, 36, (c) => tower.archiveWayTile(c, x, y, rays)))
           .setOrigin(0.5, 16 / 36)
           .setDepth(-1990 + (x + y));
         objects.push(tile);
       }
 
-      const ladderPos = gridToIso(16.05, 3.65);
+      const ladderPos = gridToIso(16.05, 4.55);
       const ladder = this.scene.add.image(ladderPos.x, ladderPos.y,
         this.texture('torre_escala_mano', 44, 128, tower.ladder))
         .setOrigin(0.5, 122 / 128)
-        .setDepth(isoDepth(16.05, 3.65, 50));
+        .setDepth(isoDepth(16.05, 4.55, 50));
       objects.push(ladder);
       return;
     }

@@ -12,6 +12,11 @@ export class ForegroundCutaway {
   private free: Canvas[] = [];
   private serial = 0;
 
+  /** Textura original aunque el recorte temporal haya sustituido la activa. */
+  originalKey(sprite: Image): string {
+    return this.active.get(sprite)?.original.key ?? sprite.texture.key;
+  }
+
   private release(sprite: Image, cut: Cut): void {
     if (sprite.texture === cut.canvas) sprite.setTexture(cut.original.key);
     this.free.push(cut.canvas);
@@ -74,8 +79,13 @@ export class ForegroundCutaway {
         // En el vano estrecho se mantienen las dos jambas como referencia.
         const doorway = cut.original.key.startsWith('cemetery_gate_') || cut.original.key.startsWith('c3_c3-stone_') && width === 96;
         const altar = cut.original.key === 'c3_retablo';
-        this.clearOval(ctx, x, y, doorway ? 18 : altar ? 28 : rx,
-          doorway ? 33 : altar ? 35 : ry, strength * (1 - fadedAlpha));
+        // Los armarios del Archivo son estrechos y se solapan mucho: un
+        // recorte ceñido a cabeza, pies y losa inmediata evita vaciar media
+        // estantería. Las piezas recuperan su textura al salir del recorte.
+        const towerPress = cut.original.key.startsWith('c3_torre_estante_') ||
+          cut.original.key.startsWith('c3_torre_atril_');
+        this.clearOval(ctx, x, y, towerPress ? 32 : doorway ? 18 : altar ? 28 : rx,
+          towerPress ? 44 : doorway ? 33 : altar ? 35 : ry, strength * (1 - fadedAlpha));
         // Conservar un trozo continuo de suelo entre las sandalias y la grada.
         if (altar) this.clearOval(ctx, x, y + ry - bottom, 24, 17, strength);
       }
