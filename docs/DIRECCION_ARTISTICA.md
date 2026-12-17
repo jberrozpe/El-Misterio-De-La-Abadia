@@ -56,11 +56,11 @@ En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas r
 
 ### Torre de la Biblioteca
 
-**Diseño arquitectónico aprobado en A.6.1 el 16 de diciembre de 2026; el acabado artístico sigue pendiente de producirse y validarse en navegador.** El acuerdo completo está en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md).
+**Diseño arquitectónico aprobado en A.6.1 el 16 de diciembre de 2026. Acabado artístico híbrido aprobado en A.6.5 el 17 de diciembre de 2026.** El acuerdo completo está en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md) y la evidencia en [referencias/A.6.5](../referencias/A.6.5/LEEME.md).
 
 Una Galería de enlace cubierta y con vista al exterior hace perceptible el paso entre el Scriptorium y la Torre. La base de sillería gruesa y vanos estrechos sostiene plantas de lectura más luminosas. El medallón solar tallado del arranque de la escalera mayor se repite como referencia reconocible desde ambos sentidos, con distinto remate de capitel por altura; no es una señal inequívoca de la Cámara ni un objeto con destello.
 
-| Nivel | Identidad visual propuesta | Qué debe leerse desde la entrada o el rellano |
+| Nivel | Identidad visual aprobada | Qué debe leerse desde la entrada o el rellano |
 |---|---|---|
 | Planta baja · Vestíbulo y Archivo reservado | Sillería ocre gruesa, techo bajo, vanos estrechos y lámpara cálida local sobre el atril del plano. El Archivo parece usado a diario. | El plano, el arco bajo a la izquierda de la escalera mayor y la subida. El mayor contraste de M2 se reserva al atril del plano y al atril del sur. |
 | Primera altura · Aula de lectura | Más luz; mesas de castaño, lancetas geminadas al norte y al este y capitel vegetal. | Las mesas y las lancetas; la bajada queda a la vista. No hay indicios del sótano. |

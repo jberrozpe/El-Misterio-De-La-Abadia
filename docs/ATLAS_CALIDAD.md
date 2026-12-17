@@ -2,7 +2,7 @@
 
 **Salamanca, 1310 · Otoño castellano.** Esta selección recoge únicamente acabados aprobados o integrados y cerrados. Abre cada PNG a tamaño nativo para juzgar el píxel. La vista reducida de GitHub sirve para leer la composición. Si trabajas como modelo con visión, abre el archivo de la sección correspondiente con tu visor de imágenes. En local sustituye %20 por espacios. No deduzcas el acabado del nombre del fichero.
 
-Para retomar la planificación abre el [relevo](RELEVO.md). Para producir una estancia aplica el [estándar híbrido](ESTANDAR_VISUAL.md). El diseño arquitectónico de la Torre está aprobado en [A.6.1](A.6.1_TORRE_BIBLIOTECA.md); las aplicaciones artísticas que se describen aquí orientan su producción y siguen pendientes de validación en el navegador. El Archivo reservado, el plano de uso, su atril del sur y el laberinto de consulta con sus soles quedaron aprobados en A.6.3 y A.6.4 como **infraestructura provisional**, no como acabado artístico definitivo; su producción corresponde a A.6.5.
+Para retomar la planificación abre el [relevo](RELEVO.md). Para producir una estancia aplica el [estándar híbrido](ESTANDAR_VISUAL.md). El diseño arquitectónico de la Torre está aprobado en [A.6.1](A.6.1_TORRE_BIBLIOTECA.md) y su acabado artístico híbrido quedó aprobado en A.6.5 (sección 9). El Archivo reservado, el plano de uso, su atril del sur y el laberinto de consulta con sus soles se aprobaron en A.6.3 y A.6.4 como **infraestructura provisional**; su acabado definitivo es el de A.6.5.
 
 ## 1. Claustro · Escala y arquitectura
 
@@ -76,6 +76,20 @@ El sendero explica el giro. Talud y copas delimitan el espacio sin ocupar la tra
 
 Conserva la relación entre ilustración, título y acciones. La opción de continuar depende de una ranura compatible con el mapa elegido. Evita que una acción de carga se confunda con iniciar una partida. Dentro del juego, el cuaderno y el inventario deben permitir volver al mismo contexto. Mantén legibles los mensajes, el foco de teclado y la zona pulsable al cambiar la escala. El panel discreto de F1 sigue accesible por botón.
 
+## 9. Torre de la Biblioteca · acabado híbrido aprobado (A.6.5)
+
+**Aprobado el 17 de diciembre de 2026.** Acabado definitivo de la Galería de enlace, el Vestíbulo, el Archivo reservado y su calle de consulta, el arco, los atriles, los estantes, los soles de paso, la escalera mayor y el Aula de lectura, y de la segunda altura con el Observatorio austero. El detalle y las 51 capturas están en [referencias/A.6.5](../referencias/A.6.5/LEEME.md).
+
+![Observatorio desde el rellano a 2×: óculo, Mesa de las horas, cerchas y lancetas](../referencias/A.6.5/05-observatorio-rellano-2x-1366.png)
+
+![Aula desde el rellano a 2×: mesas de castaño, lancetas geminadas y bajada](../referencias/A.6.5/arte-08-aula-rellano-2x-1366.png)
+
+**Lectura de conjunto.** La planta baja es de sillería ocre gruesa, con saeteras estrechas y acentos cálidos locales en el atril del plano y en el del sur; el Archivo parece usado a diario (lomos variados, rollos, cinta de consulta, desgaste en los cantos). La Galería de enlace es un tramo cubierto con arcos abiertos al paisaje de otoño y lancetas al este. El Aula es más luminosa: mesas de castaño, lancetas geminadas al norte y al este y capitel vegetal en el arranque de la escalera. El Observatorio es una sala austera: óculo cenital de día y de noche, cerchas de castaño, luz exterior fría, Mesa de las horas de piedra con anillo de doce muescas (sin letras ni cifras) y estante sur en penumbra junto al machón, sin destello ni interacción.
+
+**Construcción.** Losas y muros procedurales en coordenadas del mundo con los procedimientos de [C3Materials](../src/game/C3Materials.ts) y paletas propias por altura; piezas originales por capas en [TowerArt.ts](../src/game/TowerArt.ts) (atriles, estantes, arco, escala, soles, mesas, escaleras, capitel, óculo, cerchas, Mesa, estante sur, lancetas, saeteras y arcos de la Galería). Las ventanas y saeteras se montan en su tramo de muro y se retiran con él. En el Aula y el Observatorio, al pisar el rellano, los paños de la caja de escalera bajan en 17 pasos (≈340 ms) y suben al entrar en la nave; desde el rellano se ve el óculo y no el estante, que queda oculto por el muro sur aún en alto.
+
+**Luces y juego.** Sólo la planta 5 tiene dos luminarias nuevas, `luz_observatorio_mesa` (candil, 8.5 · 9.5, radio 118) y `luz_observatorio_rellano` (candil, 14.5 · 15.5, radio 108). Las luces de las plantas 3 y 4 y las condiciones de luz y sigilo de M2 no cambian. C3 tiene seis plantas: la 5 es «Torre · Observatorio», 18 × 18, origen (73,1); el segundo tramo son `torre_escalera_alta_subir` / `torre_escalera_alta_bajar` en (15.5 · 12.5). El estante sur no tiene pista, destello, interacción de avance ni camino al sótano.
+
 ## Calidad transversal del juego
 
 Estos criterios orientan las futuras auditorías. Las imágenes acreditan el acabado de los escenarios. La animación, el sonido y el comportamiento requieren observación en juego.
@@ -96,6 +110,7 @@ Estos criterios orientan las futuras auditorías. Las imágenes acreditan el aca
 - **Diseño en papel de A.6.1 · aprobado**. Se siguió M2 hasta el tratado y de vuelta y se identificó la barrera que reserva la Cámara para M6. El resultado está en el [diseño aprobado de la Torre](A.6.1_TORRE_BIBLIOTECA.md); no constituye prueba de juego.
 - **Archivo reservado y plano de uso de A.6.3 · aprobados como infraestructura provisional**. La [verificación](../referencias/A.6.3/LEEME.md) cubre el recorrido de M2, la barrera, la migración C3 v2, las capturas a 1366 × 768 y zoom, y las resoluciones 1920 × 1080 y 2560 × 1440. El arte provisional no se incorpora a esta selección de acabados definitivos.
 - **Laberinto y orientación del Archivo de A.6.4 · aprobados como infraestructura provisional**. La [verificación](../referencias/A.6.4/LEEME.md) cubre la calle de 15 losas, los dos desvíos reversibles, las cuatro marcas solares a 2×/3×/4× y seis franjas, la visibilidad de Álvar y la recuperación de textura en las trece ocultaciones reales, el clic sobre la losa visible, las rutas, la migración y las capturas a 1920 × 1080 y 2560 × 1440. El arte provisional no se incorpora a esta selección de acabados definitivos.
+- **Torre y Observatorio de A.6.5 · aprobados el 17 de diciembre**. La [verificación](../referencias/A.6.5/LEEME.md) cubre el recorrido a pie 3→4→5→4→3, colisiones, recorte y textura, clic sobre píxel opaco, F1 con seis plantas, transición de muros de 17 pasos, ventanas montadas, luz y sigilo por planta, seis franjas, Sexta y Maitines con y sin candil, 1920 × 1080 y 2560 × 1440 con sus zooms, guardado y recarga en Observatorio, Aula, Archivo y Vestíbulo, y compatibilidad C3 v2. Es el acabado definitivo de la Torre; el arte del sótano y de la Cámara queda fuera y no existe todavía.
 - **Cambio visual jugable**. Empieza en Chrome a 1366 × 768 y 3× sin rótulos. Recorre el punto modificado, usa la acción afectada y vuelve. Al cerrar una estancia aplica la cobertura de franjas, resoluciones y zoom del estándar visual.
 - **Cambio de sistema**. Reproduce el caso de aceptación afectado del plan. Usa posiciones preparadas solo cuando el resultado no dependa de cómo se llegó allí. Anota qué quedó fuera.
 

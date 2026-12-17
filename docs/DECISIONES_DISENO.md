@@ -1,6 +1,16 @@
-# Decisiones de diseño · corte de A.6.4
+# Decisiones de diseño · corte de A.6.5
 
 **Corte del 17 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Alturas de la Torre y acabado visual · A.6.5 · 17 de diciembre de 2026
+
+El usuario aprueba A.6.5 tal como está el 17 de diciembre de 2026, sin ajustes, tras revisar la implementación, las capturas y el verificador. Con ello se aprueba el acabado artístico híbrido definitivo de la Torre (Galería de enlace, Vestíbulo, Archivo reservado y su calle, arco, atriles, estantes, soles de paso, escalera mayor y Aula de lectura) y la segunda altura con el Observatorio austero. A.6.1–A.6.4 siguen vigentes.
+
+- **Planta y conexiones.** C3 tiene seis plantas. La 5 es «Torre · Observatorio», 18 × 18, origen (73,1), `buildingId: torre`, `style: tower`, `elevation: 2`. Caja sudeste de 7 × 7. Mesa de las horas en (8,9)–(9,9); estante sur en (3,16); machón (5–6,14–16); muro sur y17. Zonas `torre_observatorio` (1–16 / 1–16) y `torre_rellano_alto` (9–16 / 10–16); el rellano del Aula (`torre_rellano`) empieza en x9. `torre_escalera_alta_subir` (4→5) y `torre_escalera_alta_bajar` (5→4) en (15.5 · 12.5); `>` en (15,12) del Aula. Sin puertas, `readables`, pistas ni interacción nueva.
+- **Rellano y estante.** En el Aula y el Observatorio, al pisar el rellano los paños de la caja de escalera bajan con la transición ordinaria (17 pasos, 340 ms) y vuelven a subir al entrar en la nave. Desde el rellano del Observatorio se ve el óculo y no el estante; el muro sur y17, aún alto, lo oculta. El estante sur queda en penumbra, sin latón, destello, interacción ni camino al sótano. La Mesa de las horas no aporta texto ni cifra.
+- **Acabado.** Se aprueba el arte definitivo descrito en el plan y en [referencias/A.6.5](../referencias/A.6.5/LEEME.md): superficies procedurales por altura, sillería ocre de planta baja con saeteras, cal del Aula con capitel vegetal y mesas de castaño, piedra fría del Observatorio, óculo, cerchas, lancetas geminadas norte/este, atriles, estantes, arco, soles de paso y Galería de enlace con arcos abiertos al exterior. Se aprueban también la fila de mesa del Aula en (4–6,14) y la recuperación de la casilla «L» del atril del plano en (3,8); el ancla (3.5 · 8.5) no cambia.
+- **Luces.** Sólo la planta 5 recibe dos luminarias nuevas: `luz_observatorio_mesa` (candil, 8.5 · 9.5, radio 118) y `luz_observatorio_rellano` (candil, 14.5 · 15.5, radio 108). Las luces de las plantas 3 y 4 y las condiciones de luz y sigilo de M2 no cambian.
+- **Guardado y límites.** Versión 2, layout `c3-v1`, cuatro ranuras y marca opcional `revision: 'a65-v1'`. Los `a64-v1` no reescriben la ranura ni vuelven a desplazar el índice técnico; los C3 v2 sin marca reciben el desplazamiento +15. Se conservan mapa original, anexo inerte, barrera de `paso_3_archivo` y las dos únicas fuentes de pista (`mapa_biblioteca` en (3.5 · 8.5) y `tratado_prohibido` en (13.5 · 8.5)). No se construyen aún el sótano ni la Cámara ni se activa M6. Límites en [referencias/A.6.5](../referencias/A.6.5/LEEME.md).
 
 ## Laberinto y orientación del Archivo · A.6.4 · 17 de diciembre de 2026
 
