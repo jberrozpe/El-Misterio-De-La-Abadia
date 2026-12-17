@@ -1,6 +1,18 @@
-# Decisiones de diseño · corte de A.6.2
+# Decisiones de diseño · corte de A.6.3
 
 **Corte del 17 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Archivo reservado y plano de uso · A.6.3 · 17 de diciembre de 2026
+
+El usuario aprueba A.6.3 sin ajustes el 17 de diciembre de 2026, tras revisar la implementación y sus pruebas. Se aprueba como infraestructura provisional de la Torre, no como acabado artístico definitivo de A.6.5.
+
+- **Archivo y Vestíbulo.** El recinto nordeste x10–16 / y1–8 de la planta 3 (7 × 8, con muro oeste compartido en x10) es `torre_archivo`, con interior x11–16 / y1–8. Contiene estantes de consulta, cuatro atriles corrientes en (12,3), (15,3), (12,6) y (15,6), atril del sur en (13,8), pasillo central por x13–14, escala de mano y lecho discreto del Bibliotecario en (11,7). La puerta `paso_3_archivo` (grupo `archivo_reservado`) ocupa (10,5), con arco bajo de madera. El atril del plano está en el Vestíbulo en (3,8), antes de la puerta reservada.
+- **Plano de uso.** `mapa_biblioteca` es «Plano de uso de la Torre». Se lee con E y se conserva en el cuaderno como diagrama SVG: tres alturas sobre rasante, planta baja con Vestíbulo y Archivo, Aula de lectura, Observatorio y macizo continuo bajo su muro sur. Incluye «Archivo reservado: planta baja, arco bajo a la izquierda de la escalera mayor. Tratado: atril del sur». No menciona ni insinúa sótano, Cámara, Seshat, estante sur, escalera secreta ni M6. Entrega solo `mapa_biblioteca`, no abre la puerta y no altera las condiciones de M2.
+- **Atriles y pista.** `tratado_prohibido` se ancla en el atril del sur, (13,5 · 8,5). Solo ese atril permite examinar el tratado con sello roto; los cuatro atriles corrientes responden con volúmenes corrientes y no añaden pistas.
+- **Barrera y vías.** Son válidas `llave_biblioteca`, las deducciones existentes `ded_acceso_saboteado` o `ded_culpable_copista`, y el paso junto al `bibliotecario` o al `prior` autorizado, que vuelve a cerrar al retirarse. `llave_maestra` no abre el Archivo. El plano es orientación, no credencial.
+- **Anexo y reparto.** El anexo oriental queda como geometría heredada inerte y cerrada en C3: sin teleportadores F1, sin pistas ni atriles activos y con `biblioteca` y `sala_secreta` bajo `legacySealed`. El mapa original no se modifica. El Bibliotecario recorre Galería, Vestíbulo y Archivo por su puerta y duerme en el Archivo; se conservan los 14 monjes, las 84 franjas, los 165 puntos de rutina y los índices de guardado. La llave antigua `llave_sala_secreta` permanece solo como inventario heredado sin uso. El monje técnico no bloquea a los narrativos en la escalera compartida.
+- **Guardado.** Se mantienen versión 2, layout `c3-v1`, claves y cuatro ranuras. Al leer una partida C3 v2 anterior se añade en memoria la puerta `archivo_reservado` y se recoloca en el Vestíbulo de la Torre al jugador o al agente que estuviera en el anexo, conservando pruebas, llaves, vigor, sospecha, franja y tiempo. La instantánea original no se sobrescribe al leerla.
+- **Alcance y arte.** Archivo, atriles, escala, arco y plano tienen acabado provisional aprobado como infraestructura. No se construyen el Observatorio terminado, el estante sur, la escalera secreta, el sótano ni la Cámara; no se añade contenido de M3–M6. La producción artística definitiva sigue correspondiendo a A.6.5.
 
 ## Conexiones entre edificios y plantas · A.6.2 · 17 de diciembre de 2026
 
@@ -24,7 +36,7 @@ El usuario aprueba en bloque la opción recomendada para A.6.1. El acuerdo está
 - **M6 y barreras.** El folio y la cifra se interpretan en la Mesa de las horas del Observatorio. El estante sur, ordinario y sin destello durante M2, acciona una hoja encajada en el muro sólo cuando se ha interpretado la indicación. Detrás baja una escalera secreta por una caja sellada hasta la Cámara de Seshat, sin hueco en planta baja ni en la primera altura. El pestillo de retorno está en el hueco de la escalera. La Cámara es un espacio nuevo; la actual Sala Secreta del anexo provisional no se identifica con ella.
 - **Dos planos.** El plano de uso de M2 muestra tres alturas sobre rasante y dibuja macizo bajo el muro sur del Observatorio. Un plano de fábrica antiguo, posterior y no disponible en M2, añade el tramo oculto y el nivel −1. La comparación por contorno, caja de escalera y muro sur, junto con la junta o el espesor inesperado del pie del estante, permite descubrir la discrepancia. Su procedencia concreta queda fuera de A.6.1.
 - **Orientación.** Se repite un medallón solar tallado en el arranque de la escalera mayor, con remate distinto por planta, como referencia reconocible desde ambos sentidos. No es señal inequívoca de la Cámara ni objeto con destello. El contraste se reserva para la decisión inmediata: el atril del plano y el atril del sur en M2; el estante sur no domina la vista. El acabado artístico se decidirá al construir cada planta.
-- **Pendiente, sin dar por acordado.** Cómo recupera el jugador el texto que el Prior guarda bajo llave, el texto y la operación exactos de la cifra, la procedencia del segundo plano y el identificador concreto de la llave del Archivo.
+- **Resuelto después en A.6.3.** El acceso del Archivo usa `llave_biblioteca`, las deducciones existentes o el paso junto a un monje autorizado. Siguen abiertos cómo recupera el jugador el texto que el Prior guarda bajo llave, el texto y la operación exactos de la cifra y la procedencia del segundo plano.
 
 ## Iglesia de C3 · 15 de diciembre de 2026
 

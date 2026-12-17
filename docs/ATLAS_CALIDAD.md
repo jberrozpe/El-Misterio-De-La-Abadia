@@ -2,7 +2,7 @@
 
 **Salamanca, 1310 · Otoño castellano.** Esta selección recoge únicamente acabados aprobados o integrados y cerrados. Abre cada PNG a tamaño nativo para juzgar el píxel. La vista reducida de GitHub sirve para leer la composición. Si trabajas como modelo con visión, abre el archivo de la sección correspondiente con tu visor de imágenes. En local sustituye %20 por espacios. No deduzcas el acabado del nombre del fichero.
 
-Para retomar la planificación abre el [relevo](RELEVO.md). Para producir una estancia aplica el [estándar híbrido](ESTANDAR_VISUAL.md). El diseño arquitectónico de la Torre está aprobado en [A.6.1](A.6.1_TORRE_BIBLIOTECA.md); las aplicaciones artísticas que se describen aquí orientan su producción y siguen pendientes de validación en el navegador.
+Para retomar la planificación abre el [relevo](RELEVO.md). Para producir una estancia aplica el [estándar híbrido](ESTANDAR_VISUAL.md). El diseño arquitectónico de la Torre está aprobado en [A.6.1](A.6.1_TORRE_BIBLIOTECA.md); las aplicaciones artísticas que se describen aquí orientan su producción y siguen pendientes de validación en el navegador. El Archivo reservado, el plano de uso y su atril del sur quedaron aprobados en A.6.3 como **infraestructura provisional**, no como acabado artístico definitivo; su producción corresponde a A.6.5.
 
 ## 1. Claustro · Escala y arquitectura
 
@@ -94,6 +94,7 @@ Estos criterios orientan las futuras auditorías. Las imágenes acreditan el aca
 ## Comprobación mínima según el trabajo
 
 - **Diseño en papel de A.6.1 · aprobado**. Se siguió M2 hasta el tratado y de vuelta y se identificó la barrera que reserva la Cámara para M6. El resultado está en el [diseño aprobado de la Torre](A.6.1_TORRE_BIBLIOTECA.md); no constituye prueba de juego.
+- **Archivo reservado y plano de uso de A.6.3 · aprobados como infraestructura provisional**. La [verificación](../referencias/A.6.3/LEEME.md) cubre el recorrido de M2, la barrera, la migración C3 v2, las capturas a 1366 × 768 y zoom, y las resoluciones 1920 × 1080 y 2560 × 1440. El arte provisional no se incorpora a esta selección de acabados definitivos.
 - **Cambio visual jugable**. Empieza en Chrome a 1366 × 768 y 3× sin rótulos. Recorre el punto modificado, usa la acción afectada y vuelve. Al cerrar una estancia aplica la cobertura de franjas, resoluciones y zoom del estándar visual.
 - **Cambio de sistema**. Reproduce el caso de aceptación afectado del plan. Usa posiciones preparadas solo cuando el resultado no dependa de cómo se llegó allí. Anota qué quedó fuera.
 
