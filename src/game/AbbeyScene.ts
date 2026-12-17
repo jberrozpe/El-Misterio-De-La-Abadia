@@ -932,6 +932,7 @@ export class AbbeyScene extends Phaser.Scene {
             });
           } else if (sc === '>') {
             const st = this.add.image(pos.x, pos.y, 'stairs_up');
+            art?.furniture(st, gx, gy, sc, false);
             st.setOrigin(0.5, 96 / 112);
             st.setDepth(isoDepth(cx, cy, 11));
             displayObjects.push(st);
@@ -947,6 +948,7 @@ export class AbbeyScene extends Phaser.Scene {
             });
           } else if (sc === '<') {
             const st = this.add.image(pos.x, pos.y, 'stairs_down');
+            art?.furniture(st, gx, gy, sc, false);
             st.setOrigin(0.5, 44 / 64);
             st.setDepth(isoDepth(cx, cy, 8));
             displayObjects.push(st);
@@ -5108,7 +5110,7 @@ export class AbbeyScene extends Phaser.Scene {
     const slotMeta = ALL_SAVE_SLOTS.find((s) => s.key === slotKey);
     return {
       layout: useC3 ? 'c3-v1' : undefined,
-      revision: useC3 ? 'a64-v1' : undefined,
+      revision: useC3 ? 'a65-v1' : undefined,
       version: 2,
       simulation: {
         clockPace: 'slow',
@@ -5321,7 +5323,7 @@ export class AbbeyScene extends Phaser.Scene {
       this.alertMessage += ' El anexo antiguo queda clausurado: te has recolocado en el Vestíbulo de la Torre.';
       this.alertMessageTimer = 5.2;
     } else if (relocatedPlayer) {
-      this.alertMessage += ' El mobiliario del Archivo ha cambiado: te has recolocado en la losa transitable más próxima.';
+      this.alertMessage += ' El mobiliario de la Torre ha cambiado: te has recolocado en la losa transitable más próxima.';
       this.alertMessageTimer = 5.2;
     } else {
       this.alertMessageTimer = 2.6;

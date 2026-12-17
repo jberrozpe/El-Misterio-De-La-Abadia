@@ -1,0 +1,1763 @@
+{
+  "milestone": "A.6.5",
+  "date": "2026-12-17T16:00:23.812Z",
+  "finishedAt": "2026-12-17T16:02:15.403Z",
+  "node": "v24.22.3",
+  "browser": "159.0.8154.59",
+  "viewport": "1366x768",
+  "baseUrl": "http://127.0.0.1:5174",
+  "total": 69,
+  "passed": 69,
+  "checks": [
+    {
+      "group": "1 · Datos y contrato",
+      "name": "C3 tiene seis plantas: 0–2 abadía, 3–5 Torre",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Observatorio: Torre · Observatorio, 18 × 18, origen (73,1), torre, tower, elevación 2",
+      "ok": true,
+      "detail": {
+        "name": "Torre · Observatorio",
+        "w": 18,
+        "h": 18,
+        "o": [
+          73,
+          1
+        ],
+        "e": 2
+      }
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Envolvente cerrada de 18 × 18; caja sudeste 7 × 7 con hueco en (10..11,12) y «<» en (15,12)",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Mesa de las horas en (8,9)–(9,9) · estante sur en (3,16) · machón en (5–6,14–16)",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "El Aula conserva su planta y añade el segundo tramo «>» en (15,12) sin quitar el «<» de (12,12)",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Los cuatro enlaces de A.6.2 no cambian de identificador, extremos ni dirección",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Nuevos enlaces recíprocos: torre_escalera_alta_subir (4→5) y torre_escalera_alta_bajar (5→4) en (15.5 · 12.5)",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "nextStair conserva la bajada al Vestíbulo y enruta a la segunda altura",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Zonas nuevas: torre_observatorio y torre_rellano_alto (con la franja x9 del rellano)",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Ocho lancetas por altura en muros exteriores (norte x2–3 y x6–7; este y2–3 e y7–8): al otro lado no hay sala",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Accesos de las zonas nuevas: abiertas de día, restringidas en Completas y Maitines; el resto no cambia",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "F1 tiene entrada transitable para la planta 5: torre_observatorio (8.5 · 12.5)",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Las luces de la planta 5 son sólo dos candiles nuevos; las de las plantas 3 y 4 son idénticas a A.6.4",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "Se conservan los 14 monjes, 84 franjas, 165 puntos de rutina y los 35 puntos técnicos",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "M2 sin cambios: puerta paso_3_archivo, sus vías y las dos únicas fuentes activas de la Torre",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "El estante sur y la Mesa de las horas no son pistas, ni atriles, ni puertas, ni tienen texto de M6",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "El plano de uso no se toca y sigue sin nombrar el sótano ni la Cámara",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos y contrato",
+      "name": "data/abbey_map.json y data/rutas_a62.json son idénticos a HEAD (mapa original intacto)",
+      "ok": true,
+      "detail": {
+        "map": "141a758cba3f8007"
+      }
+    },
+    {
+      "group": "3 · F1 y seis plantas",
+      "name": "F1 genera seis botones de planta y el selector de puntos de entrada incluye torre_observatorio",
+      "ok": true,
+      "detail": {
+        "buttons": 6,
+        "ids": [
+          "btn-floor-0",
+          "btn-floor-1",
+          "btn-floor-2",
+          "btn-floor-3",
+          "btn-floor-4",
+          "btn-floor-5"
+        ],
+        "shortNames": [
+          "Abadía · Baja",
+          "Abadía · 1ª",
+          "Abadía · Coro",
+          "Torre · Planta baja",
+          "Torre · Aula de lectura",
+          "Observatorio"
+        ],
+        "options": [
+          "",
+          "exterior",
+          "claustro",
+          "cementerio",
+          "iglesia",
+          "scriptorium",
+          "galeria_baja",
+          "huerto",
+          "jardin",
+          "sacristia",
+          "capilla",
+          "comedor",
+          "enfermeria",
+          "caballerizas",
+          "almacenes",
+          "botica",
+          "patio",
+          "sala_capitular",
+          "despensa",
+          "cocina",
+          "pasaje_oriental",
+          "sala_huespedes",
+          "escalera_baja",
+          "celda_inquisidor",
+          "celda_cardenal",
+          "paso_de_servicio",
+          "calabozo",
+          "galeria_enlace",
+          "dormitorio",
+          "roperia",
+          "escalera_alta",
+          "escalera_de_servicio",
+          "celda_hortelano",
+          "celda_jardinero",
+          "celda_cocinero",
+          "celda_monaguillo",
+          "celda_iluminador",
+          "celda_boticario",
+          "celda_copista",
+          "celda_celador",
+          "celda_prior",
+          "celda",
+          "mirador_1",
+          "galeria_del_coro",
+          "escalera_coro",
+          "despacho",
+          "coro",
+          "celda_novicio_2",
+          "celda_novicio_1",
+          "celda_organista",
+          "mirador_2",
+          "torre_vestibulo",
+          "torre_archivo",
+          "aula_lectura",
+          "torre_observatorio"
+        ]
+      }
+    },
+    {
+      "group": "3 · F1 y seis plantas",
+      "name": "F1 permite cambiar a las seis plantas; la quinta aterriza en el Observatorio (8.5 · 12.5)",
+      "ok": true,
+      "detail": [
+        {
+          "id": 0,
+          "zone": "claustro",
+          "gx": 45.5,
+          "gy": 21.5
+        },
+        {
+          "id": 1,
+          "zone": "dormitorio",
+          "gx": 45.5,
+          "gy": 9.5
+        },
+        {
+          "id": 2,
+          "zone": "galeria_del_coro",
+          "gx": 33.5,
+          "gy": 9.5
+        },
+        {
+          "id": 3,
+          "zone": "torre_vestibulo",
+          "gx": 4.5,
+          "gy": 9.5
+        },
+        {
+          "id": 4,
+          "zone": "aula_lectura",
+          "gx": 8.5,
+          "gy": 12.5
+        },
+        {
+          "id": 5,
+          "zone": "torre_observatorio",
+          "gx": 8.5,
+          "gy": 12.5
+        }
+      ]
+    },
+    {
+      "group": "3 · F1 y seis plantas",
+      "name": "El punto de entrada torre_observatorio lleva a la planta 5 en zona Observatorio",
+      "ok": true,
+      "detail": {
+        "floor": 5,
+        "zone": "torre_observatorio"
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "En el arranque de la planta 3 se ofrece subir la escalera mayor",
+      "ok": true,
+      "detail": {
+        "kind": "stairs",
+        "id": "torre_escalera_subir",
+        "label": "Subir la escalera mayor al Aula de lectura"
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "Se llega al Aula por el primer tramo en (12.5 · 12.5)",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_rellano",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "Al pisar el rellano, el Aula muestra la caja abierta (paños en paso 17)",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_rellano",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "El segundo tramo lleva al Observatorio en (15.5 · 12.5), zona rellano alto",
+      "ok": true,
+      "detail": {
+        "floor": 5,
+        "gx": 15.5,
+        "gy": 12.5,
+        "zone": "torre_rellano_alto",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "Al llegar al rellano alto los paños de la caja de escalera han bajado (paso 17)",
+      "ok": true,
+      "detail": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "A 2× desde el rellano, el óculo entra en el encuadre y el estante sur queda fuera de cámara",
+      "ok": true,
+      "detail": {
+        "zoom": 2,
+        "inViewOculo": true,
+        "inViewEstante": false,
+        "shelfVisible": true,
+        "shelfDepth": 2011,
+        "zone": "torre_rellano_alto"
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "El muro sur que oculta el estante desde el rellano permanece en alto (paso 0) mientras la caja baja",
+      "ok": true,
+      "detail": [
+        {
+          "k": "3,17",
+          "step": 0
+        },
+        {
+          "k": "4,17",
+          "step": 0
+        },
+        {
+          "k": "5,17",
+          "step": 0
+        },
+        {
+          "k": "6,17",
+          "step": 0
+        }
+      ]
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "La nave del Observatorio es torre_observatorio y se entra caminando",
+      "ok": true,
+      "detail": {
+        "floor": 5,
+        "gx": 8.514,
+        "gy": 12.5,
+        "zone": "torre_observatorio",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "A 3× desde el umbral del rellano (10.5 · 12.5) se ve el óculo y no el estante",
+      "ok": true,
+      "detail": {
+        "zoom": 3,
+        "oculo": true,
+        "shelf": false,
+        "zone": "torre_rellano_alto",
+        "top": 228
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "Colisiones del Observatorio: la mesa, el machón, el muro sur y el estante detienen a Álvar",
+      "ok": true,
+      "detail": {
+        "hitMesa": {
+          "floor": 5,
+          "gx": 9.5,
+          "gy": 10.27,
+          "zone": "torre_rellano_alto",
+          "zoom": 3,
+          "level": 1
+        },
+        "hitMachon": {
+          "floor": 5,
+          "gx": 4.73,
+          "gy": 15.5,
+          "zone": "torre_observatorio",
+          "zoom": 3,
+          "level": 1
+        },
+        "hitMuro": {
+          "floor": 5,
+          "gx": 1.27,
+          "gy": 15.5,
+          "zone": "torre_observatorio",
+          "zoom": 3,
+          "level": 1
+        },
+        "hitEstante": {
+          "floor": 5,
+          "gx": 3.5,
+          "gy": 15.73,
+          "zone": "torre_observatorio",
+          "zoom": 3,
+          "level": 1
+        }
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "El estante sur no da pista, ni abre modal, ni cambia de planta, ni tiene destello",
+      "ok": true,
+      "detail": {
+        "beforeShelf": {
+          "clues": [],
+          "nearby": null,
+          "floor": 5,
+          "clueMarkersOnFloor": 0,
+          "glowSpritesOverShelf": 0,
+          "shelfKey": "c3_torre_estante_sur",
+          "readables": null,
+          "doors": 0
+        },
+        "afterShelf": {
+          "clues": [],
+          "floor": 5,
+          "modalOpen": false,
+          "nearby": null
+        }
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "No hay camino al sótano: desde la planta 5 sólo baja el segundo tramo al Aula (planta 4)",
+      "ok": true,
+      "detail": {
+        "fromObs": [
+          "torre_escalera_alta_bajar->4"
+        ],
+        "floors": 6,
+        "lowest": 0
+      }
+    },
+    {
+      "group": "4 · Recorrido a pie 3→4→5→4→3",
+      "name": "Tras el estante y tras la Mesa, el recorte de primer plano actúa y al salir se recupera la textura",
+      "ok": true,
+      "detail": {
+        "shelfDuring": {
+          "active": [
+            {
+              "key": "c3_torre_estante_sur",
+              "tex": "foreground-14",
+              "alpha": 1
+            }
+          ],
+          "big": [
+            {
+              "key": "c3_torre_mesa_horas",
+              "tex": "c3_torre_mesa_horas"
+            },
+            {
+              "key": "c3_torre_estante_sur",
+              "tex": "foreground-14"
+            }
+          ]
+        },
+        "shelfAfter": {
+          "active": [],
+          "big": [
+            {
+              "key": "c3_torre_mesa_horas",
+              "tex": "c3_torre_mesa_horas"
+            },
+            {
+              "key": "c3_torre_estante_sur",
+              "tex": "c3_torre_estante_sur"
+            }
+          ]
+        },
+        "mesaDuring": {
+          "active": [
+            {
+              "key": "c3_torre_mesa_horas",
+              "tex": "foreground-22",
+              "alpha": 1
+            }
+          ],
+          "big": [
+            {
+              "key": "c3_torre_mesa_horas",
+              "tex": "foreground-22"
+            },
+            {
+              "key": "c3_torre_estante_sur",
+              "tex": "c3_torre_estante_sur"
+            }
+          ]
+        },
+        "mesaAfter": {
+          "active": [],
+          "big": [
+            {
+              "key": "c3_torre_mesa_horas",
+              "tex": "c3_torre_mesa_horas"
+            },
+            {
+              "key": "c3_torre_estante_sur",
+              "tex": "c3_torre_estante_sur"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "4b · Clic sobre el píxel opaco visible",
+      "name": "Clic sobre el píxel opaco de una estantería: el Archivo lo reconoce y Álvar no atraviesa el mueble",
+      "ok": true,
+      "detail": {
+        "clickInfo": {
+          "hit": {
+            "wx": 320,
+            "wy": 186,
+            "key": "c3_torre_estante_11_1"
+          },
+          "gx": 11.5,
+          "gy": 5.5,
+          "sx": 1067,
+          "sy": 162
+        },
+        "afterShelfClick": {
+          "gx": 11.5,
+          "gy": 5.5,
+          "path": 0
+        }
+      }
+    },
+    {
+      "group": "4b · Clic sobre el píxel opaco visible",
+      "name": "Clic sobre una losa visible del Archivo: Álvar camina hasta ella",
+      "ok": true,
+      "detail": {
+        "tileInfo": {
+          "gx": 11,
+          "gy": 4,
+          "sx": 779,
+          "sy": 372
+        },
+        "afterTileClick": {
+          "floor": 3,
+          "gx": 11.5,
+          "gy": 4.566,
+          "zone": "torre_archivo",
+          "zoom": 3,
+          "level": 1
+        }
+      }
+    },
+    {
+      "group": "5 · Vuelta a pie 5→4→3",
+      "name": "El segundo tramo devuelve al Aula en (15.5 · 12.5)",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "gx": 15.5,
+        "gy": 12.5,
+        "zone": "torre_rellano",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "5 · Vuelta a pie 5→4→3",
+      "name": "Junto al arranque del Aula se ofrece bajar al Vestíbulo",
+      "ok": true,
+      "detail": {
+        "kind": "stairs",
+        "id": "torre_escalera_bajar",
+        "label": "Bajar la escalera mayor al Vestíbulo"
+      }
+    },
+    {
+      "group": "5 · Vuelta a pie 5→4→3",
+      "name": "Se vuelve a la planta baja por el mismo primer tramo",
+      "ok": true,
+      "detail": {
+        "floor": 3,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_escalera",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "5 · Vuelta a pie 5→4→3",
+      "name": "Subir y bajar no duplica agentes: siguen 14 monjes narrativos y un monje técnico, con 15 identidades únicas",
+      "ok": true,
+      "detail": {
+        "community": 14,
+        "pilot": true,
+        "active": 15,
+        "unique": 15
+      }
+    },
+    {
+      "group": "6 · Muros, ventanas y cámara",
+      "name": "La caja del Observatorio baja en 17 pasos con la transición ordinaria (≈340 ms)",
+      "ok": true,
+      "detail": {
+        "distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "at17": [
+          333,
+          17
+        ],
+        "firstMove": [
+          16,
+          1
+        ],
+        "last": [
+          [
+            641,
+            17
+          ],
+          [
+            650,
+            17
+          ],
+          [
+            658,
+            17
+          ]
+        ]
+      }
+    },
+    {
+      "group": "6 · Muros, ventanas y cámara",
+      "name": "Al salir de la nave la caja vuelve a subir en sentido inverso y termina en paso 0",
+      "ok": true,
+      "detail": {
+        "distinct": [
+          17,
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "last": [
+          [
+            648,
+            0
+          ],
+          [
+            656,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "group": "6 · Muros, ventanas y cámara",
+      "name": "Las ventanas del Aula están montadas en su tramo de muro: bajan con él (alfa 0) y vuelven al salir (alfa 1)",
+      "ok": true,
+      "detail": {
+        "winDuring": {
+          "alpha": 0,
+          "step": 17,
+          "mounts": 1,
+          "count": 8
+        },
+        "winAfter": {
+          "alpha": 1,
+          "step": 0
+        }
+      }
+    },
+    {
+      "group": "6 · Muros, ventanas y cámara",
+      "name": "El Observatorio tiene ocho lancetas montadas en sus muros exteriores norte y este",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "group": "6 · Muros, ventanas y cámara",
+      "name": "La cámara sigue estable y el sprite se apoya en su losa durante la marcha por el Observatorio",
+      "ok": true,
+      "detail": {
+        "maxCam": 0,
+        "maxSupport": 0.49178399999999556,
+        "samples": 26
+      }
+    },
+    {
+      "group": "7 · Luz, franjas y sigilo",
+      "name": "En el Observatorio el monje técnico pasa a ALERTA con el jugador restringido en la misma planta",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 5,
+          "seen": true,
+          "suspicion": {
+            "state": "ALERTA",
+            "meter": 1
+          },
+          "openState": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "otherState": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        }
+      ]
+    },
+    {
+      "group": "7 · Luz, franjas y sigilo",
+      "name": "Zona permitida o distinta planta no generan sospecha en el Observatorio",
+      "ok": true,
+      "detail": [
+        {
+          "open": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "other": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        }
+      ]
+    },
+    {
+      "group": "7 · Luz, franjas y sigilo",
+      "name": "A Completas las plantas 3, 4 y 5 tienen celdas iluminadas y en sombra",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 3,
+          "lit": 70,
+          "dark": 136
+        },
+        {
+          "floor": 4,
+          "lit": 50,
+          "dark": 182
+        },
+        {
+          "floor": 5,
+          "lit": 34,
+          "dark": 200
+        }
+      ]
+    },
+    {
+      "group": "7 · Luz, franjas y sigilo",
+      "name": "La sombra reduce el alcance nocturno en las tres plantas (4,5 en luz · 2 en sombra)",
+      "ok": true,
+      "detail": [
+        [
+          3,
+          4.5,
+          2
+        ],
+        [
+          4,
+          4.5,
+          2
+        ],
+        [
+          5,
+          4.5,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "7 · Luz, franjas y sigilo",
+      "name": "Las seis franjas se capturan en el Observatorio con la misma cámara y zoom 3×",
+      "ok": true,
+      "detail": [
+        {
+          "index": 0,
+          "id": "laudes",
+          "file": "luz-01-laudes-observatorio-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 1,
+          "id": "tercia",
+          "file": "luz-02-tercia-observatorio-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 2,
+          "id": "sexta",
+          "file": "luz-03-sexta-observatorio-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 3,
+          "id": "visperas",
+          "file": "luz-04-visperas-observatorio-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 4,
+          "id": "completas",
+          "file": "luz-05-completas-observatorio-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 5,
+          "id": "maitines",
+          "file": "luz-06-maitines-observatorio-1366.png",
+          "zoom": 3
+        }
+      ]
+    },
+    {
+      "group": "7 · Luz, franjas y sigilo",
+      "name": "El Observatorio se lee con y sin candil en Sexta y Maitines",
+      "ok": true,
+      "detail": {
+        "lanternOn": true,
+        "slot": "maitines"
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Guardar en observatorio: versión 2, layout c3-v1, revisión a65-v1 y ranura slot1",
+      "ok": true,
+      "detail": {
+        "version": 2,
+        "layout": "c3-v1",
+        "revision": "a65-v1",
+        "floor": 5,
+        "gx": 8.5,
+        "gy": 11.5,
+        "zoneId": "torre_observatorio",
+        "keys": [
+          "llave_biblioteca"
+        ],
+        "clues": [
+          "nota_celda"
+        ],
+        "rest": 57,
+        "suspicion": 6,
+        "elapsed": 123.5,
+        "lantern": true,
+        "slotLabel": "Ranura I"
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Recarga real en observatorio: recupera planta, posición, zona, pistas, llaves, vigor, sospecha, reloj y candil",
+      "ok": true,
+      "detail": {
+        "before": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.59,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Guardar en aula: versión 2, layout c3-v1, revisión a65-v1 y ranura slot2",
+      "ok": true,
+      "detail": {
+        "version": 2,
+        "layout": "c3-v1",
+        "revision": "a65-v1",
+        "floor": 4,
+        "gx": 8.5,
+        "gy": 12.5,
+        "zoneId": "aula_lectura",
+        "keys": [
+          "llave_biblioteca"
+        ],
+        "clues": [
+          "nota_celda"
+        ],
+        "rest": 57,
+        "suspicion": 6,
+        "elapsed": 123.5,
+        "lantern": true,
+        "slotLabel": "Ranura II"
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Recarga real en aula: recupera planta, posición, zona, pistas, llaves, vigor, sospecha, reloj y candil",
+      "ok": true,
+      "detail": {
+        "before": {
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.55,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Guardar en archivo: versión 2, layout c3-v1, revisión a65-v1 y ranura slot3",
+      "ok": true,
+      "detail": {
+        "version": 2,
+        "layout": "c3-v1",
+        "revision": "a65-v1",
+        "floor": 3,
+        "gx": 14.5,
+        "gy": 7.5,
+        "zoneId": "torre_archivo",
+        "keys": [
+          "llave_biblioteca"
+        ],
+        "clues": [
+          "nota_celda"
+        ],
+        "rest": 57,
+        "suspicion": 6,
+        "elapsed": 123.5,
+        "lantern": true,
+        "slotLabel": "Ranura III"
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Recarga real en archivo: recupera planta, posición, zona, pistas, llaves, vigor, sospecha, reloj y candil",
+      "ok": true,
+      "detail": {
+        "before": {
+          "floor": 3,
+          "gx": 14.5,
+          "gy": 7.5,
+          "zone": "torre_archivo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 3,
+          "gx": 14.5,
+          "gy": 7.5,
+          "zone": "torre_archivo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.51,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Guardar en vestibulo: versión 2, layout c3-v1, revisión a65-v1 y ranura auto",
+      "ok": true,
+      "detail": {
+        "version": 2,
+        "layout": "c3-v1",
+        "revision": "a65-v1",
+        "floor": 3,
+        "gx": 4.5,
+        "gy": 9.5,
+        "zoneId": "torre_vestibulo",
+        "keys": [
+          "llave_biblioteca"
+        ],
+        "clues": [
+          "nota_celda"
+        ],
+        "rest": 57,
+        "suspicion": 6,
+        "elapsed": 123.5,
+        "lantern": true,
+        "slotLabel": "Autoguardado"
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Recarga real en vestibulo: recupera planta, posición, zona, pistas, llaves, vigor, sospecha, reloj y candil",
+      "ok": true,
+      "detail": {
+        "before": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.56,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Una partida a64-v1 se lee sin reescribir la ranura y sin volver a desplazar el índice técnico (8 sigue en 8)",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "zone": "aula_lectura",
+        "idx": 8,
+        "same": true
+      }
+    },
+    {
+      "group": "8 · Guardado y recarga",
+      "name": "Una partida C3 v2 sin marca técnico antigua (índice 8) pasa a 23 sin reescribir la ranura original",
+      "ok": true,
+      "detail": {
+        "floor": 4,
+        "zone": "aula_lectura",
+        "idx": 23,
+        "rawSame": true
+      }
+    },
+    {
+      "group": "9 · Capturas de acabado 1366 × 768",
+      "name": "La sesión principal de Chrome no registra errores de página ni de consola",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "group": "9 · Capturas de acabado 1366 × 768",
+      "name": "Las capturas de arte se toman en una partida nueva sin errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "group": "10 · Resoluciones y zooms",
+      "name": "A 1920 × 1080 el Observatorio se revisa en sus tres zooms (3×, 4×, 6×) sin rótulos de depuración",
+      "ok": true,
+      "detail": {
+        "list": [
+          {
+            "level": 0,
+            "file": "observatorio-1920x1080-nivel1-3x.png",
+            "actual": {
+              "zoom": 3,
+              "width": 1920,
+              "height": 1080,
+              "level": 0
+            }
+          },
+          {
+            "level": 1,
+            "file": "observatorio-1920x1080-nivel2-4x.png",
+            "actual": {
+              "zoom": 4,
+              "width": 1920,
+              "height": 1080,
+              "level": 1
+            }
+          },
+          {
+            "level": 2,
+            "file": "observatorio-1920x1080-nivel3-6x.png",
+            "actual": {
+              "zoom": 6,
+              "width": 1920,
+              "height": 1080,
+              "level": 2
+            }
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "group": "10 · Resoluciones y zooms",
+      "name": "A 2560 × 1440 el Observatorio se revisa en sus tres zooms (4×, 6×, 8×) sin rótulos de depuración",
+      "ok": true,
+      "detail": {
+        "list": [
+          {
+            "level": 0,
+            "file": "observatorio-2560x1440-nivel1-4x.png",
+            "actual": {
+              "zoom": 4,
+              "width": 2560,
+              "height": 1440,
+              "level": 0
+            }
+          },
+          {
+            "level": 1,
+            "file": "observatorio-2560x1440-nivel2-6x.png",
+            "actual": {
+              "zoom": 6,
+              "width": 2560,
+              "height": 1440,
+              "level": 1
+            }
+          },
+          {
+            "level": 2,
+            "file": "observatorio-2560x1440-nivel3-8x.png",
+            "actual": {
+              "zoom": 8,
+              "width": 2560,
+              "height": 1440,
+              "level": 2
+            }
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "group": "10 · Resoluciones y zooms",
+      "name": "A 1366 × 768 el Observatorio cubre 2×, 3× y 4× con la misma cámara",
+      "ok": true,
+      "detail": [
+        {
+          "level": 0,
+          "zoom": 2,
+          "file": "observatorio-1366x768-zoom-2x.png"
+        },
+        {
+          "level": 1,
+          "zoom": 3,
+          "file": "observatorio-1366x768-zoom-3x.png"
+        },
+        {
+          "level": 2,
+          "zoom": 4,
+          "file": "observatorio-1366x768-zoom-4x.png"
+        }
+      ]
+    },
+    {
+      "group": "11 · Mapa original y anexo inerte",
+      "name": "El mapa original conserva dos plantas, dos enlaces y sus ranuras separadas de C3",
+      "ok": true,
+      "detail": {
+        "floors": 2,
+        "stairs": 2,
+        "pilot": false,
+        "floor": 1,
+        "hasOldSecret": true,
+        "mapa": 0,
+        "keys": true,
+        "c3Keys": false
+      }
+    },
+    {
+      "group": "12 · Anexo inerte y textos",
+      "name": "El anexo oriental permanece inerte (legacySealed) y sin teletransportes F1 activos",
+      "ok": true
+    },
+    {
+      "group": "13 · Cierre",
+      "name": "La sesión de resoluciones no registra errores de página",
+      "ok": true
+    }
+  ],
+  "failure": null,
+  "evidence": {
+    "perception": {
+      "results": [
+        {
+          "floor": 5,
+          "seen": true,
+          "suspicion": {
+            "state": "ALERTA",
+            "meter": 1
+          },
+          "openState": {
+            "state": "RUTINA",
+            "meter": 0
+          },
+          "otherState": {
+            "state": "RUTINA",
+            "meter": 0
+          }
+        }
+      ],
+      "light": [
+        {
+          "floor": 3,
+          "lit": 70,
+          "dark": 136,
+          "firstLit": {
+            "gx": 11.5,
+            "gy": 2.5
+          },
+          "firstDark": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 4,
+          "lit": 50,
+          "dark": 182,
+          "firstLit": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "firstDark": {
+            "gx": 6.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 5,
+          "lit": 34,
+          "dark": 200,
+          "firstLit": {
+            "gx": 6.5,
+            "gy": 6.5
+          },
+          "firstDark": {
+            "gx": 1.5,
+            "gy": 1.5
+          },
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        }
+      ]
+    },
+    "slotShots": [
+      {
+        "index": 0,
+        "id": "laudes",
+        "file": "luz-01-laudes-observatorio-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 1,
+        "id": "tercia",
+        "file": "luz-02-tercia-observatorio-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 2,
+        "id": "sexta",
+        "file": "luz-03-sexta-observatorio-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 3,
+        "id": "visperas",
+        "file": "luz-04-visperas-observatorio-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 4,
+        "id": "completas",
+        "file": "luz-05-completas-observatorio-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 5,
+        "id": "maitines",
+        "file": "luz-06-maitines-observatorio-1366.png",
+        "zoom": 3
+      }
+    ],
+    "compat": {
+      "loadA64": {
+        "floor": 4,
+        "zone": "aula_lectura",
+        "idx": 8
+      },
+      "legacyLoad": {
+        "floor": 4,
+        "zone": "aula_lectura",
+        "idx": 23,
+        "rawSame": true
+      }
+    },
+    "routeTrace": [
+      {
+        "label": "Inicio preparado en el arranque de la escalera mayor (planta 3)",
+        "method": "posición preparada",
+        "floor": 3,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_escalera",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Subida 3→4 por la escalera mayor con E",
+        "method": "teclado: E + transición",
+        "floor": 4,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_rellano",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Llegada al rellano del Aula; la caja se abre y se ven mesas, lancetas y bajada",
+        "method": "automático de zona",
+        "floor": 4,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_rellano",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Subida 4→5 por el segundo tramo, andando hacia el este (Aula 12.5→15.5)",
+        "method": "teclado: D + escalera automática",
+        "floor": 5,
+        "gx": 15.5,
+        "gy": 12.5,
+        "zone": "torre_rellano_alto",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Rellano del Observatorio en (12.5 · 12.5)",
+        "method": "teclado: A",
+        "floor": 5,
+        "gx": 12.526,
+        "gy": 12.5,
+        "zone": "torre_rellano_alto",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Salida del rellano hacia la nave (9.5 · 12.5); sigue en torre_rellano_alto",
+        "method": "teclado: A",
+        "floor": 5,
+        "gx": 9.517,
+        "gy": 12.5,
+        "zone": "torre_rellano_alto",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Entrada en la nave del Observatorio (8.5 · 12.5)",
+        "method": "teclado: A",
+        "floor": 5,
+        "gx": 8.514,
+        "gy": 12.5,
+        "zone": "torre_observatorio",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Clic real en losa visible del Archivo con el arte nuevo",
+        "method": "ratón: clic sobre centro de losa",
+        "floor": 3,
+        "gx": 11.5,
+        "gy": 4.566,
+        "zone": "torre_archivo",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Vuelta: desde el rellano del Observatorio hacia la boca del segundo tramo",
+        "method": "teclado: D (preparado en 14.5 · 12.5)",
+        "floor": 5,
+        "gx": 14.5,
+        "gy": 12.5,
+        "zone": "torre_rellano_alto",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Bajada 5→4 por el segundo tramo (Aula 15.5 · 12.5)",
+        "method": "teclado: D + escalera automática",
+        "floor": 4,
+        "gx": 15.5,
+        "gy": 12.5,
+        "zone": "torre_rellano",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Bajada 4→3 por el primer tramo (Vestíbulo 12.5 · 12.5)",
+        "method": "teclado: E + transición",
+        "floor": 3,
+        "gx": 12.5,
+        "gy": 12.5,
+        "zone": "torre_escalera",
+        "zoom": 3,
+        "level": 1
+      }
+    ],
+    "saveEvidence": [
+      {
+        "name": "observatorio",
+        "before": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.59,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      },
+      {
+        "name": "aula",
+        "before": {
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.55,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      },
+      {
+        "name": "archivo",
+        "before": {
+          "floor": 3,
+          "gx": 14.5,
+          "gy": 7.5,
+          "zone": "torre_archivo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 3,
+          "gx": 14.5,
+          "gy": 7.5,
+          "zone": "torre_archivo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.51,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      },
+      {
+        "name": "vestibulo",
+        "before": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.5,
+          "lantern": true
+        },
+        "after": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "nota_celda"
+          ],
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 57,
+          "suspicion": 6,
+          "elapsed": 123.56,
+          "lantern": true,
+          "monks": 14,
+          "pilot": 4,
+          "slot": true
+        }
+      }
+    ],
+    "resolutions": {
+      "1920x1080": [
+        {
+          "level": 0,
+          "file": "observatorio-1920x1080-nivel1-3x.png",
+          "actual": {
+            "zoom": 3,
+            "width": 1920,
+            "height": 1080,
+            "level": 0
+          }
+        },
+        {
+          "level": 1,
+          "file": "observatorio-1920x1080-nivel2-4x.png",
+          "actual": {
+            "zoom": 4,
+            "width": 1920,
+            "height": 1080,
+            "level": 1
+          }
+        },
+        {
+          "level": 2,
+          "file": "observatorio-1920x1080-nivel3-6x.png",
+          "actual": {
+            "zoom": 6,
+            "width": 1920,
+            "height": 1080,
+            "level": 2
+          }
+        }
+      ],
+      "2560x1440": [
+        {
+          "level": 0,
+          "file": "observatorio-2560x1440-nivel1-4x.png",
+          "actual": {
+            "zoom": 4,
+            "width": 2560,
+            "height": 1440,
+            "level": 0
+          }
+        },
+        {
+          "level": 1,
+          "file": "observatorio-2560x1440-nivel2-6x.png",
+          "actual": {
+            "zoom": 6,
+            "width": 2560,
+            "height": 1440,
+            "level": 1
+          }
+        },
+        {
+          "level": 2,
+          "file": "observatorio-2560x1440-nivel3-8x.png",
+          "actual": {
+            "zoom": 8,
+            "width": 2560,
+            "height": 1440,
+            "level": 2
+          }
+        }
+      ]
+    },
+    "zoom1366": [
+      {
+        "level": 0,
+        "zoom": 2,
+        "file": "observatorio-1366x768-zoom-2x.png"
+      },
+      {
+        "level": 1,
+        "zoom": 3,
+        "file": "observatorio-1366x768-zoom-3x.png"
+      },
+      {
+        "level": 2,
+        "zoom": 4,
+        "file": "observatorio-1366x768-zoom-4x.png"
+      }
+    ]
+  }
+}

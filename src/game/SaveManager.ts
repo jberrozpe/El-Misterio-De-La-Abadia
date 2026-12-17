@@ -41,8 +41,8 @@ export type GameSaveData = (
   | { version: 2; simulation: Simulation }
 ) & {
   layout?: 'c3-v1';
-  /** Marca no destructiva de la disposición del Archivo. Las partidas previas carecen de ella. */
-  revision?: 'a64-v1';
+  /** Marca no destructiva de la disposición de la Torre. Las partidas previas carecen de ella. */
+  revision?: 'a64-v1' | 'a65-v1';
   savedAt: number;
   slotLabel: string;
   meta: {
@@ -164,7 +164,11 @@ function migrateA63Save(data: GameSaveData): void {
     data.meta.zoneLabel = 'Vestíbulo de la Torre';
     data.meta.floorName = 'Torre · Planta baja';
   }
-  if (data.revision !== 'a64-v1' && sim.routeTestMonk) {
+  // A.6.4 y A.6.5 comparten el recorrido técnico de 35 paradas. Solo las
+  // partidas anteriores a A.6.4 (sin marca) necesitan desplazar el índice
+  // técnico; las marcas a64-v1 y a65-v1 ya lo traen aplicado y no se tocan.
+  const routeRevisionApplied = data.revision === 'a64-v1' || data.revision === 'a65-v1';
+  if (!routeRevisionApplied && sim.routeTestMonk) {
     const oldIndex = sim.routeTestMonk.waypointIndex;
     if (Number.isInteger(oldIndex) && oldIndex >= 5) {
       sim.routeTestMonk.waypointIndex = oldIndex + 15;

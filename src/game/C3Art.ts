@@ -92,6 +92,18 @@ export class C3Art {
   }
 
   pavement(x: number, y: number, code: string, fallback: string) {
+    if (this.floor.style === 'tower') {
+      const finish: tower.TowerFinish = this.floor.id === 5 ? 'obs' : this.floor.id === 4 ? 'aula' : 'base';
+      return this.texture(`twfloor_${finish}_${x}_${y}`, 64, 36,
+        (c) => tower.towerFloor(c, x, y, finish));
+    }
+    if (this.floor.id === 0 && code === 'S') {
+      const enlace = zoneAt(this.floor, x + 0.5, y + 0.5)?.id;
+      if (enlace === 'galeria_enlace' || enlace === 'galeria_enlace_umbral') {
+        return this.texture('twfloor_gal_' + x + '_' + y, 64, 36,
+          (c) => tower.towerFloor(c, x, y, 'gallery'));
+      }
+    }
     const room = this.floor.id === 0 && (this.floor.style ?? 'abbey') === 'abbey'
       ? zoneAt(this.floor,x+.5,y+.5)?.id : undefined;
     if (room === 'cocina') return this.texture('kfloor_'+x+'_'+y,64,36,c=>{
@@ -124,11 +136,20 @@ export class C3Art {
     );
     const u = x % 6,
       v = (y + 5) % 6;
+    // A.6.5 · La Torre y su Galería de enlace reciben su propio acabado
+    // procedural (coordenadas del mundo) sobre la misma geometría de C3.
+    const towerFinish: tower.TowerFinish | null = this.floor.style === 'tower'
+      ? (this.floor.id === 5 ? 'obs' : this.floor.id === 4 ? 'aula' : 'base')
+      : (this.floor.id === 0 && x >= 70 && x <= 74 && y >= 9 && y <= 31) ? 'gallery' : null;
     const key = (height: number) =>
-      this.texture([cemetery ? 'cemetery' : gallery ? 'gallery' : stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
-        art.wall(c, u, v, mask, portal, cemetery ? Math.round(16 + (height - 16) * 32 / 68) : height, stone, gallery || cemetery, cemetery),
-      );
-    const lancet = stone && !portal && y === 33 && church.lights.includes(x);
+      towerFinish
+        ? this.texture(['tw', towerFinish, this.floor.id, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
+            tower.towerWall(c, x, y, mask, portal, height, u, v, towerFinish),
+          )
+        : this.texture([cemetery ? 'cemetery' : gallery ? 'gallery' : stone, u, v, mask, portal, height].join('_'), 64, 116, (c) =>
+            art.wall(c, u, v, mask, portal, cemetery ? Math.round(16 + (height - 16) * 32 / 68) : height, stone, gallery || cemetery, cemetery),
+          );
+    const lancet = stone && !portal && !towerFinish && y === 33 && church.lights.includes(x);
     // La chimenea comparte profundidad, recorte y retirada con cada sillar.
     const fire = stone && !portal && y === 1 && x >= 25 && x <= 35;
     const high = fire ? this.texture('fire_'+x,64,116,c=>{
@@ -142,6 +163,13 @@ export class C3Art {
       church.lancet(c, x % 6);
     }) : portal && (stone || mask !== 10) ? sprite.texture.key : key(84);
     sprite.setTexture(high);
+    // A.6.5 · Todo muro queda registrado por casilla (aunque no sea frente de
+    // ninguna zona) para poder montarle ventanas y, en el Observatorio, abrir
+    // la caja de la escalera al pisar su rellano.
+    const ownTile = x + ',' + y;
+    if (!this.walls.has(ownTile)) {
+      this.walls.set(ownTile, { sprite, high, low: key(16), frame: key, progress: 0, step: 0, lowering: false, mounts: [] });
+    }
     for (const zone of this.floor.zones) {
       const right = Math.floor(zone.maxGx) + 1,
         front = Math.floor(zone.maxGy) + 1;
@@ -160,11 +188,8 @@ export class C3Art {
       if (!portal && (mask & 5) && (mask & 10) && !lowerCorner) continue;
       const tile = x + ',' + y;
       // Cada tramo conserva una sola altura aunque pertenezca a dos zonas.
-      let part = this.walls.get(tile);
-      if (!part) {
-        part = { sprite, high, low: key(16), frame: key, progress: 0, step: 0, lowering: false, mounts: [] };
-        this.walls.set(tile, part);
-      }
+      const part = this.walls.get(tile);
+      if (!part) continue;
       const list = this.fronts.get(zone) ?? [];
       list.push(part);
       this.fronts.set(zone, list);
@@ -261,7 +286,47 @@ export class C3Art {
       }
       return;
     }
+    if (this.floor.style === 'tower' && (this.floor.id === 4 || this.floor.id === 5)) {
+      // A.6.5 · Aula y Observatorio: mesas de castaño y de piedra, estante sur
+      // y los dos tramos de la escalera mayor con su medallón solar tallado.
+      if (this.floor.id === 4) {
+        if (code === 'T') {
+          sprite.setTexture(this.texture('torre_aula_tabla_' + (((x * 3 + y * 5) % 4) + 4) % 4, 76, 88,
+            (c) => tower.readingTable(c, x, y))).setOrigin(0.5, 64 / 88);
+          return;
+        }
+      } else {
+        if (code === 'T') {
+          if (x === 8 && y === 9) {
+            // Mesa de las horas: una sola pieza de piedra de dos losas.
+            sprite.setTexture(this.texture('torre_mesa_horas', 200, 128, tower.hoursTable))
+              .setOrigin(0.5, 84 / 128)
+              .setPosition(sprite.x + 16, sprite.y + 8);
+            sprite.setDepth(isoDepth(9.0, 9.6, 9));
+          } else {
+            // La segunda losa de la mesa ya está pintada en la pieza doble.
+            sprite.setTexture(this.texture('torre_mesa_hueco', 2, 2, () => undefined)).setVisible(false);
+          }
+          return;
+        }
+        if (code === 'H') {
+          sprite.setTexture(this.texture('torre_estante_sur', 72, 92, tower.southShelf)).setOrigin(0.5, 76 / 92);
+          return;
+        }
+      }
+      if (code === '>' || code === '<') {
+        const key = 'torre_tramo_' + this.floor.id + '_' + (code === '>' ? 'sube' : 'baja');
+        sprite.setTexture(this.texture(key, 96, 112,
+          (c) => tower.stairFlight(c, code === '>' ? 'up' : 'down', this.floor.id === 4 ? 'aula' : 'base'))).setOrigin(0.5, 92 / 112);
+        return;
+      }
+    }
     if (this.floor.id === 3) {
+      if (code === '>') {
+        sprite.setTexture(this.texture('torre_tramo_3_sube', 96, 112,
+          (c) => tower.stairFlight(c, 'up'))).setOrigin(0.5, 92 / 112);
+        return;
+      }
       const zone = zoneAt(this.floor, x + 0.5, y + 0.5)?.id;
       if (zone === 'torre_vestibulo' && code === 'L' && x === 3 && y === 8) {
         sprite.setTexture(this.texture('torre_atril_plano', 88, 96,
@@ -481,6 +546,9 @@ export class C3Art {
       const center = gridToIso(45.5, 25.5);
       objects.push(this.scene.add.image(center.x, center.y, 'c3-cloister').setDepth(-1500));
     }
+    if (this.floor.id === 0 && this.floor.zones.some((z) => z.id === 'galeria_enlace')) {
+      this.decorateGallery(objects);
+    }
     if (this.floor.style === 'tower') {
       this.decorateTower(objects);
       return;
@@ -535,8 +603,21 @@ export class C3Art {
     }
   }
 
-  // Muestra técnica de A.6.2: piedra, paso y lectura bastan para reconocer la Torre.
-  // El detalle definitivo de las alturas corresponde a A.6.5.
+  // A.6.5 · acabado definitivo de la Torre y su enlace. Las ventanas se montan
+  // en su tramo de muro (mount) para bajar y volver con él, nunca suspendidas.
+  private towerGlass: { image: Image; day: string; night: string }[] = [];
+
+  private towerWindow(objects: Image[], gx: number, gy: number, day: string, night: string) {
+    const p = gridToIso(gx + 0.5, gy + 0.5);
+    const image = this.scene.add.image(p.x, p.y, day)
+      .setOrigin(0.5, 100 / 116)
+      .setDepth(isoDepth(gx + 0.5, gy + 0.5, 14));
+    objects.push(image);
+    this.mount(image, gx, gy);
+    this.towerGlass.push({ image, day, night });
+    return image;
+  }
+
   private decorateTower(objects: Image[]) {
     if (this.floor.id === 3) {
       // El arco de madera es el umbral reconocible del Archivo. Queda como
@@ -549,7 +630,7 @@ export class C3Art {
       objects.push(arch);
 
       // Calle de consulta (A.6.4): pavimento cálido con sol de paso en los
-      // hitos. Las ramas de servicio conservan la piedra gris. Son capas
+      // hitos. Las ramas de servicio conservan la piedra fría. Son capas
       // estáticas: no cambian colisiones, luces, horarios ni interacción.
       const wayfinding = this.floor.wayfinding;
       const suns = new Map((wayfinding?.sunStations ?? []).map((sun) => [`${sun.gx},${sun.gy}`, sun]));
@@ -569,22 +650,86 @@ export class C3Art {
         .setOrigin(0.5, 122 / 128)
         .setDepth(isoDepth(16.05, 4.55, 50));
       objects.push(ladder);
+      // Saeteras estrechas en el muro de poniente del Vestíbulo: la luz entra
+      // en haces finos y recuerda que la base es la planta de sillería gruesa.
+      const slitDay = this.texture('torre_pb_saetera_dia', 64, 116, (c) => tower.towerSlit(c, false));
+      const slitNight = this.texture('torre_pb_saetera_noche', 64, 116, (c) => tower.towerSlit(c, true));
+      for (const y of [3, 5, 13, 15]) this.towerWindow(objects, 0, y, slitDay, slitNight);
       return;
     }
-    if (this.floor.id !== 4) return;
-    const day = this.texture('study_day', 64, 116, (c) => study.lancet(c, false));
-    this.texture('study_night', 64, 116, (c) => study.lancet(c, true));
-    const window = (gx: number, gy: number) => {
-      const p = gridToIso(gx, gy);
-      const image = this.scene.add.image(p.x, p.y, day)
-        .setOrigin(0.5, 100 / 116)
-        .setDepth(isoDepth(gx, gy, 14));
-      objects.push(image);
-      this.studyGlass.push(image);
+    if (this.floor.id === 4 || this.floor.id === 5) {
+      const cold = this.floor.id === 5;
+      const prefix = cold ? 'torre_obs' : 'torre_aula';
+      const day = this.texture(prefix + '_vidrio_dia', 64, 116, (c) => tower.towerLancet(c, false, cold));
+      const night = this.texture(prefix + '_vidrio_noche', 64, 116, (c) => tower.towerLancet(c, true, cold));
+      // Lancetas geminadas al norte (x 2–3 y 6–7) y al este (y 2–3 y 6–7),
+      // siempre en el muro exterior: al otro lado sólo hay cielo y meseta.
+      for (const x of [2, 3, 6, 7]) this.towerWindow(objects, x, 0, day, night);
+      // El par oriental se acerca a la boca de la escalera: así la luz del
+      // este entra en el encuadre de llegada desde el rellano.
+      for (const y of [2, 3, 7, 8]) this.towerWindow(objects, 17, y, day, night);
+      // Manchas de luz fría junto a las ventanas, sin efecto de juego.
+      const pool = this.texture('torre_luz_fria_' + (cold ? 'obs' : 'aula'), 92, 44,
+        (c) => tower.coldPool(c, 44, 20));
+      for (const [gx, gy] of [[3.0, 2.2], [6.9, 2.4], [13.2, 3.0], [13.0, 7.1]]) {
+        const p = gridToIso(gx, gy);
+        objects.push(this.scene.add.image(p.x, p.y, pool)
+          .setOrigin(0.5, 0.5).setDepth(-1688 + (gx + gy)));
+      }
+      // Al pisar el rellano, los paños de la caja bajan y dejan ver la altura.
+      this.openLandingWalls();
+    }
+    if (this.floor.id !== 5) return;
+    // Cerchas de castaño: una sola capa de techo, por detrás de muros y muebles.
+    const roof = this.texture('torre_techo_cerchas', 900, 424, tower.observatoryRoof);
+    objects.push(this.scene.add.image(-320, -30, roof).setOrigin(0, 0).setDepth(-1600));
+    // Óculo cenital sobre la Mesa de las horas y su charco de luz fría.
+    const oculoDia = this.texture('torre_oculo_dia', 160, 126, (c) => tower.oculus(c, false));
+    const oculoNoche = this.texture('torre_oculo_noche', 160, 126, (c) => tower.oculus(c, true));
+    const oculo = this.scene.add.image(-16, 252, oculoDia)
+      .setOrigin(0.5, 62 / 126)
+      .setDepth(-1590);
+    objects.push(oculo);
+    this.towerGlass.push({ image: oculo, day: oculoDia, night: oculoNoche });
+    objects.push(this.scene.add.image(-16, 298,
+      this.texture('torre_oculo_charco', 150, 76, (c) => tower.coldPool(c, 73, 35)))
+      .setOrigin(0.5, 0.5).setDepth(-1680));
+  }
+
+  // Galería de enlace: arcos abiertos al otoño al poniente, lancetas al este y
+  // vigas de castaño encima. Todo el conjunto vive en planta 0, sin tocar su
+  // lógica ni las rutas que ya pasaban por ella.
+  private decorateGallery(objects: Image[]) {
+    const arcsDay = [0, 1, 2].map((v) => this.texture('torre_gal_arco_dia_' + v, 64, 116,
+      (c) => tower.galleryArc(c, false, v)));
+    const arcsNight = [0, 1, 2].map((v) => this.texture('torre_gal_arco_noche_' + v, 64, 116,
+      (c) => tower.galleryArc(c, true, v)));
+    const ys = [12, 15, 18, 21, 24, 27];
+    ys.forEach((y, i) => this.towerWindow(objects, 70, y, arcsDay[i % 3], arcsNight[i % 3]));
+    const day = this.texture('torre_gal_vidrio_dia', 64, 116, (c) => tower.towerLancet(c, false, false));
+    const night = this.texture('torre_gal_vidrio_noche', 64, 116, (c) => tower.towerLancet(c, true, false));
+    for (const y of [13, 17, 21, 25]) this.towerWindow(objects, 74, y, day, night);
+    // Los tramos de cubierta se leen en el remate de madera de los muros y en
+    // las cornisas de los arcos; no se añaden vigas flotantes sobre el suelo.
+  }
+
+  // En la segunda altura la caja de la escalera es la boca del rellano: sus
+  // cuatro paños bajan con la misma transición de 17 pasos al pisar el
+  // rellano ampliado y vuelven a subir al entrar en la nave del Observatorio.
+  // Así se ve el óculo desde la llegada; el estante sur queda fuera de eje y
+  // detrás del paño meridional, que sigue alto mientras se está en el rellano.
+  private openLandingWalls() {
+    if (this.floor.id !== 4 && this.floor.id !== 5) return;
+    const zone = this.floor.zones.find((z) => z.id === (this.floor.id === 5 ? 'torre_rellano_alto' : 'torre_rellano'));
+    if (!zone) return;
+    const list = this.fronts.get(zone) ?? [];
+    const add = (x: number, y: number) => {
+      const part = this.walls.get(x + ',' + y);
+      if (part && !list.includes(part)) list.push(part);
     };
-    // Lancetas geminadas al norte y al este, siempre en el muro exterior.
-    for (const x of [2.5, 3.5, 6.5, 7.5]) window(x, 0.5);
-    for (const y of [2.5, 3.5, 6.5, 7.5]) window(17.5, y);
+    for (let y = 10; y <= 16; y++) if (y !== 12) add(10, y);
+    for (let x = 10; x <= 16; x++) add(x, 9);
+    this.fronts.set(zone, list);
   }
   private decorateStudy(objects: Image[]) {
     const room = this.floor.zones.find(z => z.id === 'scriptorium');
@@ -740,6 +885,7 @@ export class C3Art {
     }
     if (night !== this.night) {
       for (const window of this.studyGlass) window.setTexture(night ? 'c3_study_night' : 'c3_study_day');
+      for (const glass of this.towerGlass) glass.image.setTexture(night ? glass.night : glass.day);
       for (const light of this.reflections) light.setAlpha(night ? 0 : 1);
       for (const window of this.windows) window.setTexture(night ? 'c3_night' : 'c3_day');
       this.night = night;

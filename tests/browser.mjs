@@ -1390,7 +1390,11 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     s.audio.playFootstep = playStep;
     return {doors, rooms, cells, counts};
   });
-  assert.deepEqual(report,{doors:56,rooms:53,cells:13,counts:[2794,466,196,208,235]});
+  // A.6.5: entra la planta 5 (234 losas alcanzables desde su escalera), el Aula
+  // pierde 3 losas libres por la mesa de castaño del sur (235→232), el atril
+  // del plano recupera su casilla sólida en la planta baja (208→207) y F1
+  // gana la estancia Observatorio (53→54 destinos con teletransporte).
+  assert.deepEqual(report,{doors:56,rooms:54,cells:13,counts:[2794,466,196,207,232,234]});
   await page.reload();
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await page.locator('#save-confirm-action').click();

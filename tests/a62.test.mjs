@@ -21,9 +21,9 @@ const passable = (floorId, x, y) => {
   return !blocked.has(sc);
 };
 
-test('A.6.3 · la Torre ocupa dos plantas de 18×18 y abre el Archivo reservado de 7×8 en el nordeste', () => {
-  assert.equal(c3.floors.length, 5);
-  for (const id of [3, 4]) {
+test('A.6.5 · la Torre ocupa tres alturas de 18×18 sobre rasante y abre el Archivo reservado de 7×8 en el nordeste', () => {
+  assert.equal(c3.floors.length, 6);
+  for (const id of [3, 4, 5]) {
     const floor = floors.get(id);
     assert.equal(floor.width, 18);
     assert.equal(floor.height, 18);
@@ -106,7 +106,7 @@ test('A.6.3 · la Torre ocupa dos plantas de 18×18 y abre el Archivo reservado 
 });
 
 test('A.6.2 · puerta de edificio y escalera mayor son conexiones recíprocas y la Torre no sustituye el coro', () => {
-  assert.equal(c3.stairs.length, 10);
+  assert.equal(c3.stairs.length, 12);
   const byId = new Map(c3.stairs.map((link) => [link.id, link]));
   const entrance = byId.get('galeria_torre_entrada');
   assert.deepEqual({ kind: entrance.kind, direction: entrance.direction }, { kind: 'doorway', direction: 'level' });

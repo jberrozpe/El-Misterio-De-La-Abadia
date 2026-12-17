@@ -113,6 +113,30 @@
       "toGy": 12.5,
       "kind": "stairs",
       "direction": "down"
+    },
+    {
+      "id": "torre_escalera_alta_subir",
+      "label": "Subir la escalera mayor al Observatorio",
+      "fromFloor": 4,
+      "fromGx": 15.5,
+      "fromGy": 12.5,
+      "toFloor": 5,
+      "toGx": 15.5,
+      "toGy": 12.5,
+      "kind": "stairs",
+      "direction": "up"
+    },
+    {
+      "id": "torre_escalera_alta_bajar",
+      "label": "Bajar la escalera mayor al Aula de lectura",
+      "fromFloor": 5,
+      "fromGx": 15.5,
+      "fromGy": 12.5,
+      "toFloor": 4,
+      "toGx": 15.5,
+      "toGy": 12.5,
+      "kind": "stairs",
+      "direction": "down"
     }
   ],
   "teleports": {
@@ -439,6 +463,12 @@
       "gx": 15.5,
       "gy": 5.5,
       "label": "Archivo reservado"
+    },
+    "torre_observatorio": {
+      "floor": 5,
+      "gx": 8.5,
+      "gy": 12.5,
+      "label": "Observatorio"
     }
   },
   "legend": {
@@ -2424,7 +2454,7 @@
         "W............HH..W",
         "W.........WL.HH.LW",
         "W.........WB.H..HW",
-        "W.........WHHL.HHW",
+        "W..L......WHHL.HHW",
         "..........WWWWWWWW",
         "W.........W......W",
         "W.........W......W",
@@ -2770,9 +2800,9 @@
         "W.........WWWWWWWW",
         "W.........W......W",
         "W.........W......W",
-        "W...........<....W",
+        "W...........<..>.W",
         "W.........W......W",
-        "W.........W......W",
+        "W...TTT...W......W",
         "W.........W......W",
         "W.........W......W",
         "WWWWWWWWWWWWWWWWWW"
@@ -2817,7 +2847,103 @@
         {
           "id": "torre_rellano",
           "label": "Rellano de la escalera mayor",
-          "minGx": 11,
+          "minGx": 9,
+          "maxGx": 16.999,
+          "minGy": 10,
+          "maxGy": 16.999,
+          "labelGx": 12.5,
+          "labelGy": 15.5
+        }
+      ],
+      "doors": []
+    },
+    {
+      "id": 5,
+      "name": "Torre · Observatorio",
+      "shortName": "Observatorio",
+      "buildingId": "torre",
+      "buildingName": "Torre de la Biblioteca",
+      "elevation": 2,
+      "style": "tower",
+      "originGx": 73,
+      "originGy": 1,
+      "debugEntry": "torre_observatorio",
+      "accessLike": {},
+      "width": 18,
+      "height": 18,
+      "floorRows": [
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS"
+      ],
+      "structureRows": [
+        "WWWWWWWWWWWWWWWWWW",
+        "W................W",
+        "W................W",
+        "W................W",
+        "W................W",
+        "W................W",
+        "W................W",
+        "W................W",
+        "W................W",
+        "W.......TTWWWWWWWW",
+        "W.........W......W",
+        "W.........W......W",
+        "W..............<.W",
+        "W.........W......W",
+        "W....WW...W......W",
+        "W....WW...W......W",
+        "W..H.WW...W......W",
+        "WWWWWWWWWWWWWWWWWW"
+      ],
+      "lights": [
+        {
+          "id": "luz_observatorio_mesa",
+          "kind": "candle",
+          "gx": 8.5,
+          "gy": 9.5,
+          "radius": 118,
+          "color": "#ffb45c"
+        },
+        {
+          "id": "luz_observatorio_rellano",
+          "kind": "candle",
+          "gx": 14.5,
+          "gy": 15.5,
+          "radius": 108,
+          "color": "#ffb45c"
+        }
+      ],
+      "zones": [
+        {
+          "id": "torre_observatorio",
+          "label": "Observatorio",
+          "minGx": 1,
+          "maxGx": 16.999,
+          "minGy": 1,
+          "maxGy": 16.999,
+          "labelGx": 8.5,
+          "labelGy": 5.5
+        },
+        {
+          "id": "torre_rellano_alto",
+          "label": "Rellano del Observatorio",
+          "minGx": 9,
           "maxGx": 16.999,
           "minGy": 10,
           "maxGy": 16.999,

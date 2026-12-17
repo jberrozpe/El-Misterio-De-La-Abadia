@@ -328,7 +328,7 @@ test('A.5.2 · escalas enteras, tres pasos y amplitud acotada', async () => {
 
 test('C3 · enlaces recíprocos, coro intacto y reserva ocupada sólo por el enlace provisional', () => {
   const {stairs, floors, reserve} = readData('abbey_c3');
-  assert.equal(stairs.length,10);
+  assert.equal(stairs.length,12);
   assert.equal(stairs.filter(link => !link.kind).length,6);
   for (const a of stairs) {
     assert(stairs.some(b => b.toFloor===a.fromFloor && b.fromFloor===a.toFloor &&
