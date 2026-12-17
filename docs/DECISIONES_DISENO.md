@@ -1,6 +1,16 @@
-# Decisiones de diseño · corte de A.6.5
+# Decisiones de diseño · corte de A.6.6
 
 **Corte del 17 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
+
+## Sótano y Cámara de Seshat · A.6.6 · 17 de diciembre de 2026
+
+El usuario aprueba A.6.6 sin ajustes el 17 de diciembre de 2026, tras revisar la implementación, las capturas y el verificador, y autoriza su cierre. Se aprueba la planta 6 como espacio arquitectónico y artístico preparado para A.6.7, no el mecanismo activo de M6. A.6.1–A.6.5 siguen vigentes.
+
+- **Planta y sello.** C3 tiene siete plantas. La 6 es «Torre · Cámara de Seshat», `shortName: Cámara de Seshat`, 16 × 16 exteriores, origen (74,2), interior x1–14 / y1–14, `buildingId: torre`, `style: tower`, `elevation: -1`, `debugEntry: torre_camara_seshat`; envolvente global x74–89 / y2–17 dentro de x73–90 / y1–18. Zonas `torre_camara_seshat` (Cámara de Seshat) y `torre_escalera_secreta` (Escalera secreta, x1–4 / y11–14). Caja de escalera (1–4, 11–14), arco único en (3,10), muro x5 / y10; cuatro soportes en (4,2), (11,2), (4,9) y (11,9); plinto central vacío de 2 × 2 en (7–8, 5–6). F1 tiene siete botones y el punto de entrada de pruebas `torre_camara_seshat` en (8.5 · 8.5); la escalera no tiene teletransporte propio.
+- **Enlaces reservados.** `stairs` conserva 12 enlaces activos y ninguno toca la planta 6. `sealedLinks`, fuera de `stairs` y con `state: sealed`, reserva `torre_escalera_secreta_bajar` (5→6, boca (3.5 · 16.5) → llegada (2.5 · 13.5)) y `torre_escalera_secreta_subir` (6→5, (2.5 · 13.5) → (3.5 · 16.5)). A.6.7 deberá activarlos, abrir la losa del estante sur en (3,16), añadir la condición de misión correspondiente y hacer operativos la cancela y el pestillo. En A.6.6 el estante sur de (3,16) sigue siendo `H`, con su arte, penumbra y ausencia de interacción.
+- **Acabado.** Se aprueba la paleta fría `crypt`, las superficies procedurales de suelo y muro con humedad limitada al zócalo, la bóveda baja de plementos y nervios de piedra con clave central, cuatro arcos entre soportes y nervios a muros, el arco bajo, los cuatro soportes, el plinto central vacío, los siete peldaños, la cancela de hierro y el pestillo mural como piezas originales por capas. Sin ventanas exteriores, Paleta, objetos sobre plinto, `readables`, pistas, objetivos, inscripciones, cifras, jeroglíficos ni iconografía nueva. Evidencia en [referencias/A.6.6](../referencias/A.6.6/LEEME.md).
+- **Luces.** Solo la planta 6 recibe tres luminarias nuevas: `luz_camara_seshat_umbral` (candil, 2.5 · 12.5, radio 96), `luz_camara_seshat_centro` (candil, 8.5 · 7.5, radio 122) y `luz_camara_seshat_norte` (candil, 12.5 · 2.5, radio 108), `#ffb45c`. Las luces y condiciones de las plantas 3–5, y por tanto las de M2, no cambian.
+- **Conservación y guardado.** Siguen versión 2, layout `c3-v1`, claves, prefijo y cuatro ranuras; los guardados nuevos conservan la marca opcional `revision: 'a65-v1'` y no requieren migración nueva. Se conservan mapa original, enlaces públicos, reparto, barrera `paso_3_archivo` con sus vías y las dos únicas fuentes activas de la Torre (`mapa_biblioteca` en (3.5 · 8.5) y `tratado_prohibido` en (13.5 · 8.5)). El plano de uso y el anexo inerte no se tocan.
 
 ## Alturas de la Torre y acabado visual · A.6.5 · 17 de diciembre de 2026
 

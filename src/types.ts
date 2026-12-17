@@ -185,6 +185,8 @@ export interface AbbeyMapData {
   name: string;
   spawn: { floor: FloorId; gx: number; gy: number };
   stairs: StairLink[];
+  /** Enlaces preparados pero aún sellados; nunca se recorren en partida. */
+  sealedLinks?: (StairLink & { state: 'sealed' })[];
   teleports: Record<string, TeleportPoint>;
   legend: Record<string, string>;
   floors: FloorMapData[];

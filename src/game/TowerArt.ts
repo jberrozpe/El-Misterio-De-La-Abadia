@@ -1,7 +1,7 @@
 import * as materials from './C3Materials';
 
 type Canvas = CanvasRenderingContext2D;
-export type TowerFinish = 'base' | 'aula' | 'obs' | 'gallery';
+export type TowerFinish = 'base' | 'aula' | 'obs' | 'gallery' | 'crypt';
 
 // Paleta de la Torre: castaño, lino crudo, hierro oscuro y acentos cálidos
 // reservados a la llama, el latón y el pergamino. La piedra es ocre en luz y
@@ -19,6 +19,7 @@ const FLOOR_PALETTES: Record<TowerFinish, string[]> = {
   aula: ['#3a3437', '#534a45', '#6b6054', '#847766', '#9c8d79', '#b1a28c', '#c5b69e', '#d8cab1'],
   obs: ['#23242d', '#32343f', '#434653', '#545764', '#676974', '#7b7c84', '#929190', '#a7a59f'],
   gallery: ['#2c2528', '#463832', '#5d4a3e', '#765f4d', '#8e755e', '#a38a6f', '#b79e85', '#cab299'],
+  crypt: ['#11171c', '#1c2730', '#29363e', '#37464d', '#46565b', '#58686b', '#6c7b7a', '#82908b'],
 };
 
 function px(c: Canvas, x: number, y: number, color: string, w = 1, h = 1) {
@@ -55,7 +56,9 @@ const clampByte = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 /** Matriz con grano de piedra y desgaste moderado, en coordenadas del mundo. */
 export function towerFloor(c: Canvas, gx: number, gy: number, finish: TowerFinish) {
   const pal = FLOOR_PALETTES[finish];
-  const slab = finish === 'aula' ? [0.62, 1.5] : finish === 'obs' ? [0.85, 1.5] : [0.5, 1.25];
+  const slab = finish === 'aula' ? [0.62, 1.5]
+    : finish === 'obs' ? [0.85, 1.5]
+      : finish === 'crypt' ? [0.72, 1.72] : [0.5, 1.25];
   const [bh, bw] = slab;
   for (let x = 0; x < 64; x++) {
     const h = Math.ceil(Math.min(x + 1, 64 - x) / 2);
@@ -76,6 +79,13 @@ export function towerFloor(c: Canvas, gx: number, gy: number, finish: TowerFinis
       if (finish === 'aula') t += 0.35;
       if (mortar) t = (fx < 0.018 || fy < 0.035) ? 0.25 : 1.05;
       else if ((fx < 0.075 || fy < 0.12) && chipSeed > 0.63) t += 0.75;
+      if (finish === 'crypt') {
+        // Piedra fría: vetas de humedad muy contenidas y algún desgaste junto
+        // al paso, sin damero ni manchas repetidas.
+        const mineral = materials.field(u * 1.4 + 11, v * 1.6 - 7, 0.4);
+        if (!mortar && mineral > 0.72) t -= (mineral - 0.72) * 2.4;
+        if (!mortar && Math.abs(fx - 0.82) < 0.025 && materials.field(u * 2.7, v * 2.3, 0.2) > 0.7) t += 0.55;
+      }
       // Grietas finas y aisladas, nacidas en una junta y nunca repetidas en fila.
       const crack = materials.field(u * 2.1 + 13, v * 2.1 - 5, 0.22);
       if (!mortar && crack > 0.872 && Math.abs(fx - fy * 0.5 - 0.35) < 0.012) t -= 1.2;
@@ -110,6 +120,9 @@ function gradeImage(c: Canvas, finish: TowerFinish) {
       r = r * 1.08 + 9; g = g * 1.02 + 5; b = b * 0.92 + 3;
     } else if (finish === 'aula') {
       r = r * 1.03 + 7; g = g * 1.04 + 7; b = b * 1.0 + 3;
+    } else if (finish === 'crypt') {
+      const lum = r * 0.28 + g * 0.48 + b * 0.24;
+      r = lum * 0.66 + 4; g = lum * 0.82 + 7; b = lum * 0.96 + 12;
     } else {
       r = r * 0.95 + 4; g = g * 0.99 + 5; b = b * 1.07 + 11;
     }
@@ -153,6 +166,20 @@ export function towerWall(c: Canvas, gx: number, gy: number, mask: number, porta
       }
     }
     c.restore();
+  }
+  // La Cámara es subterránea: el agua se queda en el zócalo y asciende en
+  // vedijas cortas; no hay humedad alta ni ventanas que ocultar.
+  if (finish === 'crypt' && !portal) {
+    for (let x = 0; x < 64; x++) {
+      for (let y = 69; y < 103; y++) {
+        const depth = (y - 69) / 34;
+        const n = materials.field(x * 0.19 + gx * 2.7, y * 0.27 + gy * 1.3, 0.55);
+        if (n > 0.68 - depth * 0.22 && hash(gx * 37 + x, gy * 29 + y) > 0.38) {
+          c.fillStyle = depth < 0.3 ? 'rgba(44,76,70,.20)' : 'rgba(15,30,32,.34)';
+          c.fillRect(x, y, 1, 1);
+        }
+      }
+    }
   }
 }
 
@@ -1161,4 +1188,434 @@ export function galleryTruss(c: Canvas) {
   }
   px(c, mx - 4, my - 22, darkwood[0], 10, 4);
   px(c, mx - 3, my - 22, chestnut[5], 8, 1);
+}
+
+// ---------------------------------------------------------------------------
+// A.6.6 · Cámara de Seshat. Piedra fría, humedad sólo en el zócalo y hierro
+// oscuro. Las piezas son originales y se dibujan por capas; ningún motivo
+// representa la Paleta, una cifra, una inscripción o una pista.
+// ---------------------------------------------------------------------------
+
+const cryptStone = ['#11161b', '#1c252c', '#2a353c', '#3a474c', '#4b5a5d', '#617073', '#7c8986', '#9ba59f'];
+const cryptIron = ['#0c1015', '#171d23', '#252d33', '#384148', '#515b60', '#6a7374'];
+
+function cryptDiamond(c: Canvas, cx: number, cy: number, hw: number, hh: number,
+  color: (x: number, y: number, d: number) => string) {
+  for (let y = Math.floor(cy - hh); y <= Math.ceil(cy + hh); y++) {
+    for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw); x++) {
+      const d = Math.abs(x + 0.5 - cx) / hw + Math.abs(y + 0.5 - cy) / hh;
+      if (d <= 1) px(c, x, y, color(x, y, d));
+    }
+  }
+}
+
+function cryptPrism(c: Canvas, cx: number, topY: number, hw: number, hh: number, thickness: number,
+  top: (x: number, y: number, d: number) => string, left: string, right: string, edge: string) {
+  // Caras verticales: se apilan de abajo arriba para que la losa superior
+  // tape las aristas interiores y el bloque tenga un apoyo continuo.
+  for (let k = thickness; k >= 1; k--) {
+    for (let y = Math.floor(topY + k - hh); y <= Math.ceil(topY + k + hh); y++) {
+      for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw); x++) {
+        const d = Math.abs(x + 0.5 - cx) / hw + Math.abs(y + 0.5 - topY - k) / hh;
+        if (d > 1) continue;
+        let color = x < cx - 2 ? left : right;
+        if (d > 0.91 || k === thickness) color = edge;
+        else if (k % 4 === 1 && Math.abs(x + 0.5 - cx) < hw && hash(x * 5 + k, Math.round(y) * 7) > 0.78) color = edge;
+        px(c, x, y, color);
+      }
+    }
+  }
+  cryptDiamond(c, cx, topY, hw, hh, top);
+  // Canto superior: un filo claro y otro oscuro para separar la losa del aire.
+  for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) {
+    const d = Math.abs(x + 0.5 - cx) / hw;
+    if (d > 1) continue;
+    const edgeY = Math.round(topY + hh * (1 - d));
+    px(c, x, edgeY, edge);
+    px(c, x, edgeY - 1, 'rgba(225,233,222,.24)');
+  }
+}
+
+/**
+ * Bóveda baja de la Cámara: cuatro plementos contenidos bajo nervios de
+ * piedra que convergen en un boss central. 900 × 520; se coloca en el mundo
+ * en (-450, -10) como capa de fondo, igual que las cerchas del Observatorio.
+ */
+export function cryptVault(c: Canvas) {
+  const ox = 450, oy = 10;
+  const pt = (gx: number, gy: number, lift: number) => ({
+    x: ox + (gx - gy) * 32,
+    y: oy + (gx + gy) * 16 - lift,
+  });
+  const A = { gx: 4.5, gy: 2.5, lift: 68 };
+  const B = { gx: 11.5, gy: 2.5, lift: 68 };
+  const C = { gx: 4.5, gy: 9.5, lift: 68 };
+  const D = { gx: 11.5, gy: 9.5, lift: 68 };
+  const boss = { gx: 8, gy: 6, lift: 82 };
+
+  // Plementos: masas muy tenues de piedra, nunca un techo opaco. Dejan leer
+  // el pavimento y dan la sensación de estar bajo una bóveda baja.
+  const web = (points: Array<{ gx: number; gy: number }>, alpha: number) => {
+    c.save();
+    c.globalAlpha = alpha;
+    c.fillStyle = '#1b252c';
+    c.beginPath();
+    points.forEach((p, i) => {
+      const q = pt(p.gx, p.gy, 70);
+      if (!i) c.moveTo(q.x, q.y); else c.lineTo(q.x, q.y);
+    });
+    c.closePath();
+    c.fill();
+    c.restore();
+  };
+  web([{ gx: 1, gy: 1 }, { gx: 14, gy: 1 }, { gx: 14, gy: 14 }, { gx: 1, gy: 14 }], 0.16);
+  web([A, boss, B], 0.055);
+  web([A, C, boss], 0.045);
+  web([B, boss, D], 0.045);
+  web([C, D, boss], 0.06);
+
+  // Arcos formeros del perímetro interior: marco oscuro que hace bajar la
+  // altura percibida sin ocultar el suelo.
+  const straight = (a: { gx: number; gy: number }, b: { gx: number; gy: number }) => {
+    const p = pt(a.gx, a.gy, 66), q = pt(b.gx, b.gy, 66);
+    const steps = Math.ceil(Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, x = Math.round(p.x + (q.x - p.x) * t), y = Math.round(p.y + (q.y - p.y) * t);
+      for (let k = 0; k < 7; k++) px(c, x, y + k, k === 0 ? '#27333b' : k < 3 ? '#1a242b' : k === 6 ? '#11171d' : 'rgba(13,18,23,.82)');
+      if (i % 26 === 0) px(c, x, y + 1, '#48565b', 2, 2);
+    }
+  };
+  straight({ gx: 1, gy: 1 }, { gx: 14, gy: 1 });
+  straight({ gx: 14, gy: 1 }, { gx: 14, gy: 14 });
+  straight({ gx: 14, gy: 14 }, { gx: 1, gy: 14 });
+  straight({ gx: 1, gy: 14 }, { gx: 1, gy: 1 });
+
+  const rib = (a: { gx: number; gy: number; lift: number }, b: { gx: number; gy: number; lift: number },
+    bulge: number, width = 6, joints = true) => {
+    const p0 = pt(a.gx, a.gy, a.lift);
+    const p2 = pt(b.gx, b.gy, b.lift);
+    const p1 = pt((a.gx + b.gx) / 2, (a.gy + b.gy) / 2, (a.lift + b.lift) / 2 + bulge);
+    const steps = Math.max(18, Math.ceil(Math.hypot(p2.x - p0.x, p2.y - p0.y) * 1.8));
+    const colors = ['#58696c', '#43555c', '#33464e', '#273740', '#1b2831', '#10181f', '#0b1118'];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, s = 1 - t;
+      const x = s * s * p0.x + 2 * s * t * p1.x + t * t * p2.x;
+      const y = s * s * p0.y + 2 * s * t * p1.y + t * t * p2.y;
+      for (let k = 0; k < width; k++) {
+        const chip = i % 13 < 4 && k === 0 ? colors[0] : colors[Math.min(colors.length - 1, k)];
+        px(c, Math.round(x), Math.round(y) + k, chip);
+      }
+      // Juntas cortadas en la piedra: pequeñas muescas transversales.
+      if (joints && i > 5 && i < steps - 5 && i % 11 === 0) {
+        const grain = materials.field(x * 0.21, y * 0.27, 0.4);
+        px(c, Math.round(x), Math.round(y) + 1, '#162129', 1, Math.max(2, width - 2));
+        if (grain > 0.64) px(c, Math.round(x) + 1, Math.round(y) + 1, '#708082');
+      }
+    }
+    // Arranque: ménsula de piedra donde el nervio entra en el soporte.
+    for (const q of [p0, p2]) {
+      cryptDiamond(c, Math.round(q.x), Math.round(q.y) + 3, 8, 4, (_x, _y, d) => d > 0.74 ? '#18222a' : '#637477');
+      px(c, Math.round(q.x) - 3, Math.round(q.y) - 1, '#77878a', 6, 1);
+    }
+    return { p0, p1, p2 };
+  };
+
+  // Arcos que apean en los cuatro soportes y nervios diagonales a la clave.
+  rib(A, B, 27, 8);
+  rib(A, C, 27, 8);
+  rib(C, D, 27, 8);
+  rib(B, D, 27, 8);
+  rib(A, boss, 11, 7);
+  rib(B, boss, 11, 7);
+  rib(C, boss, 11, 7);
+  rib(D, boss, 11, 7);
+  // Nervios cortos hasta los muros del norte y del oeste, y el eje bajo que
+  // recorre el tramo meridional hasta el muro del fondo.
+  rib(A, { gx: 1, gy: 2.5, lift: 65 }, 12, 5);
+  rib(B, { gx: 14, gy: 2.5, lift: 65 }, 12, 5);
+  rib(A, { gx: 4.5, gy: 1, lift: 64 }, 10, 5);
+  rib(B, { gx: 11.5, gy: 1, lift: 64 }, 10, 5);
+  rib(C, { gx: 1, gy: 9.5, lift: 65 }, 12, 5);
+  rib(D, { gx: 14, gy: 9.5, lift: 65 }, 12, 5);
+  rib(boss, { gx: 8, gy: 14.4, lift: 49 }, 19, 6);
+
+  // Clave central: anillo de piedra, sin letra, cifra ni signo.
+  const q = pt(boss.gx, boss.gy, boss.lift);
+  disc(c, q.x + 1, q.y + 3, 15, 9, 'rgba(9,13,18,.55)');
+  disc(c, q.x, q.y, 14, 8, '#1a232b');
+  disc(c, q.x, q.y - 1, 12, 6.5, '#627376');
+  disc(c, q.x, q.y - 1, 8.5, 4.3, '#34434a');
+  disc(c, q.x, q.y - 1, 5.5, 2.8, '#84918d');
+  disc(c, q.x, q.y - 1, 2.7, 1.3, '#4d5c61');
+}
+
+/** Soporte bajo con basa, fuste y capitel moldurado; apoyo en (40, 102). */
+export function cryptPier(c: Canvas, variant = 0) {
+  const cx = 40;
+  disc(c, cx + 1, 101, 29, 9, 'rgba(7,11,16,.55)');
+  // Basa escalonada y zócalo con una vedija de humedad.
+  cryptPrism(c, cx, 94, 29, 14, 7,
+    (x, _y, d) => d > 0.88 ? cryptStone[1] : hash(Math.round(x) + variant * 7, 94) > 0.6 ? cryptStone[3] : cryptStone[2],
+    cryptStone[2], cryptStone[1], cryptStone[0]);
+  cryptPrism(c, cx, 90, 24, 12, 5,
+    (x, _y, d) => d > 0.83 ? cryptStone[5] : hash(Math.round(x) + variant * 5, 90) > 0.55 ? cryptStone[5] : cryptStone[4],
+    cryptStone[3], cryptStone[1], cryptStone[0]);
+  for (const x of [-20, -16, 13, 18]) px(c, cx + x, 93, variant % 2 ? '#28443e' : '#243b39', 3, 2);
+
+  // Fuste octogonal de sillería fría.
+  for (let y = 46; y < 86; y++) {
+    for (let x = -10; x <= 10; x++) {
+      const edge = Math.abs(x) === 10 || y === 46 || y === 85;
+      let color = x < -3 ? cryptStone[5] : x < 3 ? cryptStone[4] : cryptStone[2];
+      if (x === 10) color = cryptStone[0];
+      if (x === -9) color = cryptStone[6];
+      if ((y - 46) % 11 === 0) color = cryptStone[1];
+      else if ((y - 46) % 11 === 1 && x < 7) color = cryptStone[5];
+      else if (!edge && materials.field((cx + x) * 0.24 + variant, y * 0.27, 0.45) > 0.61) color = shade(color);
+      px(c, cx + x, y, color);
+    }
+  }
+  // Collarino y capitel bajo: dos bandas, hojas muy simples y ábaco plano.
+  px(c, cx - 12, 45, cryptStone[0], 25, 3);
+  px(c, cx - 11, 44, cryptStone[6], 23, 2);
+  px(c, cx - 13, 42, cryptStone[1], 27, 3);
+  px(c, cx - 12, 41, cryptStone[5], 25, 1);
+  cryptPrism(c, cx, 37, 24, 12, 6,
+    (x, _y, d) => d > 0.86 ? cryptStone[6] : hash(Math.round(x) + variant * 3, 37) > 0.56 ? cryptStone[5] : cryptStone[4],
+    cryptStone[4], cryptStone[2], cryptStone[1]);
+  // Pequeñas incisiones geométricas de cantero, nunca un símbolo.
+  for (const dx of [-15, 15]) {
+    px(c, cx + dx, 38, cryptStone[2], 2, 3);
+    px(c, cx + dx + (dx > 0 ? -1 : 1), 39, cryptStone[6], 1, 2);
+  }
+  // Ábaco: la pieza que recibe el nervio de la bóveda.
+  cryptPrism(c, cx, 33, 27, 13, 4,
+    (x, _y, d) => d > 0.88 ? cryptStone[1] : (x + cx) % 9 === 0 ? cryptStone[5] : cryptStone[6],
+    cryptStone[5], cryptStone[3], cryptStone[1]);
+  px(c, cx - 15, 28, 'rgba(176,191,181,.42)', 12, 1);
+  px(c, cx + 8, 31, 'rgba(12,18,24,.6)', 18, 2);
+}
+
+/**
+ * Plinto central vacío de dos por dos losas (7–8, 5–6). 188 × 150; el ancla
+ * de apoyo es (94, 112). La losa superior queda limpia, sólo con polvo y un
+ * desconchón: no contiene objeto, señal ni inscripción.
+ */
+export function cryptDais(c: Canvas) {
+  const cx = 94;
+  disc(c, cx + 2, 112, 64, 17, 'rgba(6,10,15,.58)');
+  // Tres gradas bajas.
+  cryptPrism(c, cx, 102, 61, 30, 8,
+    (x, y, d) => {
+      if (d > 0.93) return cryptStone[1];
+      if (d > 0.85) return cryptStone[5];
+      return materials.field(x * 0.15 + 3, y * 0.31, 0.45) > 0.58 ? cryptStone[4] : cryptStone[3];
+    }, cryptStone[3], cryptStone[1], cryptStone[0]);
+  // Humedad del zócalo en las dos gradas bajas.
+  for (let i = 0; i < 46; i++) {
+    const x = cx - 52 + Math.floor(hash(i, 66) * 104);
+    const y = 105 + Math.floor(hash(i, 99) * 10);
+    if (Math.abs(x - cx) / 58 + Math.abs(y - 107) / 28 < 0.93) px(c, x, y, i % 3 ? 'rgba(32,62,55,.55)' : 'rgba(12,25,27,.65)');
+  }
+  cryptPrism(c, cx, 92, 54, 27, 6,
+    (x, y, d) => d > 0.93 ? cryptStone[1] : d > 0.86 ? cryptStone[6] : materials.field(x * 0.18, y * 0.26, 0.4) > 0.6 ? cryptStone[5] : cryptStone[4],
+    cryptStone[4], cryptStone[2], cryptStone[0]);
+  cryptPrism(c, cx, 83, 46, 23, 5,
+    (x, y, d) => d > 0.92 ? cryptStone[1] : d > 0.82 ? cryptStone[6] : materials.field(x * 0.13 + 7, y * 0.29, 0.4) > 0.61 ? cryptStone[5] : cryptStone[4],
+    cryptStone[5], cryptStone[3], cryptStone[1]);
+  // Cuerpo elevado. Deja un plano de apoyo amplio y legible bajo la losa.
+  cryptPrism(c, cx, 79, 34, 17, 15,
+    (x, y, d) => d > 0.9 ? cryptStone[1] : materials.field(x * 0.16 + 4, y * 0.35, 0.4) > 0.58 ? cryptStone[5] : cryptStone[4],
+    cryptStone[4], cryptStone[2], cryptStone[0]);
+  for (let y = 65; y < 77; y++) {
+    if (y % 6 === 0) px(c, cx - 33, y, cryptStone[1], 66, 1);
+    else if (y % 6 === 1) px(c, cx - 31, y, cryptStone[5], 50, 1);
+    if (y % 6 > 1 && (y * 7 + 3) % 13 === 0) px(c, cx + 16, y, cryptStone[1], 2, 2);
+  }
+  // Losa superior: rombo limpio, borde biselado y polvo acumulado en el centro.
+  cryptPrism(c, cx, 62, 40, 20, 5,
+    (x, y, d) => {
+      if (d > 0.96) return cryptStone[1];
+      if (d > 0.91) return cryptStone[6];
+      const dust = materials.field(x * 0.2 + 17, y * 0.43 + 8, 0.5);
+      if (dust > 0.65) return cryptStone[5];
+      return materials.field(x * 0.09, y * 0.33, 0.45) > 0.5 ? cryptStone[5] : cryptStone[4];
+    }, cryptStone[5], cryptStone[3], cryptStone[1]);
+  // Un desconchón y dos juntas: uso antiguo, sin dibujo ni mensaje.
+  px(c, cx - 13, 58, cryptStone[2], 5, 1);
+  px(c, cx - 11, 59, cryptStone[1], 3, 1);
+  px(c, cx + 14, 64, cryptStone[2], 4, 1);
+  px(c, cx + 16, 65, cryptStone[1], 2, 1);
+  for (let x = cx - 15; x <= cx + 15; x++) {
+    if ((x + 40) % 17 < 9) px(c, x, 63 + Math.round(Math.abs(x - cx) * 0.16), 'rgba(17,24,30,.25)');
+  }
+  // Una sola capa de polvo, sin mecha, vela, tela ni objeto sobre el plinto.
+  for (let i = 0; i < 18; i++) {
+    const x = cx - 22 + Math.floor(hash(i, 41) * 44);
+    const y = 58 + Math.floor(hash(i, 73) * 8);
+    px(c, x, y, 'rgba(164,178,168,.28)');
+  }
+}
+
+/**
+ * Arco bajo de piedra del hueco de la escalera, en (3,10). 68 × 116, apoyo
+ * en (34, 102). Las dovelas alternan luz y sombra, sin clave figurada.
+ */
+export function cryptLowArch(c: Canvas) {
+  disc(c, 34, 104, 29, 7, 'rgba(7,11,16,.42)');
+  // Jambas de sillería.
+  for (const side of [-1, 1]) {
+    for (let y = 40; y <= 102; y++) {
+      for (let u = 0; u < 11; u++) {
+        const x = 34 + side * (22 + u) - (side > 0 ? 0 : 0);
+        if (x < 2 || x > 65) continue;
+        let color = side < 0 ? cryptStone[5] : cryptStone[4];
+        if (u === 0) color = side < 0 ? cryptStone[6] : cryptStone[5];
+        if (u === 10) color = side < 0 ? cryptStone[3] : cryptStone[1];
+        if ((y - 40) % 13 === 0) color = cryptStone[1];
+        else if ((y - 40) % 13 === 1) color = side < 0 ? cryptStone[6] : cryptStone[5];
+        else if (hash(x, y) > 0.83) color = side < 0 ? cryptStone[4] : cryptStone[2];
+        if (y > 91 && hash(x + 9, y * 3) > 0.45) color = side < 0 ? '#29413e' : '#1d302f';
+        px(c, x, y, color);
+      }
+    }
+    // Basa y imposta.
+    px(c, 34 + side * 27 - 4, 101, cryptStone[0], 9, 4);
+    px(c, 34 + side * 27 - 3, 100, cryptStone[5], 7, 2);
+    px(c, 34 + side * 27 - 3, 40, cryptStone[1], 7, 2);
+    px(c, 34 + side * 27 - 2, 39, cryptStone[5], 5, 1);
+  }
+  // Arco rebajado de dovelas: clave plana y dos roscas.
+  for (let x = 11; x <= 56; x++) {
+    const u = Math.abs(x - 33.5) / 23;
+    const top = Math.round(33 + u * u * 9);
+    for (let y = top; y < top + 11; y++) {
+      let color = y === top ? cryptStone[6] : y === top + 1 ? cryptStone[5] : y === top + 10 ? cryptStone[0] : cryptStone[4];
+      if (y > top + 1 && y < top + 10) {
+        color = (x - 11) % 8 < 3 ? cryptStone[5] : cryptStone[3];
+        if (Math.abs(x - 33.5) < 4) color = cryptStone[5];
+      }
+      px(c, x, y, color);
+    }
+  }
+  px(c, 31, 30, cryptStone[1], 6, 3);
+  px(c, 32, 29, cryptStone[6], 4, 1);
+  // Sombra de paso en el umbral; no añade hueco ni puerta.
+  px(c, 24, 103, 'rgba(7,11,16,.35)', 20, 3);
+}
+
+/**
+ * Tramo interior de peldaños de piedra que sube hacia el este, hasta la
+ * cancela de la pared x5. 168 × 150; apoyo en (84, 120). El peldaño más bajo
+ * nace junto a la llegada (3.5 · 13.5) y no tapa el arco de salida.
+ */
+export function cryptStairs(c: Canvas) {
+  disc(c, 88, 118, 55, 15, 'rgba(6,10,15,.5)');
+  for (let i = 0; i < 7; i++) {
+    const cx = 42 + i * 15;
+    const cy = 109 - i * 9;
+    // Contrahuella y sombra del peldaño.
+    cryptPrism(c, cx, cy, 26, 16, 8,
+      (x, y, d) => {
+        if (d > 0.9) return cryptStone[1];
+        const n = materials.field(x * 0.2 + i, y * 0.32, 0.45);
+        return n > 0.62 ? cryptStone[6] : i % 2 ? cryptStone[5] : cryptStone[4];
+      }, cryptStone[4], cryptStone[2], cryptStone[0]);
+    // Canto gastado por el paso, más claro en la mitad central.
+    for (let u = -20; u <= 20; u++) {
+      if ((u + 30) % 7 === 0) continue;
+      px(c, cx + u, cy + Math.round(16 - Math.abs(u) * 16 / 26) - 1, 'rgba(165,179,174,.30)');
+    }
+    if (i === 0) px(c, cx - 12, cy + 1, 'rgba(39,72,63,.5)', 8, 2);
+  }
+  // Losa baja de llegada, continua con el pavimento procedural.
+  cryptDiamond(c, 20, 118, 22, 12, (_x, _y, d) => d > 0.91 ? cryptStone[1] : (d > 0.85 ? cryptStone[4] : cryptStone[3]));
+}
+
+/**
+ * Cancela de hierro cerrada al fondo del tramo. 72 × 116; el ancla de apoyo
+ * es (36, 108). Es arte inerte y no tiene interacción ni colisión propias.
+ */
+export function cryptGate(c: Canvas) {
+  // Arco de piedra que cobija la reja.
+  for (let y = 14; y <= 108; y++) {
+    const inset = y < 36 ? Math.round((36 - y) * 0.82) : 0;
+    for (let x = 6 + inset; x <= 65 - inset; x++) {
+      if (x >= 17 && x <= 54 && y >= 36) continue;
+      if (y > 34 && y < 39 && x > 13 && x < 58) continue;
+      let col = cryptStone[3];
+      if (y < 36) col = (x + y) % 7 < 3 ? cryptStone[5] : cryptStone[4];
+      else if (x < 17) col = x < 10 ? cryptStone[5] : cryptStone[3];
+      else col = x > 57 ? cryptStone[2] : cryptStone[4];
+      if ((y - 36) % 14 === 0) col = cryptStone[1];
+      px(c, x, y, col);
+    }
+  }
+  // Fondo de oscuridad de la caja; el enlace sigue sellado.
+  for (let y = 37; y < 108; y++) {
+    for (let x = 17; x <= 54; x++) {
+      const archTop = 36 + Math.round(Math.pow(Math.abs(x - 35.5) / 18.5, 2) * 14);
+      if (y < archTop) continue;
+      px(c, x, y, y < 54 ? '#080c11' : y < 78 ? '#0d1319' : '#121a20');
+    }
+  }
+  // Hoja de cancela: dos paños, barrotes, travesaños y bisagras.
+  for (const bx of [23, 29, 35, 41, 47, 53]) {
+    const top = 43 + Math.max(0, Math.abs(bx - 35.5) * 0.5);
+    for (let y = Math.round(top); y < 108; y++) {
+      px(c, bx, y, cryptIron[2], 2, 1);
+      px(c, bx, y, y % 17 === 0 ? cryptIron[4] : cryptIron[3], 1, 1);
+      if (y === 68 || y === 92) px(c, bx - 1, y, cryptIron[1], 3, 2);
+    }
+  }
+  for (const y of [63, 88, 104]) {
+    px(c, 18, y, cryptIron[1], 36, 3);
+    px(c, 18, y, cryptIron[3], 36, 1);
+    for (let x = 20; x < 54; x += 8) px(c, x, y + 1, cryptIron[5], 1, 1);
+  }
+  px(c, 35, 62, cryptIron[0], 3, 48);
+  px(c, 36, 64, cryptIron[2], 1, 44);
+  for (const y of [58, 82, 102]) {
+    px(c, 17, y, cryptIron[1], 5, 2);
+    px(c, 18, y, cryptIron[4], 2, 1);
+    px(c, 50, y, cryptIron[1], 5, 2);
+    px(c, 51, y, cryptIron[3], 2, 1);
+  }
+  // Aldaba sencilla en la hoja izquierda, sin resplandor.
+  for (let a = 0; a < 360; a += 4) {
+    const rad = a * Math.PI / 180;
+    px(c, 30 + Math.cos(rad) * 4, 78 + Math.sin(rad) * 4, a % 40 === 0 ? cryptIron[4] : cryptIron[2]);
+  }
+  px(c, 28, 75, cryptIron[3], 4, 2);
+}
+
+/** Pestillo interior de hierro, atornillado al sillar; 42 × 42. */
+export function cryptLatch(c: Canvas) {
+  disc(c, 21, 22, 18, 10, 'rgba(9,12,17,.58)');
+  // Placa de hierro y sus cuatro pernos.
+  for (let y = 10; y <= 34; y++) {
+    for (let x = 5; x <= 36; x++) {
+      const d = Math.abs(x - 20.5) / 16 + Math.abs(y - 22) / 12;
+      if (d > 1) continue;
+      let col = d > 0.86 ? cryptIron[1] : y < 17 ? cryptIron[4] : y < 25 ? cryptIron[3] : cryptIron[2];
+      if (d < 0.82 && hash(x, y + 19) > 0.86) col = cryptIron[1];
+      px(c, x, y, col);
+    }
+  }
+  for (const [x, y] of [[9, 15], [32, 15], [9, 29], [32, 29]]) {
+    px(c, x, y, cryptIron[0], 3, 3);
+    px(c, x, y, cryptIron[4], 1, 1);
+  }
+  // Corredera horizontal, guía y anilla de retorno.
+  px(c, 9, 20, cryptIron[0], 25, 6);
+  px(c, 10, 21, cryptIron[4], 23, 2);
+  px(c, 10, 24, cryptIron[2], 23, 1);
+  px(c, 4, 19, cryptIron[1], 8, 8);
+  px(c, 5, 20, cryptIron[3], 6, 2);
+  px(c, 28, 19, cryptIron[1], 6, 8);
+  px(c, 29, 20, cryptIron[4], 4, 1);
+  for (let a = 0; a < 360; a += 5) {
+    const rad = a * Math.PI / 180;
+    px(c, 31 + Math.cos(rad) * 5, 30 + Math.sin(rad) * 5, a % 45 === 0 ? cryptIron[4] : cryptIron[2]);
+  }
 }

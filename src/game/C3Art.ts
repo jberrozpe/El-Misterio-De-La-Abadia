@@ -93,7 +93,8 @@ export class C3Art {
 
   pavement(x: number, y: number, code: string, fallback: string) {
     if (this.floor.style === 'tower') {
-      const finish: tower.TowerFinish = this.floor.id === 5 ? 'obs' : this.floor.id === 4 ? 'aula' : 'base';
+      const finish: tower.TowerFinish = this.floor.id === 6 ? 'crypt'
+        : this.floor.id === 5 ? 'obs' : this.floor.id === 4 ? 'aula' : 'base';
       return this.texture(`twfloor_${finish}_${x}_${y}`, 64, 36,
         (c) => tower.towerFloor(c, x, y, finish));
     }
@@ -139,7 +140,7 @@ export class C3Art {
     // A.6.5 · La Torre y su Galería de enlace reciben su propio acabado
     // procedural (coordenadas del mundo) sobre la misma geometría de C3.
     const towerFinish: tower.TowerFinish | null = this.floor.style === 'tower'
-      ? (this.floor.id === 5 ? 'obs' : this.floor.id === 4 ? 'aula' : 'base')
+      ? (this.floor.id === 6 ? 'crypt' : this.floor.id === 5 ? 'obs' : this.floor.id === 4 ? 'aula' : 'base')
       : (this.floor.id === 0 && x >= 70 && x <= 74 && y >= 9 && y <= 31) ? 'gallery' : null;
     const key = (height: number) =>
       towerFinish
@@ -286,7 +287,7 @@ export class C3Art {
       }
       return;
     }
-    if (this.floor.style === 'tower' && (this.floor.id === 4 || this.floor.id === 5)) {
+    if (this.floor.style === 'tower' && (this.floor.id === 4 || this.floor.id === 5 || this.floor.id === 6)) {
       // A.6.5 · Aula y Observatorio: mesas de castaño y de piedra, estante sur
       // y los dos tramos de la escalera mayor con su medallón solar tallado.
       if (this.floor.id === 4) {
@@ -295,7 +296,7 @@ export class C3Art {
             (c) => tower.readingTable(c, x, y))).setOrigin(0.5, 64 / 88);
           return;
         }
-      } else {
+      } else if (this.floor.id === 5) {
         if (code === 'T') {
           if (x === 8 && y === 9) {
             // Mesa de las horas: una sola pieza de piedra de dos losas.
@@ -311,6 +312,27 @@ export class C3Art {
         }
         if (code === 'H') {
           sprite.setTexture(this.texture('torre_estante_sur', 72, 92, tower.southShelf)).setOrigin(0.5, 76 / 92);
+          return;
+        }
+      } else {
+        // A.6.6 · Soportes y plinto central vacío de la Cámara. Las cuatro
+        // losas del plinto se dibujan como una sola pieza de piedra.
+        if (code === 'V') {
+          const central = x >= 7 && x <= 8 && y >= 5 && y <= 6;
+          if (central) {
+            if (x === 8 && y === 6) {
+              sprite.setTexture(this.texture('camara_plinto', 188, 150, tower.cryptDais))
+                .setOrigin(94 / 188, 112 / 150)
+                .setPosition(sprite.x, sprite.y - 16)
+                .setDepth(isoDepth(8, 6, 10));
+            } else {
+              sprite.setTexture(this.texture('camara_plinto_hueco', 2, 2, () => undefined)).setVisible(false);
+            }
+          } else {
+            const variant = (x > 7 ? 1 : 0) + (y > 5 ? 2 : 0);
+            sprite.setTexture(this.texture('camara_pier_' + variant, 80, 118,
+              (c) => tower.cryptPier(c, variant))).setOrigin(40 / 80, 102 / 118);
+          }
           return;
         }
       }
@@ -679,6 +701,10 @@ export class C3Art {
       // Al pisar el rellano, los paños de la caja bajan y dejan ver la altura.
       this.openLandingWalls();
     }
+    if (this.floor.id === 6) {
+      this.decorateCrypt(objects);
+      return;
+    }
     if (this.floor.id !== 5) return;
     // Cerchas de castaño: una sola capa de techo, por detrás de muros y muebles.
     const roof = this.texture('torre_techo_cerchas', 900, 424, tower.observatoryRoof);
@@ -694,6 +720,42 @@ export class C3Art {
     objects.push(this.scene.add.image(-16, 298,
       this.texture('torre_oculo_charco', 150, 76, (c) => tower.coldPool(c, 73, 35)))
       .setOrigin(0.5, 0.5).setDepth(-1680));
+  }
+
+  // A.6.6 · Cámara de Seshat: bóveda baja, nervios, arco de salida de la
+  // escalera, peldaños, cancela y pestillo mural. Todo es arte inerte; las
+  // escaleras y los pestillos activos siguen fuera de A.6.6.
+  private decorateCrypt(objects: Image[]) {
+    const vault = this.texture('camara_boveda', 900, 520, tower.cryptVault);
+    objects.push(this.scene.add.image(-450, -10, vault).setOrigin(0, 0).setDepth(-1600));
+
+    const archPos = gridToIso(3.5, 10.5);
+    objects.push(this.scene.add.image(archPos.x, archPos.y,
+      this.texture('camara_arco_bajo', 68, 116, tower.cryptLowArch))
+      .setOrigin(0.5, 102 / 116).setDepth(isoDepth(3.5, 10.5, 13)));
+
+    const stairPos = gridToIso(3.4, 13.6);
+    objects.push(this.scene.add.image(stairPos.x, stairPos.y,
+      this.texture('camara_peldanos', 168, 150, tower.cryptStairs))
+      .setOrigin(84 / 168, 120 / 150).setDepth(-1482));
+
+    const gate = this.scene.add.image(gridToIso(5.5, 13.5).x, gridToIso(5.5, 13.5).y,
+      this.texture('camara_cancela', 72, 116, tower.cryptGate))
+      .setOrigin(0.5, 108 / 116).setDepth(isoDepth(5.5, 13.5, 18));
+    objects.push(gate);
+    this.mount(gate, 5, 13);
+
+    const latch = this.scene.add.image(gridToIso(5.42, 12.15).x, gridToIso(5.42, 12.15).y,
+      this.texture('camara_pestillo', 42, 42, tower.cryptLatch))
+      .setOrigin(0.5, 0.5).setDepth(isoDepth(5.42, 12.15, 18));
+    objects.push(latch);
+    this.mount(latch, 5, 12);
+
+    // La escalera comparte los paños exteriores que ya bajan en la Cámara,
+    // pero no retira el muro interior x5 que sostiene cancela y pestillo.
+    const chamber = this.floor.zones.find((zone) => zone.id === 'torre_camara_seshat');
+    const stairs = this.floor.zones.find((zone) => zone.id === 'torre_escalera_secreta');
+    if (chamber && stairs) this.fronts.set(stairs, [...(this.fronts.get(chamber) ?? [])]);
   }
 
   // Galería de enlace: arcos abiertos al otoño al poniente, lancetas al este y

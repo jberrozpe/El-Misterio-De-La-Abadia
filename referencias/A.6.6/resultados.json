@@ -1,0 +1,3150 @@
+{
+  "milestone": "A.6.6",
+  "date": "2026-12-17T18:56:44.908Z",
+  "finishedAt": "2026-12-17T18:58:01.917Z",
+  "node": "v24.22.3",
+  "browser": "159.0.8154.59",
+  "viewport": "1366x768 + 1920x1080 + 2560x1440",
+  "baseUrl": "http://127.0.0.1:5174",
+  "baselineCommit": "39abffb",
+  "total": 36,
+  "passed": 36,
+  "checks": [
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "C3 tiene siete plantas: 0–2 abadía, 3–5 alturas de la Torre y 6 la Cámara",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "Cámara: Torre · Cámara de Seshat, 16×16, origen (74,2), elevación −1, torre/tower",
+      "ok": true,
+      "detail": {
+        "name": "Torre · Cámara de Seshat",
+        "size": [
+          16,
+          16
+        ],
+        "origin": [
+          74,
+          2
+        ]
+      }
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "Envolvente x74–89 / y2–17 inscrita en x73–90 / y1–18; anillo exterior cerrado e interior x1–14 / y1–14",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "Zonas torre_camara_seshat y torre_escalera_secreta; caja suroeste, arco único en (3,10), 4 soportes y plinto 2×2",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "Enlaces reservados fuera de stairs: torre_escalera_secreta_bajar/subir, boca (3.5 · 16.5), llegada (2.5 · 13.5), estado sealed",
+      "ok": true,
+      "detail": [
+        {
+          "id": "torre_escalera_secreta_bajar",
+          "label": "Descender a la Cámara de Seshat",
+          "fromFloor": 5,
+          "fromGx": 3.5,
+          "fromGy": 16.5,
+          "toFloor": 6,
+          "toGx": 2.5,
+          "toGy": 13.5,
+          "kind": "stairs",
+          "direction": "down",
+          "state": "sealed"
+        },
+        {
+          "id": "torre_escalera_secreta_subir",
+          "label": "Volver al Observatorio",
+          "fromFloor": 6,
+          "fromGx": 2.5,
+          "fromGy": 13.5,
+          "toFloor": 5,
+          "toGx": 3.5,
+          "toGy": 16.5,
+          "kind": "stairs",
+          "direction": "up",
+          "state": "sealed"
+        }
+      ]
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "F1: único punto de entrada de pruebas torre_camara_seshat (8.5 · 8.5); sin point de escalera ni puertas ni readables",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "M2, mapa original, rutas, enlaces y reparto anteriores son idénticos a la base 39abffb",
+      "ok": true,
+      "detail": {
+        "route": "e0b52b90f21cba2e"
+      }
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "Solo la planta 6 recibe tres luminarias propias; las luces de 3–5 no cambian",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "Accesos nuevos con la regla ordinaria de la Torre; las seis franjas previas no cambian",
+      "ok": true
+    },
+    {
+      "group": "1 · Datos, sello y conservación",
+      "name": "M2 conserva barrera, 14 monjes, 84 franjas, 165 puntos, 35 técnicos y las dos únicas fuentes de la Torre",
+      "ok": true
+    },
+    {
+      "group": "2 · F1, siete plantas y estancia en pruebas",
+      "name": "F1 genera siete botones de planta y sólo añade torre_camara_seshat a las entradas de pruebas",
+      "ok": true,
+      "detail": {
+        "buttons": 7,
+        "ids": [
+          "btn-floor-0",
+          "btn-floor-1",
+          "btn-floor-2",
+          "btn-floor-3",
+          "btn-floor-4",
+          "btn-floor-5",
+          "btn-floor-6"
+        ],
+        "options": [
+          "",
+          "exterior",
+          "claustro",
+          "cementerio",
+          "iglesia",
+          "scriptorium",
+          "galeria_baja",
+          "huerto",
+          "jardin",
+          "sacristia",
+          "capilla",
+          "comedor",
+          "enfermeria",
+          "caballerizas",
+          "almacenes",
+          "botica",
+          "patio",
+          "sala_capitular",
+          "despensa",
+          "cocina",
+          "pasaje_oriental",
+          "sala_huespedes",
+          "escalera_baja",
+          "celda_inquisidor",
+          "celda_cardenal",
+          "paso_de_servicio",
+          "calabozo",
+          "galeria_enlace",
+          "dormitorio",
+          "roperia",
+          "escalera_alta",
+          "escalera_de_servicio",
+          "celda_hortelano",
+          "celda_jardinero",
+          "celda_cocinero",
+          "celda_monaguillo",
+          "celda_iluminador",
+          "celda_boticario",
+          "celda_copista",
+          "celda_celador",
+          "celda_prior",
+          "celda",
+          "mirador_1",
+          "galeria_del_coro",
+          "escalera_coro",
+          "despacho",
+          "coro",
+          "celda_novicio_2",
+          "celda_novicio_1",
+          "celda_organista",
+          "mirador_2",
+          "torre_vestibulo",
+          "torre_archivo",
+          "aula_lectura",
+          "torre_observatorio",
+          "torre_camara_seshat"
+        ],
+        "names": [
+          "Abadía · Baja",
+          "Abadía · 1ª",
+          "Abadía · Coro",
+          "Torre · Planta baja",
+          "Torre · Aula de lectura",
+          "Observatorio",
+          "Cámara de Seshat"
+        ]
+      }
+    },
+    {
+      "group": "2 · F1, siete plantas y estancia en pruebas",
+      "name": "F1 cambia a las siete plantas; la 6 aterriza en torre_camara_seshat (8.5 · 8.5)",
+      "ok": true,
+      "detail": [
+        {
+          "id": 0,
+          "floor": 0,
+          "gx": 45.5,
+          "gy": 21.5,
+          "zone": "claustro",
+          "zoom": 3,
+          "level": 1
+        },
+        {
+          "id": 1,
+          "floor": 1,
+          "gx": 45.5,
+          "gy": 9.5,
+          "zone": "dormitorio",
+          "zoom": 3,
+          "level": 1
+        },
+        {
+          "id": 2,
+          "floor": 2,
+          "gx": 33.5,
+          "gy": 9.5,
+          "zone": "galeria_del_coro",
+          "zoom": 3,
+          "level": 1
+        },
+        {
+          "id": 3,
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "zoom": 3,
+          "level": 1
+        },
+        {
+          "id": 4,
+          "floor": 4,
+          "gx": 8.5,
+          "gy": 12.5,
+          "zone": "aula_lectura",
+          "zoom": 3,
+          "level": 1
+        },
+        {
+          "id": 5,
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 12.5,
+          "zone": "torre_observatorio",
+          "zoom": 3,
+          "level": 1
+        },
+        {
+          "id": 6,
+          "floor": 6,
+          "gx": 8.5,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        }
+      ]
+    },
+    {
+      "group": "3 · Recorrido real, colisiones, cámara y clic",
+      "name": "Colisiones reales: plinto por sus cuatro lados, soporte, muro de la escalera y muro sur detienen a Álvar",
+      "ok": true,
+      "detail": {
+        "plintoNorte": {
+          "floor": 6,
+          "gx": 8.5,
+          "gy": 7.27,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        },
+        "plintoOeste": {
+          "floor": 6,
+          "gx": 6.73,
+          "gy": 6.5,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        },
+        "plintoSur": {
+          "floor": 6,
+          "gx": 8.5,
+          "gy": 4.73,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        },
+        "plintoEste": {
+          "floor": 6,
+          "gx": 9.27,
+          "gy": 6.5,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        },
+        "soporte": {
+          "floor": 6,
+          "gx": 3.73,
+          "gy": 2.5,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        },
+        "sillar": {
+          "floor": 6,
+          "gx": 6.27,
+          "gy": 13.5,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        },
+        "muroSur": {
+          "floor": 6,
+          "gx": 13.5,
+          "gy": 14.73,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        }
+      }
+    },
+    {
+      "group": "3 · Recorrido real, colisiones, cámara y clic",
+      "name": "La cámara mantiene el centro y el sprite su apoyo durante la marcha por la Cámara",
+      "ok": true,
+      "detail": {
+        "maxCam": 0,
+        "maxSupport": 0.4924479999999676,
+        "samples": 22
+      }
+    },
+    {
+      "group": "3 · Recorrido real, colisiones, cámara y clic",
+      "name": "Clic real sobre la losa visible (6,8): Álvar camina hasta ella",
+      "ok": true,
+      "detail": {
+        "clickPoint": {
+          "sx": 491,
+          "sy": 324
+        },
+        "clickAfter": {
+          "floor": 6,
+          "gx": 6.564,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "zoom": 3,
+          "level": 1
+        }
+      }
+    },
+    {
+      "group": "3 · Recorrido real, colisiones, cámara y clic",
+      "name": "El recorrido con teclado alcanza la escalera interior por el único arco, sin salir de la planta 6",
+      "ok": true,
+      "detail": {
+        "floor": 6,
+        "gx": 2.517,
+        "gy": 13.48,
+        "zone": "torre_escalera_secreta",
+        "zoom": 3,
+        "level": 1
+      }
+    },
+    {
+      "group": "3 · Recorrido real, colisiones, cámara y clic",
+      "name": "Escalera, cancela y pestillo existen como arte inerte: E no interactúa, no hay puerta ni cambio de planta",
+      "ok": true,
+      "detail": {
+        "stairUi": {
+          "nearby": null,
+          "cancela": true,
+          "pestillo": true,
+          "peldanos": true,
+          "floor": 6,
+          "doors": 0,
+          "groupsOnFloor": 0
+        },
+        "stairAfterE": {
+          "floor": 6,
+          "gx": 2.517,
+          "gy": 13.48,
+          "zone": "torre_escalera_secreta",
+          "zoom": 3,
+          "level": 1
+        }
+      }
+    },
+    {
+      "group": "4 · Orden de dibujo y recortes",
+      "name": "Las piezas de la Cámara se ordenan por pie: plinto 1512, soporte 1 1412, soporte 3 2112",
+      "ok": true,
+      "detail": [
+        {
+          "key": "c3_camara_pier_0",
+          "depth": 712,
+          "x": 64,
+          "y": 112
+        },
+        {
+          "key": "c3_camara_pier_1",
+          "depth": 1412,
+          "x": 288,
+          "y": 224
+        },
+        {
+          "key": "c3_camara_plinto_hueco",
+          "depth": 1312,
+          "x": 64,
+          "y": 208
+        },
+        {
+          "key": "c3_camara_plinto_hueco",
+          "depth": 1412,
+          "x": 96,
+          "y": 224
+        },
+        {
+          "key": "c3_camara_plinto_hueco",
+          "depth": 1412,
+          "x": 32,
+          "y": 224
+        },
+        {
+          "key": "c3_camara_plinto",
+          "depth": 1512,
+          "x": 64,
+          "y": 224
+        },
+        {
+          "key": "c3_camara_pier_2",
+          "depth": 1412,
+          "x": -160,
+          "y": 224
+        },
+        {
+          "key": "c3_camara_pier_3",
+          "depth": 2112,
+          "x": 64,
+          "y": 336
+        },
+        {
+          "key": "c3_camara_arco_bajo",
+          "depth": 1413,
+          "x": -224,
+          "y": 224
+        },
+        {
+          "key": "c3_camara_cancela",
+          "depth": 1918,
+          "x": -256,
+          "y": 304
+        },
+        {
+          "key": "c3_camara_pestillo",
+          "depth": 1775,
+          "x": -215.36,
+          "y": 281.12
+        }
+      ]
+    },
+    {
+      "group": "4 · Orden de dibujo y recortes",
+      "name": "Tras el plinto central y un soporte el recorte actúa; al salir se restaura la textura y el alfa 1",
+      "ok": true,
+      "detail": {
+        "active": [
+          "c3_camara_plinto"
+        ],
+        "daisAfter": true,
+        "pierDuring": [
+          "c3_camara_pier_0"
+        ],
+        "pierAfter": true
+      }
+    },
+    {
+      "group": "4 · Orden de dibujo y recortes",
+      "name": "Tras un sillar interior el recorte alcanza el muro de piedra y al volver se restituye por completo",
+      "ok": true,
+      "detail": {
+        "duringCount": 8,
+        "restoredCount": 5
+      }
+    },
+    {
+      "group": "5 · Sello del Observatorio y textos",
+      "name": "El estante sur sigue en (3,16): sin E, sin destello, sin modal, sin pista y sin enlace a la planta 6",
+      "ok": true,
+      "detail": {
+        "shelfBefore": {
+          "shelfTile": "H",
+          "doors": 0,
+          "readables": null,
+          "shelf": true,
+          "markers": 0
+        },
+        "shelfNear": {
+          "nearby": null
+        },
+        "shelfAfter": {
+          "floor": 5,
+          "modal": false,
+          "nearby": null,
+          "clues": []
+        }
+      }
+    },
+    {
+      "group": "5 · Sello del Observatorio y textos",
+      "name": "Ninguna interfaz normal nombra el acceso; F1 está plegado y desde la planta 5 sólo se baja al Aula",
+      "ok": true,
+      "detail": {
+        "fromFive": [
+          "torre_escalera_alta_bajar->4"
+        ],
+        "debugOpen": false
+      }
+    },
+    {
+      "group": "6 · Luz, percepción y seis franjas",
+      "name": "A Completas las plantas 3–5 conservan exactamente 70/136, 50/182 y 34/200 celdas en luz/sombra",
+      "ok": true,
+      "detail": [
+        {
+          "floor": 3,
+          "lit": 70,
+          "dark": 136,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 4,
+          "lit": 50,
+          "dark": 182,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 5,
+          "lit": 34,
+          "dark": 200,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        }
+      ]
+    },
+    {
+      "group": "6 · Luz, percepción y seis franjas",
+      "name": "La planta 6 tiene luz y sombra propias y en las cuatro plantas el alcance nocturno sigue 4,5 / 2",
+      "ok": true,
+      "detail": {
+        "floor6": {
+          "floor": 6,
+          "lit": 34,
+          "dark": 146,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        "alert": {
+          "seen": true,
+          "state": "ALERTA",
+          "meter": 1
+        }
+      }
+    },
+    {
+      "group": "6 · Luz, percepción y seis franjas",
+      "name": "Las seis franjas se capturan en la Cámara con la misma cámara y zoom 3×",
+      "ok": true,
+      "detail": [
+        {
+          "index": 0,
+          "id": "laudes",
+          "file": "luz-01-laudes-camara-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 1,
+          "id": "tercia",
+          "file": "luz-02-tercia-camara-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 2,
+          "id": "sexta",
+          "file": "luz-03-sexta-camara-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 3,
+          "id": "visperas",
+          "file": "luz-04-visperas-camara-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 4,
+          "id": "completas",
+          "file": "luz-05-completas-camara-1366.png",
+          "zoom": 3
+        },
+        {
+          "index": 5,
+          "id": "maitines",
+          "file": "luz-06-maitines-camara-1366.png",
+          "zoom": 3
+        }
+      ]
+    },
+    {
+      "group": "6 · Luz, percepción y seis franjas",
+      "name": "La Cámara se lee con y sin candil en Sexta y Maitines",
+      "ok": true,
+      "detail": {
+        "on": true,
+        "slot": "maitines"
+      }
+    },
+    {
+      "group": "7 · Guardado y recarga real",
+      "name": "Guardar en camara: versión 2, layout c3-v1, revisión a65-v1 compatible",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rawHash": 13160,
+        "rev": "a65-v1",
+        "version": 2,
+        "layout": "c3-v1",
+        "saved": {
+          "floor": 6,
+          "gx": 6.5,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.5,
+          "lantern": true,
+          "clues": []
+        }
+      }
+    },
+    {
+      "group": "7 · Guardado y recarga real",
+      "name": "Recarga real en camara: planta, posición, zona, llaves, vigor, sospecha, reloj, candil y ranura intacta",
+      "ok": true,
+      "detail": {
+        "before": {
+          "floor": 6,
+          "gx": 6.5,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.5,
+          "lantern": true,
+          "clues": []
+        },
+        "after": {
+          "floor": 6,
+          "gx": 6.5,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.58,
+          "lantern": true,
+          "monks": 14,
+          "rawSame": false,
+          "rawExact": true
+        }
+      }
+    },
+    {
+      "group": "7 · Guardado y recarga real",
+      "name": "Guardar en observatorio: versión 2, layout c3-v1, revisión a65-v1 compatible",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rawHash": 13161,
+        "rev": "a65-v1",
+        "version": 2,
+        "layout": "c3-v1",
+        "saved": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.5,
+          "lantern": true,
+          "clues": []
+        }
+      }
+    },
+    {
+      "group": "7 · Guardado y recarga real",
+      "name": "Recarga real en observatorio: planta, posición, zona, llaves, vigor, sospecha, reloj, candil y ranura intacta",
+      "ok": true,
+      "detail": {
+        "before": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.5,
+          "lantern": true,
+          "clues": []
+        },
+        "after": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.55,
+          "lantern": true,
+          "monks": 14,
+          "rawSame": false,
+          "rawExact": true
+        }
+      }
+    },
+    {
+      "group": "7 · Guardado y recarga real",
+      "name": "Una partida a65-v1 anterior carga en Observatorio sin reescribir la ranura ni desplazar su índice técnico",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "floor": 5,
+        "zone": "torre_observatorio",
+        "idx": 23,
+        "rawSame": true,
+        "rawHash": true
+      }
+    },
+    {
+      "group": "7 · Guardado y recarga real",
+      "name": "La sesión principal de Chrome no registra errores de página ni de consola",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "group": "8 · Resoluciones, zooms y rótulos",
+      "name": "A 1366 × 768 la Cámara cubre 2×, 3×, 4× sin rótulos de depuración",
+      "ok": true,
+      "detail": {
+        "list": [
+          {
+            "level": 0,
+            "file": "camara-1366x768-nivel1-2x.png",
+            "actual": {
+              "zoom": 2,
+              "width": 1366,
+              "height": 768,
+              "level": 0
+            }
+          },
+          {
+            "level": 1,
+            "file": "camara-1366x768-nivel2-3x.png",
+            "actual": {
+              "zoom": 3,
+              "width": 1366,
+              "height": 768,
+              "level": 1
+            }
+          },
+          {
+            "level": 2,
+            "file": "camara-1366x768-nivel3-4x.png",
+            "actual": {
+              "zoom": 4,
+              "width": 1366,
+              "height": 768,
+              "level": 2
+            }
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "group": "8 · Resoluciones, zooms y rótulos",
+      "name": "A 1920 × 1080 la Cámara cubre 3×, 4×, 6× sin rótulos de depuración",
+      "ok": true,
+      "detail": {
+        "list": [
+          {
+            "level": 0,
+            "file": "camara-1920x1080-nivel1-3x.png",
+            "actual": {
+              "zoom": 3,
+              "width": 1920,
+              "height": 1080,
+              "level": 0
+            }
+          },
+          {
+            "level": 1,
+            "file": "camara-1920x1080-nivel2-4x.png",
+            "actual": {
+              "zoom": 4,
+              "width": 1920,
+              "height": 1080,
+              "level": 1
+            }
+          },
+          {
+            "level": 2,
+            "file": "camara-1920x1080-nivel3-6x.png",
+            "actual": {
+              "zoom": 6,
+              "width": 1920,
+              "height": 1080,
+              "level": 2
+            }
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "group": "8 · Resoluciones, zooms y rótulos",
+      "name": "A 2560 × 1440 la Cámara cubre 4×, 6×, 8× sin rótulos de depuración",
+      "ok": true,
+      "detail": {
+        "list": [
+          {
+            "level": 0,
+            "file": "camara-2560x1440-nivel1-4x.png",
+            "actual": {
+              "zoom": 4,
+              "width": 2560,
+              "height": 1440,
+              "level": 0
+            }
+          },
+          {
+            "level": 1,
+            "file": "camara-2560x1440-nivel2-6x.png",
+            "actual": {
+              "zoom": 6,
+              "width": 2560,
+              "height": 1440,
+              "level": 1
+            }
+          },
+          {
+            "level": 2,
+            "file": "camara-2560x1440-nivel3-8x.png",
+            "actual": {
+              "zoom": 8,
+              "width": 2560,
+              "height": 1440,
+              "level": 2
+            }
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "group": "9 · Cierre",
+      "name": "El verificador cubrió datos, F1, recorrido, colisiones, recorte, sello, luz, guardado y nueve vistas de resolución",
+      "ok": true
+    }
+  ],
+  "failure": null,
+  "evidence": {
+    "routeTrace": [
+      {
+        "label": "Entrada de pruebas F1 en la Cámara (8.5 · 8.5)",
+        "method": "F1 / prepare",
+        "floor": 6,
+        "gx": 8.5,
+        "gy": 8.5,
+        "zone": "torre_camara_seshat",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Clic real en la losa visible (6,8) desde la entrada",
+        "method": "ratón: clic sobre losa",
+        "floor": 6,
+        "gx": 6.564,
+        "gy": 8.5,
+        "zone": "torre_camara_seshat",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Entrada → fila 8 a poniente (3.5 · 8.5)",
+        "method": "teclado: A sostenida",
+        "floor": 6,
+        "gx": 3.52,
+        "gy": 8.5,
+        "zone": "torre_camara_seshat",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Paso por el arco bajo (3.5 · 10.5) y llegada al hueco (3.5 · 12.5)",
+        "method": "teclado: S sostenida",
+        "floor": 6,
+        "gx": 3.52,
+        "gy": 12.477,
+        "zone": "torre_escalera_secreta",
+        "zoom": 3,
+        "level": 1
+      },
+      {
+        "label": "Llegada suroeste de la escalera (2.5 · 13.5)",
+        "method": "teclado: A y S sostenidas",
+        "floor": 6,
+        "gx": 2.517,
+        "gy": 13.48,
+        "zone": "torre_escalera_secreta",
+        "zoom": 3,
+        "level": 1
+      }
+    ],
+    "cutaway": {
+      "cutDais": {
+        "keys": [
+          "c3_camara_plinto"
+        ],
+        "active": [
+          "c3_camara_plinto"
+        ],
+        "restored": false,
+        "wallsRestored": true,
+        "sprites": [
+          {
+            "key": "c3_camara_pier_0",
+            "tex": "c3_camara_pier_0",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_1",
+            "tex": "c3_camara_pier_1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_plinto",
+            "tex": "foreground-16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_2",
+            "tex": "c3_camara_pier_2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_3",
+            "tex": "c3_camara_pier_3",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_6_false_84",
+            "tex": "c3_tw_crypt_6_0_5_6_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_12_false_84",
+            "tex": "c3_tw_crypt_6_3_5_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_5_false_84",
+            "tex": "c3_tw_crypt_6_0_3_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_7_false_84",
+            "tex": "c3_tw_crypt_6_0_3_7_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_3_10_false_84",
+            "tex": "c3_tw_crypt_6_1_3_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_3_8_false_84",
+            "tex": "c3_tw_crypt_6_2_3_8_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_3_2_false_84",
+            "tex": "c3_tw_crypt_6_4_3_2_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_3_12_false_84",
+            "tex": "c3_tw_crypt_6_5_3_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_4_5_false_84",
+            "tex": "c3_tw_crypt_6_5_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_5_false_84",
+            "tex": "c3_tw_crypt_6_5_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_0_5_false_84",
+            "tex": "c3_tw_crypt_6_5_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_1_5_false_84",
+            "tex": "c3_tw_crypt_6_5_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_3_false_84",
+            "tex": "c3_tw_crypt_6_0_2_3_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_11_false_84",
+            "tex": "c3_tw_crypt_6_5_2_11_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_10_false_16",
+            "tex": "c3_tw_crypt_6_5_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_9_false_16",
+            "tex": "c3_tw_crypt_6_3_2_9_false_16",
+            "alpha": 1
+          }
+        ]
+      },
+      "cutDaisAfter": {
+        "keys": [
+          "c3_camara_pier_3"
+        ],
+        "active": [
+          "c3_camara_pier_3"
+        ],
+        "restored": false,
+        "wallsRestored": true,
+        "sprites": [
+          {
+            "key": "c3_camara_pier_0",
+            "tex": "c3_camara_pier_0",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_1",
+            "tex": "c3_camara_pier_1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_plinto",
+            "tex": "c3_camara_plinto",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_2",
+            "tex": "c3_camara_pier_2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_3",
+            "tex": "foreground-14",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_6_false_84",
+            "tex": "c3_tw_crypt_6_0_5_6_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_12_false_84",
+            "tex": "c3_tw_crypt_6_3_5_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_5_false_84",
+            "tex": "c3_tw_crypt_6_0_3_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_7_false_84",
+            "tex": "c3_tw_crypt_6_0_3_7_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_3_10_false_84",
+            "tex": "c3_tw_crypt_6_1_3_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_3_8_false_84",
+            "tex": "c3_tw_crypt_6_2_3_8_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_3_2_false_84",
+            "tex": "c3_tw_crypt_6_4_3_2_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_3_12_false_84",
+            "tex": "c3_tw_crypt_6_5_3_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_4_5_false_84",
+            "tex": "c3_tw_crypt_6_5_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_5_false_84",
+            "tex": "c3_tw_crypt_6_5_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_0_5_false_84",
+            "tex": "c3_tw_crypt_6_5_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_1_5_false_84",
+            "tex": "c3_tw_crypt_6_5_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_3_false_84",
+            "tex": "c3_tw_crypt_6_0_2_3_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_11_false_84",
+            "tex": "c3_tw_crypt_6_5_2_11_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_10_false_16",
+            "tex": "c3_tw_crypt_6_5_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_9_false_16",
+            "tex": "c3_tw_crypt_6_3_2_9_false_16",
+            "alpha": 1
+          }
+        ]
+      },
+      "cutWall": {
+        "keys": [
+          "c3_tw_crypt_6_5_0_5_false_84",
+          "c3_tw_crypt_6_1_2_10_false_16",
+          "c3_tw_crypt_6_2_2_10_false_16",
+          "c3_camara_cancela",
+          "c3_tw_crypt_6_5_4_5_false_84",
+          "c3_tw_crypt_6_5_5_5_false_84",
+          "c3_tw_crypt_6_5_1_5_false_84",
+          "c3_tw_crypt_6_5_2_11_false_84",
+          "c3_tw_crypt_6_0_2_10_false_16",
+          "c3_camara_pestillo"
+        ],
+        "active": [
+          "c3_tw_crypt_6_5_0_5_false_84",
+          "c3_tw_crypt_6_1_2_10_false_16",
+          "c3_tw_crypt_6_2_2_10_false_16",
+          "c3_camara_cancela",
+          "c3_tw_crypt_6_5_4_5_false_84",
+          "c3_tw_crypt_6_5_5_5_false_84",
+          "c3_tw_crypt_6_5_1_5_false_84",
+          "c3_tw_crypt_6_5_2_11_false_84",
+          "c3_tw_crypt_6_0_2_10_false_16",
+          "c3_camara_pestillo"
+        ],
+        "restored": true,
+        "wallsRestored": false,
+        "sprites": [
+          {
+            "key": "c3_camara_pier_0",
+            "tex": "c3_camara_pier_0",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_1",
+            "tex": "c3_camara_pier_1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_plinto",
+            "tex": "c3_camara_plinto",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_2",
+            "tex": "c3_camara_pier_2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_3",
+            "tex": "c3_camara_pier_3",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_6_false_84",
+            "tex": "c3_tw_crypt_6_0_5_6_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_12_false_84",
+            "tex": "c3_tw_crypt_6_3_5_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_5_false_84",
+            "tex": "c3_tw_crypt_6_0_3_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_7_false_84",
+            "tex": "c3_tw_crypt_6_0_3_7_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_3_10_false_84",
+            "tex": "c3_tw_crypt_6_1_3_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_3_8_false_84",
+            "tex": "c3_tw_crypt_6_2_3_8_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_3_2_false_84",
+            "tex": "c3_tw_crypt_6_4_3_2_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_3_12_false_84",
+            "tex": "c3_tw_crypt_6_5_3_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_4_5_false_84",
+            "tex": "foreground-3",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_5_false_84",
+            "tex": "foreground-4",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_0_5_false_84",
+            "tex": "foreground-22",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_1_5_false_84",
+            "tex": "foreground-12",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_3_false_84",
+            "tex": "c3_tw_crypt_6_0_2_3_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_11_false_84",
+            "tex": "foreground-23",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "foreground-24",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "foreground-1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "foreground-2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_10_false_16",
+            "tex": "c3_tw_crypt_6_5_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_9_false_16",
+            "tex": "c3_tw_crypt_6_3_2_9_false_16",
+            "alpha": 1
+          }
+        ]
+      },
+      "cutWallAfter": {
+        "keys": [
+          "c3_tw_crypt_6_5_0_5_false_84",
+          "c3_tw_crypt_6_1_2_10_false_16",
+          "c3_tw_crypt_6_2_2_10_false_16",
+          "c3_camara_cancela",
+          "c3_tw_crypt_6_3_2_10_false_16",
+          "c3_tw_crypt_6_4_2_10_false_16"
+        ],
+        "active": [
+          "c3_tw_crypt_6_5_0_5_false_84",
+          "c3_tw_crypt_6_1_2_10_false_16",
+          "c3_tw_crypt_6_2_2_10_false_16",
+          "c3_camara_cancela",
+          "c3_tw_crypt_6_3_2_10_false_16",
+          "c3_tw_crypt_6_4_2_10_false_16"
+        ],
+        "restored": true,
+        "wallsRestored": false,
+        "sprites": [
+          {
+            "key": "c3_camara_pier_0",
+            "tex": "c3_camara_pier_0",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_1",
+            "tex": "c3_camara_pier_1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_plinto",
+            "tex": "c3_camara_plinto",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_2",
+            "tex": "c3_camara_pier_2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_3",
+            "tex": "c3_camara_pier_3",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_6_false_84",
+            "tex": "c3_tw_crypt_6_0_5_6_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_12_false_84",
+            "tex": "c3_tw_crypt_6_3_5_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_5_false_84",
+            "tex": "c3_tw_crypt_6_0_3_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_7_false_84",
+            "tex": "c3_tw_crypt_6_0_3_7_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_3_10_false_84",
+            "tex": "c3_tw_crypt_6_1_3_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_3_8_false_84",
+            "tex": "c3_tw_crypt_6_2_3_8_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_3_2_false_84",
+            "tex": "c3_tw_crypt_6_4_3_2_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_3_12_false_84",
+            "tex": "c3_tw_crypt_6_5_3_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_4_5_false_84",
+            "tex": "c3_tw_crypt_6_5_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_5_false_84",
+            "tex": "c3_tw_crypt_6_5_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_0_5_false_84",
+            "tex": "foreground-22",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_1_5_false_84",
+            "tex": "c3_tw_crypt_6_5_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_3_false_84",
+            "tex": "c3_tw_crypt_6_0_2_3_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_11_false_84",
+            "tex": "c3_tw_crypt_6_5_2_11_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "foreground-1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "foreground-2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "foreground-5",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "foreground-0",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_10_false_16",
+            "tex": "c3_tw_crypt_6_5_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_9_false_16",
+            "tex": "c3_tw_crypt_6_3_2_9_false_16",
+            "alpha": 1
+          }
+        ]
+      },
+      "cutPierDuring": [
+        "c3_camara_pier_0"
+      ],
+      "cutPierAfter": {
+        "keys": [
+          "c3_camara_plinto",
+          "c3_camara_pier_3"
+        ],
+        "active": [
+          "c3_camara_plinto",
+          "c3_camara_pier_3"
+        ],
+        "restored": false,
+        "wallsRestored": true,
+        "sprites": [
+          {
+            "key": "c3_camara_pier_0",
+            "tex": "c3_camara_pier_0",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_1",
+            "tex": "c3_camara_pier_1",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_plinto",
+            "tex": "foreground-16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_2",
+            "tex": "c3_camara_pier_2",
+            "alpha": 1
+          },
+          {
+            "key": "c3_camara_pier_3",
+            "tex": "foreground-14",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_6_false_84",
+            "tex": "c3_tw_crypt_6_0_5_6_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_10_false_84",
+            "tex": "c3_tw_crypt_6_3_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_5_10_false_84",
+            "tex": "c3_tw_crypt_6_4_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_10_false_84",
+            "tex": "c3_tw_crypt_6_5_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_10_false_84",
+            "tex": "c3_tw_crypt_6_0_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_5_10_false_84",
+            "tex": "c3_tw_crypt_6_1_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_5_10_false_84",
+            "tex": "c3_tw_crypt_6_2_5_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_12_false_84",
+            "tex": "c3_tw_crypt_6_3_5_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_5_false_84",
+            "tex": "c3_tw_crypt_6_0_3_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_5_false_84",
+            "tex": "c3_tw_crypt_6_0_2_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_5_false_16",
+            "tex": "c3_tw_crypt_6_3_2_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_3_7_false_84",
+            "tex": "c3_tw_crypt_6_0_3_7_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_3_10_false_84",
+            "tex": "c3_tw_crypt_6_1_3_10_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_3_8_false_84",
+            "tex": "c3_tw_crypt_6_2_3_8_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_3_2_false_84",
+            "tex": "c3_tw_crypt_6_4_3_2_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_3_12_false_84",
+            "tex": "c3_tw_crypt_6_5_3_12_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_3_5_false_16",
+            "tex": "c3_tw_crypt_6_3_3_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_4_5_false_84",
+            "tex": "c3_tw_crypt_6_0_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_4_5_false_84",
+            "tex": "c3_tw_crypt_6_5_4_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_4_5_false_16",
+            "tex": "c3_tw_crypt_6_3_4_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_5_5_false_84",
+            "tex": "c3_tw_crypt_6_0_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_5_5_false_84",
+            "tex": "c3_tw_crypt_6_5_5_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_5_5_false_16",
+            "tex": "c3_tw_crypt_6_3_5_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_0_5_false_84",
+            "tex": "c3_tw_crypt_6_0_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_0_5_false_84",
+            "tex": "c3_tw_crypt_6_5_0_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_0_5_false_16",
+            "tex": "c3_tw_crypt_6_3_0_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_1_5_false_84",
+            "tex": "c3_tw_crypt_6_0_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_1_5_false_84",
+            "tex": "c3_tw_crypt_6_5_1_5_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_1_5_false_16",
+            "tex": "c3_tw_crypt_6_3_1_5_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_3_false_84",
+            "tex": "c3_tw_crypt_6_0_2_3_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_11_false_84",
+            "tex": "c3_tw_crypt_6_5_2_11_false_84",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_10_false_16",
+            "tex": "c3_tw_crypt_6_3_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_4_2_10_false_16",
+            "tex": "c3_tw_crypt_6_4_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_5_2_10_false_16",
+            "tex": "c3_tw_crypt_6_5_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_0_2_10_false_16",
+            "tex": "c3_tw_crypt_6_0_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_1_2_10_false_16",
+            "tex": "c3_tw_crypt_6_1_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_2_2_10_false_16",
+            "tex": "c3_tw_crypt_6_2_2_10_false_16",
+            "alpha": 1
+          },
+          {
+            "key": "c3_tw_crypt_6_3_2_9_false_16",
+            "tex": "c3_tw_crypt_6_3_2_9_false_16",
+            "alpha": 1
+          }
+        ]
+      }
+    },
+    "saveEvidence": [
+      {
+        "name": "camara",
+        "before": {
+          "floor": 6,
+          "gx": 6.5,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.5,
+          "lantern": true,
+          "clues": []
+        },
+        "after": {
+          "floor": 6,
+          "gx": 6.5,
+          "gy": 8.5,
+          "zone": "torre_camara_seshat",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.58,
+          "lantern": true,
+          "monks": 14,
+          "rawSame": false,
+          "rawExact": true
+        }
+      },
+      {
+        "name": "observatorio",
+        "before": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.5,
+          "lantern": true,
+          "clues": []
+        },
+        "after": {
+          "floor": 5,
+          "gx": 8.5,
+          "gy": 11.5,
+          "zone": "torre_observatorio",
+          "keys": [
+            "llave_biblioteca"
+          ],
+          "rest": 58,
+          "suspicion": 5,
+          "elapsed": 117.55,
+          "lantern": true,
+          "monks": 14,
+          "rawSame": false,
+          "rawExact": true
+        }
+      }
+    ],
+    "shots": [
+      "01-f1-siete-plantas-1366.png",
+      "arte-01-camara-llegada-3x-1366.png",
+      "arte-02-camara-entrada-2x-1366.png",
+      "arte-04-escalera-llegada-3x-1366.png",
+      "recorte-plinto-antes-1366.png",
+      "recorte-plinto-durante-1366.png",
+      "recorte-plinto-despues-1366.png",
+      "recorte-sillar-antes-1366.png",
+      "recorte-sillar-durante-1366.png",
+      "recorte-sillar-despues-1366.png",
+      "sello-observatorio-estante-1366.png",
+      "luz-01-laudes-camara-1366.png",
+      "luz-02-tercia-camara-1366.png",
+      "luz-03-sexta-camara-1366.png",
+      "luz-04-visperas-camara-1366.png",
+      "luz-05-completas-camara-1366.png",
+      "luz-06-maitines-camara-1366.png",
+      "candil-01-sexta-sin-1366.png",
+      "candil-02-sexta-con-1366.png",
+      "candil-03-maitines-sin-1366.png",
+      "candil-04-maitines-con-1366.png",
+      "recarga-camara-antes-1366.png",
+      "recarga-camara-despues-1366.png",
+      "recarga-observatorio-antes-1366.png",
+      "recarga-observatorio-despues-1366.png",
+      "camara-1366x768-nivel1-2x.png",
+      "camara-1366x768-nivel2-3x.png",
+      "camara-1366x768-nivel3-4x.png",
+      "camara-1920x1080-nivel1-3x.png",
+      "camara-1920x1080-nivel2-4x.png",
+      "camara-1920x1080-nivel3-6x.png",
+      "camara-2560x1440-nivel1-4x.png",
+      "camara-2560x1440-nivel2-6x.png",
+      "camara-2560x1440-nivel3-8x.png"
+    ],
+    "perception": {
+      "light": [
+        {
+          "floor": 3,
+          "lit": 70,
+          "dark": 136,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 4,
+          "lit": 50,
+          "dark": 182,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 5,
+          "lit": 34,
+          "dark": 200,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        },
+        {
+          "floor": 6,
+          "lit": 34,
+          "dark": 146,
+          "rangeLit": 4.5,
+          "rangeDark": 2
+        }
+      ],
+      "alert": {
+        "seen": true,
+        "state": "ALERTA",
+        "meter": 1
+      }
+    },
+    "slotShots": [
+      {
+        "index": 0,
+        "id": "laudes",
+        "file": "luz-01-laudes-camara-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 1,
+        "id": "tercia",
+        "file": "luz-02-tercia-camara-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 2,
+        "id": "sexta",
+        "file": "luz-03-sexta-camara-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 3,
+        "id": "visperas",
+        "file": "luz-04-visperas-camara-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 4,
+        "id": "completas",
+        "file": "luz-05-completas-camara-1366.png",
+        "zoom": 3
+      },
+      {
+        "index": 5,
+        "id": "maitines",
+        "file": "luz-06-maitines-camara-1366.png",
+        "zoom": 3
+      }
+    ],
+    "legacySave": {
+      "length": 13621,
+      "ok": true,
+      "floor": 5,
+      "zone": "torre_observatorio",
+      "idx": 23,
+      "rawSame": true,
+      "rawHash": true
+    },
+    "resolutions": {
+      "1366x768": [
+        {
+          "level": 0,
+          "file": "camara-1366x768-nivel1-2x.png",
+          "actual": {
+            "zoom": 2,
+            "width": 1366,
+            "height": 768,
+            "level": 0
+          }
+        },
+        {
+          "level": 1,
+          "file": "camara-1366x768-nivel2-3x.png",
+          "actual": {
+            "zoom": 3,
+            "width": 1366,
+            "height": 768,
+            "level": 1
+          }
+        },
+        {
+          "level": 2,
+          "file": "camara-1366x768-nivel3-4x.png",
+          "actual": {
+            "zoom": 4,
+            "width": 1366,
+            "height": 768,
+            "level": 2
+          }
+        }
+      ],
+      "1920x1080": [
+        {
+          "level": 0,
+          "file": "camara-1920x1080-nivel1-3x.png",
+          "actual": {
+            "zoom": 3,
+            "width": 1920,
+            "height": 1080,
+            "level": 0
+          }
+        },
+        {
+          "level": 1,
+          "file": "camara-1920x1080-nivel2-4x.png",
+          "actual": {
+            "zoom": 4,
+            "width": 1920,
+            "height": 1080,
+            "level": 1
+          }
+        },
+        {
+          "level": 2,
+          "file": "camara-1920x1080-nivel3-6x.png",
+          "actual": {
+            "zoom": 6,
+            "width": 1920,
+            "height": 1080,
+            "level": 2
+          }
+        }
+      ],
+      "2560x1440": [
+        {
+          "level": 0,
+          "file": "camara-2560x1440-nivel1-4x.png",
+          "actual": {
+            "zoom": 4,
+            "width": 2560,
+            "height": 1440,
+            "level": 0
+          }
+        },
+        {
+          "level": 1,
+          "file": "camara-2560x1440-nivel2-6x.png",
+          "actual": {
+            "zoom": 6,
+            "width": 2560,
+            "height": 1440,
+            "level": 1
+          }
+        },
+        {
+          "level": 2,
+          "file": "camara-2560x1440-nivel3-8x.png",
+          "actual": {
+            "zoom": 8,
+            "width": 2560,
+            "height": 1440,
+            "level": 2
+          }
+        }
+      ]
+    }
+  }
+}

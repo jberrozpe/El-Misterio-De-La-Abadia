@@ -40,8 +40,8 @@ const bfs = (floorId, start, isOpen) => {
 };
 
 test('A.6.5 · el Observatorio es la sexta planta: 18 × 18, origen (73,1), torre y elevación 2', () => {
-  assert.equal(c3.floors.length, 6);
-  assert.deepEqual(c3.floors.map((floor) => floor.id), [0, 1, 2, 3, 4, 5]);
+  assert.equal(c3.floors.length, 7);
+  assert.deepEqual(c3.floors.map((floor) => floor.id), [0, 1, 2, 3, 4, 5, 6]);
   assert.equal(obs.name, 'Torre · Observatorio');
   assert.equal(obs.buildingId, 'torre');
   assert.equal(obs.style, 'tower');

@@ -85,7 +85,8 @@ export class ForegroundCutaway {
         const towerPress = cut.original.key.startsWith('c3_torre_estante_') ||
           cut.original.key.startsWith('c3_torre_atril_') ||
           cut.original.key.startsWith('c3_torre_mesa_') ||
-          cut.original.key.startsWith('c3_torre_tramo_');
+          cut.original.key.startsWith('c3_torre_tramo_') ||
+          cut.original.key.startsWith('c3_camara_');
         this.clearOval(ctx, x, y, towerPress ? 32 : doorway ? 18 : altar ? 28 : rx,
           towerPress ? 44 : doorway ? 33 : altar ? 35 : ry, strength * (1 - fadedAlpha));
         // Conservar un trozo continuo de suelo entre las sandalias y la grada.

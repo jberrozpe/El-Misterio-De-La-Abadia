@@ -56,7 +56,7 @@ En la cocina, el hogar explica el hollín. En la Botica, los frascos y hierbas r
 
 ### Torre de la Biblioteca
 
-**Diseño arquitectónico aprobado en A.6.1 el 16 de diciembre de 2026. Acabado artístico híbrido aprobado en A.6.5 el 17 de diciembre de 2026.** El acuerdo completo está en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md) y la evidencia en [referencias/A.6.5](../referencias/A.6.5/LEEME.md).
+**Diseño arquitectónico aprobado en A.6.1 el 16 de diciembre de 2026. Acabado artístico híbrido de las alturas aprobado en A.6.5 y sótano de la Cámara aprobado en A.6.6 el 17 de diciembre de 2026.** El acuerdo completo está en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md); la evidencia de las alturas y la Cámara está en [referencias/A.6.5](../referencias/A.6.5/LEEME.md) y [referencias/A.6.6](../referencias/A.6.6/LEEME.md).
 
 Una Galería de enlace cubierta y con vista al exterior hace perceptible el paso entre el Scriptorium y la Torre. La base de sillería gruesa y vanos estrechos sostiene plantas de lectura más luminosas. El medallón solar tallado del arranque de la escalera mayor se repite como referencia reconocible desde ambos sentidos, con distinto remate de capitel por altura; no es una señal inequívoca de la Cámara ni un objeto con destello.
 
@@ -65,9 +65,9 @@ Una Galería de enlace cubierta y con vista al exterior hace perceptible el paso
 | Planta baja · Vestíbulo y Archivo reservado | Sillería ocre gruesa, techo bajo, vanos estrechos y lámpara cálida local sobre el atril del plano. El Archivo parece usado a diario. | El plano, el arco bajo a la izquierda de la escalera mayor y la subida. El mayor contraste de M2 se reserva al atril del plano y al atril del sur. |
 | Primera altura · Aula de lectura | Más luz; mesas de castaño, lancetas geminadas al norte y al este y capitel vegetal. | Las mesas y las lancetas; la bajada queda a la vista. No hay indicios del sótano. |
 | Segunda altura · Observatorio | Óculo cenital, cerchas de castaño, luz exterior fría y Mesa de las horas de piedra bajo el óculo. | El óculo y la mesa. El estante sur queda tras un machón, en penumbra tranquila, sin destello, símbolo de Seshat ni junta llamativa a escala normal. |
-| Sótano · Cámara de Seshat | Bóveda baja, humedad limitada al zócalo y soportes o plintos elevados. Sin ventanas exteriores. | El contraste propio de M6 puede concentrarse aquí. Sólo se llega por la escalera secreta tras el estante sur. |
+| Sótano · Cámara de Seshat | Piedra fría, bóveda baja de nervios con clave, cuatro soportes, plinto central vacío, humedad limitada al zócalo, escalera interior con cancela y pestillo. Sin ventanas exteriores. | El contraste propio de M6 puede concentrarse aquí. En A.6.6 solo se inspecciona con F1; el descenso de juego desde el estante sur queda sellado hasta A.6.7. |
 
-Las ventanas de lectura darán al exterior por el norte y el este. Se reutilizarán los materiales y procedimientos de C3 y piezas originales por capas para la escalera, los atriles, el óculo y los estantes. La luz decorativa no alterará horarios, sigilo ni detección. Una junta antigua o un espesor inesperado del pie del estante sur acompaña al segundo plano en M6, pero no adelanta la Cámara durante M2.
+Las ventanas de lectura darán al exterior por el norte y el este. Se reutilizarán los materiales y procedimientos de C3 y piezas originales por capas para la escalera, los atriles, el óculo y los estantes. La luz decorativa no alterará horarios, sigilo ni detección. Una junta antigua o un espesor inesperado del pie del estante sur acompaña al segundo plano en M6, pero no adelanta la Cámara durante M2. La Cámara de Seshat aprobada en A.6.6 queda vacía de contenido de misión: sin Paleta, textos, cifras ni objetos que parezcan pistas; su referencia visual es [referencias/A.6.6](../referencias/A.6.6/LEEME.md).
 
 ## Pruebas visuales por hito
 

@@ -469,6 +469,12 @@
       "gx": 8.5,
       "gy": 12.5,
       "label": "Observatorio"
+    },
+    "torre_camara_seshat": {
+      "floor": 6,
+      "gx": 8.5,
+      "gy": 8.5,
+      "label": "Cámara de Seshat"
     }
   },
   "legend": {
@@ -2952,6 +2958,106 @@
         }
       ],
       "doors": []
+    },
+    {
+      "id": 6,
+      "name": "Torre · Cámara de Seshat",
+      "shortName": "Cámara de Seshat",
+      "buildingId": "torre",
+      "buildingName": "Torre de la Biblioteca",
+      "elevation": -1,
+      "style": "tower",
+      "originGx": 74,
+      "originGy": 2,
+      "debugEntry": "torre_camara_seshat",
+      "accessLike": {},
+      "width": 16,
+      "height": 16,
+      "floorRows": [
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSS"
+      ],
+      "structureRows": [
+        "WWWWWWWWWWWWWWWW",
+        "W..............W",
+        "W...V......V...W",
+        "W..............W",
+        "W..............W",
+        "W......VV......W",
+        "W......VV......W",
+        "W..............W",
+        "W..............W",
+        "W...V......V...W",
+        "WWW.WW.........W",
+        "W....W.........W",
+        "W....W.........W",
+        "W....W.........W",
+        "W....W.........W",
+        "WWWWWWWWWWWWWWWW"
+      ],
+      "lights": [
+        {
+          "id": "luz_camara_seshat_umbral",
+          "kind": "candle",
+          "gx": 2.5,
+          "gy": 12.5,
+          "radius": 96,
+          "color": "#ffb45c"
+        },
+        {
+          "id": "luz_camara_seshat_centro",
+          "kind": "candle",
+          "gx": 8.5,
+          "gy": 7.5,
+          "radius": 122,
+          "color": "#ffb45c"
+        },
+        {
+          "id": "luz_camara_seshat_norte",
+          "kind": "candle",
+          "gx": 12.5,
+          "gy": 2.5,
+          "radius": 108,
+          "color": "#ffb45c"
+        }
+      ],
+      "zones": [
+        {
+          "id": "torre_camara_seshat",
+          "label": "Cámara de Seshat",
+          "minGx": 1,
+          "maxGx": 14.999,
+          "minGy": 1,
+          "maxGy": 14.999,
+          "labelGx": 8,
+          "labelGy": 3.5
+        },
+        {
+          "id": "torre_escalera_secreta",
+          "label": "Escalera secreta",
+          "minGx": 1,
+          "maxGx": 4.999,
+          "minGy": 11,
+          "maxGy": 14.999,
+          "labelGx": 3,
+          "labelGy": 12.5
+        }
+      ],
+      "doors": []
     }
   ],
   "reserve": {
@@ -3124,6 +3230,34 @@
     {
       "id": "torre",
       "name": "Torre de la Biblioteca"
+    }
+  ],
+  "sealedLinks": [
+    {
+      "id": "torre_escalera_secreta_bajar",
+      "label": "Descender a la Cámara de Seshat",
+      "fromFloor": 5,
+      "fromGx": 3.5,
+      "fromGy": 16.5,
+      "toFloor": 6,
+      "toGx": 2.5,
+      "toGy": 13.5,
+      "kind": "stairs",
+      "direction": "down",
+      "state": "sealed"
+    },
+    {
+      "id": "torre_escalera_secreta_subir",
+      "label": "Volver al Observatorio",
+      "fromFloor": 6,
+      "fromGx": 2.5,
+      "fromGy": 13.5,
+      "toFloor": 5,
+      "toGx": 3.5,
+      "toGy": 16.5,
+      "kind": "stairs",
+      "direction": "up",
+      "state": "sealed"
     }
   ]
 }

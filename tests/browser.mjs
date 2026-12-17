@@ -1353,9 +1353,14 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     const playStep = s.audio.playFootstep;
     s.audio.playFootstep = () => {};
     for (const f of s.mapData.floors) {
-      const start = s.mapData.stairs.find(st => st.fromFloor === f.id);
+      // La planta 6 está sellada: no tiene escalera activa. Su única entrada
+      // de pruebas es el destino de F1, desde donde se comprueba la nave.
+      const stair = s.mapData.stairs.find(st => st.fromFloor === f.id);
+      const tp = f.id === 6 ? s.mapData.teleports.torre_camara_seshat : null;
+      const start = stair ? { gx: stair.fromGx, gy: stair.fromGy } : tp ? { gx: tp.gx, gy: tp.gy } : null;
+      if (!start) throw Error('Planta sin entrada de prueba ni escalera activa: ' + f.id);
       const walk = (x,y) => !s.isTileSolid(f.id,x,y);
-      const queue = [[Math.floor(start.fromGx), Math.floor(start.fromGy)]], visited = new Set();
+      const queue = [[Math.floor(start.gx), Math.floor(start.gy)]], visited = new Set();
       for (const [x,y] of queue) {
         const key = y*f.width+x;
         if (!walk(x,y) || visited.has(key)) continue;
@@ -1375,9 +1380,9 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
         }
         const target = s.mapData.teleports[z.id];
         if (!target) continue;
-        const path = findGridPath({gx:start.fromGx,gy:start.fromGy},target,f.width,f.height,walk);
+        const path = findGridPath({gx:start.gx,gy:start.gy},target,f.width,f.height,walk);
         if (!path.length || !visited.has(Math.floor(target.gy)*f.width+Math.floor(target.gx))) throw Error(z.id);
-        s.switchFloor(f.id,start.fromGx,start.fromGy,false);
+        s.switchFloor(f.id,start.gx,start.gy,false);
         s.activePath = path;
         for (let tick=0; s.activePath.length && tick<2500; tick++) s.updateMovement(.025,25);
         if (s.activePath.length || Math.hypot(s.playerGx-target.gx,s.playerGy-target.gy)>.09)
@@ -1390,11 +1395,9 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     s.audio.playFootstep = playStep;
     return {doors, rooms, cells, counts};
   });
-  // A.6.5: entra la planta 5 (234 losas alcanzables desde su escalera), el Aula
-  // pierde 3 losas libres por la mesa de castaño del sur (235→232), el atril
-  // del plano recupera su casilla sólida en la planta baja (208→207) y F1
-  // gana la estancia Observatorio (53→54 destinos con teletransporte).
-  assert.deepEqual(report,{doors:56,rooms:54,cells:13,counts:[2794,466,196,207,232,234]});
+  // A.6.6: se suman la Cámara de Seshat (180 losas transitables desde su
+  // entrada de pruebas, sin escalera activa) y un destino de F1 (54→55).
+  assert.deepEqual(report,{doors:56,rooms:55,cells:13,counts:[2794,466,196,207,232,234,180]});
   await page.reload();
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await page.locator('#save-confirm-action').click();

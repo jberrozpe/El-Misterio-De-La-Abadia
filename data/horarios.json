@@ -430,7 +430,9 @@
       "aula_lectura": "open",
       "torre_archivo": "open",
       "torre_observatorio": "open",
-      "torre_rellano_alto": "open"
+      "torre_rellano_alto": "open",
+      "torre_camara_seshat": "open",
+      "torre_escalera_secreta": "open"
     },
     "tercia": {
       "celda": "open",
@@ -477,7 +479,9 @@
       "aula_lectura": "open",
       "torre_archivo": "open",
       "torre_observatorio": "open",
-      "torre_rellano_alto": "open"
+      "torre_rellano_alto": "open",
+      "torre_camara_seshat": "open",
+      "torre_escalera_secreta": "open"
     },
     "sexta": {
       "celda": "open",
@@ -524,7 +528,9 @@
       "aula_lectura": "open",
       "torre_archivo": "open",
       "torre_observatorio": "open",
-      "torre_rellano_alto": "open"
+      "torre_rellano_alto": "open",
+      "torre_camara_seshat": "open",
+      "torre_escalera_secreta": "open"
     },
     "visperas": {
       "celda": "open",
@@ -571,7 +577,9 @@
       "aula_lectura": "open",
       "torre_archivo": "open",
       "torre_observatorio": "open",
-      "torre_rellano_alto": "open"
+      "torre_rellano_alto": "open",
+      "torre_camara_seshat": "open",
+      "torre_escalera_secreta": "open"
     },
     "completas": {
       "celda": "open",
@@ -618,7 +626,9 @@
       "aula_lectura": "restricted",
       "torre_archivo": "restricted",
       "torre_observatorio": "restricted",
-      "torre_rellano_alto": "restricted"
+      "torre_rellano_alto": "restricted",
+      "torre_camara_seshat": "restricted",
+      "torre_escalera_secreta": "restricted"
     },
     "maitines": {
       "celda": "open",
@@ -665,7 +675,9 @@
       "aula_lectura": "restricted",
       "torre_archivo": "restricted",
       "torre_observatorio": "restricted",
-      "torre_rellano_alto": "restricted"
+      "torre_rellano_alto": "restricted",
+      "torre_camara_seshat": "restricted",
+      "torre_escalera_secreta": "restricted"
     }
   },
   "monks": [

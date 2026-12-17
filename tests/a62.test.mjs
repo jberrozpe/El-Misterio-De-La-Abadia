@@ -22,7 +22,7 @@ const passable = (floorId, x, y) => {
 };
 
 test('A.6.5 · la Torre ocupa tres alturas de 18×18 sobre rasante y abre el Archivo reservado de 7×8 en el nordeste', () => {
-  assert.equal(c3.floors.length, 6);
+  assert.equal(c3.floors.length, 7);
   for (const id of [3, 4, 5]) {
     const floor = floors.get(id);
     assert.equal(floor.width, 18);
