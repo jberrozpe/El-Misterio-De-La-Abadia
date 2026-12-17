@@ -36,6 +36,7 @@ import type {
   LiturgicalSlot,
   MonkDefinition,
   MonkWaypoint,
+  ReadableProp,
   SchedulesConfig,
   StairLink,
   StealthConfig,
@@ -118,7 +119,7 @@ interface FloorRuntimeState {
 }
 
 export interface NearbyInteraction {
-  kind: 'clue' | 'monk' | 'door_lock' | 'stairs' | 'bed';
+  kind: 'clue' | 'monk' | 'door_lock' | 'stairs' | 'bed' | 'readable';
   id: string;
   label: string;
 }
@@ -141,6 +142,7 @@ interface DoorLockGroup {
   opaque: boolean;
   nightOnlyLock?: boolean;
   deductionAccess?: DeductionAccessData;
+  legacySealed?: boolean;
 }
 
 export interface ActiveDialogueView {
@@ -202,7 +204,7 @@ export class AbbeyScene extends Phaser.Scene {
   private doorLockGroups: DoorLockGroup[] = [];
   private playerKeys = new Set<string>();
   private readonly keyLabels: Record<string, string> = {
-    llave_sala_secreta: 'Llave de la Sala Secreta',
+    llave_sala_secreta: 'Llave antigua del anexo (sin uso)',
     llave_biblioteca: 'Llave de la Biblioteca',
     llave_botica: 'Llave de la Botica',
     llave_scriptorium: 'Llave del Scriptorium',
@@ -240,6 +242,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
   }
   private activeDialogue: ActiveDialogueView | null = null;
+  public lastLoadMigration: { legacyAnnex: boolean; relocatedMonks: string[] } | null = null;
   private pendingNightEscortMonkId: string | null = null;
   private onInspectClue?: (clue: InspectableClueData, isNew: boolean) => void;
   private onOpenDialogue?: (view: ActiveDialogueView) => void;
@@ -331,7 +334,7 @@ export class AbbeyScene extends Phaser.Scene {
   private showLabels = true;
   private keyboardMode: KeyboardMoveMode = 'corridors';
   private autoApproachClick = false;
-  private pendingClickInteraction: { kind: 'clue' | 'monk' | 'stairs' | 'bed'; id: string } | null = null;
+  private pendingClickInteraction: { kind: 'clue' | 'monk' | 'stairs' | 'bed' | 'readable'; id: string } | null = null;
   private debugGraphics!: Phaser.GameObjects.Graphics;
 
   private currentZoneId = 'celda';
@@ -1174,7 +1177,7 @@ export class AbbeyScene extends Phaser.Scene {
             displayObjects.push(runner);
           }
 
-          // Alfombra íntima en el dormitorio del Bibliotecario (excepto la Sala Secreta)
+          // Alfombra íntima en el dormitorio del Bibliotecario del mapa original
           for (let rgy = 20; rgy <= 22; rgy++) {
             for (let rgx = 71; rgx <= 74; rgx++) {
               const bPos = gridToIso(rgx + 0.5, rgy + 0.5);
@@ -1609,7 +1612,7 @@ export class AbbeyScene extends Phaser.Scene {
           currentAlpha: 1
         });
 
-        // Pieza focal exclusiva de la Sala Secreta: Esfera armilar de latón sobre pedestal (gx=76.5, gy=21.5)
+        // Pieza focal del anexo del mapa original: esfera armilar sobre pedestal (gx=76.5, gy=21.5)
         walkableGrid[21][76] = false;
         solidGrid[21][76] = true;
         const armPos = gridToIso(76.5, 21.5);
@@ -1891,7 +1894,8 @@ export class AbbeyScene extends Phaser.Scene {
             autoCloseTimer: 0,
             opaque: door.doorStyle !== 'gate',
             nightOnlyLock: door.nightOnlyLock,
-            deductionAccess: door.deductionAccess
+            deductionAccess: door.deductionAccess,
+            legacySealed: door.legacySealed
           };
           grouped.set(door.lockGroupId, grp);
         }
@@ -2722,7 +2726,9 @@ export class AbbeyScene extends Phaser.Scene {
         if (stair) this.interactWithStair(stair);
       } else if (pending.kind === 'bed') {
         this.restInBed();
-      } else {
+      } else if (pending.kind === 'readable') {
+        this.readProp(pending.id);
+      } else if (pending.kind === 'monk') {
         this.interactWithMonk(pending.id);
       }
     }
@@ -2740,6 +2746,10 @@ export class AbbeyScene extends Phaser.Scene {
     if (fc === 'G' || fc === 'e' || fc === 'h') return 'grass';
     if (fc === 'Y') return 'carpet';
     if (!useC3 && floor === 1 && gy >= 6 && gy <= 8 && gx >= 2 && gx <= 52) return 'carpet';
+    if (useC3 && floor === 3 && Number.isFinite(gx) && Number.isFinite(gy) &&
+        ((gx >= 13 && gx < 15 && gy >= 2 && gy < 9) || (gy >= 5 && gy < 6 && gx >= 11 && gx < 15))) {
+      return 'carpet';
+    }
     return 'stone';
   }
 
@@ -2827,14 +2837,14 @@ export class AbbeyScene extends Phaser.Scene {
 
   private escortPassage(x: number, y: number): boolean {
     return this.isTileWalkable(this.currentFloor, x, y) || (useC3 && this.doorLockGroups.some(g =>
-      g.floor === this.currentFloor && g.tiles.some(t => t.gx === x && t.gy === y)));
+      !g.legacySealed && g.floor === this.currentFloor && g.tiles.some(t => t.gx === x && t.gy === y)));
   }
 
   private openEscortStep(from: GridPoint, next?: GridPoint): void {
     if (!next) return;
     const x = Math.floor(next.gx), y = Math.floor(next.gy);
     for (const group of this.doorLockGroups) {
-      if (group.floor !== this.currentFloor || group.isOpen) continue;
+      if (group.legacySealed || group.floor !== this.currentFloor || group.isOpen) continue;
       if (group.tiles.some(t => (t.gx === x && (t.gy === y || t.gy === Math.floor(from.gy))) ||
           (t.gy === y && t.gx === Math.floor(from.gx)))) {
         this.setDoorGroupOpen(group, true, true);
@@ -3051,7 +3061,7 @@ export class AbbeyScene extends Phaser.Scene {
     if (sc === 'U' || sc === 'B') return true; // Los monjes pueden sentarse en bancos y acostarse en sus camas
     if (this.mapData.stairs.some((stair) =>
       stair.fromFloor === floor && Math.floor(stair.fromGx) === tx && Math.floor(stair.fromGy) === ty)) return true;
-    return !!planningFor && this.doorLockGroups.some((group) => group.floor === floor &&
+    return !!planningFor && this.doorLockGroups.some((group) => !group.legacySealed && group.floor === floor &&
       group.allowedMonkIds.includes(planningFor.def.id) &&
       group.tiles.some((tile) => tile.gx === tx && tile.gy === ty));
   }
@@ -4257,6 +4267,7 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private hasDeductionAccess(group: DoorLockGroup): boolean {
+    if (group.legacySealed) return false;
     const access = group.deductionAccess;
     return !!access && (this.libraryDebugUnlocked ||
       access.requiredAnyClueIds.some((id) => this.mystery.isDiscovered(id)));
@@ -4286,7 +4297,7 @@ export class AbbeyScene extends Phaser.Scene {
     this.playerRest = 100;
     this.syncLibraryDoorState(false);
     this.resetSuspicion();
-    this.alertMessage = 'Caso reiniciado: cuaderno vacío, Biblioteca sellada y sospecha al 0%.';
+    this.alertMessage = 'Caso reiniciado: cuaderno vacío, Archivo reservado sellado y sospecha al 0%.';
     this.alertMessageTimer = 3.0;
     this.emitHudSnapshot();
   }
@@ -4333,12 +4344,30 @@ export class AbbeyScene extends Phaser.Scene {
       if (clue) {
         this.inspectClue(clue);
       }
+    } else if (this.nearbyInteraction.kind === 'readable') {
+      this.readProp(this.nearbyInteraction.id);
     } else if (this.nearbyInteraction.kind === 'monk') {
       this.interactWithMonk(this.nearbyInteraction.id);
     }
   }
 
+  private readProp(id: string): void {
+    const prop: ReadableProp | undefined = this.getFloorState(this.currentFloor).data.readables
+      ?.find((item) => item.id === id);
+    if (!prop || !this.canReach({ floor: this.currentFloor, gx: prop.gx, gy: prop.gy }, 1.9, 'furniture')) return;
+    this.audio.play('interaccion');
+    this.alertMessage = `${prop.title}: ${prop.detail}`;
+    this.alertMessageTimer = 6.5;
+    this.emitHudSnapshot();
+  }
+
   private interactWithDoor(grp: DoorLockGroup): boolean {
+    if (grp.legacySealed) {
+      this.audio.play('interaccion');
+      this.alertMessage = 'Dependencia clausurada del anexo oriental. El Archivo reservado está en la Torre.';
+      this.alertMessageTimer = 3.6;
+      return true;
+    }
     if (!grp.tiles.some((tile) => this.canReach(
       { floor: grp.floor, gx: tile.gx + 0.5, gy: tile.gy + 0.5 }, 1.85, 'door'
     ))) return false;
@@ -4356,9 +4385,7 @@ export class AbbeyScene extends Phaser.Scene {
         this.audio.play('interaccion');
         this.alertMessage = grp.deductionAccess?.lockedMessage ?? (grp.nightOnlyLock
           ? grp.label + ' permanece cerrada durante la noche. Vuelve de día o usa una llave.'
-          : grp.id === 'sala_secreta'
-            ? 'Cerrada. Usa la llave de la Sala Secreta o sigue al Bibliotecario en Sexta.'
-            : 'Cerrada. Necesitas la ' + keyName + ' o seguir a un monje autorizado.');
+          : 'Cerrada. Necesitas la ' + keyName + ' o seguir a un monje autorizado.');
       }
     } else if (this.hasDeductionAccess(grp) || !this.hasDoorKey(grp)) {
       return false;
@@ -4375,8 +4402,10 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private hasDoorKey(group: DoorLockGroup): boolean {
-    return this.playerKeys.has(group.requiredKeyId) ||
-      (this.hasMasterKey() && this.gameplay.doors.masterGroups.includes(group.masterGroup));
+    return !group.legacySealed && (
+      this.playerKeys.has(group.requiredKeyId) ||
+      (this.hasMasterKey() && this.gameplay.doors.masterGroups.includes(group.masterGroup))
+    );
   }
 
   private canUnbolt(group: DoorLockGroup): boolean {
@@ -4454,6 +4483,13 @@ export class AbbeyScene extends Phaser.Scene {
         );
       }
     }
+    for (const prop of this.getFloorState(this.currentFloor).data.readables ?? []) {
+      if (Math.floor(clickGrid.gx) !== Math.floor(prop.gx) || Math.floor(clickGrid.gy) !== Math.floor(prop.gy)) continue;
+      return this.clickInteraction(
+        { floor: this.currentFloor, gx: prop.gx, gy: prop.gy },
+        { kind: 'readable', id: prop.id }, 'furniture', () => this.readProp(prop.id)
+      );
+    }
     for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor) continue;
       const onSeatedMonk = (monk.seatedAtDesk || monk.reading || monk.dining) && monk.sprite.visible &&
@@ -4465,7 +4501,7 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
     for (const group of this.doorLockGroups) {
-      if (group.automatic || group.floor !== this.currentFloor ||
+      if (group.automatic || group.legacySealed || group.floor !== this.currentFloor ||
           (group.isOpen && (!useC3 || !this.hasDoorKey(group) || this.hasDeductionAccess(group))) ||
           (group.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id))) continue;
       if (group.tiles.some((tile) => tile.gx === Math.floor(clickGrid.gx) && tile.gy === Math.floor(clickGrid.gy))) {
@@ -4773,6 +4809,14 @@ export class AbbeyScene extends Phaser.Scene {
       }
     }
 
+    for (const prop of this.getFloorState(this.currentFloor).data.readables ?? []) {
+      const d = Math.hypot(this.playerGx - prop.gx, this.playerGy - prop.gy);
+      if (d < bestDist && this.canReach({ floor: this.currentFloor, gx: prop.gx, gy: prop.gy }, 1.9, 'furniture')) {
+        bestDist = d;
+        best = { kind: 'readable', id: prop.id, label: `Examinar: ${prop.label}` };
+      }
+    }
+
     for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor) continue;
       const d = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
@@ -4795,7 +4839,7 @@ export class AbbeyScene extends Phaser.Scene {
     }
 
     for (const grp of this.doorLockGroups) {
-      if (grp.automatic || grp.floor !== this.currentFloor || (grp.isOpen && (!this.hasDoorKey(grp) || this.hasDeductionAccess(grp)))) continue;
+      if (grp.automatic || grp.legacySealed || grp.floor !== this.currentFloor || (grp.isOpen && (!this.hasDoorKey(grp) || this.hasDeductionAccess(grp)))) continue;
       if (grp.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id)) {
         continue;
       }
@@ -4859,6 +4903,11 @@ export class AbbeyScene extends Phaser.Scene {
   }
 
   private updateDoorLock(group: DoorLockGroup, dt: number, night: boolean, playSound = true): void {
+    if (group.legacySealed) {
+      this.setDoorGroupOpen(group, false, false);
+      group.autoCloseTimer = 0;
+      return;
+    }
     if ((group.nightOnlyLock && !night) || this.hasDeductionAccess(group)) {
       this.setDoorGroupOpen(group, true, playSound && !group.nightOnlyLock);
       group.autoCloseTimer = 0;
@@ -4925,7 +4974,7 @@ export class AbbeyScene extends Phaser.Scene {
     }));
     const objects = [];
     if (this.mystery.isDiscovered('mapa_biblioteca')) {
-      objects.push({ name: 'Plano de la Biblioteca', detail: 'Consultado en el cruce de anaqueles.' });
+      objects.push({ name: 'Plano de uso de la Torre', detail: 'Consultado en el atril del Vestíbulo.' });
     }
     if (this.mystery.isDiscovered('folio_iglesia')) {
       objects.push({
@@ -4947,7 +4996,7 @@ export class AbbeyScene extends Phaser.Scene {
       const bed = monk.sleepWindow;
       if (!bed) return [];
       const room = this.getFloorState(bed.floor ?? 0).data.zones.find((zone) => zone.id === bed.room);
-      const place = bed.room === 'biblioteca_prohibida' && !knowsChamber
+      const place = (bed.room === 'biblioteca_prohibida' || bed.room === 'torre_archivo') && !knowsChamber
         ? 'Lugar de descanso sin anotar.'
         : room?.label ?? 'Lugar de descanso';
       return [{
@@ -5051,6 +5100,7 @@ export class AbbeyScene extends Phaser.Scene {
   public loadFromSlot(slotKey: SaveSlotKey): boolean {
     const data = readSaveSlot(slotKey);
     if (!data) return false;
+    this.lastLoadMigration = null;
 
     this.resetRunTransientState();
     this.playerKeys = new Set(data.player.keys);
@@ -5065,6 +5115,12 @@ export class AbbeyScene extends Phaser.Scene {
     this.playerDir = Phaser.Math.Clamp(data.player.dir, 0, 7);
 
     const targetSlot = Phaser.Math.Clamp(data.world.slotIndex, 0, this.lightingData.slots.length - 1);
+    const targetSlotId = this.lightingData.slots[targetSlot].id;
+    const legacyAnnex = useC3 && this.isLegacyAnnexPosition(
+      data.player.floor, data.player.gx, data.player.gy
+    );
+    const relocatedMonks: string[] = [];
+    this.lastLoadMigration = { legacyAnnex, relocatedMonks };
     const sim = data.simulation;
     this.applyLightingImmediate(targetSlot);
     if (sim) {
@@ -5087,12 +5143,34 @@ export class AbbeyScene extends Phaser.Scene {
           } else if (monk.path.some(onTable)) monk.path = [];
         }
       }
+      if (useC3) {
+        // Las rutinas C3 de Sancho ya no visitan el anexo oriental. Una partida
+        // anterior que lo conserve abierto se reinicia en la parada vigente de
+        // su franja; las pruebas, llaves y el resto del reparto no se tocan.
+        for (const monk of this.monks) {
+          const inLegacyAnnex = this.isLegacyAnnexPosition(monk.floor, monk.gx, monk.gy);
+          const cancelledEscort = legacyAnnex && monk.state === 'ESCOLTA';
+          if (!inLegacyAnnex && !cancelledEscort) continue;
+          monk.setSlot(targetSlotId, true, this.getCurrentGameHour());
+          relocatedMonks.push(monk.def.id);
+        }
+      }
       for (const group of this.doorLockGroups) {
-        const door = sim.doors.find(d => d.id === group.id)!;
+        if (group.legacySealed) {
+          this.setDoorGroupOpen(group, false, false);
+          group.autoCloseTimer = 0;
+          continue;
+        }
+        const door = sim.doors.find(d => d.id === group.id);
+        if (!door) {
+          this.setDoorGroupOpen(group, false, false);
+          group.autoCloseTimer = 0;
+          continue;
+        }
         this.setDoorGroupOpen(group, door.open, false);
         group.autoCloseTimer = door.timer;
       }
-      if (sim.escort) {
+      if (sim.escort && !legacyAnnex) {
         const escort = sim.escort;
         this.escortMonk = this.findMonk(escort.id)!;
         this.escortPhase = escort.phase;
@@ -5103,9 +5181,8 @@ export class AbbeyScene extends Phaser.Scene {
       this.setLiturgicalSlot(targetSlot, false, true, true, data.world.slotElapsed);
     }
     if (this.pilotMonk) {
-      const slotId = this.lightingData.slots[targetSlot].id;
-      if (sim?.routeTestMonk) this.pilotMonk.restore(sim.routeTestMonk, slotId);
-      else this.pilotMonk.setSlot(slotId, true, this.getCurrentGameHour());
+      if (sim?.routeTestMonk) this.pilotMonk.restore(sim.routeTestMonk, targetSlotId);
+      else this.pilotMonk.setSlot(targetSlotId, true, this.getCurrentGameHour());
     }
     this.wasLibraryUnlocked = this.doorLockGroups.some(group => this.hasDeductionAccess(group));
 
@@ -5115,10 +5192,15 @@ export class AbbeyScene extends Phaser.Scene {
     const { floor, gx, gy } = data.player;
     const fs = this.getFloorState(floor);
     const inBounds = gx >= 0 && gy >= 0 && gx < fs.data.width && gy < fs.data.height;
-    const destination = inBounds && this.isTileWalkable(floor, Math.floor(gx), Math.floor(gy))
-      ? { floor, gx, gy }
-      : (inBounds && this.findNearestWalkablePoint({ gx, gy }, floor)) || this.mapData.spawn;
-    this.switchFloor('floor' in destination ? destination.floor : floor, destination.gx, destination.gy, false);
+    let destination: { floor: FloorId; gx: number; gy: number };
+    if (legacyAnnex) destination = { floor: 3, gx: 4.5, gy: 9.5 };
+    else if (inBounds && this.isTileWalkable(floor, Math.floor(gx), Math.floor(gy))) destination = { floor, gx, gy };
+    else {
+      const nearest = inBounds ? this.findNearestWalkablePoint({ gx, gy }, floor) : null;
+      destination = nearest ? { floor, ...nearest } : this.mapData.spawn;
+    }
+    this.switchFloor(destination.floor, destination.gx, destination.gy, false);
+    if (useC3) this.syncLibraryDoorState(false);
     this.stairAutoRearmNeeded = sim?.stairAutoRearmNeeded ?? true;
     const ctx = this.buildMonkContext(this.time.now);
     for (const monk of this.communityMonks()) monk.syncVisuals(ctx);
@@ -5126,14 +5208,26 @@ export class AbbeyScene extends Phaser.Scene {
     this.updateNearbyInteraction();
     this.renderVisionCones();
     this.alertMessage = `Partida cargada (${data.slotLabel}).`;
-    this.alertMessageTimer = 2.6;
+    if (legacyAnnex) {
+      this.alertMessage += ' El anexo antiguo queda clausurado: te has recolocado en el Vestíbulo de la Torre.';
+      this.alertMessageTimer = 5.2;
+    } else {
+      this.alertMessageTimer = 2.6;
+    }
     this.audio.play('pagina_pergamino');
     this.emitHudSnapshot();
     return true;
   }
 
+  private isLegacyAnnexPosition(floor: FloorId, gx: number, gy: number): boolean {
+    if (!useC3 || floor !== 0) return false;
+    const zone = zoneAt(this.getFloorState(0).data, gx, gy)?.id;
+    return zone === 'biblioteca' || zone === 'biblioteca_galeria' || zone === 'biblioteca_prohibida';
+  }
+
   public startNewGame(): void {
     this.resetRunTransientState();
+    this.lastLoadMigration = null;
     this.playerKeys.clear();
     this.mystery.resetCase();
     this.libraryDebugUnlocked = false;

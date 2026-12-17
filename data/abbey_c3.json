@@ -140,18 +140,6 @@
       "gy": 25.5,
       "label": "Scriptorium"
     },
-    "biblioteca_galeria": {
-      "floor": 0,
-      "gx": 81.5,
-      "gy": 49.5,
-      "label": "Galería de la Biblioteca"
-    },
-    "biblioteca": {
-      "floor": 0,
-      "gx": 81.5,
-      "gy": 40.5,
-      "label": "Biblioteca"
-    },
     "galeria_baja": {
       "floor": 0,
       "gx": 45.5,
@@ -181,12 +169,6 @@
       "gx": 30.5,
       "gy": 39.5,
       "label": "Capilla"
-    },
-    "biblioteca_prohibida": {
-      "floor": 0,
-      "gx": 83.5,
-      "gy": 58.5,
-      "label": "Sala Secreta"
     },
     "comedor": {
       "floor": 0,
@@ -451,6 +433,12 @@
       "gx": 72.5,
       "gy": 20.5,
       "label": "Galería de enlace"
+    },
+    "torre_archivo": {
+      "floor": 3,
+      "gx": 14.5,
+      "gy": 5.5,
+      "label": "Archivo reservado"
     }
   },
   "legend": {
@@ -960,22 +948,14 @@
           "zoneA": "pasaje_oriental",
           "zoneB": "biblioteca",
           "lockGroupId": "biblioteca",
-          "deductionAccess": {
-            "requiredAnyClueIds": [
-              "ded_acceso_saboteado",
-              "ded_culpable_copista"
-            ],
-            "lockedLabel": "Puerta sellada de la Biblioteca",
-            "lockedMessage": "Puedes descubrir el mecanismo con «Acceso saboteado en Vísperas» o «Prueba concluyente: fue el Copista», usar una llave o seguir a un monje autorizado.",
-            "unlockedMessage": "Has descubierto el mecanismo oculto: la puerta de la Biblioteca está abierta."
-          },
           "requiredKeyId": "llave_biblioteca",
           "allowedMonkIds": [
             "bibliotecario",
             "prior"
           ],
           "startsLocked": true,
-          "label": "Puerta de la Biblioteca"
+          "label": "Puerta de la Biblioteca",
+          "legacySealed": true
         },
         {
           "id": "paso_0_35",
@@ -990,7 +970,8 @@
             "prior"
           ],
           "startsLocked": true,
-          "label": "Puerta de la Sala Secreta"
+          "label": "Puerta clausurada del anexo (inerte)",
+          "legacySealed": true
         },
         {
           "id": "paso_0_36",
@@ -1005,7 +986,8 @@
             "prior"
           ],
           "startsLocked": true,
-          "label": "Puerta de la Sala Secreta"
+          "label": "Puerta clausurada del anexo (inerte)",
+          "legacySealed": true
         },
         {
           "id": "paso_0_37",
@@ -1078,7 +1060,7 @@
         },
         {
           "id": "biblioteca_galeria",
-          "label": "Galería de la Biblioteca",
+          "label": "Anexo oriental · galería (inerte)",
           "minGx": 73,
           "maxGx": 90.999,
           "minGy": 45,
@@ -1088,7 +1070,7 @@
         },
         {
           "id": "biblioteca",
-          "label": "Biblioteca",
+          "label": "Anexo oriental · biblioteca (inerte)",
           "minGx": 73,
           "maxGx": 90.999,
           "minGy": 36,
@@ -1148,7 +1130,7 @@
         },
         {
           "id": "biblioteca_prohibida",
-          "label": "Sala Secreta",
+          "label": "Anexo oriental · reserva (inerte)",
           "minGx": 76,
           "maxGx": 90.999,
           "minGy": 55,
@@ -1634,7 +1616,7 @@
         "............W...........WWWWWWWWWWWWWWWW.WWWWWWWWW.WWWWWWWWW.WWWWWWW...W.....................",
         "...v.v.v.v..W...........W...........W.................W...........WW...W.....................",
         "............W...........W.......H...W.................W...........WW...WWWWWWWWWWWWWWWWWWWWW.",
-        "...v.v.v.v..............W...........W...V.........V...W...........WW...WWHH...L...H.H..HH.WW.",
+        "...v.v.v.v..............W...........W...V.........V...W...........WW...WWHH...H...H.H..HH.WW.",
         "............W...........W...........W.....U.U.U.U.....W...........WW...WW.................WW.",
         "...v.v.v.v..W...........W....X......W............L....W...........WW...WW.................WW.",
         "............W......................................X..............WW...WW...HH...HH...H.H.WW.",
@@ -1645,7 +1627,7 @@
         "............W...........W...........W.................W...........WWWWWWW.H.H.....H.H..HH.WW.",
         "............W...........WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.....W.................WW.",
         "........................................................................W.................WW.",
-        "........................................................................W...HH...L...HH...WW.",
+        "........................................................................W...HH...H...HH...WW.",
         "........................................................................W.................WW.",
         "........................................................................W.................WW.",
         "........................................................................W.H.H...HH.....HH.WW.",
@@ -1655,8 +1637,8 @@
         "........................................................................W..WWWWWWWWWWWW..WWW.",
         "........................................................................W..W.B.............W.",
         "........................................................................W..W...............W.",
-        "........................................................................W..W...T......L....W.",
-        "........................................................................W..W.....L.........W.",
+        "........................................................................W..W...T......H....W.",
+        "........................................................................W..W.....H.........W.",
         "........................................................................W..W...............W.",
         "........................................................................W..W.HH........H.H.W.",
         "........................................................................W..W...............W.",
@@ -2415,14 +2397,14 @@
       "height": 18,
       "floorRows": [
         "SSSSSSSSSSSSSSSSSS",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
-        "SSSSSSSSSSS......S",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSS",
         "SSSSSSSSSSSSSSSSSS",
         "SSSSSSSSSSSSSSSSSS",
         "SSSSSSSSSSSSSSSSSS",
@@ -2435,14 +2417,14 @@
       ],
       "structureRows": [
         "WWWWWWWWWWWWWWWWWW",
-        "W.........W......W",
-        "W.........W......W",
-        "W.........W......W",
-        "W.........W......W",
-        "W.........W......W",
-        "W.........W......W",
-        "W.........W......W",
-        "W.........W......W",
+        "W.........WHHHHHHW",
+        "W.........WH....HW",
+        "W.........WHL..LHW",
+        "W.........WH....HW",
+        "W................W",
+        "W.........WHL..LHW",
+        "W.........WB....HW",
+        "W..L......WHHL.HHW",
         "..........WWWWWWWW",
         "W.........W......W",
         "W.........W......W",
@@ -2458,8 +2440,8 @@
           "id": "luz_torre_vestibulo_oeste",
           "kind": "candle",
           "gx": 3.5,
-          "gy": 4.5,
-          "radius": 125,
+          "gy": 8.5,
+          "radius": 138,
           "color": "#ffb45c"
         },
         {
@@ -2477,6 +2459,22 @@
           "gy": 15.5,
           "radius": 110,
           "color": "#ffad55"
+        },
+        {
+          "id": "luz_torre_archivo_oeste",
+          "kind": "candle",
+          "gx": 12.5,
+          "gy": 3.5,
+          "radius": 118,
+          "color": "#ffb45c"
+        },
+        {
+          "id": "luz_torre_archivo_sur",
+          "kind": "candle",
+          "gx": 13.5,
+          "gy": 8.5,
+          "radius": 132,
+          "color": "#ffb45c"
         }
       ],
       "zones": [
@@ -2499,6 +2497,16 @@
           "maxGy": 16.999,
           "labelGx": 9.5,
           "labelGy": 11.5
+        },
+        {
+          "id": "torre_archivo",
+          "label": "Archivo reservado",
+          "minGx": 11,
+          "maxGx": 16.999,
+          "minGy": 1,
+          "maxGy": 8.999,
+          "labelGx": 14,
+          "labelGy": 4.5
         },
         {
           "id": "torre_escalera",
@@ -2531,7 +2539,67 @@
           "labelGy": 12.5
         }
       ],
-      "doors": []
+      "doors": [
+        {
+          "id": "paso_3_archivo",
+          "gx": 10,
+          "gy": 5,
+          "zoneA": "torre_paso",
+          "zoneB": "torre_archivo",
+          "lockGroupId": "archivo_reservado",
+          "masterGroup": "archivo_reservado",
+          "requiredKeyId": "llave_biblioteca",
+          "allowedMonkIds": [
+            "bibliotecario",
+            "prior"
+          ],
+          "startsLocked": true,
+          "label": "Puerta del Archivo reservado",
+          "deductionAccess": {
+            "requiredAnyClueIds": [
+              "ded_acceso_saboteado",
+              "ded_culpable_copista"
+            ],
+            "lockedLabel": "Puerta cerrada del Archivo reservado",
+            "lockedMessage": "El plano no abre la cerradura. Puedes usar la llave de la Biblioteca, descubrir el mecanismo con «Acceso saboteado en Vísperas» o «El Copista entró en Completas», o seguir a fray Sancho en Sexta.",
+            "unlockedMessage": "Has descubierto el mecanismo ordinario de la puerta: el Archivo reservado queda abierto."
+          }
+        }
+      ],
+      "readables": [
+        {
+          "id": "atril_oeste_alto",
+          "label": "Atril oeste alto",
+          "title": "Salmos glosados",
+          "detail": "Un salmo comentado con letra del siglo anterior. El lomo está entero y no guarda sello ni hojas sueltas.",
+          "gx": 12.5,
+          "gy": 3.5
+        },
+        {
+          "id": "atril_este_alto",
+          "label": "Atril este alto",
+          "title": "Crónica de los abades",
+          "detail": "Un cartulario corriente del scriptorium. Sus cuadernillos están cosidos y completos.",
+          "gx": 15.5,
+          "gy": 3.5
+        },
+        {
+          "id": "atril_oeste_bajo",
+          "label": "Atril oeste bajo",
+          "title": "Arte de contar las horas",
+          "detail": "Un tratado de cómputo eclesiástico. La encuadernación es nueva y el lacre sigue intacto.",
+          "gx": 12.5,
+          "gy": 6.5
+        },
+        {
+          "id": "atril_este_bajo",
+          "label": "Atril este bajo",
+          "title": "Vidas de los Padres",
+          "detail": "Un volumen de lectura diaria. No le falta ninguna hoja ni tiene señales de fuerza en el cosido.",
+          "gx": 15.5,
+          "gy": 6.5
+        }
+      ]
     },
     {
       "id": 4,
@@ -2648,14 +2716,16 @@
   },
   "anchors": {
     "mapa_biblioteca": {
-      "floor": 0,
-      "gx": 81.5,
-      "gy": 47.5
+      "floor": 3,
+      "gx": 3.5,
+      "gy": 8.5,
+      "room": "torre_vestibulo"
     },
     "tratado_prohibido": {
-      "floor": 0,
-      "gx": 86.5,
-      "gy": 57.5
+      "floor": 3,
+      "gx": 13.5,
+      "gy": 8.5,
+      "room": "torre_archivo"
     },
     "nota_celda": {
       "floor": 1,
@@ -2731,25 +2801,25 @@
       "monk": "bibliotecario",
       "slot": "sexta",
       "index": 1,
-      "floor": 0,
-      "gx": 83.5,
-      "gy": 46.5
+      "floor": 3,
+      "gx": 4.5,
+      "gy": 9.5
     },
     {
       "monk": "bibliotecario",
       "slot": "sexta",
       "index": 2,
-      "floor": 0,
-      "gx": 78.5,
-      "gy": 48.5
+      "floor": 3,
+      "gx": 14.5,
+      "gy": 5.5
     },
     {
       "monk": "bibliotecario",
       "slot": "sexta",
       "index": 3,
-      "floor": 0,
-      "gx": 87.5,
-      "gy": 58.5
+      "floor": 3,
+      "gx": 14.5,
+      "gy": 7.5
     },
     {
       "monk": "prior",

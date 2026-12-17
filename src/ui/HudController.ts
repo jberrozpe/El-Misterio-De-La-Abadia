@@ -3,6 +3,7 @@ import type { ActiveDialogueView, AbbeyScene, HudSnapshot } from '../game/AbbeyS
 import { ALL_MUSIC_TRACKS, ALL_SOUND_EVENTS, type MusicTrackId } from '../game/AudioManager';
 import type { InspectableClueData } from '../types';
 import { bindNotebook } from './NotebookController';
+import { createPlanUso } from './PlanUso';
 import { renderLiturgicalHourIcon, renderMonkPortrait } from './PortraitRenderer';
 import {
   ALL_SAVE_SLOTS,
@@ -158,7 +159,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   const btnTpScriptorium = document.getElementById('btn-tp-scriptorium');
   const btnTpIglesia = document.getElementById('btn-tp-iglesia');
   const btnTpBotica = document.getElementById('btn-tp-botica');
-  const btnTpBiblioteca = document.getElementById('btn-tp-biblioteca');
+  const btnTpArchivo = document.getElementById('btn-tp-archivo');
   const btnTpJardin = document.getElementById('btn-tp-jardin');
   const btnTpHuerto = document.getElementById('btn-tp-huerto');
   const btnTpCaballerizas = document.getElementById('btn-tp-caballerizas');
@@ -510,6 +511,7 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   btnOpenObjectives?.addEventListener('click', () => openNotebook('objectives'));
 
   // Listeners de inspección de pistas y diálogos desde la escena
+  let clueModalPlan: HTMLElement | null = null;
   const showClueModal = (clue: InspectableClueData, isNew: boolean) => {
     if (clueModalKicker) {
       clueModalKicker.textContent = isNew
@@ -518,6 +520,17 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     }
     if (clueModalTitle) clueModalTitle.textContent = clue.title;
     if (clueModalDetail) clueModalDetail.textContent = clue.detail;
+    const isPlan = clue.id === 'mapa_biblioteca';
+    clueModal?.classList.toggle('plan-open', isPlan);
+    if (!clueModalPlan) {
+      clueModalPlan = document.createElement('div');
+      clueModalPlan.id = 'clue-modal-plan';
+      clueModalPlan.className = 'clue-plan-host';
+      clueModalDetail?.after(clueModalPlan);
+    }
+    clueModalPlan.replaceChildren();
+    clueModalPlan.hidden = !isPlan;
+    if (isPlan) clueModalPlan.append(createPlanUso());
     clueModal?.classList.remove('hidden');
   };
 
@@ -529,8 +542,9 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   btnCloseClue?.addEventListener('click', closeClueModal);
   btnClueOk?.addEventListener('click', closeClueModal);
   btnClueOpenNotebook?.addEventListener('click', () => {
+    const openPlanNotes = clueModal?.classList.contains('plan-open') ?? false;
     clueModal?.classList.add('hidden');
-    openNotebook('deductions');
+    openNotebook(openPlanNotes ? 'clues' : 'deductions');
   });
 
   const showDialogueModal = (view: ActiveDialogueView) => {
@@ -643,9 +657,9 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
     e.stopPropagation();
     scene.teleportTo('botica');
   });
-  btnTpBiblioteca?.addEventListener('click', (e) => {
+  btnTpArchivo?.addEventListener('click', (e) => {
     e.stopPropagation();
-    scene.teleportTo('biblioteca');
+    scene.teleportTo('torre_archivo');
   });
   btnTpJardin?.addEventListener('click', (e) => {
     e.stopPropagation();

@@ -119,6 +119,17 @@ export interface FloorMapData {
   lights: LightSourceData[];
   zones: ZoneData[];
   doors: DoorTransition[];
+  /** Atriles y otros objetos que responden con un texto breve sin ser pistas. */
+  readables?: ReadableProp[];
+}
+
+export interface ReadableProp {
+  id: string;
+  label: string;
+  title: string;
+  detail: string;
+  gx: number;
+  gy: number;
 }
 
 export interface DoorTransition {
@@ -138,6 +149,8 @@ export interface DoorTransition {
   doorStyle?: 'wood' | 'iron' | 'gate';
   label?: string;
   deductionAccess?: DeductionAccessData;
+  /** Geometría del anexo oriental: se conserva para partidas antiguas, pero no se abre. */
+  legacySealed?: boolean;
 }
 
 export interface DeductionAccessData {
@@ -220,7 +233,10 @@ export interface SchedulesConfig {
     delay?: number;
     room?: string;
     activity?: MonkActivity;
+    pinFacing?: boolean;
   }>>;
+  /** Sustituye únicamente el lecho C3 de un monje; conserva su ventana horaria original. */
+  c3Sleep?: Record<string, Partial<MonkSleepWindow>>;
   zoneAccessBySlot: Record<string, Record<string, ZoneAccessState>>;
   monks: MonkDefinition[];
 }

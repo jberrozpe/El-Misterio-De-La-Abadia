@@ -43,14 +43,14 @@
       "id": "examinar_tratado",
       "phase": "folio",
       "all": ["mapa_biblioteca"],
-      "title": "Sigue el plano por la Biblioteca.",
-      "guidance": "La alfombra carmesí lleva a la Sala Secreta. En Sexta, sigue a distancia al Bibliotecario cuando revise los anaqueles. Puedes entrar tras él o usar la llave de la Sala Secreta. Dentro hay un pestillo."
+      "title": "Lee el plano de uso y sigue hasta el Archivo reservado.",
+      "guidance": "El atril del plano está en el Vestíbulo, antes de cualquier puerta reservada. El arco bajo queda a la izquierda de la escalera mayor; dentro está el atril del sur. Si subes al Aula, baja: el Archivo está en planta baja. En Sexta puedes seguir a fray Sancho; la puerta también responde a la llave de la Biblioteca o a la deducción."
     },
     {
       "id": "buscar_plano",
       "phase": "folio",
-      "title": "Busca el plano de la Biblioteca.",
-      "guidance": "Puedes preguntar a Lope, el Copista, qué buscaba. La entrada a la Biblioteca está al fondo del Scriptorium, que también comunica con la Iglesia. Una deducción, una llave o el paso de un monje autorizado pueden abrirte camino."
+      "title": "Busca el plano de uso en el Vestíbulo de la Torre.",
+      "guidance": "Cruza la Galería de enlace y el umbral oeste. El atril del plano está recién entrado. Puedes preguntar a Lope, el Copista, qué buscaba. El archivo no está en el Aula: su arco bajo queda en planta baja, a la izquierda de la escalera mayor."
     },
     {
       "id": "presentar_intrusion",
@@ -98,7 +98,7 @@
     { "id": "encargo", "title": "Leíste el encargo del Prior.", "all": ["nota_celda"] },
     { "id": "prueba_intrusion", "title": "Reuniste una prueba sobre la intrusión.", "all": ["ded_culpable_copista"] },
     { "id": "intrusion_resuelta", "title": "Aclaraste quién entró en el Scriptorium.", "afterIntrusion": true },
-    { "id": "plano", "title": "Encontraste el plano de la Biblioteca.", "afterIntrusion": true, "all": ["mapa_biblioteca"] },
+    { "id": "plano", "title": "Leíste el plano de uso de la Torre.", "afterIntrusion": true, "all": ["mapa_biblioteca"] },
     { "id": "tratado", "title": "Examinaste el tratado y su sello roto.", "afterIntrusion": true, "all": ["tratado_prohibido"] },
     { "id": "hoja", "title": "Recuperaste la hoja oculta junto al altar.", "afterIntrusion": true, "all": ["folio_iglesia"] },
     { "id": "prueba_folio", "title": "Reuniste una prueba sobre la desaparición del folio.", "afterIntrusion": true, "all": ["ded_culpable_iluminador"] },

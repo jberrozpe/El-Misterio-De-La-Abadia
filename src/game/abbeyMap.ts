@@ -36,7 +36,15 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
   }
   const assigned = new Map<string, Map<string, GridPoint>>();
   function locate(room: string, point: GridPoint, sleeping = false) {
-    const { floor, gx, gy } = map.teleports[room];
+    // Las salas heredadas pueden quedarse sin teletransporte visible en F1 y
+    // seguir sirviendo de origen de proyección para las agendas C3.
+    const reference = map.teleports[room] ?? (() => {
+      const owner = map.floors.find((item) => item.zones.some((zone) => zone.id === room));
+      const zone = owner?.zones.find((item) => item.id === room);
+      return owner && zone ? { floor: owner.id, gx: zone.labelGx, gy: zone.labelGy } : null;
+    })();
+    if (!reference) throw new Error('Sala sin referencia C3: ' + room);
+    const { floor, gx, gy } = reference;
     const points = targets.get(room)!;
     if (sleeping) {
       const beds = points.flatMap(p => [1,-1].map(dx => ({ gx: p.gx + dx, gy: p.gy })));
@@ -67,11 +75,11 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
   }
   // Puestos de trabajo de C3 en coordenadas de losa. Conservar los índices de guardado.
   for (const monk of copy.schedules.monks) {
-    for (const [slot, { posts, ...changes }] of Object.entries(schedules.c3?.[monk.id] ?? {})) {
+    for (const [slot, { posts, pinFacing = true, ...changes }] of Object.entries(schedules.c3?.[monk.id] ?? {})) {
       const routine = Object.assign(monk.schedule[slot], changes);
-      posts?.forEach(([x, y, facing], i) => Object.assign(routine.waypoints[i], {
-        floor: map.teleports[routine.room].floor, gx: x + .5, gy: y + .5,
-        ...(facing === undefined ? {} : { facing, fixedFacing: true })
+      posts?.forEach(([x, y, facing, floor], i) => Object.assign(routine.waypoints[i], {
+        floor: floor ?? map.teleports[routine.room].floor, gx: x + .5, gy: y + .5,
+        ...(facing === undefined || !pinFacing ? {} : { facing, fixedFacing: true })
       }));
     }
   }
@@ -80,6 +88,12 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
     const routine = copy.schedules.monks.find(m => m.id === monk)!.schedule[slot];
     Object.assign(routine.waypoints[index], point);
   }
+  // El lecho de Sancho también pasa al Archivo reservado en C3. Las franjas
+  // horarias y el resto de rutinas del reparto quedan intactos.
+  for (const [monkId, point] of Object.entries(schedules.c3Sleep ?? {})) {
+    const sleep = copy.schedules.monks.find((monk) => monk.id === monkId)?.sleepWindow;
+    if (sleep) Object.assign(sleep, point);
+  }
   for (const clue of copy.clues.inspectables) {
     const anchor = revised.anchors[clue.id as keyof typeof revised.anchors];
     if (!anchor) throw new Error('Falta el punto de interacción de ' + clue.id);
@@ -87,4 +101,3 @@ export function locateContent(schedules: SchedulesConfig, clues: CluesConfig) {
   }
   return copy;
 }
-

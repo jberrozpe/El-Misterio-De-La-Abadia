@@ -208,7 +208,7 @@
             "bib_acusar",
             "cel_acusar"
           ],
-          "response": "Quería leer el tratado. Seguí la alfombra carmesí de la Biblioteca hasta la Sala Secreta. El sello ya estaba roto cuando llegué. Faltaba la última hoja.",
+          "response": "Quería leer el tratado. Leí el plano de uso en el Vestíbulo y seguí el arco bajo hasta el Archivo reservado. El sello ya estaba roto cuando llegué. Faltaba la última hoja.",
           "allowedSlots": [
             "laudes",
             "tercia",

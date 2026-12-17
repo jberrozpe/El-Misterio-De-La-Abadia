@@ -1,0 +1,31 @@
+{
+  "milestone": "A.6.3",
+  "fecha": "2026-12-17",
+  "estado": "aprobado y cerrado por el usuario",
+  "npmTest": { "comando": "npm test", "superadas": 29, "total": 29 },
+  "tipos": { "comando": "npx tsc --noEmit", "resultado": "correcto" },
+  "compilacion": {
+    "comando": "npm run build",
+    "resultado": "correcto",
+    "observacion": "TEMP y TMP se redirigieron a .tmp del proyecto por el bloqueo de esbuild al borrar su temporal de Windows mientras el servidor Vite local estaba activo.",
+    "jsPrincipal": "dist/assets/index-Dta3mvW5.js",
+    "jsBytes": 2087376
+  },
+  "verificadorNavegador": {
+    "comando": "node tools/verificar-a63.mjs",
+    "superadas": 54,
+    "total": 54,
+    "evidencia": "resultados.json"
+  },
+  "regresionChrome": { "comando": "npm run test:browser", "superadas": 49, "total": 49 },
+  "entorno": {
+    "sistema": "Windows 11 Home Insider Preview 10.0.26320",
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "chrome": "159.0.8154.59",
+    "vite": "6.4.6",
+    "typescript": "5.9.3",
+    "phaser": "3.90.0",
+    "playwrightCore": "1.66.0"
+  }
+}

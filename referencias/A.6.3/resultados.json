@@ -1,0 +1,1113 @@
+{
+  "milestone": "A.6.3",
+  "date": "2026-12-17T00:36:31.655Z",
+  "node": "v24.22.3",
+  "browser": "159.0.8154.59",
+  "viewport": "1366x768",
+  "baseUrl": "http://127.0.0.1:5174",
+  "total": 54,
+  "passed": 54,
+  "checks": [
+    {
+      "name": "C3 carga cinco plantas de 18×18; las dos de la Torre mantienen su retícula",
+      "ok": true,
+      "detail": [
+        [
+          0,
+          93,
+          64,
+          "abadia"
+        ],
+        [
+          1,
+          68,
+          19,
+          "abadia"
+        ],
+        [
+          2,
+          44,
+          19,
+          "abadia"
+        ],
+        [
+          3,
+          18,
+          18,
+          "torre"
+        ],
+        [
+          4,
+          18,
+          18,
+          "torre"
+        ]
+      ]
+    },
+    {
+      "name": "El Archivo reservado existe en planta baja y el anexo queda inerte",
+      "ok": true,
+      "detail": {
+        "floors": [
+          [
+            0,
+            93,
+            64,
+            "abadia"
+          ],
+          [
+            1,
+            68,
+            19,
+            "abadia"
+          ],
+          [
+            2,
+            44,
+            19,
+            "abadia"
+          ],
+          [
+            3,
+            18,
+            18,
+            "torre"
+          ],
+          [
+            4,
+            18,
+            18,
+            "torre"
+          ]
+        ],
+        "zones": [
+          [
+            "torre_vestibulo",
+            "Vestíbulo"
+          ],
+          [
+            "torre_paso",
+            "Paso de la escalera"
+          ],
+          [
+            "torre_archivo",
+            "Archivo reservado"
+          ],
+          [
+            "torre_escalera",
+            "Escalera mayor"
+          ],
+          [
+            "torre_umbral_oeste",
+            "Umbral de la Galería"
+          ],
+          [
+            "torre_escalera_umbral",
+            "Acceso a la escalera"
+          ]
+        ],
+        "archiveDoor": {
+          "requiredKeyId": "llave_biblioteca",
+          "allowed": [
+            "bibliotecario",
+            "prior"
+          ],
+          "any": [
+            "ded_acceso_saboteado",
+            "ded_culpable_copista"
+          ],
+          "master": false,
+          "open": false
+        },
+        "oldDoors": [
+          [
+            "biblioteca",
+            true,
+            false,
+            false
+          ],
+          [
+            "sala_secreta",
+            true,
+            false,
+            false
+          ]
+        ],
+        "active": [
+          [
+            "mapa_biblioteca",
+            3,
+            3.5,
+            8.5,
+            "torre_vestibulo"
+          ],
+          [
+            "tratado_prohibido",
+            3,
+            13.5,
+            8.5,
+            "torre_archivo"
+          ]
+        ],
+        "clueMarkers": [
+          [
+            "mapa_biblioteca",
+            3
+          ],
+          [
+            "tratado_prohibido",
+            3
+          ]
+        ],
+        "oldTeleports": [
+          false,
+          false,
+          false
+        ],
+        "readables": [
+          [
+            "atril_oeste_alto",
+            12.5,
+            3.5
+          ],
+          [
+            "atril_este_alto",
+            15.5,
+            3.5
+          ],
+          [
+            "atril_oeste_bajo",
+            12.5,
+            6.5
+          ],
+          [
+            "atril_este_bajo",
+            15.5,
+            6.5
+          ]
+        ],
+        "oldReadables": 0
+      }
+    },
+    {
+      "name": "La puerta del Archivo es ordinaria y no la abre la llave maestra",
+      "ok": true,
+      "detail": {
+        "requiredKeyId": "llave_biblioteca",
+        "allowed": [
+          "bibliotecario",
+          "prior"
+        ],
+        "any": [
+          "ded_acceso_saboteado",
+          "ded_culpable_copista"
+        ],
+        "master": false,
+        "open": false
+      }
+    },
+    {
+      "name": "Solo hay una fuente activa de mapa_biblioteca y tratado_prohibido, ambos en planta baja",
+      "ok": true,
+      "detail": [
+        [
+          "mapa_biblioteca",
+          3,
+          3.5,
+          8.5,
+          "torre_vestibulo"
+        ],
+        [
+          "tratado_prohibido",
+          3,
+          13.5,
+          8.5,
+          "torre_archivo"
+        ]
+      ]
+    },
+    {
+      "name": "Hay cuatro atriles corrientes además del atril del sur",
+      "ok": true,
+      "detail": [
+        [
+          "atril_oeste_alto",
+          12.5,
+          3.5
+        ],
+        [
+          "atril_este_alto",
+          15.5,
+          3.5
+        ],
+        [
+          "atril_oeste_bajo",
+          12.5,
+          6.5
+        ],
+        [
+          "atril_este_bajo",
+          15.5,
+          6.5
+        ]
+      ]
+    },
+    {
+      "name": "F1 se mantiene con cinco plantas y sin teletransporte al anexo",
+      "ok": true,
+      "detail": [
+        "Todas las estancias…",
+        "Caminos exteriores",
+        "Claustro",
+        "Cementerio",
+        "Iglesia",
+        "Scriptorium",
+        "Galería baja",
+        "Huerto",
+        "Jardín",
+        "Sacristía",
+        "Capilla",
+        "Refectorio",
+        "Enfermería",
+        "Cuadras",
+        "Almacén",
+        "Botica",
+        "Patio",
+        "Sala capitular",
+        "Despensa",
+        "Cocina",
+        "Pasaje oriental",
+        "Hospedería",
+        "Rellano",
+        "Inquisidor",
+        "Cardenal",
+        "Paso de servicio",
+        "Calabozo",
+        "Galería de enlace",
+        "Galería de celdas",
+        "Ropería",
+        "Rellano",
+        "Escalera de servicio",
+        "Celda · Hortelano",
+        "Celda · Jardinero",
+        "Celda · Cocinero",
+        "Celda · Monaguillo",
+        "Celda · Iluminador",
+        "Celda · Boticario",
+        "Celda · Copista",
+        "Celda · Celador",
+        "Celda · Prior",
+        "Celda · Novicio",
+        "Mirador",
+        "Galería del coro",
+        "Rellano",
+        "Despacho del Prior",
+        "Ensayo del coro",
+        "Celda · Lucas",
+        "Celda · Mateo",
+        "Celda · Organista",
+        "Mirador",
+        "Vestíbulo",
+        "Archivo reservado",
+        "Aula de lectura"
+      ]
+    },
+    {
+      "name": "F1 ofrece el Archivo reservado y no ofrece la antigua Sala Secreta",
+      "ok": true,
+      "detail": [
+        "Todas las estancias…",
+        "Caminos exteriores",
+        "Claustro",
+        "Cementerio",
+        "Iglesia",
+        "Scriptorium",
+        "Galería baja",
+        "Huerto",
+        "Jardín",
+        "Sacristía",
+        "Capilla",
+        "Refectorio",
+        "Enfermería",
+        "Cuadras",
+        "Almacén",
+        "Botica",
+        "Patio",
+        "Sala capitular",
+        "Despensa",
+        "Cocina",
+        "Pasaje oriental",
+        "Hospedería",
+        "Rellano",
+        "Inquisidor",
+        "Cardenal",
+        "Paso de servicio",
+        "Calabozo",
+        "Galería de enlace",
+        "Galería de celdas",
+        "Ropería",
+        "Rellano",
+        "Escalera de servicio",
+        "Celda · Hortelano",
+        "Celda · Jardinero",
+        "Celda · Cocinero",
+        "Celda · Monaguillo",
+        "Celda · Iluminador",
+        "Celda · Boticario",
+        "Celda · Copista",
+        "Celda · Celador",
+        "Celda · Prior",
+        "Celda · Novicio",
+        "Mirador",
+        "Galería del coro",
+        "Rellano",
+        "Despacho del Prior",
+        "Ensayo del coro",
+        "Celda · Lucas",
+        "Celda · Mateo",
+        "Celda · Organista",
+        "Mirador",
+        "Vestíbulo",
+        "Archivo reservado",
+        "Aula de lectura"
+      ]
+    },
+    {
+      "name": "La estructura y F1 no registran errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "La puerta oriental del Scriptorium se abre con E y su llave",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "El atril del Vestíbulo abre el plano de uso con una interacción real y un diagrama legible",
+      "ok": true,
+      "detail": {
+        "title": "Plano de uso de la Torre",
+        "detail": "Tres alturas sobre rasante: planta baja con el Vestíbulo, el Archivo reservado y la escalera mayor; primera altura con el Aula de lectura; segunda altura con el Observatorio. Bajo el muro sur del Observatorio se ve un macizo continuo. Al pie del plano se lee: «Archivo reservado: planta baja, arco bajo a la izquierda de la escalera mayor. Tratado: atril del sur».",
+        "text": "TORRE DE LA BIBLIOTECA · PLANO DE USO\nTRES ALTURAS SOBRE RASANTE\nPLANTA BAJA · 18 × 18\nN ↑\n1\n2\n3\nVESTÍBULO\n8 × 16\natril del plano →\nARCHIVO\nRESERVADO\n7 × 8\nESCALERA MAYOR\nsube al Aula\nde lectura\n1 · Atril del plano, recién pasado el umbral oeste\n2 · Arco bajo a la izquierda de la escalera mayor\n3 · Atril del sur, al fondo del pasillo central\nCORTE ESQUEMÁTICO · TRES ALTURAS SOBRE RASANTE\n2.ª · OBSERVATORIO\nóculo · Mesa de las horas · muro sur al este\n1.ª · AULA DE LECTURA\nlancetas · mesas de castaño\nPB · VESTÍBULO → ARCHIVO RESERVADO\nentrada oeste · atril del plano · arco bajo\npasillo central · atril del sur\nescalera\nmayor\nMACIZO CONTINUO\nrasante · planta baja\nmuro sur ↘\nEl macizo baja continuo desde el muro sur del Observatorio hasta la rasante.\n✠\nArchivo reservado: planta baja, arco bajo a la izquierda de la escalera mayor. Tratado: atril del sur\n\nPlanta baja. Vestíbulo con el atril del plano y el Archivo reservado (7 × 8) al nordeste, tras el arco bajo. La escalera mayor sube al Aula.\n\nAlturas. 1.ª, Aula de lectura. 2.ª, Observatorio. Bajo su muro sur, un macizo continuo baja hasta la rasante.",
+        "svg": {
+          "width": 816,
+          "height": 394
+        },
+        "exact": true,
+        "levels": true
+      }
+    },
+    {
+      "name": "Leer el plano entrega solo mapa_biblioteca y no cambia las condiciones de M2",
+      "ok": true,
+      "detail": {
+        "beforePlan": {
+          "discovered": [
+            "borrador_iluminador",
+            "cerradura_scriptorium",
+            "folio_iglesia",
+            "lacre_botica",
+            "nota_claustro",
+            "pigmento_atril",
+            "registro_prestamos"
+          ],
+          "resolved": [],
+          "first": false,
+          "grand": false,
+          "door": false,
+          "dedAccess": false,
+          "master": false,
+          "keys": [
+            "llave_scriptorium"
+          ]
+        },
+        "afterPlan": {
+          "discovered": [
+            "borrador_iluminador",
+            "cerradura_scriptorium",
+            "folio_iglesia",
+            "lacre_botica",
+            "mapa_biblioteca",
+            "nota_claustro",
+            "pigmento_atril",
+            "registro_prestamos"
+          ],
+          "resolved": [],
+          "first": false,
+          "grand": false,
+          "door": false,
+          "dedAccess": false,
+          "master": false,
+          "keys": [
+            "llave_scriptorium"
+          ],
+          "hasTreatise": false
+        }
+      }
+    },
+    {
+      "name": "El plano no abre la puerta ni concede trato de acceso",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Intentar la puerta sin credencial no cede y remite al plano, la llave, la deducción o Sancho",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "message": "El plano no abre la cerradura. Puedes usar la llave de la Biblioteca, descubrir el mecanismo con «Acceso saboteado en Vísperas» o «El Copista entró en Completas», o seguir a fray Sancho en Sexta."
+      }
+    },
+    {
+      "name": "La llave maestra no abre el Archivo reservado",
+      "ok": true,
+      "detail": {
+        "withMaster": {
+          "master": true,
+          "key": false,
+          "open": false
+        },
+        "masterAttempt": {
+          "open": false,
+          "message": "El plano no abre la cerradura. Puedes usar la llave de la Biblioteca, descubrir el mecanismo con «Acceso saboteado en Vísperas» o «El Copista entró en Completas», o seguir a fray Sancho en Sexta."
+        }
+      }
+    },
+    {
+      "name": "El modo de pruebas retira la llave maestra",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "El desvío a la escalera mayor lleva al Aula de lectura y no al Archivo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Volver del Aula deja a Álvar en planta baja, sin llaves gastadas y con la puerta aún cerrada",
+      "ok": true,
+      "detail": {
+        "floor": 3,
+        "keys": [
+          "llave_scriptorium"
+        ],
+        "door": false
+      }
+    },
+    {
+      "name": "La deducción de M1 «Acceso saboteado en Vísperas» abre el Archivo sin consumir llave",
+      "ok": true,
+      "detail": {
+        "ded": true,
+        "open": true,
+        "keys": [
+          "llave_scriptorium"
+        ],
+        "message": "Has descubierto el mecanismo ordinario de la puerta: el Archivo reservado queda abierto."
+      }
+    },
+    {
+      "name": "El atril corriente muestra un volumen corriente y no entrega el tratado",
+      "ok": true,
+      "detail": {
+        "treatise": false,
+        "modalHidden": true,
+        "message": "Vidas de los Padres: Un volumen de lectura diaria. No le falta ninguna hoja ni tiene señales de fuerza en el cosido.",
+        "near": "atril_este_bajo"
+      }
+    },
+    {
+      "name": "Tras el atril equivocado se rectifica caminando hacia atrás y al sur por el pasillo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Solo el atril del sur permite examinar el tratado con sello roto; el plano sigue siendo otra pista",
+      "ok": true,
+      "detail": {
+        "title": "Tratado prohibido con sello roto",
+        "detail": "En el atril del sur, al fondo del pasillo central del Archivo reservado, hay un volumen de cuero negro. El lacre está blando y partido. Queda en el cosido un jirón en forma de cruz con media inicial dorada. Sobre el borde ya desgarrado hay una mancha de tinta de agallas.",
+        "planVisible": false,
+        "treatise": true,
+        "plan": true
+      }
+    },
+    {
+      "name": "La prueba de M1 queda preparada para poder contrastar la entrega de M2",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "first": true,
+        "proof": true
+      }
+    },
+    {
+      "name": "El cuaderno reconoce la autoría del Iluminador tras obtener el tratado y el folio",
+      "ok": true,
+      "detail": {
+        "final": true,
+        "objective": "entregar_folio"
+      }
+    },
+    {
+      "name": "Ida a pie: Scriptorium → pasaje → Galería → Vestíbulo → atril del plano",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Desvío y rectificación: Aula a pie y regreso a la puerta del Archivo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Dentro del Archivo: entrada, atril corriente, atril del sur y salida",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Vuelta a pie por el mismo camino: Galería → pasaje → Scriptorium",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M2 se entrega al Prior mediante la opción real de diálogo y queda resuelta",
+      "ok": true,
+      "detail": {
+        "grand": true,
+        "first": true,
+        "title": "Investigaciones resueltas",
+        "objective": "cerrado",
+        "finalProof": true,
+        "clues": [
+          "cerradura_scriptorium",
+          "nota_claustro",
+          "registro_prestamos",
+          "pigmento_atril",
+          "folio_iglesia",
+          "lacre_botica",
+          "borrador_iluminador",
+          "mapa_biblioteca",
+          "ded_acceso_saboteado",
+          "tratado_prohibido",
+          "ded_culpable_copista",
+          "ded_culpable_iluminador"
+        ]
+      }
+    },
+    {
+      "name": "El recorrido completo no registra errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "La llave de la Biblioteca abre la puerta del Archivo con E (vía alternativa)",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "keys": [
+          "llave_biblioteca"
+        ],
+        "message": "Has abierto: Puerta del Archivo reservado."
+      }
+    },
+    {
+      "name": "Seguir a un monje autorizado abre el Archivo y, al retirarse, la puerta vuelve a cerrarse",
+      "ok": true,
+      "detail": {
+        "openedByMonk": true,
+        "timer": 12,
+        "closedAfter": true,
+        "allowed": [
+          "bibliotecario",
+          "prior"
+        ]
+      }
+    },
+    {
+      "name": "Los cuatro atriles corrientes responden con textos de volúmenes corrientes y no añaden pistas",
+      "ok": true,
+      "detail": [
+        {
+          "id": "atril_oeste_alto",
+          "message": "Salmos glosados: Un salmo comentado con letra del siglo anterior. El lomo está entero y no guarda sello ni hojas sueltas.",
+          "gained": 0
+        },
+        {
+          "id": "atril_este_alto",
+          "message": "Crónica de los abades: Un cartulario corriente del scriptorium. Sus cuadernillos están cosidos y completos.",
+          "gained": 0
+        },
+        {
+          "id": "atril_oeste_bajo",
+          "message": "Arte de contar las horas: Un tratado de cómputo eclesiástico. La encuadernación es nueva y el lacre sigue intacto.",
+          "gained": 0
+        },
+        {
+          "id": "atril_este_bajo",
+          "message": "Vidas de los Padres: Un volumen de lectura diaria. No le falta ninguna hoja ni tiene señales de fuerza en el cosido.",
+          "gained": 0
+        }
+      ]
+    },
+    {
+      "name": "Las vías alternativas no registran errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Guardar y recargar la página en el Archivo recupera planta, posición, zona, pistas, llaves, reloj, vigor y puerta",
+      "ok": true,
+      "detail": {
+        "saved": {
+          "floor": 3,
+          "gx": 14.5,
+          "gy": 5.5,
+          "zone": "torre_archivo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_biblioteca",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "door": true
+        },
+        "loaded": {
+          "floor": 3,
+          "gx": 14.5,
+          "gy": 5.5,
+          "zone": "torre_archivo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "tratado_prohibido"
+          ],
+          "asked": [],
+          "resolved": [],
+          "keys": [
+            "llave_biblioteca",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.307,
+          "objective": "leer_encargo",
+          "archiveOpen": true,
+          "archiveTimer": null
+        }
+      }
+    },
+    {
+      "name": "Guardar y recargar la página en el Vestíbulo recupera el estado y mantiene la puerta cerrada",
+      "ok": true,
+      "detail": {
+        "saved": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca"
+          ],
+          "keys": [
+            "llave_biblioteca",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.25,
+          "objective": "leer_encargo",
+          "door": false
+        },
+        "loaded": {
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "folio_iglesia",
+            "mapa_biblioteca"
+          ],
+          "asked": [],
+          "resolved": [],
+          "keys": [
+            "llave_biblioteca",
+            "llave_scriptorium"
+          ],
+          "suspicion": 25,
+          "rest": 73,
+          "lantern": true,
+          "slotIndex": 2,
+          "slotElapsed": 321.358,
+          "objective": "leer_encargo",
+          "archiveOpen": false,
+          "archiveTimer": 0
+        }
+      }
+    },
+    {
+      "name": "Las dos recargas reales no registran errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "La instantánea antigua se construye con versión 2, layout c3-v1, 54 puertas y las mismas ranuras",
+      "ok": true,
+      "detail": {
+        "raw": "{\"layout\":\"c3-v1\",\"version\":2,\"simulation\":{\"clockPace\":\"slow\",\"torchIntensity\":0.45,\"zoneId\":\"biblioteca_prohibida\",\"stairAutoRearmNeeded\":true,\"escortCooldown\":0,\"peerGreetCheckTimer\":0,\"monks\":[{\"id\":\"bibliotecario\",\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"facingAngle\":-2.3561944901923453,\"facingOctant\":6,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":2,\"waitTimer\":1.2,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.411291480092478,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.49047903106392,\"playerGreetCooldown\":5.4486710290617975,\"murmurCooldown\":15.320001227976418,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"copista\",\"floor\":0,\"gx\":39.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8027767310068494,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.843088806341841,\"playerGreetCooldown\":7.920568039244834,\"murmurCooldown\":12.022604046779989,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"celador\",\"floor\":0,\"gx\":42.5,\"gy\":19.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8551283129075147,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.61752800690008,\"playerGreetCooldown\":6.485280629490887,\"murmurCooldown\":9.898084448005966,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"boticario\",\"floor\":0,\"gx\":44.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.5925549479148176,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.353572702067094,\"playerGreetCooldown\":5.6853106335684345,\"murmurCooldown\":16.890751033356846,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"iluminador\",\"floor\":0,\"gx\":45.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.666267845031637,\"idleGlanceOffset\":0,\"peerGreetCooldown\":11.680872009699273,\"playerGreetCooldown\":9.001547676926254,\"murmurCooldown\":12.329021163209113,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"prior\",\"floor\":0,\"gx\":38.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.2557650900998265,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.261138637954094,\"playerGreetCooldown\":9.865763764956128,\"murmurCooldown\":7.636235826086612,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"jardinero\",\"floor\":0,\"gx\":40.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.852090060633471,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.305520417237068,\"playerGreetCooldown\":6.552744697260921,\"murmurCooldown\":11.91405262191721,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"hortelano\",\"floor\":0,\"gx\":46.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.820473321833524,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.431960370486754,\"playerGreetCooldown\":12.866893722483528,\"murmurCooldown\":7.150135719438633,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"cocinero\",\"floor\":0,\"gx\":39.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.94977899804546,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.217769006934965,\"playerGreetCooldown\":6.196589396660278,\"murmurCooldown\":17.0471457469192,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"mozo\",\"floor\":0,\"gx\":50.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.414299293219618,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.559199643144355,\"playerGreetCooldown\":6.92765064080374,\"murmurCooldown\":9.385150311918151,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"monaguillo\",\"floor\":0,\"gx\":47.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.475080182773504,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.766729105637538,\"playerGreetCooldown\":10.11075474505689,\"murmurCooldown\":9.15405352084598,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"organista\",\"floor\":0,\"gx\":41.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.1914409787386138,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.687769987112727,\"playerGreetCooldown\":5.885950887190148,\"murmurCooldown\":7.756010165120964,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_1\",\"floor\":0,\"gx\":51.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.3959384965135277,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.402577988819647,\"playerGreetCooldown\":12.27656989418113,\"murmurCooldown\":11.688735578502229,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_2\",\"floor\":0,\"gx\":52.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":2.9628166820463355,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.831597097260978,\"playerGreetCooldown\":7.004606039474237,\"murmurCooldown\":16.037418401100034,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]}],\"doors\":[{\"id\":\"paso_0_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_3\",\"open\":false,\"timer\":0},{\"id\":\"calabozo\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_enfermeria\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_claustro\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_7\",\"open\":false,\"timer\":0},{\"id\":\"botica_ext\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro_sur\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_sacristia\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_12\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_13\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_14\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_15\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_16\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_17\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_18\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_19\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_20\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_21\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_22\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_23\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_24\",\"open\":false,\"timer\":0},{\"id\":\"hospederia\",\"open\":false,\"timer\":0},{\"id\":\"celda_cardenal\",\"open\":false,\"timer\":0},{\"id\":\"celda_inquisidor\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_28\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_29\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_30\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_31\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_paso_de_servicio\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_pasaje_oriental\",\"open\":false,\"timer\":0},{\"id\":\"biblioteca\",\"open\":false,\"timer\":0},{\"id\":\"sala_secreta\",\"open\":false,\"timer\":0},{\"id\":\"cementerio\",\"open\":true,\"timer\":0},{\"id\":\"paso_1_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_4\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_5\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_6\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_7\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_8\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_9\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_10\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_11\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_4\",\"open\":false,\"timer\":0}],\"escort\":null},\"savedAt\":1797467887828,\"slotLabel\":\"Ranura III\",\"meta\":{\"hourName\":\"Sexta\",\"formattedTime\":\"15:15\",\"floorName\":\"Abadía · Baja\",\"zoneLabel\":\"Sala Secreta\",\"cluesCount\":5,\"deductionsFound\":0,\"deductionsTotal\":8},\"player\":{\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"dir\":2,\"lanternOn\":true,\"rest\":58,\"keys\":[\"llave_scriptorium\",\"llave_biblioteca\",\"llave_sala_secreta\",\"llave_botica\"]},\"world\":{\"slotIndex\":2,\"slotElapsed\":200,\"autoAdvance\":false,\"globalSuspicion\":45,\"debugLibraryUnlocked\":false},\"mystery\":{\"discoveredIds\":[\"folio_iglesia\",\"mapa_biblioteca\",\"tratado_prohibido\",\"cerradura_scriptorium\",\"nota_claustro\"],\"askedOptionIds\":[],\"resolvedOptionIds\":[],\"caseSolved\":false,\"solvedBySpeaker\":\"\"}}",
+        "version": 2,
+        "layout": "c3-v1",
+        "clues": [
+          "cerradura_scriptorium",
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "nota_claustro",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_biblioteca",
+          "llave_botica",
+          "llave_sala_secreta",
+          "llave_scriptorium"
+        ],
+        "rest": 58,
+        "lantern": true,
+        "suspicion": 45,
+        "slotIndex": 2,
+        "slotElapsed": 200,
+        "doors": 54
+      }
+    },
+    {
+      "name": "La partida C3 v2 antigua con pistas del anexo carga tras recargar y conserva pruebas, llaves, vigor, reloj y sospecha",
+      "ok": true,
+      "detail": {
+        "oldSave": {
+          "raw": "{\"layout\":\"c3-v1\",\"version\":2,\"simulation\":{\"clockPace\":\"slow\",\"torchIntensity\":0.45,\"zoneId\":\"biblioteca_prohibida\",\"stairAutoRearmNeeded\":true,\"escortCooldown\":0,\"peerGreetCheckTimer\":0,\"monks\":[{\"id\":\"bibliotecario\",\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"facingAngle\":-2.3561944901923453,\"facingOctant\":6,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":2,\"waitTimer\":1.2,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.411291480092478,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.49047903106392,\"playerGreetCooldown\":5.4486710290617975,\"murmurCooldown\":15.320001227976418,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"copista\",\"floor\":0,\"gx\":39.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8027767310068494,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.843088806341841,\"playerGreetCooldown\":7.920568039244834,\"murmurCooldown\":12.022604046779989,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"celador\",\"floor\":0,\"gx\":42.5,\"gy\":19.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8551283129075147,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.61752800690008,\"playerGreetCooldown\":6.485280629490887,\"murmurCooldown\":9.898084448005966,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"boticario\",\"floor\":0,\"gx\":44.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.5925549479148176,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.353572702067094,\"playerGreetCooldown\":5.6853106335684345,\"murmurCooldown\":16.890751033356846,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"iluminador\",\"floor\":0,\"gx\":45.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.666267845031637,\"idleGlanceOffset\":0,\"peerGreetCooldown\":11.680872009699273,\"playerGreetCooldown\":9.001547676926254,\"murmurCooldown\":12.329021163209113,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"prior\",\"floor\":0,\"gx\":38.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.2557650900998265,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.261138637954094,\"playerGreetCooldown\":9.865763764956128,\"murmurCooldown\":7.636235826086612,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"jardinero\",\"floor\":0,\"gx\":40.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.852090060633471,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.305520417237068,\"playerGreetCooldown\":6.552744697260921,\"murmurCooldown\":11.91405262191721,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"hortelano\",\"floor\":0,\"gx\":46.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.820473321833524,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.431960370486754,\"playerGreetCooldown\":12.866893722483528,\"murmurCooldown\":7.150135719438633,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"cocinero\",\"floor\":0,\"gx\":39.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.94977899804546,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.217769006934965,\"playerGreetCooldown\":6.196589396660278,\"murmurCooldown\":17.0471457469192,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"mozo\",\"floor\":0,\"gx\":50.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.414299293219618,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.559199643144355,\"playerGreetCooldown\":6.92765064080374,\"murmurCooldown\":9.385150311918151,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"monaguillo\",\"floor\":0,\"gx\":47.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.475080182773504,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.766729105637538,\"playerGreetCooldown\":10.11075474505689,\"murmurCooldown\":9.15405352084598,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"organista\",\"floor\":0,\"gx\":41.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.1914409787386138,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.687769987112727,\"playerGreetCooldown\":5.885950887190148,\"murmurCooldown\":7.756010165120964,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_1\",\"floor\":0,\"gx\":51.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.3959384965135277,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.402577988819647,\"playerGreetCooldown\":12.27656989418113,\"murmurCooldown\":11.688735578502229,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_2\",\"floor\":0,\"gx\":52.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":2.9628166820463355,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.831597097260978,\"playerGreetCooldown\":7.004606039474237,\"murmurCooldown\":16.037418401100034,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]}],\"doors\":[{\"id\":\"paso_0_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_3\",\"open\":false,\"timer\":0},{\"id\":\"calabozo\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_enfermeria\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_claustro\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_7\",\"open\":false,\"timer\":0},{\"id\":\"botica_ext\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro_sur\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_sacristia\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_12\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_13\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_14\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_15\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_16\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_17\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_18\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_19\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_20\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_21\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_22\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_23\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_24\",\"open\":false,\"timer\":0},{\"id\":\"hospederia\",\"open\":false,\"timer\":0},{\"id\":\"celda_cardenal\",\"open\":false,\"timer\":0},{\"id\":\"celda_inquisidor\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_28\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_29\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_30\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_31\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_paso_de_servicio\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_pasaje_oriental\",\"open\":false,\"timer\":0},{\"id\":\"biblioteca\",\"open\":false,\"timer\":0},{\"id\":\"sala_secreta\",\"open\":false,\"timer\":0},{\"id\":\"cementerio\",\"open\":true,\"timer\":0},{\"id\":\"paso_1_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_4\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_5\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_6\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_7\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_8\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_9\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_10\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_11\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_4\",\"open\":false,\"timer\":0}],\"escort\":null},\"savedAt\":1797467887828,\"slotLabel\":\"Ranura III\",\"meta\":{\"hourName\":\"Sexta\",\"formattedTime\":\"15:15\",\"floorName\":\"Abadía · Baja\",\"zoneLabel\":\"Sala Secreta\",\"cluesCount\":5,\"deductionsFound\":0,\"deductionsTotal\":8},\"player\":{\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"dir\":2,\"lanternOn\":true,\"rest\":58,\"keys\":[\"llave_scriptorium\",\"llave_biblioteca\",\"llave_sala_secreta\",\"llave_botica\"]},\"world\":{\"slotIndex\":2,\"slotElapsed\":200,\"autoAdvance\":false,\"globalSuspicion\":45,\"debugLibraryUnlocked\":false},\"mystery\":{\"discoveredIds\":[\"folio_iglesia\",\"mapa_biblioteca\",\"tratado_prohibido\",\"cerradura_scriptorium\",\"nota_claustro\"],\"askedOptionIds\":[],\"resolvedOptionIds\":[],\"caseSolved\":false,\"solvedBySpeaker\":\"\"}}",
+          "version": 2,
+          "layout": "c3-v1",
+          "clues": [
+            "cerradura_scriptorium",
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "nota_claustro",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_biblioteca",
+            "llave_botica",
+            "llave_sala_secreta",
+            "llave_scriptorium"
+          ],
+          "rest": 58,
+          "lantern": true,
+          "suspicion": 45,
+          "slotIndex": 2,
+          "slotElapsed": 200,
+          "doors": 54
+        },
+        "loaded": {
+          "ok": true,
+          "migration": {
+            "legacyAnnex": true,
+            "relocatedMonks": [
+              "bibliotecario"
+            ]
+          },
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": [
+            "cerradura_scriptorium",
+            "folio_iglesia",
+            "mapa_biblioteca",
+            "nota_claustro",
+            "tratado_prohibido"
+          ],
+          "keys": [
+            "llave_biblioteca",
+            "llave_botica",
+            "llave_sala_secreta",
+            "llave_scriptorium"
+          ],
+          "rest": 58,
+          "lantern": true,
+          "suspicion": 45,
+          "slotIndex": 2,
+          "slotElapsed": 200.105,
+          "bib": {
+            "floor": 0,
+            "gx": 72.5,
+            "gy": 29.5,
+            "waypointIndex": 0,
+            "sleeping": false
+          },
+          "archiveOpen": false,
+          "legacyOpen": [
+            false,
+            false
+          ],
+          "rawAfter": "{\"layout\":\"c3-v1\",\"version\":2,\"simulation\":{\"clockPace\":\"slow\",\"torchIntensity\":0.45,\"zoneId\":\"biblioteca_prohibida\",\"stairAutoRearmNeeded\":true,\"escortCooldown\":0,\"peerGreetCheckTimer\":0,\"monks\":[{\"id\":\"bibliotecario\",\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"facingAngle\":-2.3561944901923453,\"facingOctant\":6,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":2,\"waitTimer\":1.2,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.411291480092478,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.49047903106392,\"playerGreetCooldown\":5.4486710290617975,\"murmurCooldown\":15.320001227976418,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"copista\",\"floor\":0,\"gx\":39.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8027767310068494,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.843088806341841,\"playerGreetCooldown\":7.920568039244834,\"murmurCooldown\":12.022604046779989,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"celador\",\"floor\":0,\"gx\":42.5,\"gy\":19.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8551283129075147,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.61752800690008,\"playerGreetCooldown\":6.485280629490887,\"murmurCooldown\":9.898084448005966,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"boticario\",\"floor\":0,\"gx\":44.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.5925549479148176,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.353572702067094,\"playerGreetCooldown\":5.6853106335684345,\"murmurCooldown\":16.890751033356846,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"iluminador\",\"floor\":0,\"gx\":45.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.666267845031637,\"idleGlanceOffset\":0,\"peerGreetCooldown\":11.680872009699273,\"playerGreetCooldown\":9.001547676926254,\"murmurCooldown\":12.329021163209113,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"prior\",\"floor\":0,\"gx\":38.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.2557650900998265,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.261138637954094,\"playerGreetCooldown\":9.865763764956128,\"murmurCooldown\":7.636235826086612,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"jardinero\",\"floor\":0,\"gx\":40.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.852090060633471,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.305520417237068,\"playerGreetCooldown\":6.552744697260921,\"murmurCooldown\":11.91405262191721,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"hortelano\",\"floor\":0,\"gx\":46.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.820473321833524,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.431960370486754,\"playerGreetCooldown\":12.866893722483528,\"murmurCooldown\":7.150135719438633,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"cocinero\",\"floor\":0,\"gx\":39.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.94977899804546,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.217769006934965,\"playerGreetCooldown\":6.196589396660278,\"murmurCooldown\":17.0471457469192,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"mozo\",\"floor\":0,\"gx\":50.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.414299293219618,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.559199643144355,\"playerGreetCooldown\":6.92765064080374,\"murmurCooldown\":9.385150311918151,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"monaguillo\",\"floor\":0,\"gx\":47.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.475080182773504,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.766729105637538,\"playerGreetCooldown\":10.11075474505689,\"murmurCooldown\":9.15405352084598,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"organista\",\"floor\":0,\"gx\":41.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.1914409787386138,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.687769987112727,\"playerGreetCooldown\":5.885950887190148,\"murmurCooldown\":7.756010165120964,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_1\",\"floor\":0,\"gx\":51.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.3959384965135277,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.402577988819647,\"playerGreetCooldown\":12.27656989418113,\"murmurCooldown\":11.688735578502229,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_2\",\"floor\":0,\"gx\":52.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":2.9628166820463355,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.831597097260978,\"playerGreetCooldown\":7.004606039474237,\"murmurCooldown\":16.037418401100034,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]}],\"doors\":[{\"id\":\"paso_0_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_3\",\"open\":false,\"timer\":0},{\"id\":\"calabozo\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_enfermeria\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_claustro\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_7\",\"open\":false,\"timer\":0},{\"id\":\"botica_ext\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro_sur\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_sacristia\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_12\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_13\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_14\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_15\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_16\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_17\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_18\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_19\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_20\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_21\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_22\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_23\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_24\",\"open\":false,\"timer\":0},{\"id\":\"hospederia\",\"open\":false,\"timer\":0},{\"id\":\"celda_cardenal\",\"open\":false,\"timer\":0},{\"id\":\"celda_inquisidor\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_28\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_29\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_30\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_31\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_paso_de_servicio\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_pasaje_oriental\",\"open\":false,\"timer\":0},{\"id\":\"biblioteca\",\"open\":false,\"timer\":0},{\"id\":\"sala_secreta\",\"open\":false,\"timer\":0},{\"id\":\"cementerio\",\"open\":true,\"timer\":0},{\"id\":\"paso_1_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_4\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_5\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_6\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_7\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_8\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_9\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_10\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_11\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_4\",\"open\":false,\"timer\":0}],\"escort\":null},\"savedAt\":1797467887828,\"slotLabel\":\"Ranura III\",\"meta\":{\"hourName\":\"Sexta\",\"formattedTime\":\"15:15\",\"floorName\":\"Abadía · Baja\",\"zoneLabel\":\"Sala Secreta\",\"cluesCount\":5,\"deductionsFound\":0,\"deductionsTotal\":8},\"player\":{\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"dir\":2,\"lanternOn\":true,\"rest\":58,\"keys\":[\"llave_scriptorium\",\"llave_biblioteca\",\"llave_sala_secreta\",\"llave_botica\"]},\"world\":{\"slotIndex\":2,\"slotElapsed\":200,\"autoAdvance\":false,\"globalSuspicion\":45,\"debugLibraryUnlocked\":false},\"mystery\":{\"discoveredIds\":[\"folio_iglesia\",\"mapa_biblioteca\",\"tratado_prohibido\",\"cerradura_scriptorium\",\"nota_claustro\"],\"askedOptionIds\":[],\"resolvedOptionIds\":[],\"caseSolved\":false,\"solvedBySpeaker\":\"\"}}"
+        }
+      }
+    },
+    {
+      "name": "Si el personaje estaba en el anexo antiguo, se recoloca en el Vestíbulo sin borrar ni duplicar pruebas",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "migration": {
+          "legacyAnnex": true,
+          "relocatedMonks": [
+            "bibliotecario"
+          ]
+        },
+        "floor": 3,
+        "gx": 4.5,
+        "gy": 9.5,
+        "zone": "torre_vestibulo",
+        "clues": [
+          "cerradura_scriptorium",
+          "folio_iglesia",
+          "mapa_biblioteca",
+          "nota_claustro",
+          "tratado_prohibido"
+        ],
+        "keys": [
+          "llave_biblioteca",
+          "llave_botica",
+          "llave_sala_secreta",
+          "llave_scriptorium"
+        ],
+        "rest": 58,
+        "lantern": true,
+        "suspicion": 45,
+        "slotIndex": 2,
+        "slotElapsed": 200.105,
+        "bib": {
+          "floor": 0,
+          "gx": 72.5,
+          "gy": 29.5,
+          "waypointIndex": 0,
+          "sleeping": false
+        },
+        "archiveOpen": false,
+        "legacyOpen": [
+          false,
+          false
+        ],
+        "rawAfter": "{\"layout\":\"c3-v1\",\"version\":2,\"simulation\":{\"clockPace\":\"slow\",\"torchIntensity\":0.45,\"zoneId\":\"biblioteca_prohibida\",\"stairAutoRearmNeeded\":true,\"escortCooldown\":0,\"peerGreetCheckTimer\":0,\"monks\":[{\"id\":\"bibliotecario\",\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"facingAngle\":-2.3561944901923453,\"facingOctant\":6,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":2,\"waitTimer\":1.2,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.411291480092478,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.49047903106392,\"playerGreetCooldown\":5.4486710290617975,\"murmurCooldown\":15.320001227976418,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"copista\",\"floor\":0,\"gx\":39.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8027767310068494,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.843088806341841,\"playerGreetCooldown\":7.920568039244834,\"murmurCooldown\":12.022604046779989,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"celador\",\"floor\":0,\"gx\":42.5,\"gy\":19.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.8551283129075147,\"idleGlanceOffset\":0,\"peerGreetCooldown\":9.61752800690008,\"playerGreetCooldown\":6.485280629490887,\"murmurCooldown\":9.898084448005966,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"boticario\",\"floor\":0,\"gx\":44.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.5925549479148176,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.353572702067094,\"playerGreetCooldown\":5.6853106335684345,\"murmurCooldown\":16.890751033356846,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"iluminador\",\"floor\":0,\"gx\":45.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.666267845031637,\"idleGlanceOffset\":0,\"peerGreetCooldown\":11.680872009699273,\"playerGreetCooldown\":9.001547676926254,\"murmurCooldown\":12.329021163209113,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"prior\",\"floor\":0,\"gx\":38.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.2557650900998265,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.261138637954094,\"playerGreetCooldown\":9.865763764956128,\"murmurCooldown\":7.636235826086612,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"jardinero\",\"floor\":0,\"gx\":40.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.852090060633471,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.305520417237068,\"playerGreetCooldown\":6.552744697260921,\"murmurCooldown\":11.91405262191721,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"hortelano\",\"floor\":0,\"gx\":46.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":5.820473321833524,\"idleGlanceOffset\":0,\"peerGreetCooldown\":12.431960370486754,\"playerGreetCooldown\":12.866893722483528,\"murmurCooldown\":7.150135719438633,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"cocinero\",\"floor\":0,\"gx\":39.5,\"gy\":2.5,\"facingAngle\":0.7853981633974483,\"facingOctant\":2,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.94977899804546,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.217769006934965,\"playerGreetCooldown\":6.196589396660278,\"murmurCooldown\":17.0471457469192,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"mozo\",\"floor\":0,\"gx\":50.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":4.414299293219618,\"idleGlanceOffset\":0,\"peerGreetCooldown\":14.559199643144355,\"playerGreetCooldown\":6.92765064080374,\"murmurCooldown\":9.385150311918151,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"monaguillo\",\"floor\":0,\"gx\":47.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.475080182773504,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.766729105637538,\"playerGreetCooldown\":10.11075474505689,\"murmurCooldown\":9.15405352084598,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"organista\",\"floor\":0,\"gx\":41.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.1914409787386138,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.687769987112727,\"playerGreetCooldown\":5.885950887190148,\"murmurCooldown\":7.756010165120964,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_1\",\"floor\":0,\"gx\":51.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":3.3959384965135277,\"idleGlanceOffset\":0,\"peerGreetCooldown\":16.402577988819647,\"playerGreetCooldown\":12.27656989418113,\"murmurCooldown\":11.688735578502229,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]},{\"id\":\"novicio_coro_2\",\"floor\":0,\"gx\":52.5,\"gy\":5.5,\"facingAngle\":-1.5707963267948968,\"facingOctant\":7,\"state\":\"RUTINA\",\"alertMeter\":0,\"alertHoldTimer\":0,\"waypointIndex\":0,\"waitTimer\":0,\"blockedRetryTimer\":0,\"headingToBed\":false,\"isSleeping\":false,\"carriesActiveLantern\":false,\"investigateTimer\":0,\"searchPhase\":0,\"lastSeenPos\":null,\"investigatingPos\":null,\"peerPauseTimer\":0,\"peerLookTarget\":null,\"idleGlanceTimer\":2.9628166820463355,\"idleGlanceOffset\":0,\"peerGreetCooldown\":8.831597097260978,\"playerGreetCooldown\":7.004606039474237,\"murmurCooldown\":16.037418401100034,\"speechTimer\":0,\"walkFrame\":0,\"walkAnimTimer\":0,\"speech\":\"\",\"path\":[]}],\"doors\":[{\"id\":\"paso_0_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_3\",\"open\":false,\"timer\":0},{\"id\":\"calabozo\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_enfermeria\",\"open\":false,\"timer\":0},{\"id\":\"botica_norte_claustro\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_7\",\"open\":false,\"timer\":0},{\"id\":\"botica_ext\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_claustro_sur\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_sacristia\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_12\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_13\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_14\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_15\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_16\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_17\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_18\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_19\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_20\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_21\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_22\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_23\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_24\",\"open\":false,\"timer\":0},{\"id\":\"hospederia\",\"open\":false,\"timer\":0},{\"id\":\"celda_cardenal\",\"open\":false,\"timer\":0},{\"id\":\"celda_inquisidor\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_28\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_29\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_30\",\"open\":false,\"timer\":0},{\"id\":\"paso_0_31\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_paso_de_servicio\",\"open\":false,\"timer\":0},{\"id\":\"scriptorium_pasaje_oriental\",\"open\":false,\"timer\":0},{\"id\":\"biblioteca\",\"open\":false,\"timer\":0},{\"id\":\"sala_secreta\",\"open\":false,\"timer\":0},{\"id\":\"cementerio\",\"open\":true,\"timer\":0},{\"id\":\"paso_1_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_4\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_5\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_6\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_7\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_8\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_9\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_10\",\"open\":false,\"timer\":0},{\"id\":\"paso_1_11\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_0\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_1\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_2\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_3\",\"open\":false,\"timer\":0},{\"id\":\"paso_2_4\",\"open\":false,\"timer\":0}],\"escort\":null},\"savedAt\":1797467887828,\"slotLabel\":\"Ranura III\",\"meta\":{\"hourName\":\"Sexta\",\"formattedTime\":\"15:15\",\"floorName\":\"Abadía · Baja\",\"zoneLabel\":\"Sala Secreta\",\"cluesCount\":5,\"deductionsFound\":0,\"deductionsTotal\":8},\"player\":{\"floor\":0,\"gx\":83.5,\"gy\":58.5,\"dir\":2,\"lanternOn\":true,\"rest\":58,\"keys\":[\"llave_scriptorium\",\"llave_biblioteca\",\"llave_sala_secreta\",\"llave_botica\"]},\"world\":{\"slotIndex\":2,\"slotElapsed\":200,\"autoAdvance\":false,\"globalSuspicion\":45,\"debugLibraryUnlocked\":false},\"mystery\":{\"discoveredIds\":[\"folio_iglesia\",\"mapa_biblioteca\",\"tratado_prohibido\",\"cerradura_scriptorium\",\"nota_claustro\"],\"askedOptionIds\":[],\"resolvedOptionIds\":[],\"caseSolved\":false,\"solvedBySpeaker\":\"\"}}"
+      }
+    },
+    {
+      "name": "El Bibliotecario guardado en el anexo vuelve a la parada vigente de su agenda C3 y no se duplica",
+      "ok": true,
+      "detail": {
+        "floor": 0,
+        "gx": 72.5,
+        "gy": 29.5,
+        "waypointIndex": 0,
+        "sleeping": false
+      }
+    },
+    {
+      "name": "El anexo antiguo queda clausurado al cargar y la puerta nueva se añade cerrada",
+      "ok": true,
+      "detail": {
+        "archiveOpen": false,
+        "legacyOpen": [
+          false,
+          false
+        ],
+        "rawSame": true
+      }
+    },
+    {
+      "name": "Las tres posiciones heredadas del anexo cargan y se recolocan en el Vestíbulo",
+      "ok": true,
+      "detail": [
+        {
+          "label": "biblioteca",
+          "ok": true,
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": 5
+        },
+        {
+          "label": "biblioteca_galeria",
+          "ok": true,
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": 5
+        },
+        {
+          "label": "biblioteca_prohibida",
+          "ok": true,
+          "floor": 3,
+          "gx": 4.5,
+          "gy": 9.5,
+          "zone": "torre_vestibulo",
+          "clues": 5
+        }
+      ]
+    },
+    {
+      "name": "La compatibilidad C3 v2 no registra errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "El Bibliotecario recorre Galería, Vestíbulo y Archivo por su puerta en Sexta y vuelve a la Galería",
+      "ok": true,
+      "detail": {
+        "visited": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "floors": [
+          {
+            "floor": 3,
+            "gx": 1.5,
+            "gy": 9.5,
+            "waypoint": 1
+          },
+          {
+            "floor": 0,
+            "gx": 72.5,
+            "gy": 10.5,
+            "waypoint": 0
+          }
+        ],
+        "archiveBuilt": true,
+        "legacyOpen": false,
+        "seconds": 85.8,
+        "final": {
+          "floor": 0,
+          "gx": 72.5,
+          "gy": 29.392499999999902
+        },
+        "monks": 14,
+        "slots": 84,
+        "waypoints": 165
+      }
+    },
+    {
+      "name": "La ruta antigua de la Sala Secreta no se abre y siguen las 14 agendas con sus seis franjas",
+      "ok": true,
+      "detail": {
+        "visited": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "floors": [
+          {
+            "floor": 3,
+            "gx": 1.5,
+            "gy": 9.5,
+            "waypoint": 1
+          },
+          {
+            "floor": 0,
+            "gx": 72.5,
+            "gy": 10.5,
+            "waypoint": 0
+          }
+        ],
+        "archiveBuilt": true,
+        "legacyOpen": false,
+        "seconds": 85.8,
+        "final": {
+          "floor": 0,
+          "gx": 72.5,
+          "gy": 29.392499999999902
+        },
+        "monks": 14,
+        "slots": 84,
+        "waypoints": 165
+      }
+    },
+    {
+      "name": "La simulación de la agenda no registra errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "El mapa original conserva dos plantas, sus enlaces, sus pistas y sus ranuras separadas",
+      "ok": true,
+      "detail": {
+        "floors": 2,
+        "stairs": 2,
+        "pilot": false,
+        "floor": 1,
+        "oldAnnexDoor": true,
+        "oldSecret": true,
+        "mapa": 0,
+        "keys": true,
+        "c3Keys": false
+      }
+    },
+    {
+      "name": "El mapa original no registra errores de página",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "El plano sigue consultable en el cuaderno, con la misma indicación y sin textos antiguos",
+      "ok": true,
+      "detail": {
+        "visible": true,
+        "exact": true,
+        "text": "Plano de uso de la Torre\nPISTA FÍSICA\n\nTres alturas sobre rasante: planta baja con el Vestíbulo, el Archivo reservado y la escalera mayor; primera altura con el Aula de lectura; segunda altura con el Observatorio. Bajo el muro sur del Observatorio se ve un macizo continuo. Al pie del plano se lee: «Archivo reservado: planta baja, arco bajo a la izquierda de la escalera mayor. Tratado: atril del sur».\n\nTORRE DE LA BIBLIOTECA · PLANO DE USO\nTRES ALTURAS SOBRE RASANTE\nPLANTA BAJA · 18 × 18\nN ↑\n1\n2\n3\nVESTÍBULO\n8 × 16\natril del plano →\nARCHIVO\nRESERVADO\n7 × 8\nESCALERA MAYOR\nsube al Aula\nde lectura\n1 · Atril del plano, recién pasado el umbral oeste\n2 · Arco bajo a la izquierda de la escalera mayor\n3 · Atril del sur, al fondo del pasillo central\nCORTE ESQUEMÁTICO · TRES ALTURAS SOBRE RASANTE\n2.ª · OBSERVATORIO\nóculo · Mesa de las horas · muro sur al este\n1.ª · AULA DE LECTURA\nlancetas · mesas de castaño\nPB · VESTÍBULO → ARCHIVO RESERVADO\nentrada oeste · atril del plano · arco bajo\npasillo central · atril del sur\nescalera\nmayor\nMACIZO CONTINUO\nrasante · planta baja\nmuro sur ↘\nEl macizo baja continuo desde el muro sur del Observatorio hasta la rasante.\n✠\nArchivo reservado: planta baja, arco bajo a la izquierda de la escalera mayor. Tratado: atril del sur\n\nPlanta baja. Vestíbulo con el atril del plano y el Archivo reservado (7 × 8) al nordeste, tras el arco bajo. La escalera mayor sube al Aula.\n\nAlturas. 1.ª, Aula de lectura. 2.ª, Observatorio. Bajo su muro sur, un macizo continuo baja hasta la rasante.\n\nLlevar a la mesa",
+        "svg": true,
+        "forbidden": false
+      }
+    },
+    {
+      "name": "Las capturas de arte no llevan rótulos de depuración activos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "La captura del atril del sur usa el zoom máximo de 4× con el indicador Cercano",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "La revisión visual a 1366 × 768 y zoom no registra errores",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "La revisión a 1920 × 1080 no registra errores",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "La revisión a 2560 × 1440 no registra errores",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

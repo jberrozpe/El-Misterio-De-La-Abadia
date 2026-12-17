@@ -122,6 +122,7 @@ export function readSaveSlot(key: SaveSlotKey): GameSaveData | null {
         (player.keys !== undefined && !isStringList(player.keys))) {
       return null;
     }
+    migrateA63Save(parsed);
     if (parsed.version === 2 && (!player.keys || !validSimulation(parsed))) return null;
     if (parsed.version === 1) delete parsed.simulation;
     player.keys ??= [];
@@ -133,9 +134,33 @@ export function readSaveSlot(key: SaveSlotKey): GameSaveData | null {
 
 const doorIds = new Set(map.floors.flatMap(f => f.doors
   .filter(d => d.lockGroupId && (d.startsLocked || d.nightOnlyLock) && d.requiredKeyId)
-  .map(d => d.lockGroupId)));
+  .map(d => d.lockGroupId).filter((id): id is string => Boolean(id))));
 const monks = (schedules as SchedulesConfig).monks;
 const pilot = pilotRoute as { monkId: string; waypoints: unknown[] };
+
+// A.6.3 no cambia versión, layout ni ranuras. Una partida C3 v2 anterior trae
+// las 54 puertas de A.6.2: se le añade en memoria la nueva puerta del Archivo
+// (cerrada) y se corrige sólo la etiqueta informativa si el jugador estaba en
+// el anexo. El guardado original no se sobrescribe al leerlo.
+function migrateA63Save(data: GameSaveData): void {
+  if (!useC3 || data.version !== 2 || data.layout !== 'c3-v1') return;
+  const sim = data.simulation;
+  if (!sim || !Array.isArray(sim.doors)) return;
+  const savedIds = new Set(sim.doors.map((door) => door.id));
+  const missingOther = [...doorIds].some((id) => id !== 'archivo_reservado' && !savedIds.has(id));
+  if (!savedIds.has('archivo_reservado') && !missingOther &&
+      sim.doors.length === doorIds.size - 1) {
+    sim.doors.push({ id: 'archivo_reservado', open: false, timer: 0 });
+  }
+  const { floor, gx, gy } = data.player;
+  const base = map.floors.find((item) => item.id === floor);
+  const zone = base?.zones.slice().reverse().find((item) =>
+    gx >= item.minGx && gx <= item.maxGx && gy >= item.minGy && gy <= item.maxGy);
+  if (floor === 0 && zone && ['biblioteca', 'biblioteca_galeria', 'biblioteca_prohibida'].includes(zone.id)) {
+    data.meta.zoneLabel = 'Vestíbulo de la Torre';
+    data.meta.floorName = 'Torre · Planta baja';
+  }
+}
 
 function within(n: number, max: number): boolean {
   return Number.isFinite(n) && n >= 0 && n <= max;

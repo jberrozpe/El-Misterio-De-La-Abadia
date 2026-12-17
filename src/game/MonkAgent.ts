@@ -627,7 +627,8 @@ export class MonkAgent {
 
       const distToStair = Math.hypot(stair.fromGx - this.gx, stair.fromGy - this.gy);
       if (distToStair < 0.28) {
-        if (ctx.peers?.some(other => other !== this && other.floor === stair.toFloor &&
+        if (ctx.peers?.some(other => other !== this && other.def.id !== 'monje_prueba_a62' &&
+          other.floor === stair.toFloor &&
           Math.hypot(other.gx - stair.toGx, other.gy - stair.toGy) < .65)) return 'moving';
         this.floor = stair.toFloor;
         this.gx = stair.toGx;
@@ -687,7 +688,8 @@ export class MonkAgent {
       const step = Math.min(1, speed * dt / distance);
       const x = this.gx + (next.gx - this.gx) * step;
       const y = this.gy + (next.gy - this.gy) * step;
-      const blocker = ctx.peers.find(p => p !== this && p.floor === this.floor &&
+      const blocker = ctx.peers.find(p => p !== this && p.def.id !== 'monje_prueba_a62' &&
+        p.floor === this.floor &&
         Math.hypot(p.gx - x, p.gy - y) < Math.min(.62, Math.hypot(p.gx - this.gx, p.gy - this.gy)));
       if (blocker) {
         this.walkFrame = 0;

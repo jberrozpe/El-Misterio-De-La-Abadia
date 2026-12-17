@@ -5382,7 +5382,7 @@ function drawClosedDoorLeaf(
 }
 
 /**
- * Esfera armilar / astrolabio de latón sobre pedestal octogonal para la Sala Secreta (48x64, base en (24, 52)).
+ * Esfera armilar / astrolabio de latón sobre pedestal octogonal del mapa original (48x64, base en (24, 52)).
  */
 function drawArmillarySphere(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = 'rgba(14, 10, 7, 0.40)';

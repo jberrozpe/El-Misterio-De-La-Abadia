@@ -1390,7 +1390,7 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     s.audio.playFootstep = playStep;
     return {doors, rooms, cells, counts};
   });
-  assert.deepEqual(report,{doors:55,rooms:55,cells:13,counts:[2794,466,196,188,235]});
+  assert.deepEqual(report,{doors:56,rooms:53,cells:13,counts:[2794,466,196,211,235]});
   await page.reload();
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await page.locator('#save-confirm-action').click();
@@ -1424,23 +1424,23 @@ test('A.5.3.4.a · C3, plantas, puertas, escaleras, cámara y partidas', async t
     if (j===5) await capture('04-servicio');
   }
   const threshold = await page.evaluate(() => {
-    const group = abbey.doorLockGroups.find(g => g.id === 'sala_secreta');
+    const group = abbey.doorLockGroups.find(g => g.id === 'archivo_reservado');
     const {gx,gy} = group.tiles[0];
-    abbey.switchFloor(group.floor,gx+.5,gy-.6,false);
-    return gy;
+    abbey.switchFloor(group.floor,gx-.5,gy+.5,false);
+    return {gx,gy};
   });
-  await page.keyboard.down('s');
+  await page.keyboard.down('d');
   await page.waitForTimeout(500);
-  await page.keyboard.up('s');
-  assert(await page.evaluate(y => abbey.playerGy <= y-.26,threshold));
-  await page.evaluate(() => abbey.playerKeys.add('llave_sala_secreta'));
+  await page.keyboard.up('d');
+  assert(await page.evaluate(x => abbey.playerGx <= x-.26,threshold.gx));
+  await page.evaluate(() => abbey.playerKeys.add('llave_biblioteca'));
   await page.keyboard.press('e');
-  await page.keyboard.down('s');
-  await page.waitForFunction(() => abbey.currentZoneId === 'biblioteca_prohibida');
-  await page.keyboard.up('s');
+  await page.keyboard.down('d');
+  await page.waitForFunction(() => abbey.currentZoneId === 'torre_archivo');
+  await page.keyboard.up('d');
   await page.evaluate(() => { abbey.setLiturgicalSlot(2,false,true); abbey.teleportTo('claustro'); });
   const zooms = new Set();
-  for (const [level,zone] of [[0,'claustro'],[1,'coro'],[2,'biblioteca'],[0,'biblioteca_galeria'],[1,'biblioteca_prohibida']]) {
+  for (const [level,zone] of [[0,'claustro'],[1,'coro'],[2,'aula_lectura'],[0,'torre_vestibulo'],[1,'torre_archivo']]) {
     await page.evaluate(([n,z]) => {abbey.teleportTo(z);abbey.changeZoom(n-abbey.cameraLevel)},[level,zone]);
     await page.waitForFunction(n => abbey.cameraLevel===n && Math.abs(abbey.cameras.main.midPoint.x-abbey.playerSprite.x)<2,level);
     zooms.add(await page.evaluate(() => abbey.cameras.main.zoom));
@@ -1483,18 +1483,18 @@ test('A.5.3.4.b · C3, catorce inspecciones, prueba documental y entrega tras re
   assert.doesNotMatch(await page.locator('#dialogue-options').innerText(),/Presentar pruebas/);
   await page.locator('#btn-close-dialogue').click();
   await combine(page,[/Cerradura del Scriptorium/,/Nota arrugada/],'ok');
-  assert(await page.evaluate(() => abbey.doorLockGroups.find(g=>g.id==='biblioteca').isOpen));
+  assert(await page.evaluate(() => abbey.doorLockGroups.find(g=>g.id==='archivo_reservado').isOpen));
   await combine(page,[/Registro de préstamos/,/Atril con pigmento/],'ok');
   await ask('celador',/Presentar pruebas/);
   assert.deepEqual(await solved(),[true,false]);
-  await combine(page,[/Plano cifrado/,/Tratado prohibido/],'ok');
+  await combine(page,[/Plano de uso de la Torre/,/Tratado prohibido/],'ok');
   await combine(page,[/Recibo de aceite/,/Borrador con trazos/],'ok');
   await ask('prior',/Entregar el folio/);
   await continueGame(page);
   assert.deepEqual(await solved(),[true,true]);
   await page.keyboard.press('Tab');
   await page.locator('#tab-inventory').click();
-  assert.match(await page.locator('#notebook-object-list').innerText(),/Plano de la Biblioteca[\s\S]*Entregada al Prior/);
+  assert.match(await page.locator('#notebook-object-list').innerText(),/Plano de uso de la Torre[\s\S]*Entregada al Prior/);
   await page.locator('#tab-objectives').click();
   assert.equal(await page.locator('#notebook-case-title').innerText(),'Investigaciones resueltas');
   assert.deepEqual(errors,[]);
@@ -1506,7 +1506,7 @@ test('A.5.3.4.b · C3, llaves, pestillos y paso real por cada acceso', async t =
     const {zoneAt} = await import('/src/game/abbeyMap.ts');
     const s = abbey;
     s.setLiturgicalSlot(5,false,true,true,35);
-    const groups = s.doorLockGroups.filter(g=>!g.automatic);
+    const groups = s.doorLockGroups.filter(g=>!g.automatic && !g.legacySealed);
     const master = new Set(['scriptorium','botica','sala_huespedes','cementerio']);
     const keys = new Set(groups.map(g=>g.requiredKeyId));
     for (const key of [...keys,'llave_maestra']) {
@@ -1547,7 +1547,7 @@ test('A.5.3.4.b · C3, llaves, pestillos y paso real por cada acceso', async t =
     }
     return [groups.length,keys.size];
   });
-  assert.deepEqual(counts,[16,9]);
+  assert.deepEqual(counts,[15,8]);
   assert.deepEqual(errors,[]);
 });
 
@@ -1719,7 +1719,7 @@ test('A.5.3.4.c · C3, tres jornadas de los catorce monjes', { timeout: 180000 }
     assert(day.minimum >= .6);
     assert(day.guardSleepHours > 1 && day.guardSleepHours < 3);
     assert(day.openings.scriptorium_claustro_sur.some(n => n >= 12));
-    assert(day.openings.sala_secreta.some(n => n >= 28));
+    assert(day.openings.archivo_reservado.some(n => n >= 12));
   }
   assert.deepEqual(errors, []);
 });
@@ -1729,7 +1729,7 @@ test('A.5.3.4.c · C3, regreso andando, cierres, guardado e interrupciones', asy
   const results = await page.evaluate(() => {
     const s = abbey, results = [];
     s.sys.pause();
-    for (const zone of ['botica', 'celda_prior', 'coro', 'biblioteca_galeria', 'biblioteca_prohibida']) {
+    for (const zone of ['botica', 'celda_prior', 'coro', 'torre_vestibulo', 'torre_archivo']) {
       s.startNewGame();
       s.teleportTo(zone);
       const m = s.monks[2];
@@ -1786,51 +1786,58 @@ test('A.5.3.4.c · C3, regreso andando, cierres, guardado e interrupciones', asy
   assert.deepEqual(errors, []);
 });
 
-test('A.5.3.4.c · C3, galería, recorte, luz, seguimiento y despertar', async t => {
+test('A.5.3.4.c · C3, Archivo reservado, recorte, luz, seguimiento y despertar', async t => {
   const { page, errors } = await openGame(t, '/');
   const result = await page.evaluate(() => {
     const s = abbey, m = s.monks[0];
     s.sys.pause();
-    s.setLiturgicalSlot(2, false);
+    s.setLiturgicalSlot(4, false);
     const ctx = () => s.buildMonkContext(0);
     const step = n => { for (let i = 0; i < n; i++) m.update(.05, 50, ctx()); };
     const position = (x, y) => {
-      s.switchFloor(0, x, y, false);
+      s.switchFloor(3, x, y, false);
       s.updateZoneDetection(true);
       s.updatePlayerIlluminationState();
     };
-    position(85.5, 53.5);
-    Object.assign(m, { floor: 0, gx: 85.5, gy: 55.5, facingAngle: -Math.PI / 2 });
+    // Muro oeste del Archivo entre el Vestíbulo y fray Sancho.
+    position(8.5, 3.5);
+    Object.assign(m, { floor: 3, gx: 13.5, gy: 3.5, facingAngle: Math.PI });
     const visible = () => m.canSeePoint(s.playerGx, s.playerGy, m.getDetectionRange(ctx()), ctx());
     const wall = visible();
     s.updateOcclusion(.1);
     const cut = s.cutaway.active.size;
     const after = visible();
-    position(81.5, 49.5);
-    Object.assign(m, { gx: 78.5, gy: 49.5, facingAngle: Math.PI });
+    // En el pasillo central: de espaldas no ve; al girar, sí.
+    position(14.5, 5.5);
+    Object.assign(m, { floor: 3, gx: 14.5, gy: 4.5, facingAngle: -Math.PI / 2, state: 'RUTINA', alertMeter: 0, path: [] });
     const behind = visible();
-    m.facingAngle = 0;
+    m.facingAngle = Math.PI / 2;
     const day = visible() && ctx().playerRestricted;
     step(12);
     const partial = m.state === 'SOSPECHA' && Math.abs(m.alertMeter - .4) < .001;
-    position(81.5, 51.5);
+    position(11.5, 5.5);
     step(20);
-    const follow = m.gx > 79 && m.investigatingPos?.gy === 49.5;
+    const follow = m.gy > 4.8 && m.investigatingPos?.gx === 14.5 && m.investigatingPos?.gy === 5.5;
+    position(8.5, 3.5);
     step(105);
     const recovered = m.state === 'RUTINA';
-    s.setLiturgicalSlot(5, false);
+    s.setLiturgicalSlot(5, false, false);
     const light = new Set();
-    for (let x = 73; x <= 89; x++) for (let y = 40; y <= 53; y++) {
-      if (!s.isTileWalkable(0, x, y)) continue;
+    for (let x = 11; x <= 16; x++) for (let y = 1; y <= 8; y++) {
+      if (!s.isTileWalkable(3, x, y)) continue;
+      s.currentFloor = 3;
       s.playerGx = x + .5;
       s.playerGy = y + .5;
+      s.currentZoneId = 'torre_archivo';
       s.updatePlayerIlluminationState();
       light.add(m.getDetectionRange(ctx()));
     }
     const ranges = [...light].sort();
+    position(14.5, 5.5);
     s.lanternOn = true;
     s.updatePlayerIlluminationState();
     ranges.push(m.getDetectionRange(ctx()));
+    s.setLiturgicalSlot(5, false);
     const bed = m.def.sleepWindow;
     position(bed.gx + 1, bed.gy);
     s.lanternOn = false;
@@ -1840,9 +1847,9 @@ test('A.5.3.4.c · C3, galería, recorte, luz, seguimiento y despertar', async t
     step(1);
     const woke = !m.isSleeping && m.state === 'SOSPECHA';
     s.startNewGame();
-    s.setLiturgicalSlot(2, false);
-    position(81.5, 49.5);
-    Object.assign(m, { floor: 0, gx: 78.5, gy: 49.5, facingAngle: 0 });
+    s.setLiturgicalSlot(4, false);
+    position(14.5, 5.5);
+    Object.assign(m, { floor: 3, gx: 14.5, gy: 4.5, facingAngle: Math.PI / 2 });
     step(29);
     const margin = m.state === 'SOSPECHA';
     step(2);

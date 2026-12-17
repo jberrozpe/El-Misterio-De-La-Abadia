@@ -6,6 +6,7 @@ import { findGridPath, nextStair } from '../src/game/pathfinding.ts';
 const readData = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8').trim());
 const c3 = readData('abbey_c3');
 const schedules = readData('horarios');
+const gameplay = readData('gameplay');
 const route = readData('rutas_a62');
 const floors = new Map(c3.floors.map((floor) => [floor.id, floor]));
 const pilotId = route.monkId;
@@ -20,7 +21,7 @@ const passable = (floorId, x, y) => {
   return !blocked.has(sc);
 };
 
-test('A.6.2 · la Torre ocupa dos plantas de 18×18 dentro de la reserva y el Archivo sigue sin construir', () => {
+test('A.6.3 · la Torre ocupa dos plantas de 18×18 y abre el Archivo reservado de 7×8 en el nordeste', () => {
   assert.equal(c3.floors.length, 5);
   for (const id of [3, 4]) {
     const floor = floors.get(id);
@@ -45,17 +46,55 @@ test('A.6.2 · la Torre ocupa dos plantas de 18×18 dentro de la reserva y el Ar
   const aula = floors.get(4).zones.find((zone) => zone.id === 'aula_lectura');
   assert.equal(Math.floor(aula.maxGx) - aula.minGx + 1, 16);
   assert.equal(Math.floor(aula.maxGy) - aula.minGy + 1, 16);
+  const archivo = pb.zones.find((zone) => zone.id === 'torre_archivo');
+  assert.equal(archivo?.label, 'Archivo reservado');
+  // Recinto de 7 × 8: muro oeste x=10..16 / y=1..8, con el interior x=11..16.
+  assert.equal(16 - 10 + 1, 7);
+  assert.equal(8 - 1 + 1, 8);
+  for (let y = 1; y <= 8; y++) {
+    for (let x = 10; x <= 16; x++) {
+      assert.notEqual(pb.floorRows[y][x], '.');
+      if (x === 10 && y !== 5) assert.equal(pb.structureRows[y][x], 'W');
+      if (x >= 11) assert.notEqual(pb.structureRows[y][x], 'W');
+    }
+  }
+  assert.equal(pb.floorRows[0][10], 'S');
   for (let y = 1; y <= 8; y++) for (let x = 11; x <= 16; x++) {
-    assert.equal(pb.structureRows[y][x], '.');
-    assert.equal(pb.floorRows[y][x], '.');
-    assert.equal(passable(3, x, y), false);
+    assert.equal(pb.structureRows[y][x] === 'W', false);
   }
-  for (const id of [3, 4]) for (const zone of floors.get(id).zones) {
-    assert(!/archivo|plano|observatorio|camara|sotano/i.test(zone.id + zone.label));
-  }
-  for (const [anchor, point] of Object.entries(c3.anchors)) {
-    assert(![3, 4].includes(point.floor ?? 0), `El ancla ${anchor} no debe adelantar contenido de la Torre`);
-  }
+  assert.equal(pb.structureRows[1][11], 'H');
+  assert.equal(pb.structureRows[3][12], 'L');
+  assert.equal(pb.structureRows[8][13], 'L');
+  const door = pb.doors.find((item) => item.id === 'paso_3_archivo');
+  assert.equal(door?.lockGroupId, 'archivo_reservado');
+  assert.equal(door?.gx, 10);
+  assert.equal(door?.gy, 5);
+  assert.equal(door?.requiredKeyId, 'llave_biblioteca');
+  assert.deepEqual(door?.allowedMonkIds, ['bibliotecario', 'prior']);
+  assert.deepEqual(door?.deductionAccess.requiredAnyClueIds, ['ded_acceso_saboteado', 'ded_culpable_copista']);
+  assert.equal(gameplay.doors.masterGroups.includes(door.masterGroup), false);
+  assert.deepEqual(pb.readables.map((item) => item.id), [
+    'atril_oeste_alto', 'atril_este_alto', 'atril_oeste_bajo', 'atril_este_bajo'
+  ]);
+  for (const item of pb.readables) assert.equal(pb.structureRows[Math.floor(item.gy)][Math.floor(item.gx)], 'L');
+  assert.equal(c3.anchors.mapa_biblioteca.floor, 3);
+  assert.equal(c3.anchors.mapa_biblioteca.gx, 3.5);
+  assert.equal(c3.anchors.mapa_biblioteca.gy, 8.5);
+  assert.equal(c3.anchors.tratado_prohibido.floor, 3);
+  assert.equal(c3.anchors.tratado_prohibido.gx, 13.5);
+  assert.equal(c3.anchors.tratado_prohibido.gy, 8.5);
+  assert.equal(c3.teleports.biblioteca, undefined);
+  assert.equal(c3.teleports.biblioteca_galeria, undefined);
+  assert.equal(c3.teleports.biblioteca_prohibida, undefined);
+  assert.equal(c3.teleports.torre_archivo.floor, 3);
+  assert.equal(c3.floors[0].doors.find((item) => item.lockGroupId === 'biblioteca')?.legacySealed, true);
+  assert(c3.floors[0].doors.filter((item) => item.lockGroupId === 'sala_secreta').every((item) => item.legacySealed));
+  // El pasillo central enlaza el umbral con el atril del sur sin atravesar mobiliario.
+  const openCorridor = (x, y) => {
+    const cell = floors.get(3).structureRows[y]?.[x];
+    return cell !== undefined && cell !== 'W' && !blocked.has(cell) && cell !== 'H' && 'BL'.includes(cell) === false;
+  };
+  for (const [x, y] of [[11, 5], [12, 5], [13, 5], [13, 6], [13, 7], [14, 7]]) assert(openCorridor(x, y), `${x},${y}`);
 });
 
 test('A.6.2 · puerta de edificio y escalera mayor son conexiones recíprocas y la Torre no sustituye el coro', () => {
@@ -116,9 +155,19 @@ test('A.6.2 · las agendas narrativas y los accesos anteriores quedan separados 
   assert(!schedules.monks.some((monk) => monk.id === pilotId));
   assert.equal(schedules.monks.reduce((total, monk) => total + monk.schedule.sexta.waypoints.length, 0) > 0, true);
   for (const [slotId, access] of Object.entries(schedules.zoneAccessBySlot)) {
-    for (const zone of ['galeria_enlace', 'torre_vestibulo', 'torre_paso', 'torre_escalera', 'torre_rellano', 'aula_lectura']) {
+    for (const zone of ['galeria_enlace', 'torre_vestibulo', 'torre_paso', 'torre_archivo', 'torre_escalera', 'torre_rellano', 'aula_lectura']) {
       assert.equal(access[zone], ['completas', 'maitines'].includes(slotId) ? 'restricted' : 'open', `${slotId}:${zone}`);
     }
     assert.equal(access.scriptorium, ['laudes', 'visperas', 'completas', 'maitines'].includes(slotId) ? 'restricted' : 'open');
   }
+  const bib = schedules.monks.find((monk) => monk.id === 'bibliotecario');
+  assert(bib);
+  for (const slot of Object.keys(bib.schedule)) assert(Array.isArray(bib.schedule[slot].waypoints) && bib.schedule[slot].waypoints.length > 0, slot);
+  assert.deepEqual(schedules.c3.bibliotecario.sexta.posts, [[72, 29, 6, 0], [4, 9, 0, 3], [14, 5, 0, 3], [14, 7, 2, 3]]);
+  for (const slot of ['sexta', 'visperas', 'completas', 'maitines']) assert.equal(schedules.c3.bibliotecario[slot].room, 'torre_archivo');
+  assert.equal(bib.schedule.sexta.room, 'biblioteca');
+  assert.equal(schedules.c3Sleep.bibliotecario.room, 'torre_archivo');
+  assert.equal(schedules.c3Sleep.bibliotecario.floor, 3);
+  assert.equal(schedules.c3Sleep.bibliotecario.gx, 12.5);
+  assert.equal(schedules.c3Sleep.bibliotecario.gy, 7.5);
 });

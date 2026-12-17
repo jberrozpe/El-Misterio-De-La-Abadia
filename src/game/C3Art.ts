@@ -7,6 +7,7 @@ import { gridToIso, isoDepth } from './iso';
 import * as art from './C3Materials';
 import * as church from './ChurchArt';
 import * as study from './ScriptoriumArt';
+import * as tower from './TowerArt';
 
 type Image = Phaser.GameObjects.Image;
 type WallPart = { progress: number; step: number; lowering: boolean; mounts: Image[]; sprite: Image; high: string; low: string; frame: (height: number) => string };
@@ -260,6 +261,29 @@ export class C3Art {
       }
       return;
     }
+    if (this.floor.id === 3) {
+      const zone = zoneAt(this.floor, x + 0.5, y + 0.5)?.id;
+      if (zone === 'torre_vestibulo' && code === 'L' && x === 3 && y === 8) {
+        sprite.setTexture(this.texture('torre_atril_plano', 88, 96,
+          (c) => tower.lectern(c, 'plan'))).setOrigin(0.5, 68 / 96);
+        return;
+      }
+      if (zone === 'torre_archivo') {
+        if (code === 'H') {
+          sprite.setTexture(this.texture('torre_estante_' + x + '_' + y, 72, 92,
+            (c) => tower.archiveShelf(c, x, y))).setOrigin(0.5, 76 / 92);
+          return;
+        }
+        if (code === 'L') {
+          const south = x === 13 && y === 8;
+          const variant = (x * 3 + y) % 3;
+          const mode = south ? 'south' as const : 'ordinary' as const;
+          sprite.setTexture(this.texture('torre_atril_' + mode + '_' + variant, 88, 96,
+            (c) => tower.lectern(c, mode, variant))).setOrigin(0.5, 68 / 96);
+          return;
+        }
+      }
+    }
     if (code === 'H') return;
     if ((code === 'X' || code === 'V' || code === 'U') && zoneAt(this.floor, x + .5, y + .5)?.id === 'iglesia') {
       if (code === 'X') {
@@ -512,6 +536,39 @@ export class C3Art {
   // Muestra técnica de A.6.2: piedra, paso y lectura bastan para reconocer la Torre.
   // El detalle definitivo de las alturas corresponde a A.6.5.
   private decorateTower(objects: Image[]) {
+    if (this.floor.id === 3) {
+      // El arco de madera es el umbral reconocible del Archivo. Queda como
+      // marco exento: la hoja y su cerradura siguen siendo las del juego.
+      const archPos = gridToIso(10.5, 5.5);
+      const arch = this.scene.add.image(archPos.x, archPos.y,
+        this.texture('torre_arco_bajo', 64, 116, tower.lowArch))
+        .setOrigin(0.5, 100 / 116)
+        .setDepth(isoDepth(10.5, 5.5, 12));
+      objects.push(arch);
+
+      // Alfombra de pasillo: une el arco con el atril del sur y hace legible
+      // la rectificación sin añadir rótulos ni cambiar colisiones.
+      const runnerCells: Array<[number, number]> = [];
+      for (let y = 2; y <= 8; y++) runnerCells.push([13, y], [14, y]);
+      runnerCells.push([11, 5], [12, 5]);
+      for (const [x, y] of runnerCells) {
+        const p = gridToIso(x + 0.5, y + 0.5);
+        const variant = (x + y) % 3;
+        const tile = this.scene.add.image(p.x, p.y,
+          this.texture('torre_pasillo_' + variant, 64, 36, (c) => tower.runner(c, variant)))
+          .setOrigin(0.5, 16 / 36)
+          .setDepth(-1990 + (x + y));
+        objects.push(tile);
+      }
+
+      const ladderPos = gridToIso(16.05, 3.65);
+      const ladder = this.scene.add.image(ladderPos.x, ladderPos.y,
+        this.texture('torre_escala_mano', 44, 128, tower.ladder))
+        .setOrigin(0.5, 122 / 128)
+        .setDepth(isoDepth(16.05, 3.65, 50));
+      objects.push(ladder);
+      return;
+    }
     if (this.floor.id !== 4) return;
     const day = this.texture('study_day', 64, 116, (c) => study.lancet(c, false));
     this.texture('study_night', 64, 116, (c) => study.lancet(c, true));

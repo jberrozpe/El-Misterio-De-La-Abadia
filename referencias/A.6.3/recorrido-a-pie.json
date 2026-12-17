@@ -1,0 +1,192 @@
+{
+  "preparedEvidence": {
+    "slot": "Sexta",
+    "floor": 0,
+    "start": [
+      64.5,
+      30.5
+    ],
+    "key": "llave_scriptorium",
+    "priorClues": [
+      "borrador_iluminador",
+      "cerradura_scriptorium",
+      "folio_iglesia",
+      "lacre_botica",
+      "nota_claustro",
+      "pigmento_atril",
+      "registro_prestamos"
+    ],
+    "priorResolved": [],
+    "priorKeys": [
+      "llave_scriptorium"
+    ],
+    "pilotParked": true,
+    "narrativeMonksParked": true,
+    "note": "La llave del Scriptorium, las pruebas laterales y los agentes apartados parten preparados. La puerta del Archivo, el plano y el tratado NO."
+  },
+  "trace": [
+    {
+      "label": "scriptorium",
+      "floor": 0,
+      "gx": 64.5,
+      "gy": 30.5,
+      "zone": "scriptorium",
+      "slot": 2
+    },
+    {
+      "label": "pasaje-norte",
+      "floor": 0,
+      "gx": 69.46,
+      "gy": 30.5,
+      "zone": "pasaje_oriental",
+      "slot": 2
+    },
+    {
+      "label": "galeria-enlace",
+      "floor": 0,
+      "gx": 72.46,
+      "gy": 30.5,
+      "zone": "galeria_enlace",
+      "slot": 2
+    },
+    {
+      "label": "vestibulo-entrada",
+      "floor": 3,
+      "gx": 1.5,
+      "gy": 9.5,
+      "zone": "torre_vestibulo",
+      "slot": 2
+    },
+    {
+      "label": "atril-del-plano",
+      "floor": 3,
+      "gx": 3.47,
+      "gy": 9.5,
+      "zone": "torre_vestibulo",
+      "slot": 2
+    },
+    {
+      "label": "puerta-archivo-sin-credencial",
+      "floor": 3,
+      "gx": 9.73,
+      "gy": 5.52,
+      "zone": "torre_paso",
+      "slot": 2
+    },
+    {
+      "label": "desvio-rellano",
+      "floor": 4,
+      "gx": 12.5,
+      "gy": 12.5,
+      "zone": "torre_rellano",
+      "slot": 2
+    },
+    {
+      "label": "desvio-aula",
+      "floor": 4,
+      "gx": 7.52,
+      "gy": 12.5,
+      "zone": "aula_lectura",
+      "slot": 2,
+      "keys": [
+        "llave_scriptorium"
+      ]
+    },
+    {
+      "label": "vuelta-puerta-archivo",
+      "floor": 3,
+      "gx": 9.73,
+      "gy": 5.55,
+      "zone": "torre_paso",
+      "slot": 2,
+      "keys": [
+        "llave_scriptorium"
+      ]
+    },
+    {
+      "label": "puerta-archivo-abierta-por-deduccion",
+      "floor": 3,
+      "gx": 9.73,
+      "gy": 5.55,
+      "zone": "torre_paso",
+      "slot": 2
+    },
+    {
+      "label": "archivo-entrada",
+      "floor": 3,
+      "gx": 11.01,
+      "gy": 5.55,
+      "zone": "torre_archivo",
+      "slot": 2
+    },
+    {
+      "label": "atril-corriente",
+      "floor": 3,
+      "gx": 14.47,
+      "gy": 6.48,
+      "zone": "torre_archivo",
+      "slot": 2
+    },
+    {
+      "label": "atril-del-sur",
+      "floor": 3,
+      "gx": 13.53,
+      "gy": 7.45,
+      "zone": "torre_archivo",
+      "slot": 2
+    },
+    {
+      "label": "archivo-salida",
+      "floor": 3,
+      "gx": 9.42,
+      "gy": 5.55,
+      "zone": "torre_paso",
+      "slot": 2
+    },
+    {
+      "label": "vuelta-galeria",
+      "floor": 0,
+      "gx": 72.5,
+      "gy": 10.5,
+      "zone": "galeria_enlace",
+      "slot": 2
+    },
+    {
+      "label": "vuelta-pasaje",
+      "floor": 0,
+      "gx": 69.42,
+      "gy": 30.45,
+      "zone": "pasaje_oriental",
+      "slot": 2
+    },
+    {
+      "label": "vuelta-scriptorium",
+      "floor": 0,
+      "gx": 64.55,
+      "gy": 30.45,
+      "zone": "scriptorium",
+      "slot": 2
+    }
+  ],
+  "delivered": {
+    "grand": true,
+    "first": true,
+    "title": "Investigaciones resueltas",
+    "objective": "cerrado",
+    "finalProof": true,
+    "clues": [
+      "cerradura_scriptorium",
+      "nota_claustro",
+      "registro_prestamos",
+      "pigmento_atril",
+      "folio_iglesia",
+      "lacre_botica",
+      "borrador_iluminador",
+      "mapa_biblioteca",
+      "ded_acceso_saboteado",
+      "tratado_prohibido",
+      "ded_culpable_copista",
+      "ded_culpable_iluminador"
+    ]
+  }
+}

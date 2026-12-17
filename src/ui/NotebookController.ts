@@ -1,6 +1,7 @@
 import rules from '../../data/reglas.json';
 import type { AbbeyScene } from '../game/AbbeyScene';
 import type { NotebookEntry } from '../types';
+import { createPlanUso } from './PlanUso';
 
 type NotebookTab = 'clues' | 'deductions' | 'objectives' | 'inventory' | 'rules';
 
@@ -107,7 +108,13 @@ export function bindNotebook(scene: AbbeyScene, requestClose: () => void) {
       select(entry.id, false);
       rowFor(entry.id)?.focus();
     });
-    detail.append(entryHeading(entry), element('p', 'notebook-entry-summary', entry.detail ?? entry.summary), prepare);
+    detail.append(entryHeading(entry), element('p', 'notebook-entry-summary', entry.detail ?? entry.summary));
+    if (entry.id === 'mapa_biblioteca') {
+      const planHost = element('div', 'notebook-plan-host');
+      planHost.append(createPlanUso());
+      detail.append(planHost);
+    }
+    detail.append(prepare);
     detail.scrollIntoView({ block: 'nearest' });
   };
 

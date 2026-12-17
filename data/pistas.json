@@ -87,27 +87,27 @@
     },
     {
       "id": "mapa_biblioteca",
-      "title": "Plano cifrado en el cruce de anaqueles",
-      "shortLabel": "Atril del laberinto",
+      "title": "Plano de uso de la Torre",
+      "shortLabel": "Atril del plano en el Vestíbulo",
       "room": "biblioteca_galeria",
       "floor": 0,
       "gx": 73.5,
       "gy": 11.2,
       "kind": "pista",
-      "summary": "Un plano sigue el curso de la alfombra carmesí hasta la Sala Secreta.",
-      "detail": "Las flechas parten del cruce de anaqueles. Junto al último tramo se lee «Sala Secreta. Tratado en el atril del sur». Una segunda mano añadió «Sancho revisa los estantes en Sexta»."
+      "summary": "Tres alturas sobre rasante. El plano sitúa el Archivo reservado en planta baja y el tratado en el atril del sur.",
+      "detail": "Tres alturas sobre rasante: planta baja con el Vestíbulo, el Archivo reservado y la escalera mayor; primera altura con el Aula de lectura; segunda altura con el Observatorio. Bajo el muro sur del Observatorio se ve un macizo continuo. Al pie del plano se lee: «Archivo reservado: planta baja, arco bajo a la izquierda de la escalera mayor. Tratado: atril del sur»."
     },
     {
       "id": "tratado_prohibido",
       "title": "Tratado prohibido con sello roto",
-      "shortLabel": "Atril de la Sala Secreta",
+      "shortLabel": "Atril del sur · Archivo reservado",
       "room": "biblioteca_prohibida",
       "floor": 0,
       "gx": 71.5,
       "gy": 21,
       "kind": "pista",
       "summary": "El sello abacial está roto y falta la última hoja del tratado.",
-      "detail": "En el atril de la Sala Secreta hay un volumen de cuero negro. El lacre está blando y partido. Queda en el cosido un jirón en forma de cruz con media inicial dorada. Sobre el borde ya desgarrado hay una mancha de tinta de agallas."
+      "detail": "En el atril del sur, al fondo del pasillo central del Archivo reservado, hay un volumen de cuero negro. El lacre está blando y partido. Queda en el cosido un jirón en forma de cruz con media inicial dorada. Sobre el borde ya desgarrado hay una mancha de tinta de agallas."
     },
     {
       "id": "lacre_botica",
@@ -167,7 +167,7 @@
       "gy": 11.8,
       "kind": "pista",
       "summary": "Un apunte en el leccionario sitúa el descanso de Sancho media hora antes de Maitines.",
-      "detail": "«En la Sala Secreta duerme el Bibliotecario. Media hora antes de Maitines ya está acostado. Ni una chispa de luz». El resto del papel está en blanco."
+      "detail": "«En el Archivo reservado duerme el Bibliotecario. Media hora antes de Maitines ya está acostado. Ni una chispa de luz». El resto del papel está en blanco."
     }
   ],
   "testimonies": [
@@ -235,7 +235,7 @@
       "id": "testimonio_cop_biblioteca",
       "title": "El Copista encontró el sello roto",
       "kind": "testimonio",
-      "summary": "Fray Lope de Toro (Copista) — «Quería leer el tratado. Seguí la alfombra carmesí de la Biblioteca hasta la Sala Secreta. El sello ya estaba roto cuando llegué. Faltaba la última hoja.»"
+      "summary": "Fray Lope de Toro (Copista) — «Quería leer el tratado. Leí el plano de uso en el Vestíbulo y seguí el arco bajo hasta el Archivo reservado. El sello ya estaba roto cuando llegué. Faltaba la última hoja.»"
     },
     {
       "id": "testimonio_cop_ronda",
@@ -420,8 +420,8 @@
     },
     {
       "id": "ded_secreto_biblioteca",
-      "title": "El tratado de la Sala Secreta",
-      "summary": "Alguien rompió el sello y arrancó la última hoja. La tinta sobre el desgarro llegó después. ¿Quién se llevó el folio?",
+      "title": "El tratado del Archivo reservado",
+      "summary": "Alguien rompió el sello del tratado en el atril del sur y arrancó la última hoja. La tinta sobre el desgarro llegó después. ¿Quién se llevó el folio?",
       "pairs": [
         [
           "mapa_biblioteca",

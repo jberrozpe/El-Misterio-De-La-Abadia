@@ -1,56 +1,387 @@
 {
   "c3": {
-    "monaguillo": {"sexta": {"posts": [[47, 5, 7]]}},
+    "monaguillo": {
+      "sexta": {
+        "posts": [
+          [
+            47,
+            5,
+            7
+          ]
+        ]
+      }
+    },
     "copista": {
-      "sexta": {"posts": [[39, 5, 7]]},
-      "tercia": {"posts": [[58, 27], [58, 21]]},
-      "visperas": {"delay": 2}
+      "sexta": {
+        "posts": [
+          [
+            39,
+            5,
+            7
+          ]
+        ]
+      },
+      "tercia": {
+        "posts": [
+          [
+            58,
+            27
+          ],
+          [
+            58,
+            21
+          ]
+        ]
+      },
+      "visperas": {
+        "delay": 2
+      }
     },
     "iluminador": {
-      "sexta": {"posts": [[45, 5, 7]]},
-      "tercia": {"posts": [[62, 27], [62, 21]], "delay": 4},
-      "visperas": {"delay": 4}
+      "sexta": {
+        "posts": [
+          [
+            45,
+            5,
+            7
+          ]
+        ]
+      },
+      "tercia": {
+        "posts": [
+          [
+            62,
+            27
+          ],
+          [
+            62,
+            21
+          ]
+        ],
+        "delay": 4
+      },
+      "visperas": {
+        "delay": 4
+      }
     },
     "boticario": {
-      "sexta": {"posts": [[44, 5, 7]]},
-      "visperas": {"activity": "Preparando remedios en la Botica", "delay": 3}
+      "sexta": {
+        "posts": [
+          [
+            44,
+            5,
+            7
+          ]
+        ]
+      },
+      "visperas": {
+        "activity": "Preparando remedios en la Botica",
+        "delay": 3
+      }
     },
     "jardinero": {
-      "sexta": {"posts": [[40, 5, 7]]},
-      "visperas": {"activity": "Cuidando el jardín al atardecer", "delay": 12}
+      "sexta": {
+        "posts": [
+          [
+            40,
+            5,
+            7
+          ]
+        ]
+      },
+      "visperas": {
+        "activity": "Cuidando el jardín al atardecer",
+        "delay": 12
+      }
     },
     "hortelano": {
-      "sexta": {"posts": [[46, 5, 7]]},
-      "visperas": {"activity": "Guardando la cosecha en los Almacenes", "delay": 9}
+      "sexta": {
+        "posts": [
+          [
+            46,
+            5,
+            7
+          ]
+        ]
+      },
+      "visperas": {
+        "activity": "Guardando la cosecha en los Almacenes",
+        "delay": 9
+      }
     },
     "novicio_coro_1": {
-      "sexta": {"posts": [[51, 5, 7]]},
-      "tercia": {"room": "coro", "activity": "Ensayando cantos en el coro", "posts": [[25, 14], [26, 15], [25, 16]]},
-      "visperas": {"delay": 8}
+      "sexta": {
+        "posts": [
+          [
+            51,
+            5,
+            7
+          ]
+        ]
+      },
+      "tercia": {
+        "room": "coro",
+        "activity": "Ensayando cantos en el coro",
+        "posts": [
+          [
+            25,
+            14
+          ],
+          [
+            26,
+            15
+          ],
+          [
+            25,
+            16
+          ]
+        ]
+      },
+      "visperas": {
+        "delay": 8
+      }
     },
     "novicio_coro_2": {
-      "sexta": {"posts": [[52, 5, 7]]},
-      "tercia": {"room": "coro", "activity": "Ensayando salmos en el coro", "posts": [[29, 14], [28, 15], [29, 16]], "delay": 2},
-      "visperas": {"delay": 10}
+      "sexta": {
+        "posts": [
+          [
+            52,
+            5,
+            7
+          ]
+        ]
+      },
+      "tercia": {
+        "room": "coro",
+        "activity": "Ensayando salmos en el coro",
+        "posts": [
+          [
+            29,
+            14
+          ],
+          [
+            28,
+            15
+          ],
+          [
+            29,
+            16
+          ]
+        ],
+        "delay": 2
+      },
+      "visperas": {
+        "delay": 10
+      }
     },
     "prior": {
-      "sexta": {"posts": [[38, 2, 2]]},
-      "visperas": {"delay": 7}
+      "sexta": {
+        "posts": [
+          [
+            38,
+            2,
+            2
+          ]
+        ]
+      },
+      "visperas": {
+        "delay": 7
+      }
     },
     "organista": {
-      "sexta": {"posts": [[41, 5, 7]]},
-      "laudes": {"posts": [[37, 36, 5]]},
-      "tercia": {"posts": [[37, 36, 5]]},
-      "visperas": {"posts": [[37, 36, 5]], "delay": 5},
-      "maitines": {"posts": [[37, 36, 5]]}
+      "sexta": {
+        "posts": [
+          [
+            41,
+            5,
+            7
+          ]
+        ]
+      },
+      "laudes": {
+        "posts": [
+          [
+            37,
+            36,
+            5
+          ]
+        ]
+      },
+      "tercia": {
+        "posts": [
+          [
+            37,
+            36,
+            5
+          ]
+        ]
+      },
+      "visperas": {
+        "posts": [
+          [
+            37,
+            36,
+            5
+          ]
+        ],
+        "delay": 5
+      },
+      "maitines": {
+        "posts": [
+          [
+            37,
+            36,
+            5
+          ]
+        ]
+      }
     },
     "mozo": {
-      "sexta": {"posts": [[50, 5, 7]]},
-      "visperas": {"delay": 6}
+      "sexta": {
+        "posts": [
+          [
+            50,
+            5,
+            7
+          ]
+        ]
+      },
+      "visperas": {
+        "delay": 6
+      }
     },
     "cocinero": {
-      "sexta": {"posts": [[39, 2, 2], [45, 2, 3], [51, 2, 3], [52, 3, 4], [46, 2, 3]]},
-      "visperas": {"delay": 14}
+      "sexta": {
+        "posts": [
+          [
+            39,
+            2,
+            2
+          ],
+          [
+            45,
+            2,
+            3
+          ],
+          [
+            51,
+            2,
+            3
+          ],
+          [
+            52,
+            3,
+            4
+          ],
+          [
+            46,
+            2,
+            3
+          ]
+        ]
+      },
+      "visperas": {
+        "delay": 14
+      }
+    },
+    "bibliotecario": {
+      "sexta": {
+        "room": "torre_archivo",
+        "activity": "Revisando el Archivo reservado y sus anaqueles",
+        "pinFacing": false,
+        "posts": [
+          [
+            72,
+            29,
+            6,
+            0
+          ],
+          [
+            4,
+            9,
+            0,
+            3
+          ],
+          [
+            14,
+            5,
+            0,
+            3
+          ],
+          [
+            14,
+            7,
+            2,
+            3
+          ]
+        ]
+      },
+      "visperas": {
+        "room": "torre_archivo",
+        "activity": "Vigilando el Vestíbulo y el Archivo reservado",
+        "pinFacing": false,
+        "posts": [
+          [
+            4,
+            9,
+            0
+          ],
+          [
+            14,
+            5,
+            0
+          ],
+          [
+            14,
+            7,
+            2
+          ]
+        ]
+      },
+      "completas": {
+        "room": "torre_archivo",
+        "activity": "Vigilando el Vestíbulo y el Archivo reservado",
+        "pinFacing": false,
+        "posts": [
+          [
+            4,
+            10,
+            0
+          ],
+          [
+            14,
+            5,
+            0
+          ],
+          [
+            14,
+            7,
+            2
+          ],
+          [
+            14,
+            3,
+            6
+          ]
+        ]
+      },
+      "maitines": {
+        "room": "torre_archivo",
+        "activity": "Vigilando el Vestíbulo y el Archivo reservado",
+        "pinFacing": false,
+        "posts": [
+          [
+            14,
+            5,
+            2
+          ],
+          [
+            4,
+            9,
+            4
+          ]
+        ]
+      }
     }
   },
   "zoneAccessBySlot": {
@@ -96,7 +427,8 @@
       "torre_paso": "open",
       "torre_escalera": "open",
       "torre_rellano": "open",
-      "aula_lectura": "open"
+      "aula_lectura": "open",
+      "torre_archivo": "open"
     },
     "tercia": {
       "celda": "open",
@@ -140,7 +472,8 @@
       "torre_paso": "open",
       "torre_escalera": "open",
       "torre_rellano": "open",
-      "aula_lectura": "open"
+      "aula_lectura": "open",
+      "torre_archivo": "open"
     },
     "sexta": {
       "celda": "open",
@@ -184,7 +517,8 @@
       "torre_paso": "open",
       "torre_escalera": "open",
       "torre_rellano": "open",
-      "aula_lectura": "open"
+      "aula_lectura": "open",
+      "torre_archivo": "open"
     },
     "visperas": {
       "celda": "open",
@@ -228,7 +562,8 @@
       "torre_paso": "open",
       "torre_escalera": "open",
       "torre_rellano": "open",
-      "aula_lectura": "open"
+      "aula_lectura": "open",
+      "torre_archivo": "open"
     },
     "completas": {
       "celda": "open",
@@ -272,7 +607,8 @@
       "torre_paso": "restricted",
       "torre_escalera": "restricted",
       "torre_rellano": "restricted",
-      "aula_lectura": "restricted"
+      "aula_lectura": "restricted",
+      "torre_archivo": "restricted"
     },
     "maitines": {
       "celda": "open",
@@ -316,7 +652,8 @@
       "torre_paso": "restricted",
       "torre_escalera": "restricted",
       "torre_rellano": "restricted",
-      "aula_lectura": "restricted"
+      "aula_lectura": "restricted",
+      "torre_archivo": "restricted"
     }
   },
   "monks": [
@@ -402,7 +739,13 @@
               "waitSeconds": 6,
               "facing": 6
             },
-            { "floor": 0, "gx": 82.5, "gy": 21.5, "waitSeconds": 5, "facing": 2 }
+            {
+              "floor": 0,
+              "gx": 82.5,
+              "gy": 21.5,
+              "waitSeconds": 5,
+              "facing": 2
+            }
           ]
         },
         "visperas": {
@@ -702,7 +1045,13 @@
               "waitSeconds": 4.5,
               "facing": 0
             },
-            { "floor": 0, "gx": 27.5, "gy": 24.5, "waitSeconds": 5, "facing": 2 }
+            {
+              "floor": 0,
+              "gx": 27.5,
+              "gy": 24.5,
+              "waitSeconds": 5,
+              "facing": 2
+            }
           ]
         },
         "visperas": {
@@ -1127,8 +1476,20 @@
               "waitSeconds": 12,
               "facing": 1
             },
-            { "floor": 1, "gx": 43.5, "gy": 17.5, "waitSeconds": 5, "facing": 2 },
-            { "floor": 1, "gx": 51.5, "gy": 17.5, "waitSeconds": 5, "facing": 2 }
+            {
+              "floor": 1,
+              "gx": 43.5,
+              "gy": 17.5,
+              "waitSeconds": 5,
+              "facing": 2
+            },
+            {
+              "floor": 1,
+              "gx": 51.5,
+              "gy": 17.5,
+              "waitSeconds": 5,
+              "facing": 2
+            }
           ]
         },
         "visperas": {
@@ -2221,5 +2582,14 @@
         }
       }
     }
-  ]
+  ],
+  "c3Sleep": {
+    "bibliotecario": {
+      "floor": 3,
+      "gx": 12.5,
+      "gy": 7.5,
+      "room": "torre_archivo",
+      "facing": 4
+    }
+  }
 }
