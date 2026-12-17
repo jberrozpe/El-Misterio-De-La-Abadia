@@ -1,6 +1,6 @@
 # A.6.4 · Laberinto y orientación del Archivo · Evidencias
 
-**Fecha:** 17 de diciembre de 2026. **Estado:** implementado y verificado en local; **pendiente de la aprobación del usuario**. No se considera cerrado hasta que la dé. El arte de Archivo, atriles, pavimento y soles sigue siendo provisional de infraestructura; la producción artística definitiva corresponde a A.6.5.
+**Fecha:** 17 de diciembre de 2026. **Estado:** implementado, verificado en Chrome, **aprobado por el usuario y cerrado** el 17 de diciembre de 2026, sin ajustes, incluida la ampliación de `allowedMonkIds` solo para `monje_prueba_a62`. La implementación y estas evidencias están en el commit `125375d`. El arte de Archivo, atriles, pavimento y soles sigue siendo provisional de infraestructura; la producción artística definitiva corresponde a A.6.5.
 
 ## Qué mirar primero
 

@@ -1,7 +1,7 @@
 {
   "milestone": "A.6.4",
   "fecha": "2026-12-17",
-  "estado": "implementado y verificado; pendiente de aprobación del usuario",
+  "estado": "aprobado y cerrado por el usuario el 17 de diciembre de 2026",
   "npmTest": { "comando": "npm test", "superadas": 34, "total": 34 },
   "tipos": { "comando": "npx tsc --noEmit", "resultado": "correcto" },
   "compilacion": {

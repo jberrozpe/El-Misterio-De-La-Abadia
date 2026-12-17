@@ -1,12 +1,12 @@
 # La Paleta de Seshat · Guion y continuidad
 
-**Documento interno con revelaciones del desenlace · corte documental de A.6.3 · 17 de diciembre de 2026**
+**Documento interno con revelaciones del desenlace · corte documental de A.6.4 · 17 de diciembre de 2026**
 
 Salamanca, otoño de 1310. El monasterio benedictino de San Millán de las Peñas se prepara para el concilio que examinará la causa de los templarios. Quien pueda cambiar lo que queda escrito en las actas tendrá poder sobre lo que se recordará.
 
 El [concilio del 21 de octubre](https://www.mgh-bibliothek.de/dokumente/a/a024520.pdf#page=15) es el anclaje histórico. La cercanía del concilio da urgencia al relato. Los ciclos del reloj litúrgico gobiernan las rutinas y la luz. Solo los acontecimientos y las resoluciones hacen avanzar la trama. No hay cuenta atrás de días.
 
-**Alcance actual.** M1 y M2 son jugables hasta la entrega del folio; A.6.3 resolvió M2 en la planta baja de la Torre, con el plano de uso, el Archivo reservado y el atril del sur. Las alturas restantes de la Torre, M3–M6 y los finales describen trabajo futuro. Consultar el [plan](PLAN_DESARROLLO.md) y el [registro de decisiones](DECISIONES_DISENO.md) para distinguir acuerdos de propuestas.
+**Alcance actual.** M1 y M2 son jugables hasta la entrega del folio; A.6.3 resolvió M2 en la planta baja de la Torre y A.6.4 añadió el laberinto de consulta, los soles de paso y la legibilidad de regreso, sin ampliar el alcance narrativo. Las alturas restantes de la Torre, M3–M6 y los finales describen trabajo futuro. Consultar el [plan](PLAN_DESARROLLO.md) y el [registro de decisiones](DECISIONES_DISENO.md) para distinguir acuerdos de propuestas.
 
 ## 1. El objeto: la Paleta de Seshat
 
@@ -211,12 +211,12 @@ El mapa actual tiene dos plantas y 36 zonas. Estas dependencias ya existen, aunq
 
 ### 8.3 La Torre como parte de la investigación
 
-**Implementado en A.6.3 para M2.** El anexo oriental queda en C3 como geometría heredada inerte y sin función de misión. El destino efectivo de M2 es el **Archivo reservado** de la planta baja de la Torre; la **Cámara de Seshat** del sótano secreto se reserva para M6. Conservar esta distinción en objetivos, planos y diálogos.
+**Implementado en A.6.3 para M2 y ampliado en A.6.4.** El anexo oriental queda en C3 como geometría heredada inerte y sin función de misión. El destino efectivo de M2 es el **Archivo reservado** de la planta baja de la Torre; la **Cámara de Seshat** del sótano secreto se reserva para M6. Conservar esta distinción en objetivos, planos y diálogos.
 
-**Diseño aprobado en A.6.1, aplicado en A.6.3 a la planta baja.** El acuerdo completo sigue en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md); las alturas y los mecanismos de M6 no se han construido todavía.
+**Diseño aprobado en A.6.1, aplicado en A.6.3 a la planta baja y afinado en A.6.4.** El acuerdo completo sigue en [A.6.1 · Torre de la Biblioteca](A.6.1_TORRE_BIBLIOTECA.md); las alturas y los mecanismos de M6 no se han construido todavía.
 
 - **M1.** Se reconoce la conexión con el Scriptorium.
-- **M2.** En el Vestíbulo de la planta baja se lee el plano de uso en el atril situado tras el umbral oeste. Indica que el Archivo reservado está en planta baja, tras el arco bajo a la izquierda de la escalera mayor, y que el tratado está en el atril del sur. El jugador que sube al Aula de lectura rectifica bajando; dentro del Archivo, el pasillo, los atriles corrientes y el atril del sur permiten corregir un desvío. El plano solo entrega `mapa_biblioteca`; no abre la puerta restringida ni menciona ningún sótano. La puerta responde a `llave_biblioteca`, a las deducciones `ded_acceso_saboteado` o `ded_culpable_copista`, o al paso junto a un monje autorizado; la llave maestra no la abre. El atril del sur, anclado en (13,5 · 8,5), es el único que entrega `tratado_prohibido`.
+- **M2.** En el Vestíbulo de la planta baja se lee el plano de uso en el atril situado tras el umbral oeste. Indica que el Archivo reservado está en planta baja, tras el arco bajo a la izquierda de la escalera mayor, y que el tratado está en el atril del sur; no dibuja el interior paso a paso. El jugador que sube al Aula de lectura rectifica bajando. Dentro del Archivo, la calle de consulta de 15 losas y sus cuatro soles de paso —umbral, mediodía, vísperas y sur— llevan de ida y vuelta al atril del sur; el desvío oeste y la bahía este son calles ciegas que se rectifican por donde se entra. El plano solo entrega `mapa_biblioteca`; no abre la puerta restringida ni menciona ningún sótano. La puerta responde a `llave_biblioteca`, a las deducciones `ded_acceso_saboteado` o `ded_culpable_copista`, o al paso junto a un monje autorizado; la llave maestra no la abre. El atril del sur, anclado en (13,5 · 8,5), es el único que entrega `tratado_prohibido`.
 - **M3 y M4.** El diseño aprobado prevé contrastar itinerarios en M3 y, más adelante, dos planos. El segundo es un plano de fábrica antiguo que añade el tramo oculto bajo el muro sur del Observatorio; su procedencia queda por concretar.
 - **M5.** Aporta la cifra de P6.
 - **M6.** El folio y la cifra se interpretan en la Mesa de las horas del Observatorio, bajo el óculo. El estante sur, ordinario y sin destello durante M2, es el operador del mecanismo. La escalera secreta baja por una caja sellada hasta la Cámara de Seshat; no tiene hueco en planta baja ni en la primera altura. El anexo oriental inerte no es la Cámara.
