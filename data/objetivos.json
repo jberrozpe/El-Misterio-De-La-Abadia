@@ -23,7 +23,7 @@
       "phase": "folio",
       "all": ["folio_iglesia", "mapa_biblioteca", "tratado_prohibido"],
       "title": "Relaciona el folio con lo que has averiguado.",
-      "guidance": "Comprueba el desgarro y la inicial del tratado. Cruza el recibo o las entregas de la Botica con el borrador de las celdas o con lo que recuerden al mostrar la hoja en la Iglesia."
+      "guidance": "Comprueba el desgarro y la inicial del tratado. Cruza el recibo o las entregas de la Botica con el borrador de las celdas o con lo que recuerden al mostrar la hoja en la Iglesia. Si la Botica está cerrada, busca a fray Mendo en la iglesia en Laudes o en el Refectorio a la hora de comer."
     },
     {
       "id": "revisar_altar",
@@ -37,7 +37,7 @@
       "phase": "folio",
       "all": ["mapa_biblioteca", "tratado_prohibido"],
       "title": "Averigua dónde está la hoja que falta.",
-      "guidance": "Pregunta de día a quienes atienden los oficios y consulta los registros de la Botica. Tal vez alguien recuerde algo fuera de la rutina."
+      "guidance": "Pregunta de día a quienes atienden los oficios y consulta los registros de la Botica. Si la Botica está cerrada, busca a fray Mendo en la iglesia en Laudes o en el Refectorio a la hora de comer. Tal vez alguien recuerde algo fuera de la rutina."
     },
     {
       "id": "examinar_tratado",
@@ -49,8 +49,8 @@
     {
       "id": "buscar_plano",
       "phase": "folio",
-      "title": "Busca el plano de uso en el Vestíbulo de la Torre.",
-      "guidance": "Cruza la Galería de enlace y el umbral oeste. El atril del plano está recién entrado. Puedes preguntar a Lope, el Copista, qué buscaba. El archivo no está en el Aula: su arco bajo queda en planta baja, a la izquierda de la escalera mayor."
+      "title": "Entra en el Scriptorium y busca el plano de uso en el Vestíbulo de la Torre.",
+      "guidance": "El Scriptorium está cerrado: necesitas su llave o cruzar junto a un monje autorizado. Si no la tienes, Lope duerme en su celda desde Completas con la llave encima y puedes tomarla en sigilo. Después, cruza la Galería de enlace y el umbral oeste: el atril del plano está recién entrado. El archivo no está en el Aula; su arco bajo queda a la izquierda de la escalera mayor."
     },
     {
       "id": "presentar_intrusion",

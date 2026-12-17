@@ -1071,14 +1071,20 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
       chkUnlockLibrary.checked = snap.libraryDebugUnlocked;
     }
 
+    const choiceHint = snap.nearbyChoiceCount > 1
+      ? ` · Q otra (${snap.nearbyChoiceIndex + 1}/${snap.nearbyChoiceCount})`
+      : '';
     const interactKey = snap.nearbyInteraction
-      ? `${snap.nearbyInteraction.kind}:${snap.nearbyInteraction.id}:${snap.nearbyInteraction.label}`
+      ? `${snap.nearbyInteraction.kind}:${snap.nearbyInteraction.id}:${snap.nearbyInteraction.label}:${choiceHint}`
       : '';
     if (interactKey !== lastInteractKey) {
       lastInteractKey = interactKey;
       if (interactPromptBtn && interactLabelEl) {
         if (snap.nearbyInteraction) {
-          interactLabelEl.textContent = snap.nearbyInteraction.label;
+          interactLabelEl.textContent = snap.nearbyInteraction.label + choiceHint;
+          interactPromptBtn.title = snap.nearbyChoiceCount > 1
+            ? 'Pulsa E para esta acción. Pulsa Q para cambiar de objetivo.'
+            : '';
           interactPromptBtn.classList.remove('hidden');
         } else {
           interactPromptBtn.classList.add('hidden');

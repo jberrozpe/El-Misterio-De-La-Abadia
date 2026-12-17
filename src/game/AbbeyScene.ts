@@ -172,6 +172,8 @@ export interface HudSnapshot {
   alertMessage: string;
   saveStatus: { ok: boolean; message: string } | null;
   nearbyInteraction: NearbyInteraction | null;
+  nearbyChoiceCount: number;
+  nearbyChoiceIndex: number;
   notebookCount: number;
   caseSolved: boolean;
   objectiveHint: string;
@@ -201,6 +203,9 @@ export class AbbeyScene extends Phaser.Scene {
   private wasLibraryUnlocked = false;
 
   private nearbyInteraction: NearbyInteraction | null = null;
+  private nearbyChoices: NearbyInteraction[] = [];
+  private nearbyChoiceSignature = '';
+  private nearbyChoiceIndex = 0;
   private doorLockGroups: DoorLockGroup[] = [];
   private playerKeys = new Set<string>();
   private readonly keyLabels: Record<string, string> = {
@@ -2458,6 +2463,12 @@ export class AbbeyScene extends Phaser.Scene {
           this.triggerNearbyInteraction();
         }
       });
+
+      kb.on('keydown-Q', () => {
+        if (!this.escortMonk && !this.modalOpen) {
+          this.cycleNearbyInteraction();
+        }
+      });
     }
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -2669,6 +2680,19 @@ export class AbbeyScene extends Phaser.Scene {
     const points = surface === 'furniture' ? this.furniturePoints(target) : [target];
     return points.some(point => hasInteractionReach(from, point, radius,
       (tx, ty) => this.isTileSolid(floor, tx, ty), allowSolidTarget));
+  }
+
+  // Se puede hablar a través de una mesa o un banco, pero no de un muro,
+  // una puerta cerrada o cualquier obstáculo que corte la visión.
+  private canReachMonk(monk: MonkAgent): boolean {
+    if (monk.floor !== this.currentFloor) return false;
+    if (this.canReach(monk, 1.9, 'furniture')) return true;
+    return hasInteractionReach(
+      { gx: this.playerGx, gy: this.playerGy },
+      monk,
+      1.9,
+      (tx, ty) => this.blocksSight(this.currentFloor, tx, ty)
+    );
   }
 
   public update(time: number, delta: number): void {
@@ -4506,7 +4530,7 @@ export class AbbeyScene extends Phaser.Scene {
 
   private interactWithMonk(id: string): void {
     const monk = this.findMonk(id);
-    if (!monk || !this.canReach(monk, 1.9, 'furniture')) return;
+    if (!monk || !this.canReachMonk(monk)) return;
     if (monk.isSleeping) {
       const keys = (this.monkSleepKeys[id] ?? []).filter((key) => !this.playerKeys.has(key));
       if (keys.length > 0) {
@@ -4585,6 +4609,11 @@ export class AbbeyScene extends Phaser.Scene {
       if (monk.floor !== this.currentFloor) continue;
       const onSeatedMonk = (monk.seatedAtDesk || monk.reading || monk.dining) && monk.sprite.visible &&
         Math.abs(cursor.x - monk.sprite.x) <= 9 && cursor.y >= monk.sprite.y - (monk.reading ? 39 : 32) && cursor.y <= monk.sprite.y;
+      if ((onSeatedMonk || Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy) < 0.85) &&
+          this.canReachMonk(monk)) {
+        this.interactWithMonk(monk.def.id);
+        return true;
+      }
       if (onSeatedMonk || Math.hypot(clickGrid.gx - monk.gx, clickGrid.gy - monk.gy) < 0.85) {
         return this.clickInteraction(
           monk, { kind: 'monk', id: monk.def.id }, 'furniture', () => this.interactWithMonk(monk.def.id)
@@ -4866,6 +4895,9 @@ export class AbbeyScene extends Phaser.Scene {
   private updateNearbyInteraction(): void {
     if (this.escortMonk || this.stairTransitionActive) {
       this.nearbyInteraction = null;
+      this.nearbyChoices = [];
+      this.nearbyChoiceSignature = '';
+      this.nearbyChoiceIndex = 0;
       return;
     }
 
@@ -4911,7 +4943,7 @@ export class AbbeyScene extends Phaser.Scene {
     for (const monk of this.communityMonks()) {
       if (monk.floor !== this.currentFloor) continue;
       const d = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
-      if (d < bestDist && this.canReach(monk, 1.9, 'furniture')) {
+      if (d < bestDist && this.canReachMonk(monk)) {
         const stealableKeys = monk.isSleeping
           ? (this.monkSleepKeys[monk.def.id] ?? []).filter((k) => !this.playerKeys.has(k))
           : [];
@@ -4960,7 +4992,124 @@ export class AbbeyScene extends Phaser.Scene {
         best = { kind: 'stairs', id: stair.id, label: stair.label };
       }
     }
-    this.nearbyInteraction = best;
+    if (!best) {
+      this.nearbyInteraction = null;
+      this.nearbyChoices = [];
+      this.nearbyChoiceSignature = '';
+      this.nearbyChoiceIndex = 0;
+      return;
+    }
+
+    // La selección de siempre sigue siendo la primera opción. Las demás quedan
+    // accesibles con Q para no obligar a buscar el píxel exacto junto a un grupo.
+    const choices = [best, ...this.collectOtherNearbyInteractions(best)];
+    const signature = choices.map((choice) => `${choice.kind}:${choice.id}`).join('|');
+    if (signature !== this.nearbyChoiceSignature) {
+      this.nearbyChoiceSignature = signature;
+      this.nearbyChoiceIndex = 0;
+    } else {
+      this.nearbyChoiceIndex %= choices.length;
+    }
+    this.nearbyChoices = choices;
+    this.nearbyInteraction = choices[this.nearbyChoiceIndex];
+  }
+
+  /** Rota por los objetivos alcanzables sin cambiar calles, costes ni acciones. */
+  public cycleNearbyInteraction(): void {
+    if (this.modalOpen || this.escortMonk || this.stairTransitionActive) return;
+    this.updateNearbyInteraction();
+    if (this.nearbyChoices.length < 2) return;
+    this.nearbyChoiceIndex = (this.nearbyChoiceIndex + 1) % this.nearbyChoices.length;
+    this.nearbyInteraction = this.nearbyChoices[this.nearbyChoiceIndex];
+    this.emitHudSnapshot();
+  }
+
+  /** Alternativas alcanzables que no fueron elegidas por el orden por defecto. */
+  private collectOtherNearbyInteractions(selected: NearbyInteraction): NearbyInteraction[] {
+    const selectedKey = `${selected.kind}:${selected.id}`;
+    const found: Array<{ interaction: NearbyInteraction; distance: number }> = [];
+    const add = (interaction: NearbyInteraction, distance: number) => {
+      const key = `${interaction.kind}:${interaction.id}`;
+      if (key === selectedKey || found.some((item) => `${item.interaction.kind}:${item.interaction.id}` === key)) return;
+      found.push({ interaction, distance });
+    };
+
+    if (this.currentFloor === this.playerBed.floor) {
+      const d = this.furnitureDistance(this.playerBed);
+      if (d < 1.9 && this.canReach(this.playerBed, 1.9, 'furniture')) {
+        const slotId = this.lightingData.slots[this.slotIndex].id;
+        const isEveningOrNight = slotId === 'visperas' || slotId === 'completas' || slotId === 'maitines';
+        add({
+          kind: 'bed', id: 'cama_novicio',
+          label: isEveningOrNight ? 'Dormir hasta Laudes (06:00)' : 'Descansar hasta la siguiente hora'
+        }, d);
+      }
+    }
+
+    for (const marker of this.clueMarkers) {
+      if (marker.floor !== this.currentFloor || this.mystery.isDiscovered(marker.data.id)) continue;
+      const d = this.furnitureDistance(marker.data);
+      if (d < 1.9 && this.canReach(marker.data, 1.9, marker.data.surface ?? 'furniture')) {
+        add({ kind: 'clue', id: marker.data.id, label: `Examinar: ${marker.data.shortLabel}` }, d);
+      }
+    }
+
+    for (const prop of this.getFloorState(this.currentFloor).data.readables ?? []) {
+      const d = Math.hypot(this.playerGx - prop.gx, this.playerGy - prop.gy);
+      if (d < 1.9 && this.canReach({ floor: this.currentFloor, gx: prop.gx, gy: prop.gy }, 1.9, 'furniture')) {
+        add({ kind: 'readable', id: prop.id, label: `Examinar: ${prop.label}` }, d);
+      }
+    }
+
+    for (const monk of this.communityMonks()) {
+      if (monk.floor !== this.currentFloor) continue;
+      const d = Math.hypot(this.playerGx - monk.gx, this.playerGy - monk.gy);
+      if (d < 1.9 && this.canReachMonk(monk)) {
+        const stealableKeys = monk.isSleeping
+          ? (this.monkSleepKeys[monk.def.id] ?? []).filter((k) => !this.playerKeys.has(k))
+          : [];
+        add({
+          kind: 'monk', id: monk.def.id,
+          label: stealableKeys.length > 0
+            ? `Sustraer llave en sigilo (${monk.def.name})`
+            : monk.isSleeping
+              ? `Observar a ${monk.def.name} (durmiendo)`
+              : `Hablar con ${monk.def.name}`
+        }, d);
+      }
+    }
+
+    for (const grp of this.doorLockGroups) {
+      if (grp.automatic || grp.legacySealed || grp.floor !== this.currentFloor ||
+          (grp.isOpen && (!this.hasDoorKey(grp) || this.hasDeductionAccess(grp)))) continue;
+      if (grp.nightOnlyLock && !this.isNightSlot(this.lightingData.slots[this.slotIndex].id)) continue;
+      for (const t of grp.tiles) {
+        const d = Math.hypot(this.playerGx - (t.gx + 0.5), this.playerGy - (t.gy + 0.5));
+        if (d >= 1.9 || !this.canReach({ floor: grp.floor, gx: t.gx + 0.5, gy: t.gy + 0.5 }, 1.85, 'door')) continue;
+        const hasKey = this.hasDoorKey(grp);
+        add({
+          kind: 'door_lock', id: grp.id,
+          label: grp.isOpen
+            ? `Cerrar: ${grp.label}`
+            : hasKey
+              ? `Abrir con llave: ${grp.label}`
+              : this.canUnbolt(grp) ? 'Correr el pestillo interior'
+              : grp.deductionAccess?.lockedLabel ?? `${grp.label} (cerrada con llave)`
+        }, d);
+      }
+    }
+
+    if (useC3) {
+      const stair = this.getNearbyStair({ gx: this.playerGx, gy: this.playerGy }, 1.4);
+      if (stair && this.canReach({ floor: stair.fromFloor, gx: stair.fromGx, gy: stair.fromGy }, 1.4, 'stair')) {
+        add(
+          { kind: 'stairs', id: stair.id, label: stair.label },
+          Math.hypot(this.playerGx - stair.fromGx, this.playerGy - stair.fromGy)
+        );
+      }
+    }
+
+    return found.sort((a, b) => a.distance - b.distance).map((item) => item.interaction);
   }
 
   private setDoorGroupOpen(grp: DoorLockGroup, open: boolean, playSound: boolean): void {
@@ -5423,6 +5572,8 @@ export class AbbeyScene extends Phaser.Scene {
       alertMessage: this.alertMessage,
       saveStatus: this.saveStatus,
       nearbyInteraction: this.nearbyInteraction,
+      nearbyChoiceCount: this.nearbyChoices.length,
+      nearbyChoiceIndex: this.nearbyChoiceIndex,
       notebookCount: this.mystery.getDiscoveredCount(),
       caseSolved: this.mystery.isCaseSolved(),
       objectiveHint: getJournalObjective(journalConfig, this.mystery)?.title ?? '',
