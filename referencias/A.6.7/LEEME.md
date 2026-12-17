@@ -1,7 +1,7 @@
 # A.6.7 · Planos, accesos y mecanismos · evidencia
 
-**17 de diciembre de 2026 · estado: implementado y verificado · PENDIENTE DE APROBACIÓN DEL USUARIO.**  
-A.6.7 no se da por cerrado. A.6.1–A.6.6 siguen aprobados; M6 no es todavía una misión y no se ha añadido relato, texto, objetivo, diálogo ni pista de M3–M6.
+**17 de diciembre de 2026 · estado: implementado, verificado, aprobado sin ajustes por el usuario y cerrado.**  
+A.6.1–A.6.6 siguen aprobados; M6 no es todavía una misión y no se ha añadido relato, texto, objetivo, diálogo ni pista de M3–M6.
 
 ## Entorno y base
 
@@ -145,8 +145,8 @@ Capturas `m1m2-01-catorce-inspecciones-1366.png`, `m1m2-02-m1-resuelta-1366.png`
 
 ## Límites y pendientes
 
-- **Aprobación pendiente.** Falta la revisión y aprobación del usuario. Cualquier ajuste obliga a repetir las pruebas afectadas. Hasta entonces el relevo, decisiones, guion, atlas y dirección artística no se presentan como cerrados; sólo se actualiza el plan con este estado y la evidencia.
-- **Arte subjetivo.** La boca, la hoja, la cancela abierta y el pestillo son pixel art procedural por capas y no se han aprobado aún por el usuario.
+- **Aprobación.** El usuario aprueba A.6.7 sin ajustes el 17 de diciembre de 2026 y autoriza su cierre. Se aprueban el estado de ensayo, el gesto provisional de E, el acceso, la cancela, el pestillo, el arte de boca y hoja, la cancela abierta, el plano de fábrica antiguo y la evidencia descrita. Cualquier ajuste posterior obliga a repetir las pruebas afectadas. Se actualizan plan, relevo, decisiones, guion, dirección artística y atlas.
+- **Arte subjetivo.** La boca, la hoja, la cancela abierta y el pestillo son pixel art procedural por capas y quedan aprobados dentro del conjunto de A.6.7.
 - **M1/M2**: las posiciones de inspección se preparan con `switchFloor`; no se camina desde la celda entre cada una. La duración es de automatización.
 - **Rendimiento prolongado**: no se mide aquí; queda para la auditoría 10. El paquete principal crece a 2 154 734 bytes.
 - **Compatibilidad**: las partidas a65-v1/sin marca son reproducciones generadas por el exportador, no binarios históricos de localStorage de una sesión real. La migración heredada sigue cubierta por la suite histórica.

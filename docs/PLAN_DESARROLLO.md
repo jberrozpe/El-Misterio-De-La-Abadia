@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**17 de diciembre de 2026 · A.6.6 aprobado y cerrado · A.6.7 implementado y verificado, pendiente de aprobación del usuario · Planos, accesos y mecanismos**
+**17 de diciembre de 2026 · A.6.7 aprobado y cerrado · Siguiente trabajo: auditorías 4–10 (empezar por la auditoría 4, personajes y animaciones)**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -418,7 +418,7 @@ Chrome con partidas de prueba. Menú a 1366 × 768, 1024 × 600 y 390 × 844. Nu
 | **A.6.4 · Aprobado y cerrado** | Laberinto del Archivo de 7 × 8, calle de consulta, dos desvíos reversibles, soles de paso, plano sin recorrido interior, clic sobre la losa visible y recuperación de textura tras los muebles. Implementado, verificado y aprobado por el usuario el 17 de diciembre. |
 | **A.6.5 · Aprobado y cerrado** | Alturas de la Torre con el Observatorio austero aprobado en A.6.1 y acabado visual híbrido de toda la Torre y la Galería de enlace. Evidencia en [referencias/A.6.5](../referencias/A.6.5/LEEME.md). |
 | **A.6.6 · Aprobado y cerrado** | Sótano y Cámara de Seshat en planta 6, con arte propio, luces, guardado y sello; evidencia en [referencias/A.6.6](../referencias/A.6.6/LEEME.md). |
-| **A.6.7 · Implementado y verificado, pendiente de aprobación** | Planos, accesos y mecanismos: estante sur y enlaces secretos gobernados por el estado de ensayo, escalera, cancela, pestillo, plano de fábrica antiguo y repetición de M1/M2. Evidencia en [referencias/A.6.7](../referencias/A.6.7/LEEME.md). |
+| **A.6.7 · Aprobado y cerrado** | Planos, accesos y mecanismos: estante sur y enlaces secretos gobernados por el estado de ensayo, escalera, cancela, pestillo, plano de fábrica antiguo y repetición de M1/M2. Evidencia en [referencias/A.6.7](../referencias/A.6.7/LEEME.md). |
 
 ### A.6.1 · Torre de la Biblioteca · Aprobado y cerrado · 16 de diciembre
 
@@ -544,9 +544,9 @@ Chrome con partidas de prueba. Menú a 1366 × 768, 1024 × 600 y 390 × 844. Nu
 
 **Recorrido y límites.** La traza parte de entrada F1 en (8.5 · 8.5), camina con teclado hasta el arco y la llegada (2.5 · 13.5) y prueba un clic real en (6,8); no desciende desde el Observatorio porque el enlace está sellado. Colisiones, recorte, percepción, guardado, franjas, candil y resoluciones usan posiciones o estados preparados; las vistas de arte se toman sin rótulos de depuración. No se midió rendimiento prolongado. La aprobación artística y de conjunto corresponde al usuario, que aprueba el resultado sin ajustes. El siguiente hito es A.6.7.
 
-### A.6.7 · Planos, accesos y mecanismos · Implementado y verificado · Pendiente de aprobación
+### A.6.7 · Planos, accesos y mecanismos · Aprobado y cerrado · 17 de diciembre
 
-**Estado.** Implementado y verificado el 17 de diciembre de 2026 sobre `d40ee66` (rama `main`). **No se da por cerrado: falta la aprobación del usuario.** A.6.1–A.6.6 siguen aprobados. La aventura continúa terminando en la entrega del folio de M2; M6 no es una misión y no se han añadido textos, objetivos, diálogos, pistas ni relato de M3–M6. Hasta la aprobación sólo se actualiza este plan y la evidencia; relevo, decisiones, guion, atlas y dirección artística se reservan para el cierre.
+**Estado y aprobación.** Implementado y verificado el 17 de diciembre de 2026 sobre `d40ee66` (rama `main`), en el commit `9858463`. **El usuario aprueba A.6.7 sin ajustes el 17 de diciembre de 2026 y autoriza su cierre.** Se actualizan plan, relevo, decisiones, guion, dirección artística y atlas. A.6.1–A.6.6 siguen aprobados. La aventura continúa terminando en la entrega del folio de M2; M6 no es una misión y no se han añadido textos, objetivos, diálogos, pistas ni relato de M3–M6.
 
 **Mecanismo.** `src/game/Mechanism.ts` centraliza el estado puro y persistente `{ armed, shelfOpen, gateOpen, gateLatched }`. `armed` es el estado explícito «folio y cifra interpretados / mecanismo armado»: no se deriva de M2, del plano ni de llaves. F1 añade el bloque discreto «Ensayo del mecanismo · A.6.7» con `#btn-mechanism-arm` (armar/desarmar), `#btn-mechanism-reset` (reiniciar sello), `#btn-trial-plan` (plano de fábrica) y `#debug-mechanism-status`. Desarmar o reiniciar cierra todo y, si Álvar estaba en la Cámara o sobre la losa del estante, lo devuelve al Observatorio en (3.5 · 15.5). El estado se guarda como `simulation.mechanism` opcional; versión 2, layout `c3-v1`, mismas claves y ranuras, revisión opcional `a67-v1`. Las partidas anteriores (a65-v1, a64-v1 o sin marca) se leen con el sello cerrado sin reescribir la ranura; un estado incoherente se rechaza.
 
@@ -566,7 +566,7 @@ Chrome con partidas de prueba. Menú a 1366 × 768, 1024 × 600 y 390 × 844. Nu
 
 **M1 y M2.** Sesión nueva de Chrome en C3, 19,2 s activos: E real en la celda; 14 inspecciones con clic real sobre objetos alcanzables desde posiciones preparadas con `switchFloor`; pareja fallida; Frasco de agallas + Atril con pigmento; Cerradura del Scriptorium + Nota arrugada abre `archivo_reservado` por deducción; Registro de préstamos + Atril con pigmento; «Presentar pruebas» al Celador → M1; `mapa_biblioteca` y `tratado_prohibido` en planta 3 (Vestíbulo y Archivo); Plano + Tratado y Recibo + Borrador; «Entregar el folio» al Prior → M2; recarga real y cuaderno «Investigaciones resueltas» con «Entregada al Prior». Después, sin estado de ensayo, el estante sigue cerrado, sin E útil ni hueco, y el cuaderno normal no ofrece el plano de fábrica. Límite: posiciones de inspección preparadas (no se camina desde la celda entre ellas); interacciones, combinaciones, diálogos y recarga son reales; duración de automatización, no de juego humano.
 
-**Capturas y límites.** En [referencias/A.6.7](../referencias/A.6.7/LEEME.md): 103 PNG (24 de recorrido, intentos, oclusión y recargas; 54 de resoluciones/zooms con plano; 12 de seis franjas; 8 de candil; 5 de cuaderno, referencia y M1/M2) y `resultados.json`. No se mide rendimiento prolongado (auditoría 10). El arte es pixel art procedural por capas y la valoración subjetiva corresponde al usuario. Las partidas heredadas son reproducciones del formato hechas con el exportador, no binarios históricos. El paquete principal queda en 2 154 734 bytes. **Pendiente de aprobación:** no se actualizan relevo, decisiones, guion, atlas ni dirección artística hasta que el usuario apruebe; cualquier ajuste obliga a repetir las pruebas afectadas.
+**Capturas y límites.** En [referencias/A.6.7](../referencias/A.6.7/LEEME.md): 103 PNG (24 de recorrido, intentos, oclusión y recargas; 54 de resoluciones/zooms con plano; 12 de seis franjas; 8 de candil; 5 de cuaderno, referencia y M1/M2) y `resultados.json`. No se mide rendimiento prolongado (auditoría 10). El arte es pixel art procedural por capas y su valoración subjetiva correspondió al usuario, que aprueba A.6.7 sin ajustes. Las partidas heredadas son reproducciones del formato hechas con el exportador, no binarios históricos. El paquete principal queda en 2 154 734 bytes. A partir de esta aprobación se actualizan relevo, decisiones, guion, dirección artística, atlas y evidencia; cualquier ajuste posterior obligaría a repetir las pruebas afectadas.
 
 ## 5. Auditorías aplazadas
 
