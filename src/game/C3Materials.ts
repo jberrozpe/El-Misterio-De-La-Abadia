@@ -13,7 +13,9 @@ function brush(ctx: Canvas): Pixel {
 // Los módulos opacos se suben al lienzo de una vez. Los detalles con veladuras
 // conservan la composición alfa del pincel normal.
 const colors = new Map<string, number>();
-function surface(ctx: Canvas) {
+// Aplicar el acabado al RGBA original (alfa 0 o 255) antes de enviarlo al lienzo.
+type FinishPixels = (image: ImageData) => void;
+export function surface(ctx: Canvas, finishPixels?: FinishPixels) {
   const {width, height} = ctx.canvas;
   const image = ctx.createImageData(width, height);
   const put: Pixel = (x, y, color) => {
@@ -29,7 +31,10 @@ function surface(ctx: Canvas) {
     image.data[offset + 2] = rgb & 255;
     image.data[offset + 3] = 255;
   };
-  return {put, finish: () => ctx.putImageData(image, 0, 0)};
+  return {put, finish: () => {
+    finishPixels?.(image);
+    ctx.putImageData(image, 0, 0);
+  }};
 }
 
 export function field(x: number, y: number, scale: number): number {
@@ -52,8 +57,8 @@ const oak = ['#211722','#33202a','#43272a','#57312d','#693b31','#814836','#98573
 const lime = ['#674644','#876050','#a87960','#b08a72','#bc9885','#c6a392','#cdab98','#d6b49f']
 const shade = ['#53393e','#754f46','#926550','#997463','#a27e70','#ae8a7b','#b79283','#c19b88']
 
-export function pavement(ctx:Canvas,gx:number,gy:number,clay:boolean){
- const {put, finish} = surface(ctx)
+export function pavement(ctx:Canvas,gx:number,gy:number,clay:boolean, finishPixels?: FinishPixels){
+ const {put, finish} = surface(ctx, finishPixels)
  const palette=clay?['#48343c','#594149','#644f50','#725957','#795f5b','#846961','#907469','#9d8172','#b49881']:
  ['#352c36','#493e48','#56484c','#625557','#705e5c','#786961','#897469','#968275','#ad9582']
  for(let x=0;x<64;x++){
@@ -99,8 +104,8 @@ function plaster(t:number,z:number,dark:boolean,plane:number){
 
 // Proyección 2:1. Cada bloque conserva la huella y los 84 píxeles de
 // altura del muro original. Los brazos se solapan únicamente en el nudo.
-export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal = false, height = 84, masonry = false, gallery = false, coping = false) {
-  const {put, finish} = surface(ctx);
+export function wall(ctx: Canvas, gx: number, gy: number, mask: number, portal = false, height = 84, masonry = false, gallery = false, coping = false, finishPixels?: FinishPixels) {
+  const {put, finish} = surface(ctx, finishPixels);
   function block(u: number, v: number, endU: number, endV: number) {
     for (let x = u - endV; x < endU - v; x++) {
       const dark = x >= endU - endV;

@@ -293,8 +293,7 @@ export function table(c: Canvas, bread: boolean) {
 }
 
 // Desgaste en coordenadas del mundo. Solo se tiñe el enlosado de cocina.
-export function reflection(c: Canvas, x: number, y: number) {
-  const tile = c.getImageData(0, 0, 64, 36);
+export function reflection(tile: ImageData, x: number, y: number) {
   const data = tile.data;
   for (let i = 0; i < 64; i++) {
     const h = Math.ceil(Math.min(i + 1, 64 - i) / 2);
@@ -335,7 +334,6 @@ export function reflection(c: Canvas, x: number, y: number) {
       data[k + 2] = (data[k + 2] + wear) * base + lit * 13 + 6;
     }
   }
-  c.putImageData(tile, 0, 0);
 }
 
 // Luz pintada en el suelo. Solo se ve con el acceso del jardín abierto de día.

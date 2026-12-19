@@ -324,6 +324,8 @@ export class AbbeyScene extends Phaser.Scene {
   private lightMaskW = 0;
   private lightMaskH = 0;
   private lightMaskScale = 2;
+  // Sólo se reutiliza el fondo uniforme, nunca una máscara con luces recortadas.
+  private uniformMask?: string;
   private lightTempCanvas?: HTMLCanvasElement;
   private tintOverlay!: Phaser.GameObjects.Rectangle;
   private stainedGlassRays!: Phaser.GameObjects.Graphics;
@@ -2405,6 +2407,7 @@ export class AbbeyScene extends Phaser.Scene {
       this.lightMaskCanvas = canvasTex;
     }
 
+    this.uniformMask = undefined;
     this.lightMaskImage = this.add.image(0, 0, 'dynamic_light_mask');
     this.lightMaskImage.setOrigin(0, 0);
     this.lightMaskImage.setDisplaySize(this.lightMaskW, this.lightMaskH);
@@ -3527,19 +3530,28 @@ export class AbbeyScene extends Phaser.Scene {
     this.lightMaskImage.setPosition(viewX, viewY);
 
     const ctx = this.lightMaskCanvas.getContext();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, this.lightMaskW * this.lightMaskScale, this.lightMaskH * this.lightMaskScale);
-    ctx.setTransform(this.lightMaskScale, 0, 0, this.lightMaskScale, 0, 0);
-
     const drawMask = this.currentAmbient.a > 0.01;
-    if (drawMask) {
-      ctx.fillStyle = `rgba(${Math.round(this.currentAmbient.r)}, ${Math.round(
-        this.currentAmbient.g
-      )}, ${Math.round(this.currentAmbient.b)}, ${this.currentAmbient.a.toFixed(3)})`;
-      ctx.fillRect(0, 0, this.lightMaskW, this.lightMaskH);
-      ctx.globalCompositeOperation = 'destination-out';
-    }
+    const background = drawMask
+      ? `rgba(${Math.round(this.currentAmbient.r)}, ${Math.round(
+          this.currentAmbient.g
+        )}, ${Math.round(this.currentAmbient.b)}, ${this.currentAmbient.a.toFixed(3)})`
+      : '';
+    let drawing = false;
+    const beginMask = () => {
+      drawing = true;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, this.lightMaskW * this.lightMaskScale, this.lightMaskH * this.lightMaskScale);
+      ctx.setTransform(this.lightMaskScale, 0, 0, this.lightMaskScale, 0, 0);
+      if (drawMask) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, this.lightMaskW, this.lightMaskH);
+        ctx.globalCompositeOperation = 'destination-out';
+      }
+    };
+    const visibleLight = (x: number, y: number, radius: number) =>
+      drawMask && x - viewX + radius >= 0 && y - viewY + radius >= 0 &&
+      x - viewX - radius <= this.lightMaskW && y - viewY - radius <= this.lightMaskH;
 
     const punchLight = (
       worldX: number,
@@ -3548,24 +3560,11 @@ export class AbbeyScene extends Phaser.Scene {
       strength: number,
       clipPoly?: { x: number; y: number }[]
     ) => {
-      if (!drawMask || strength <= 0.02 || radius <= 2) return;
+      if (strength <= 0.02 || radius <= 2 || !visibleLight(worldX, worldY, radius)) return;
+      if (!drawing) beginMask();
       const lx = worldX - viewX;
       const ly = worldY - viewY;
-      if (
-        lx + radius < 0 ||
-        ly + radius < 0 ||
-        lx - radius > this.lightMaskW ||
-        ly - radius > this.lightMaskH
-      ) {
-        return;
-      }
       const alpha = Math.min(1, strength);
-      const grad = ctx.createRadialGradient(lx, ly, 4, lx, ly, radius);
-      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
-      grad.addColorStop(0.32, `rgba(255, 255, 255, ${(alpha * 0.92).toFixed(3)})`);
-      grad.addColorStop(0.62, `rgba(255, 255, 255, ${(alpha * 0.32).toFixed(3)})`);
-      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = grad;
 
       if (clipPoly && clipPoly.length >= 3 && this.lightTempCanvas) {
         const pad = 18;
@@ -3638,6 +3637,12 @@ export class AbbeyScene extends Phaser.Scene {
           }
         }
       } else {
+        const grad = ctx.createRadialGradient(lx, ly, 4, lx, ly, radius);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+        grad.addColorStop(0.32, `rgba(255, 255, 255, ${(alpha * 0.92).toFixed(3)})`);
+        grad.addColorStop(0.62, `rgba(255, 255, 255, ${(alpha * 0.32).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(lx, ly, radius, 0, Math.PI * 2);
         ctx.fill();
@@ -3681,7 +3686,8 @@ export class AbbeyScene extends Phaser.Scene {
       torch.glow.setAlpha(wallAlpha * Math.min(0.36, intensity * glowStrength));
       torch.glow.setScale(((effectiveRadius * 1.18) / 128) * (0.95 + 0.05 * flicker));
 
-      if (intensity > 0.04) {
+      const radius = effectiveRadius * (0.95 + 0.05 * flicker);
+      if (intensity > 0.04 && visibleLight(torch.worldX, torch.worldY, radius)) {
         if (!torch.cachedLightPoly) {
           const baseIso = gridToIso(torch.gx, torch.gy);
           const yShift = (torch.worldY - baseIso.y) * 0.45;
@@ -3696,7 +3702,7 @@ export class AbbeyScene extends Phaser.Scene {
         punchLight(
           torch.worldX,
           torch.worldY,
-          effectiveRadius * (0.95 + 0.05 * flicker),
+          radius,
           intensity * 1.05,
           torch.cachedLightPoly
         );
@@ -3709,6 +3715,7 @@ export class AbbeyScene extends Phaser.Scene {
       for (const monk of this.communityMonks()) {
         if (monk.floor !== this.currentFloor || !monk.carriesActiveLantern) continue;
         const lp = monk.getLanternWorldPos();
+        if (!visibleLight(lp.x, lp.y, npcRadius)) continue;
         const monkPoly = this.computeLightClipPoly(
           this.currentFloor,
           monk.gx,
@@ -3766,6 +3773,9 @@ export class AbbeyScene extends Phaser.Scene {
     const contrast = Math.max(0, this.currentAmbient.a - 0.55) * 0.8;
     punchLight(this.playerSprite.x, this.playerSprite.y - 14, 53, contrast);
 
+    if (!drawing && this.uniformMask === background) return;
+    this.uniformMask = drawing ? undefined : background;
+    if (!drawing) beginMask();
     ctx.globalCompositeOperation = 'source-over';
     this.lightMaskCanvas.refresh();
   }
@@ -4238,6 +4248,7 @@ export class AbbeyScene extends Phaser.Scene {
       const zoom = this.cameras.main.zoom || 2;
       this.lightMaskW = Math.max(64, Math.ceil(w / zoom) + 8);
       this.lightMaskH = Math.max(64, Math.ceil(h / zoom) + 8);
+      this.uniformMask = undefined;
       this.lightMaskCanvas.setSize(
         this.lightMaskW * this.lightMaskScale,
         this.lightMaskH * this.lightMaskScale

@@ -55,6 +55,8 @@ const clampByte = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 
 /** Matriz con grano de piedra y desgaste moderado, en coordenadas del mundo. */
 export function towerFloor(c: Canvas, gx: number, gy: number, finish: TowerFinish) {
+  // Los píxeles de losa, canto y hojas son opacos y de coordenadas enteras.
+  const pixels = materials.surface(c);
   const pal = FLOOR_PALETTES[finish];
   const slab = finish === 'aula' ? [0.62, 1.5]
     : finish === 'obs' ? [0.85, 1.5]
@@ -89,11 +91,11 @@ export function towerFloor(c: Canvas, gx: number, gy: number, finish: TowerFinis
       // Grietas finas y aisladas, nacidas en una junta y nunca repetidas en fila.
       const crack = materials.field(u * 2.1 + 13, v * 2.1 - 5, 0.22);
       if (!mortar && crack > 0.872 && Math.abs(fx - fy * 0.5 - 0.35) < 0.012) t -= 1.2;
-      px(c, x, y, pal[Math.max(0, Math.min(7, Math.round(t)))]);
+      pixels.put(x, y, pal[Math.max(0, Math.min(7, Math.round(t)))]);
     }
     // Canto de la losa: dos píxeles de sombra, sin brillo, para que las
     // juntas del pavimento no compitan con el dibujo de la sala.
-    for (let k = 0; k < 3; k++) px(c, x, 16 + h + k, pal[k === 0 ? 1 : 0]);
+    for (let k = 0; k < 3; k++) pixels.put(x, 16 + h + k, pal[k === 0 ? 1 : 0]);
   }
   // Polvo y hojas secas en la galería abierta, siempre en el borde de poniente.
   if (finish === 'gallery') {
@@ -101,15 +103,15 @@ export function towerFloor(c: Canvas, gx: number, gy: number, finish: TowerFinis
       const hx = Math.floor(hash(gx * 17 + i, gy * 31 - i) * 58) + 2;
       const hy = Math.floor(hash(gy * 13 - i, gx * 29 + i) * 20) + 6;
       const sx = hx + gy * 3;
-      px(c, (sx % 62) + 1, hy, i === 0 ? '#a35d30' : i === 1 ? '#7c4a2d' : '#c08a4a');
-      px(c, ((sx + 1) % 62) + 1, hy + 1, '#6b3c29');
+      pixels.put((sx % 62) + 1, hy, i === 0 ? '#a35d30' : i === 1 ? '#7c4a2d' : '#c08a4a');
+      pixels.put(((sx + 1) % 62) + 1, hy + 1, '#6b3c29');
     }
   }
+  pixels.finish();
 }
 
 /** Coloración de la sillería: ocre grueso abajo, cal luminosa en el Aula, gris frío arriba. */
-function gradeImage(c: Canvas, finish: TowerFinish) {
-  const image = c.getImageData(0, 0, c.canvas.width, c.canvas.height);
+function gradeImage(image: ImageData, finish: TowerFinish) {
   const d = image.data;
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] === 0) continue;
@@ -128,7 +130,6 @@ function gradeImage(c: Canvas, finish: TowerFinish) {
     }
     d[i] = clampByte(r); d[i + 1] = clampByte(g); d[i + 2] = clampByte(b);
   }
-  c.putImageData(image, 0, 0);
 }
 
 /**
@@ -139,8 +140,7 @@ function gradeImage(c: Canvas, finish: TowerFinish) {
 export function towerWall(c: Canvas, gx: number, gy: number, mask: number, portal: boolean,
   height: number, u: number, v: number, finish: TowerFinish) {
   const masonry = finish !== 'aula';
-  materials.wall(c, u, v, mask, portal, height, masonry, false, false);
-  gradeImage(c, finish);
+  materials.wall(c, u, v, mask, portal, height, masonry, false, false, image => gradeImage(image, finish));
   // Mechas de humedad limitadas al zócalo de la sillería baja.
   if (finish === 'base' && !portal) {
     for (let x = 0; x < 64; x++) {

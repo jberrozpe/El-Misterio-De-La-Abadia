@@ -1976,7 +1976,7 @@ test('A.5.5.1 · C3, los 18 vanos del claustro y el recorte del patio', async t 
     const corners = modules.filter(a => !spans.includes(a) && a.displayOriginY > 120);
     if (corners.length !== 4) throw Error('Falta un machón de esquina');
     function pixel(image, x, y) {
-      return image.texture.context.getImageData(x - image.x + image.displayOriginX,
+      return image.texture.getSourceImage().getContext('2d').getImageData(x - image.x + image.displayOriginX,
         y - image.y + image.displayOriginY, 1, 1).data;
     }
     for (const corner of corners) {
@@ -2003,7 +2003,7 @@ test('A.5.5.1 · C3, los 18 vanos del claustro y el recorte del patio', async t 
         const y = Math.round(player.y - image.y + image.displayOriginY);
         for (const dy of [-27, -15, 0]) {
           if (x < 0 || x >= image.width || y + dy < 0 || y + dy >= image.height) continue;
-          if (!cut.original.context.getImageData(x, y + dy, 1, 1).data[3]) continue;
+          if (!cut.original.getSourceImage().getContext('2d').getImageData(x, y + dy, 1, 1).data[3]) continue;
           const alpha = cut.canvas.context.getImageData(x, y + dy, 1, 1).data[3];
           if (alpha > 16) throw Error('Obstáculo sobre Álvar ' + cut.original.key);
           revealed.add(cut.original.key.includes('garden') ? 'jardín' : spans.includes(image) ? 'arco' : 'columna');
@@ -2066,7 +2066,7 @@ test('A.5.5.2 · C3, nave de la iglesia y recorte de los cuatro pilares', async 
         for (const dy of [-27, -15, 0]) {
           const y = s.playerSprite.y - sprite.y + sprite.displayOriginY + dy;
           const alpha = ctx => ctx.getImageData(32, y, 1, 1).data[3];
-          if (!alpha(cut.original.context) || alpha(cut.canvas.context) > 16) throw Error('Recorte de pilar');
+          if (!alpha(cut.original.getSourceImage().getContext('2d')) || alpha(cut.canvas.context) > 16) throw Error('Recorte de pilar');
         }
         cuts++;
       }
@@ -2109,7 +2109,7 @@ test('A.5.5.2 · C3, rodear los apoyos y recuperar las dos ojivas', async t => {
           const x = Math.round(s.playerSprite.x - arch.x + arch.displayOriginX);
           const y = Math.round(s.playerSprite.y - arch.y + arch.displayOriginY);
           for (const dy of [-27, -15, 0]) {
-            if (!cut.original.context.getImageData(x, y+dy, 1, 1).data[3]) continue;
+            if (!cut.original.getSourceImage().getContext('2d').getImageData(x, y+dy, 1, 1).data[3]) continue;
             hits.add(arch);
             if (cut.canvas.context.getImageData(x, y+dy, 1, 1).data[3] > 16)
               throw Error('Piedra sobre Álvar');

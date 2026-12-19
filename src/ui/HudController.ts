@@ -964,6 +964,8 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
   let lastNotebookCount = -1;
   let lastObjectiveHint = '';
   let lastMechanismKey = '';
+  let lastClockRunning: boolean | undefined;
+  let lastProgress = -1;
 
   const updateHud = (snap: HudSnapshot) => {
     const hasMasterKey = scene.hasMasterKey();
@@ -990,15 +992,18 @@ export function bindHudAndDebugPanel(scene: AbbeyScene): void {
           `Ensayo: ${snap.mechanismArmed ? 'armado' : 'desarmado'} · boca ${snap.mechanismShelfOpen ? 'abierta' : 'cerrada'} · cancela ${snap.mechanismGateOpen ? 'abierta' : 'cerrada'}.`;
       }
     }
-    if (progressBarEl) {
-      progressBarEl.style.width = `${Math.round(snap.progress * 100)}%`;
+    const progress = Math.round(snap.progress * 100);
+    if (progressBarEl && progress !== lastProgress) {
+      lastProgress = progress;
+      progressBarEl.style.width = `${progress}%`;
     }
-    if (clockStateEl) {
-      clockStateEl.textContent = snap.autoAdvance ? 'Auto' : 'Pausa';
-      clockStateEl.classList.toggle('paused', !snap.autoAdvance);
-    }
-    if (btnToggleClock) {
-      btnToggleClock.textContent = snap.autoAdvance ? 'Pausar' : 'Reanudar';
+    if (snap.autoAdvance !== lastClockRunning) {
+      lastClockRunning = snap.autoAdvance;
+      if (clockStateEl) {
+        clockStateEl.textContent = snap.autoAdvance ? 'Auto' : 'Pausa';
+        clockStateEl.classList.toggle('paused', !snap.autoAdvance);
+      }
+      if (btnToggleClock) btnToggleClock.textContent = snap.autoAdvance ? 'Pausar' : 'Reanudar';
     }
     if (snap.lanternOn !== lastLanternState) {
       lastLanternState = snap.lanternOn;

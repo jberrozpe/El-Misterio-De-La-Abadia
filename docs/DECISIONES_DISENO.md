@@ -1,5 +1,7 @@
 # Decisiones de diseño · corte de A.6.7
 
+**19 de diciembre de 2026 · Prioridad de A.6.8.** Antes de las auditorías 4–10 se optimizarán el arranque y la fluidez. El usuario exige conservar íntegramente gráficos y jugabilidad. El [plan](PLAN_DESARROLLO.md) recoge las pruebas y la aprobación pendiente.
+
 **Corte del 17 de diciembre de 2026.** Aprobado significa que el equipo debe diseñar en esa dirección. El [plan](PLAN_DESARROLLO.md) indica qué se ha implementado. El [guion](GUION_Y_MISIONES.md) contiene revelaciones y la [guía artística](DIRECCION_ARTISTICA.md) incluye la referencia visual.
 
 ## Planos, accesos y mecanismos · A.6.7 · 17 de diciembre de 2026

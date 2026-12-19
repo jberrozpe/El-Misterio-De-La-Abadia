@@ -1,6 +1,6 @@
 # El misterio de la abadía · Plan de desarrollo
 
-**17 de diciembre de 2026 · A.6.7 aprobado y cerrado · Siguiente trabajo: auditorías 4–10 (empezar por la auditoría 4, personajes y animaciones)**
+**19 de diciembre de 2026 · A.6.7 cerrado · A.6.8 en validación · Optimización sin pérdida visual ni jugable**
 
 La revisión local incluye A.4.1, A.4.2, A.4.3, A.4.4, A.5.1, A.5.2, A.5.3.4.a, A.5.3.4.b, A.5.3.4.c y la revisión visual de A.5.3.4.d sobre el prototipo A.3 (`280a4fe`) y la documentación A.4.0.
 
@@ -568,9 +568,59 @@ Chrome con partidas de prueba. Menú a 1366 × 768, 1024 × 600 y 390 × 844. Nu
 
 **Capturas y límites.** En [referencias/A.6.7](../referencias/A.6.7/LEEME.md): 103 PNG (24 de recorrido, intentos, oclusión y recargas; 54 de resoluciones/zooms con plano; 12 de seis franjas; 8 de candil; 5 de cuaderno, referencia y M1/M2) y `resultados.json`. No se mide rendimiento prolongado (auditoría 10). El arte es pixel art procedural por capas y su valoración subjetiva correspondió al usuario, que aprueba A.6.7 sin ajustes. Las partidas heredadas son reproducciones del formato hechas con el exportador, no binarios históricos. El paquete principal queda en 2 154 734 bytes. A partir de esta aprobación se actualizan relevo, decisiones, guion, dirección artística, atlas y evidencia; cualquier ajuste posterior obligaría a repetir las pruebas afectadas.
 
+### A.6.8 · Optimización del arranque y la fluidez · En validación
+
+**Condición de aceptación.** Conservar íntegramente la calidad gráfica y la jugabilidad. Ante una regresión, corregirla o retirar la optimización afectada. Mantener el cierre de A.6.7. Recomendación de la [guía](DIRECCION_DE_HITOS.md) para diagnóstico e integración complejos · GPT-6.2 Sol, esfuerzo alto.
+
+**Referencia inicial.** En 0dc5724, Chrome local de producción a 1280 × 800, tres arranques tardaron 7,83–10,65 s hasta el primer render de Phaser. El mapa ocupó el 95–97 % de create. En una muestra la planta inicial consumió 0,30 de 8,32 s. Otra muestra breve atribuyó 12,35 ms por actualización al método conjunto de reloj e iluminación. Repetir las mediciones antes de intervenir. Estas cifras no son objetivos ni aíslan por sí solas el coste de las luces.
+
+**Ejecución por etapas**
+
+1. Registrar versión, equipo, navegador, resolución y caché. Comparar compilaciones de producción en condiciones idénticas antes y después de cada cambio con al menos cinco arranques en frío por versión y una serie en caliente separada. Medir portada visible y operativa, primer fotograma, primer movimiento efectivo, carga guardada, tareas largas y coste por planta. Separar desarrollo de producción.
+2. Priorizar la portada y la planta de aparición o guardada. Evaluar construcción visual progresiva en lotes pequeños y precarga de destinos. Conservar disponibles desde el inicio la lógica de todas las plantas, puertas, colisiones y simulación de los 14 monjes. Evitar avances del reloj durante la espera inicial, escenarios incompletos, entradas perdidas y pausas al cruzar escaleras.
+3. Perfilar por separado reloj, dibujo de luces y transferencia de textura. Optimizar trabajo redundante manteniendo resolución, color, sombras, recortes, candil, partículas, animaciones y transiciones. Revisar escrituras repetidas del HUD y limpieza de depuración sin retrasar avisos, controles ni alertas. Mantener F1. Dejar audio y división de módulos fuera salvo evidencia medible de bloqueo.
+
+**Prueba de cierre en Chrome**
+
+- Comparar medianas de arranque y tiempos de fotograma p50/p95/p99, intervalos superiores a 50 ms y peores pausas en recorridos repetidos, quieto y andando, de día y noche, con candil y al cambiar de planta por primera vez y al volver. Exigir mejora reproducible del tiempo hasta poder jugar, superior a la variación entre repeticiones, sin empeorar la fluidez, los cambios de planta ni las cargas. No compensar con esperas mayores en las pruebas.
+- Guardar comparativas fuera del repositorio sin sobrescribir referencias. Igualar cámara, zoom, hora, estado y fase de animación. Comparar capturas de las siete plantas y secuencias de movimiento a 1280 × 800 y otra resolución habitual. Revisar píxeles, profundidad, oclusión, luces, sombras y legibilidad según el [estándar visual](ESTANDAR_VISUAL.md). Explicar toda diferencia y dejar pendiente cualquier discrepancia sin resolver.
+- Ejecutar pruebas de lógica, compilación y suite completa de Chrome. Comprobar partida nueva y guardados anteriores, C3 y mapa original, teclado y ratón, escaleras, horarios fuera de vista, sigilo, sospecha, escolta, pistas, cuaderno y M1/M2. Separar el recorrido normal sin ayudas de los estados preparados y del acceso de ensayo a Seshat. Preservar barrera y vías de acceso, las dos fuentes de pista de la Torre y la compatibilidad de guardados.
+- Documentar resultados antes y después, evidencia y límites. Reservar la aprobación visual y jugable al usuario. No cerrar con regresiones ni adelantar contenido. La auditoría 10 conserva la revisión prolongada de estabilidad.
+
+**Ejecución local del 19 de diciembre de 2026.** Base `0dc5724`, versión de trabajo sin commit. Windows 11 Pro Insider Preview, Ryzen 7 4800U, Radeon Graphics, Node 26.15.0, Chrome 158.0.8127.108 sin interfaz, WebGL, 1280 × 800, DPR 1. Producción local de Vite 6.4.6 con los mismos temporizadores externos. Cinco contextos nuevos y tres navegaciones con caché HTTP caliente por compilación medida, sin purgar SO ni controladores. Medianas en ms.
+
+| Medida | Frío antes → después | Caliente antes → después |
+|---|---:|---:|
+| Primer contenido pintado, aproximación a portada visible | 268 → 228 | 440 → 488 |
+| Portada con controles enlazados | 8589 → 5533 | 8717 → 6048 |
+| Primer render de Phaser | 8630 → 5579 | 8765 → 6093 |
+| Primer movimiento efectivo tras Nueva partida | 8736 → 5686 | 8856 → 6204 |
+| Mayor tarea larga | 7766 → 4711 | 7886 → 5179 |
+| Construcción del mapa | 7310 → 4108 | 7497 → 4617 |
+| Aplicación de ranura de la celda | 7,7 → 5,1 | 3,6 → 3,3 |
+| Orden de carga hasta el siguiente render | 40,9 → 33,0 | 36,0 → 39,8 |
+
+El movimiento en frío pasó de 8335–10671 a 5053–7749 ms y en caliente de 8532–9866 a 5020–6879 ms. La muestra incluye el envío de la flecha abajo y termina en el primer postrender con posición distinta. Las plantas 0–6 costaron en frío 2929/291/66/954/1082/1005/994 → 2188/250/67/367/399/398/400 ms. Se mantiene una tarea inicial larga. La portada se ve antes de estar operativa.
+
+**Cambios y descartes.** Se descartó un lienzo alternativo que modificaba valores RGB. Se conserva el lienzo de Phaser y se registra cada pieza inmutable de C3 una vez pintada, sin copia editable. La prueba del claustro lee el mismo píxel del lienzo fuente. Al eliminar lecturas intermedias de la piedra de la Torre y la cocina se aplican los mismos acabados al búfer original. Las losas de la Torre se dibujan en bloque con idéntica paleta y coordenadas. Se conserva la creación síncrona completa antes de jugar, evitando construir destinos durante escaleras, escoltas o cargas. No se modifican horarios, colisión, guardados, datos, F1 ni audio.
+
+La máscara sólo se reutiliza cuando el fondo es uniforme e idéntico. Se invalida al redimensionar, se excluyen polígonos fuera del área que ya descartaba el dibujo y se evita un degradado sin uso. Se mantienen los parpadeos, la corona, los recortes y la resolución. Se evitan escrituras idénticas del reloj y su progreso. La limpieza de depuración se conserva por su bajo coste. En la primera serie el promedio de CPU del reloj fue 0,005 → 0,005 ms, el de preparación y dibujo de luces y efectos por diferencia 6,956 → 6,453 ms, la llamada de transferencia 0,084 → 0,055 ms y el HUD 0,072 → 0,033 ms. No son tiempos de GPU.
+
+**Evidencia externa.** Carpeta hermana `../A68-medidas/`, fuera del repositorio. `Mediciones.md`, registros JSONL, perfil inicial y `Comparativa.html`. Las 140 parejas PNG de `basesync` y `releasesync` son idénticas byte por byte con semilla, hora, cámara, paso de 20 ms y relojes de animación sincronizados. Ocho encuadres de las siete plantas en Sexta y Maitines con candil nocturno, más seis pasos de ida y vuelta por franja en la celda. Resoluciones 1024 × 600, 1280 × 800, 1366 × 768, 1920 × 1080 y 2560 × 1440, con 2×, 3× y 4×. Son posiciones preparadas, incluida la Cámara. No cubren todas las losas ni sustituyen la aprobación artística.
+
+**Partida normal de producción.** Desde la celda, teclado, ratón, pausas, espera de campana y cuaderno. Sin F1, traslados artificiales ni concesión de llaves. Ruta automatizada conocida con lectura del estado para orientarse, no a ciegas. Acceso por deducción, presentación al Celador, paso oriental, plano y tratado en el Archivo, salida por el pestillo interior del Scriptorium y entrega al Prior a las 18:35. Ambas resoluciones registradas en `M2.json`, con `M2.png` y `ruta-out.txt`. Los intentos fallidos de buscar paso se resolvieron en la misma partida.
+
+**Validación funcional.** Compilación correcta con el aviso de tamaño del paquete principal (2 155 104 bytes). Lógica 53/53. La suite de desarrollo en Chrome pasó 44/49 con otras comprobaciones concurrentes. Tres clics agotaron los 7000 ms y dos pruebas de recorte dependían de la copia editable eliminada. Se adaptó la lectura de píxeles de los originales al lienzo fuente sin cambiar los umbrales ni las comprobaciones. Segunda ejecución completa en solitario 48/49, incluida la recuperación de texturas de arcos, pilares y ojivas. La prueba de declaraciones de C3 agotó los 7000 ms esperando «Continuar partida» en una recarga y pasó aislada con el mismo límite. No hubo una pasada única de 49/49. Registros `chrome.log`, `chrome2.log` e `isolated.log`. Se cubrieron ambos mapas, migraciones, tres jornadas de los 14 monjes, puertas, escoltas, sigilo, sospecha, teclado, ratón, cuaderno y F1.
+
+**Ensayo y guardados anteriores.** Verificador A.6.7 adaptado externamente para servir la compilación local y su auxiliar de rutas, sin sobrescribir referencias, 92/92 y 103 PNG en `mecanismo2/`. Incluye los accesos, las dos fuentes de pista de la Torre, barrera, Seshat y M1/M2 con posiciones preparadas. Aparte, siete partidas exportadas por 0dc5724 con posiciones preparadas se restauraron seis veces por versión en el mismo orden y sin recorridos previos. 42/42 plantas correctas por versión, mediana hasta postrender 36,40 → 24,15 ms y máximo 245,7 → 75,1 ms en el Aula. No se cuenta el arranque en esta medida ni se afirma que todas las cargas duren menos de 50 ms.
+
+**Fluidez.** Dos series en orden inverso con el bucle normal de Phaser, seis repeticiones de 90 intervalos por situación (día quieto y andando, noche quieto y andando con candil, bajada y regreso 1 ⇄ 0). En 3240 intervalos por versión, p50/p95/p99 en ms 17,5/25,9/33,1 → 17,2/27,1/36,2. Más de 50 ms 5 → 4, máximo 294,5 → 294,6 ms en noche quieto. En una comparación adicional alternada con la misma semilla y avance fijo de 20 ms por fotograma, otros 3240 intervalos por versión dieron 17,1/20,3/24,3 → 16,9/20,4/24,8 ms. El coste medio de reloj e iluminación fue 6,08 ms en ambas en ese control. Las tablas por recorrido y los límites están en `Mediciones.md`. Mejora reproducible del arranque. No se demuestra una mejora general de fluidez.
+
+**Escaleras y pendientes.** Control específico alternando diez idas y vueltas por versión en Maitines con candil, comenzando por el juego optimizado. El primer fotograma de destino pasó de 54,6 a 41,2 ms al bajar y de 15,9 a 15,9 ms al volver. Medianas de los diez cruces 23,5 → 23,35 y 15,9 → 13,9 ms. En 1800 intervalos por versión p50/p95/p99 17,9/22,6/30,3 → 17,3/20,8/26,9 ms. Dos intervalos superiores a 50 ms en cada una. El máximo empeoró de 76,3 a 194,2 ms, en la primera bajada de la versión nueva, 39 fotogramas después del cambio. No se repitió en las otras nueve bajadas. No se identificó generación diferida de plantas ni una regresión reproducible al cruzar. Quedan abiertos ese pico, la variación de los percentiles altos con el bucle normal y la irregularidad de los tiempos de espera en desarrollo. **A.6.8 queda sin cerrar, pendiente de la aprobación visual y jugable del usuario.** No se ha iniciado ninguna auditoría ni misión posterior.
+
 ## 5. Auditorías aplazadas
 
-Retomar tras A.6.7. Mantener el orden y presentar los hallazgos de cada auditoría antes de encargar los cambios.
+Retomar tras aprobar A.6.8. Mantener el orden y presentar los hallazgos de cada auditoría antes de encargar los cambios.
 
 | Nº | Área | Pregunta principal |
 |---|---|---|

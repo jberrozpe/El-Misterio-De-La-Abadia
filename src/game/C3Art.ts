@@ -49,10 +49,15 @@ export class C3Art {
     const key = 'c3_' + id;
     const textures = this.scene.textures;
     if (!textures.exists(key)) {
-      const canvas = textures.createCanvas(key, w, h)!;
-      paint(canvas.context);
-      canvas.refresh();
-      canvas.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      // Pintar y leer los píxeles antes de registrar la textura. Así WebGL
+      // recibe el módulo terminado una sola vez, nunca el lienzo en blanco.
+      const source = Phaser.Display.Canvas.CanvasPool.create(textures, w, h, Phaser.CANVAS, true);
+      paint(source.getContext('2d', { willReadFrequently: true })!);
+      // Son piezas inmutables. Mantener el lienzo original para clics y
+      // recortes sin duplicar su RGBA en el búfer editable de CanvasTexture.
+      const texture = textures.create(key, source)!;
+      texture.add('__BASE', 0, 0, 0, w, h);
+      texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
     return key;
   }
@@ -115,8 +120,7 @@ export class C3Art {
     const room = this.floor.id === 0 && (this.floor.style ?? 'abbey') === 'abbey'
       ? zoneAt(this.floor,x+.5,y+.5)?.id : undefined;
     if (room === 'cocina') return this.texture('kfloor_'+x+'_'+y,64,36,c=>{
-      art.pavement(c,x,y,false);
-      kitchen.reflection(c,x,y);
+      art.pavement(c, x, y, false, tile => kitchen.reflection(tile, x, y));
     });
     if (room === 'scriptorium' && code === 'I') code = 'S';
     if (code !== 'C' && code !== 'S') return fallback;
